@@ -19,14 +19,25 @@
 """ See this to build an executable:
 https://setuptools.readthedocs.io/en/latest/setuptools.html#eggsecutable-scripts"""
 
+"""Building the package:
+pythonw setup.py sdist bdist_wheel
+tar tzf dist/*.gz
+pythonw -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
+pip install -i https://test.pypi.org/simple/ pyjamas
+"""
+
 import setuptools
+import sys
 
 with open("README.md", "r") as fh:
     long_description = fh.read()
 
+# The interpreter needs to be modified to use pythonw, not python (this is a windowed app!!!).
+sys.executable = '/Users/rodrigo/anaconda/bin/pythonw'
+
 setuptools.setup(
     name="pyjamas",
-    version="0.1.0.9",
+    version="0.1.0.12",
     author="Rodrigo Fernandez-Gonzalez",
     author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
     description="PyJAMAS is Just A More Awesome SIESTA",
@@ -34,7 +45,8 @@ setuptools.setup(
     long_description_content_type="text/markdown",
     url="https://bitbucket.org/rfg_lab/pyjamas",
     packages=setuptools.find_packages(),
-    scripts=['bin/pyjamas'],
+    data_files=[('pyjamas', ['pyjamas/pyjamas.tif'])],
+    include_package_data=True,
     classifiers=[
         "Programming Language :: Python :: 3.6",
         "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
@@ -42,5 +54,9 @@ setuptools.setup(
     ],
     install_requires=["scikit-learn", "tensorflow", "opencv-python", "matplotlib", "shapely", "numpy", "tables",
                       "scipy", "scikit-image", "Cython", "PyQt5"],
-    include_package_data=True
+    entry_points={
+        'console_scripts': [
+            'pyjamas=pyjamas.pjscore:main'
+        ]
+    }
 )

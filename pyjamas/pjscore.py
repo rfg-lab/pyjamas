@@ -25,11 +25,10 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 
 import pyjamas.rimage.rimclassifier.batchclassifier
 from pyjamas.dragdropmainwindow import DragDropMainWindow
-#from pyjamas import pjseventfilter
 import pyjamas.rimage.rimcore as rimcore
 
 
-__version__ = '0.1.0'
+__version__ = '0.1.0.12'
 
 
 class PyJAMAS(QtCore.QObject):
@@ -194,6 +193,9 @@ class PyJAMAS(QtCore.QObject):
      - Add about option that displays the LICENSE file.
     '''
 
+    # Logo path.
+    logo_path = "pyjamas/pyjamas.tif"
+
     # Annotation modes.
     no_annotations: int = 0
     fiducials: int = 1
@@ -225,7 +227,6 @@ class PyJAMAS(QtCore.QObject):
         self.initData()  # Initialize object variables.
 
     def setupUI(self):
-        #QtWidgets.QApplication.setLibraryPaths(['/Users/rodrigo/anaconda/lib/'])
         self.app = QtWidgets.QApplication(sys.argv)
 
         import pyjamas.pjseventfilter as pjseventfilter
@@ -528,7 +529,7 @@ class PyJAMAS(QtCore.QObject):
 
         #self._cbLoadTS.cbLoadTimeSeries('../python/test2.tif')
         # self._cbLoadTS.cbLoadTimeSeries('pyjamas_gs.tif')
-        self._cbLoadTS.cbLoadTimeSeries('pyjamas.tif')
+        self._cbLoadTS.cbLoadTimeSeries(PyJAMAS.logo_path)
         self.cwd = os.getcwd()
 
         self.annotation_mode = PyJAMAS.no_annotations
@@ -880,6 +881,11 @@ class PyJAMAS(QtCore.QObject):
 
         return newone
 
-if __name__ == '__main__':
+
+def main():
     aPyJAMA = PyJAMAS()
     sys.exit(aPyJAMA.app.exec_())
+
+
+if __name__ == '__main__':
+    main()
