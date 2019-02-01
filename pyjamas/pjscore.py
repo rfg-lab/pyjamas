@@ -194,7 +194,9 @@ class PyJAMAS(QtCore.QObject):
     '''
 
     # Logo path.
-    logo_path = "pyjamas/pyjamas.tif"
+    logo_filename = 'pyjamas.tif'
+    logo_folder = os.path.split(__file__)[0]
+    logo_path = os.path.join(logo_folder, logo_filename)
 
     # Annotation modes.
     no_annotations: int = 0
@@ -527,8 +529,7 @@ class PyJAMAS(QtCore.QObject):
         self.show_annotations = True  # display or not annotations.
         self.display_fiducial_ids = False  # display an identifier next to each fiducial
 
-        #self._cbLoadTS.cbLoadTimeSeries('../python/test2.tif')
-        # self._cbLoadTS.cbLoadTimeSeries('pyjamas_gs.tif')
+        print(PyJAMAS.logo_path)
         self._cbLoadTS.cbLoadTimeSeries(PyJAMAS.logo_path)
         self.cwd = os.getcwd()
 

@@ -21,23 +21,28 @@ https://setuptools.readthedocs.io/en/latest/setuptools.html#eggsecutable-scripts
 
 """Building the package:
 pythonw setup.py sdist bdist_wheel
+# pythonw setup.py develop/
 tar tzf dist/*.gz
 pythonw -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
 pip install -i https://test.pypi.org/simple/ pyjamas
 """
 
+import os
 import setuptools
 import sys
 
 with open("README.md", "r") as fh:
     long_description = fh.read()
 
+bin_path: str = os.path.dirname(sys.executable)
 # The interpreter needs to be modified to use pythonw, not python (this is a windowed app!!!).
-sys.executable = '/Users/rodrigo/anaconda/bin/pythonw'
+interpreter_name: str = 'pythonw'
+shebang: str = '#!/usr/bin/env '
+sys.executable = os.path.join(bin_path, interpreter_name)
 
 setuptools.setup(
     name="pyjamas",
-    version="0.1.0.12",
+    version="0.1.0.14",
     author="Rodrigo Fernandez-Gonzalez",
     author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
     description="PyJAMAS is Just A More Awesome SIESTA",
@@ -45,7 +50,6 @@ setuptools.setup(
     long_description_content_type="text/markdown",
     url="https://bitbucket.org/rfg_lab/pyjamas",
     packages=setuptools.find_packages(),
-    data_files=[('pyjamas', ['pyjamas/pyjamas.tif'])],
     include_package_data=True,
     classifiers=[
         "Programming Language :: Python :: 3.6",
@@ -60,3 +64,10 @@ setuptools.setup(
         ]
     }
 )
+
+# This is necessary for the shebang to work.
+with open(os.path.join(bin_path, 'pyjamas'), "r+") as fh:
+    content: str = fh.read()
+    if not content.startswith(shebang):
+        fh.seek(0, 0)
+        fh.write(shebang + content[2:])
