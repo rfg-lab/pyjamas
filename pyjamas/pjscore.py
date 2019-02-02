@@ -28,9 +28,6 @@ from pyjamas.dragdropmainwindow import DragDropMainWindow
 import pyjamas.rimage.rimcore as rimcore
 
 
-__version__ = '0.1.0.12'
-
-
 class PyJAMAS(QtCore.QObject):
     '''
     PyJAMAS is Just A More Awesome Siesta.
@@ -529,7 +526,6 @@ class PyJAMAS(QtCore.QObject):
         self.show_annotations = True  # display or not annotations.
         self.display_fiducial_ids = False  # display an identifier next to each fiducial
 
-        print(PyJAMAS.logo_path)
         self._cbLoadTS.cbLoadTimeSeries(PyJAMAS.logo_path)
         self.cwd = os.getcwd()
 

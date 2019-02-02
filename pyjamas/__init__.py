@@ -19,5 +19,6 @@
 from . import pjscore, pjseventfilter, rutils, dragdropmainwindow
 
 name = "pyjamas"
+__version__ = '0.1.0'
 
 __all__ = [pjscore.PyJAMAS, pjseventfilter.PJSEventFilter, rutils.RUtils, dragdropmainwindow.DragDropMainWindow]
