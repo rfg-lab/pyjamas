@@ -101,12 +101,12 @@ class RCBSegment(RCallback):
         # When you have the input parameters:
         if continue_flag:
             # Expand forward.
-            if ui.firstSlice <= ui.lastSlice:
-                theslicenumbers = numpy.arange(ui.firstSlice - 1, ui.lastSlice)
+            if theparameters['first'] <= theparameters['last']:
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'])
 
             # Expand backwards.
             else:
-                theslicenumbers = numpy.arange(ui.firstSlice - 1, ui.lastSlice - 2, -1)
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO expand!!
             self.expandSeeds(theparameters, theslicenumbers)
@@ -142,12 +142,12 @@ class RCBSegment(RCallback):
         # When you have the input parameters:
         if continue_flag:
             # Expand forward.
-            if ui.firstSlice <= ui.lastSlice:
-                theslicenumbers = numpy.arange(ui.firstSlice - 1, ui.lastSlice)
+            if theparameters['first'] <= theparameters['last']:
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'])
 
             # Expand backwards.
             else:
-                theslicenumbers = numpy.arange(ui.firstSlice - 1, ui.lastSlice - 2, -1)
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO expand!!
             self.expandNPropagateSeeds(theparameters, theslicenumbers)

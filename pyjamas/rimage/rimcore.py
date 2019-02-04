@@ -92,7 +92,7 @@ class rimage:
         # Generate coordinates.
         return [[x+minx, y+miny] for x, y in zip(path[:][1], path[:][0])]
 
-    def stretch(self, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255):
+    def stretch(self, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255) -> numpy.ndarray:
         """
         Linear stretch of the contrast of an image.
         :param low: lower percentile of the image to be mapped to the minimum value (0)
@@ -100,6 +100,8 @@ class rimage:
         :param minimum: minimum pixel value in the resulting image (0)
         :param maximum: maximum pixel value (255)
         :return: image_out, an image array.
+
+        Has a sister method in rimutils.
         """
 
         image_out: numpy.array = []

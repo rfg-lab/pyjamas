@@ -478,6 +478,53 @@ class rimutils:
         return Xvaldesired, Yvaldesired, Xf, Yf
 
     @classmethod
+    def stretch(cls, image_array: numpy.ndarray, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255):
+        """
+        Linear stretch of the contrast of an image.
+        :param low: lower percentile of the image to be mapped to the minimum value (0)
+        :param high: higher percentile (100)
+        :param minimum: minimum pixel value in the resulting image (0)
+        :param maximum: maximum pixel value (255)
+        :return: image_out, an image array.
+
+        Has a sister method in rimcore.
+        """
+
+        if low > high:
+            tmp = low
+            low = high
+            high = tmp
+
+        # Define output variable.
+        image_out: numpy.ndarray = image_array
+
+        # Find the appropriate pixel values for the low and high thresholds.
+        if low == 0:
+            low = numpy.min(image_array)
+        else:
+            low = numpy.percentile(image_array, low)
+
+        if high == 100:
+            high = numpy.max(image_array)
+        else:
+            high = numpy.percentile(image_array, high)
+
+        # Determine the scaling factor.
+        sc = (maximum - minimum) / (high - low)
+
+        # Linear stretch of image_in.
+        if low != 0:
+            image_out = image_out - low
+
+        if sc != 1:
+            image_out = image_out * sc
+
+        if minimum != 0:
+            image_out = image_out + minimum
+
+        return image_out
+
+    @classmethod
     def waterseed(cls, image: numpy.ndarray, seeds: numpy.ndarray) -> list:
         """
         Marker-based segmentation of the image. Uses the watershed, region growing algorithm as implemented in
@@ -503,7 +550,7 @@ class rimutils:
 
         # Run watershed.
         labels = watershed(image, seed_image, connectivity=2)  # , mask=image)
-
+        #labels = cv2.watershed(image, seed_image)
         # Extract contours.
         thelabels = numpy.unique(labels)
         for aLabel in thelabels:

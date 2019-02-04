@@ -34,6 +34,10 @@ pip install pyjamas-rfglab
 To fill in the install_requires field, try pipreqs pyjamas from the src folder.
 NOTE: When installing a package from testPyPI, the dependencies are also installed from there.
 So you will get package not found errors.
+
+NOTE 2: Windows installation should be after installing CONDA, and "conda install shapely=1.6.4". This also installs
+geos (C library used by shapely) 3.7.1. Unfortunately geos is only available up to version 0.2.1 in pypi.
+Alternatively, there are shapely wheels at http://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely. 
 """
 
 import os
