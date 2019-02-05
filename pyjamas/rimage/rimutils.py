@@ -28,7 +28,7 @@ import scipy.interpolate
 from scipy.sparse.csgraph import csgraph_from_dense
 from skimage import io
 from skimage.measure import find_contours
-from skimage.morphology import watershed
+from skimage.morphology import watershed, dilation
 import warnings
 
 
@@ -542,15 +542,21 @@ class rimutils:
 
         try:
             for label, seed_xy in enumerate(seeds):
-                seed_image[seed_xy[1], seed_xy[0]] = label
+                seed_image[seed_xy[1], seed_xy[0]] = label+1
         except:
             print('There seems to be an issue with the ' + str(
                 label) + 'th of your watershed seeds being too close to or outside the image limits.')
             return contour_list
 
+        seed_image = dilation(seed_image)
+
         # Run watershed.
+        #image_color = cv2.cvtColor(rimutils.stretch(image).astype(numpy.uint8), cv2.COLOR_GRAY2BGR)
+        #seed_image = seed_image.astype(numpy.int32)
+        #labels = cv2.watershed(image_color, seed_image)
+
         labels = watershed(image, seed_image, connectivity=2)  # , mask=image)
-        #labels = cv2.watershed(image, seed_image)
+
         # Extract contours.
         thelabels = numpy.unique(labels)
         for aLabel in thelabels:

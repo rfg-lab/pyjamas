@@ -58,7 +58,7 @@ Once [Anaconda](https://www.anaconda.com/distribution/#download-section), has be
 you can proceed with a regular
 [PyPi](https://pypi.org/project/pyjamas-rfglab/) installation of 
 [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/). Just be sure to read our note on the interpreter
-[above](#a-note-on-the-*interpreter*). After that, open a command prompt and type:
+[above](#a-note-on-the-interpreter). After that, open a command prompt and type:
 
 ```python
 pip install pyjamas-rfglab
