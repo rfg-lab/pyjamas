@@ -42,7 +42,12 @@ class RCBMeasurePoly(RCallback):
             # Create a measurement dialog that allows input of all this at once (unless all the parameters are given as arguments).
             dialog = QtWidgets.QDialog()
             ui = measurepoly.MeasurePolyDialog()
-            ui.setupUi(dialog, savepath=self.pjs.cwd, firstslice=self.pjs.curslice+1, lastslice=self.pjs.slices.shape[0])
+            if self.pjs.n_frames == 1:
+                lastSlice = 1
+            else:
+                lastSlice = self.pjs.slices.shape[0]
+
+            ui.setupUi(dialog, savepath=self.pjs.cwd, firstslice=self.pjs.curslice+1, lastslice=lastSlice)
             dialog.exec_()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.

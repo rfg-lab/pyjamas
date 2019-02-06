@@ -171,7 +171,7 @@ class rimclassifier(ABC):
         :return:
         """
         box_array, prob_array = self.predict(image)
-        good_box_indices = self.non_max_suppression(self.prob_threshold, self.iou_threshold, self.max_num_objects)
+        good_box_indices = self.non_max_suppression(box_array, prob_array, self.prob_threshold, self.iou_threshold, self.max_num_objects)
 
         return box_array[good_box_indices], prob_array[good_box_indices]
 

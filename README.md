@@ -6,13 +6,14 @@
 The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is using 
 [PyPi](https://pypi.org/project/pyjamas-rfglab/). 
 
-### A note on the *INTERPRETER*
+### A note on the *Python interpreter*
 [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) requires that you have 
 [Python](https://www.python.org/downloads/) installed.  
 
 [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/)
 has been extensively tested with with [Python 3.6.6](https://www.python.org/downloads/release/python-366/)
-and [Python 3.6.8](https://www.python.org/downloads/release/python-368/). It can probably work well with other
+-- [Python 3.6.8](https://www.python.org/downloads/release/python-368/).
+[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) can probably work well with other
 Python 3 releases prior to 3.6.6.  
 
 [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) does **NOT** work with Python >= 3.7. The reason for this
@@ -41,6 +42,13 @@ Simply open a terminal and type:
 pip install pyjamas-rfglab
 ```
 
+To run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) simply type  
+
+```python
+pyjamas
+```
+
+at the user prompt.  
 
 ### Windows
 We recommend that, before installing [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), you install 
@@ -63,3 +71,11 @@ you can proceed with a regular
 ```python
 pip install pyjamas-rfglab
 ```
+
+To run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) simply type  
+
+```python
+pyjamas
+```
+
+at the user prompt.  

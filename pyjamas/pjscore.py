@@ -46,15 +46,17 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
-     - Test other watershed functions (e.g. opencv). CURRENT ONE IS BAD!!!
      - Segment objects localized by classifier.
+     - Logistic regression, Random forests, Neural networks.
+     - Batch measure movies (polygon_analysis_script_wh).
+     - Find seeds - add polygon centroids as fiducials.
      - Progress in statusbar is not visible!!!
+     - Improve watershed.
      - Save display (converts to 8b).
      - Undo button: store n copies of pyjamas in a fifo cue. n is determined by an option. __copy__ and __deepcopy__ methods are already "drafted".
      - Parallelize non_max_suppression in rimclassifier.
      - Adjust contrast.
      - Track polygons.
-     - Find seeds - add polygon centroids as fiducials.
      - Instead of using timepoints dialog, use rutils.parse_range_list.
      - Move dragdropmainwindow to dialogs module (?).
      - Bug: keyboard (mouse?) does not work on original pyjamas after crop into new window.
@@ -188,6 +190,7 @@ class PyJAMAS(QtCore.QObject):
      - Open files dragged onto the window (both images and annotations).
      - Make sure that the default working folder (self.cwd) is being used every time a file dialog is open.
      - Add about option that displays the LICENSE file.
+     - Test other watershed functions (e.g. opencv). CURRENT ONE IS BAD!!!
     '''
 
     # Logo path.

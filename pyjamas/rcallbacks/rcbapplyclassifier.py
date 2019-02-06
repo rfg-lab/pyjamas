@@ -28,7 +28,14 @@ class RCBApplyClassifier(RCallback):
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.timepoints.TimePointsDialog()
-            ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=self.pjs.slices.shape[0])
+
+            if self.pjs.n_frames == 1:
+                lastSlice = 1
+            else:
+                lastSlice = self.pjs.slices.shape[0]
+
+            ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice)
+
             dialog.exec_()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
