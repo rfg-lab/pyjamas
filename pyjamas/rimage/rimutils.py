@@ -27,6 +27,7 @@ from scipy import ndimage
 import scipy.interpolate
 from scipy.sparse.csgraph import csgraph_from_dense
 from skimage import io
+from skimage.filters import threshold_local
 from skimage.measure import find_contours
 from skimage.morphology import watershed, dilation
 import warnings
@@ -73,6 +74,18 @@ class rimutils:
     @classmethod
     def mip(cls, im: numpy.ndarray = None) -> numpy.ndarray:
         return numpy.max(im, axis=0)
+
+    @classmethod
+    def adaptive_threshold(cls, im: numpy.ndarray, window_size: int) -> numpy.ndarray:
+        """
+
+        :param im:
+        :param window_size: pixel neighbourhood used to calculate threshold. Must be an odd number.
+        :return:
+        """
+        binary_adaptive = threshold_local(im, window_size, method='mean')
+
+        return binary_adaptive
 
     @classmethod
     def makeGraph(cls, im: numpy.ndarray = None):

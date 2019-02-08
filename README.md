@@ -36,13 +36,13 @@ conda install python=3.6.8
 ```
 
 ### MacOS and Linux
-Simply open a terminal and type:  
+Open a terminal and type:  
 
 ```python
 pip install pyjamas-rfglab
 ```
 
-To run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) simply type  
+To run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) type:  
 
 ```python
 pyjamas
@@ -72,7 +72,7 @@ you can proceed with a regular
 pip install pyjamas-rfglab
 ```
 
-To run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) simply type:  
+To run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) type:  
 
 ```python
 pyjamas
