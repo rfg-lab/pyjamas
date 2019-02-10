@@ -21,14 +21,14 @@ from PyQt5 import QtCore, QtWidgets
 
 class PropagateSeedsDialog(object):
 
-    SMALLEST_XCORR_WINDOW_SIZE = 3
-    MAX_XCORR_WINDOW_SIZE = 512
+    SMALLEST_WINDOW_SIZE = 3
+    MAX_WINDOW_SIZE = 512
 
     # These are class variables so that, when their values change, they change, and next time the same dialog is
     # open, the most recent values are preserved.
     firstSlice = -1
     lastSlice = -1
-    xcorrWindowSize = -1
+    window_size = -1
     gradientFlag = False
 
     def init(self):
@@ -49,10 +49,10 @@ class PropagateSeedsDialog(object):
         elif PropagateSeedsDialog.lastSlice < 0:
             PropagateSeedsDialog.lastSlice = 1
 
-        if PropagateSeedsDialog.xcorrWindowSize < 0:
-            PropagateSeedsDialog.xcorrWindowSize = rcallbacks.rcbsegment.RCBSegment.DEFAULT_FLOW_WINDOW_SZ
+        if PropagateSeedsDialog.window_size < 0:
+            PropagateSeedsDialog.window_size = rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ
         else:
-            PropagateSeedsDialog.xcorrWindowSize = xcorrwinsz
+            PropagateSeedsDialog.window_size = xcorrwinsz
 
         Dialog.setObjectName("Dialog")
         Dialog.resize(210, 260)
@@ -96,9 +96,9 @@ class PropagateSeedsDialog(object):
         self.sbXcorrWindowSz = QtWidgets.QSpinBox(self.groupBox_3)
         self.sbXcorrWindowSz.setGeometry(QtCore.QRect(97, 24, 48, 24))
         self.sbXcorrWindowSz.setObjectName("sbXcorrWindowSz")
-        self.sbXcorrWindowSz.setMinimum(PropagateSeedsDialog.SMALLEST_XCORR_WINDOW_SIZE)
-        self.sbXcorrWindowSz.setMaximum(PropagateSeedsDialog.MAX_XCORR_WINDOW_SIZE)
-        self.sbXcorrWindowSz.setValue(PropagateSeedsDialog.xcorrWindowSize)
+        self.sbXcorrWindowSz.setMinimum(PropagateSeedsDialog.SMALLEST_WINDOW_SIZE)
+        self.sbXcorrWindowSz.setMaximum(PropagateSeedsDialog.MAX_WINDOW_SIZE)
+        self.sbXcorrWindowSz.setValue(PropagateSeedsDialog.window_size)
 
         self.retranslateUi(Dialog)
         self.buttonBox.rejected.connect(Dialog.reject)
@@ -117,8 +117,8 @@ class PropagateSeedsDialog(object):
     def parameters(self):
         PropagateSeedsDialog.firstSlice = self.sbFirst.value()
         PropagateSeedsDialog.lastSlice = self.sbLast.value()
-        PropagateSeedsDialog.xcorrWindowSize = self.sbXcorrWindowSz.value()
+        PropagateSeedsDialog.window_size = self.sbXcorrWindowSz.value()
 
-        theparameters = {'first': PropagateSeedsDialog.firstSlice, 'last': PropagateSeedsDialog.lastSlice, 'xcorr_win_sz': PropagateSeedsDialog.xcorrWindowSize}
+        theparameters = {'first': PropagateSeedsDialog.firstSlice, 'last': PropagateSeedsDialog.lastSlice, 'xcorr_win_sz': PropagateSeedsDialog.window_size}
 
         return theparameters

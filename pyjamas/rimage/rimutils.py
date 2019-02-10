@@ -17,16 +17,18 @@
 """
 
 import numbers
-from typing import Tuple
+from typing import List, Tuple
 
 import cv2
-import numpy
 import matplotlib.path as mplpth
 import matplotlib.pyplot as plt
+import numpy
 from scipy import ndimage
 import scipy.interpolate
+from scipy.misc import toimage
 from scipy.sparse.csgraph import csgraph_from_dense
 from skimage import io
+from skimage.feature import peak_local_max
 from skimage.filters import threshold_local
 from skimage.measure import find_contours
 from skimage.morphology import watershed, dilation
@@ -76,16 +78,34 @@ class rimutils:
         return numpy.max(im, axis=0)
 
     @classmethod
-    def adaptive_threshold(cls, im: numpy.ndarray, window_size: int) -> numpy.ndarray:
-        """
+    def find_seeds(cls, im: numpy.ndarray, window_size: int, max_number_seeds: int = numpy.inf) -> numpy.ndarray:
+        if im == None or im == False or window_size == None or window_size == False:
+            return numpy.empty((0))
 
-        :param im:
-        :param window_size: pixel neighbourhood used to calculate threshold. Must be an odd number.
-        :return:
-        """
-        binary_adaptive = threshold_local(im, window_size, method='mean')
 
-        return binary_adaptive
+        # Window size must be an odd number for the skimage local threshold function.
+        if window_size%2==0:
+            window_size += 1
+
+        # Binarize image using a local threshold.
+        thresholded_im = threshold_local(im, window_size, method='mean')
+
+        # Calculate distance transform.
+        distance_im = ndimage.distance_transform_edt(thresholded_im)
+
+        # Extract the local maxima from the distance transform.
+        coords_maxima = peak_local_max(distance_im, num_peaks=max_number_seeds)
+
+        return coords_maxima
+
+
+    @classmethod
+    def show(cls, im: numpy.ndarray):
+        plt.imshow(toimage(im))
+        plt.show()
+
+        return
+
 
     @classmethod
     def makeGraph(cls, im: numpy.ndarray = None):

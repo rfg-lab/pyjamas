@@ -410,8 +410,12 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuImage.addSeparator()
 
-        # Propagate seeds.
+        # Find seeds.
         self._cbSegmentation = rcallbacks.rcbsegment.RCBSegment(self)
+        self.addMenuItem(self.menuImage, 'Find seeds ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_S,
+                         self._cbSegmentation.cbFindSeeds)
+
+        # Propagate seeds.
         self.addMenuItem(self.menuImage, 'Propagate seeds ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_E,
                          self._cbSegmentation.cbPropagateSeeds)
 

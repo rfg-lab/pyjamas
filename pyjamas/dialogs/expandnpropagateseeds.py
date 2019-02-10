@@ -46,10 +46,10 @@ class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         else:
             ExpandNPropagateSeedsDialog.gaussianSigma = gaussian_sigma
 
-        if ExpandNPropagateSeedsDialog.xcorrWindowSize < 0:
-            ExpandNPropagateSeedsDialog.xcorrWindowSize = rcallbacks.rcbsegment.RCBSegment.DEFAULT_FLOW_WINDOW_SZ
+        if ExpandNPropagateSeedsDialog.window_size < 0:
+            ExpandNPropagateSeedsDialog.window_size = rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ
         else:
-            ExpandNPropagateSeedsDialog.xcorrWindowSize = xcorrwinsz
+            ExpandNPropagateSeedsDialog.window_size = xcorrwinsz
 
 
         Dialog.setObjectName("Dialog")
@@ -98,9 +98,9 @@ class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.sbXCorrWinSize = QtWidgets.QSpinBox(self.groupBox_3)
         self.sbXCorrWinSize.setGeometry(QtCore.QRect(95, 50, 48, 24))
         self.sbXCorrWinSize.setObjectName("sbXCorrWinSize")
-        self.sbXCorrWinSize.setMinimum(ExpandNPropagateSeedsDialog.SMALLEST_XCORR_WINDOW_SIZE)
-        self.sbXCorrWinSize.setMaximum(ExpandNPropagateSeedsDialog.MAX_XCORR_WINDOW_SIZE)
-        self.sbXCorrWinSize.setValue(ExpandNPropagateSeedsDialog.xcorrWindowSize)
+        self.sbXCorrWinSize.setMinimum(ExpandNPropagateSeedsDialog.SMALLEST_WINDOW_SIZE)
+        self.sbXCorrWinSize.setMaximum(ExpandNPropagateSeedsDialog.MAX_WINDOW_SIZE)
+        self.sbXCorrWinSize.setValue(ExpandNPropagateSeedsDialog.window_size)
         self.label_4 = QtWidgets.QLabel(self.groupBox_3)
         self.label_4.setGeometry(QtCore.QRect(8, 50, 90, 24))
         self.label_4.setObjectName("label_4")
@@ -124,10 +124,10 @@ class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         ExpandNPropagateSeedsDialog.firstSlice = self.sbFirst.value()
         ExpandNPropagateSeedsDialog.lastSlice = self.sbLast.value()
         ExpandNPropagateSeedsDialog.gaussianSigma = float(self.leGaussianSigma.text())
-        ExpandNPropagateSeedsDialog.xcorrWindowSize = self.sbXCorrWinSize.value()
+        ExpandNPropagateSeedsDialog.window_size = self.sbXCorrWinSize.value()
 
         theparameters = {'first': ExpandNPropagateSeedsDialog.firstSlice, 'last': ExpandNPropagateSeedsDialog.lastSlice,
                          'sigma': ExpandNPropagateSeedsDialog.gaussianSigma,
-                         'xcorr_win_sz': ExpandNPropagateSeedsDialog.xcorrWindowSize}
+                         'xcorr_win_sz': ExpandNPropagateSeedsDialog.window_size}
 
         return theparameters

@@ -29,12 +29,60 @@ from pyjamas.rutils import RUtils
 
 
 class RCBSegment(RCallback):
-    DEFAULT_FLOW_WINDOW_SZ = 64
+    DEFAULT_WINDOW_SZ = 64
     DEFAULT_SMOOTHING_SIGMA = 0.8
     DEFAULT_ALPHA_CONCAVE_HULL = 25  # Trial and error ...
     _MIN_CELL_AREA = 10
     _MAX_CELL_AREA = 10000
     CENTER_SEEDS_CLOSER_TO_THE_EDGE = 6
+
+    # Smallest possible value for firstSlice is 1.
+    def cbFindSeeds(self, firstSlice: int = None, lastSlice: int = None, window_size: int = None, sigma: float = None) -> bool:
+
+        # If not enough parameters, open a dialog.
+        if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or
+            window_size is False or window_size is None or sigma is False or sigma is None) and self.pjs is not None:
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.findseeds.FindSeedsDialog()
+            if self.pjs.n_frames == 1:
+                lastSlice = 1
+            else:
+                lastSlice = self.pjs.slices.shape[0]
+
+            ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
+                       gaussian_sigma=dialogs.findseeds.FindSeedsDialog.gaussianSigma,
+                       winsz=dialogs.findseeds.FindSeedsDialog.window_size)
+            dialog.exec_()
+            dialog.show()
+            # If the dialog was closed by pressing OK, then run the measurements.
+            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            theparameters = ui.parameters()
+
+            dialog.close()
+
+        # Otherwise, continue with the supplied parameters.
+        else:
+            theparameters = {'first': firstSlice, 'last': lastSlice, 'window_size': window_size, 'sigma': sigma}
+            continue_flag = True
+
+        # When you have the input parameters:
+        if continue_flag:
+            # Propagate forward.
+            if theparameters['first'] <= theparameters['last']:
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'])
+
+            # Propagate backwards.
+            else:
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
+
+            # But DO propagate!!
+            self.findSeeds(theparameters, theslicenumbers)
+
+            self.pjs.repaint()
+
+            return True
+        else:
+            return False
 
     # Smallest possible value for firstSlice is 1.
     def cbPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, xcorrWindowSize: int = None) -> bool:
@@ -49,7 +97,7 @@ class RCBSegment(RCallback):
                 lastSlice = self.pjs.slices.shape[0]
 
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
-                       xcorrwinsz=dialogs.propagateseeds.PropagateSeedsDialog.xcorrWindowSize)
+                       xcorrwinsz=dialogs.propagateseeds.PropagateSeedsDialog.window_size)
             dialog.exec_()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
@@ -141,7 +189,7 @@ class RCBSegment(RCallback):
 
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        gaussian_sigma=dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog.gaussianSigma,
-                       xcorrwinsz=dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog.xcorrWindowSize)
+                       xcorrwinsz=dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog.window_size)
             dialog.exec_()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
@@ -180,7 +228,7 @@ class RCBSegment(RCallback):
         Xflow: numpy.ndarray = numpy.empty(0)
         Yflow: numpy.ndarray = numpy.empty(0)
 
-        xcorr_win_sz = parameters.get('xcorr_win_sz', RCBSegment.DEFAULT_FLOW_WINDOW_SZ)
+        xcorr_win_sz = parameters.get('xcorr_win_sz', RCBSegment.DEFAULT_WINDOW_SZ)
 
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
@@ -225,6 +273,30 @@ class RCBSegment(RCallback):
         self.pjs.statusbar.showMessage("Done!")
 
         return
+
+    def findSeeds(self, parameters, theslices) -> bool:
+        # Make sure that the slices are in a 1D numpy array.
+        theslices = numpy.atleast_1d(theslices)
+        num_slices = theslices.size
+
+        self.pjs.statusbar.showMessage(f"Processing {num_slices} images ...")
+
+        # For every slice ...
+        for i in range(num_slices):
+            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices} ...")
+
+            theimage = self.pjs.slices[theslices[i]].copy()
+            theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
+            # Expand the seeds in the image.
+            seed_coordinates = rimutils.find_seeds(theimage, parameters['window_size'])
+
+            # Add the coordinates to the list of fiducials.
+            for aSeed in range(seed_coordinates.shape[0]):
+                self.pjs.addFiducial(seed_coordinates[0], seed_coordinates[1], theslices[i])
+
+        self.pjs.statusbar.showMessage("Done!")
+
+        return True
 
     def expandSeeds(self, parameters, theslices) -> bool:
         # Make sure that the slices are in a 1D numpy array.

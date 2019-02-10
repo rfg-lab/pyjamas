@@ -16,7 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import numpy
 from PyQt5 import QtCore, QtWidgets
+
 from pyjamas.pjscore import PyJAMAS
 import pyjamas.rimage as rimage
 
@@ -40,7 +42,7 @@ class PJSEventFilter(QtCore.QObject):
         if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
             thepoint = self.pjs.gView.mapToScene(event.x(), event.y())
 
-            self.x, self.y = (int(thepoint.x()), int(thepoint.y()))
+            self.x, self.y = (int(numpy.round(thepoint.x())), int(numpy.round(thepoint.y())))
 
             # Check for boundaries.
             if self.x < 0:
