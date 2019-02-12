@@ -47,6 +47,7 @@ class PyJAMAS(QtCore.QObject):
 
      todo:
      - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
+     - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
      - Logistic regression, Random forests, Neural networks.
      - Batch measure movies (polygon_analysis_script_wh).
      - Find seeds - add polygon centroids as fiducials.

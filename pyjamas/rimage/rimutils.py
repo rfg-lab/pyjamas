@@ -31,7 +31,7 @@ from skimage import io
 from skimage.feature import peak_local_max
 from skimage.filters import threshold_local
 from skimage.measure import find_contours
-from skimage.morphology import watershed, dilation
+from skimage.morphology import binary_closing, binary_opening, dilation, disk, watershed
 import warnings
 
 
@@ -78,23 +78,39 @@ class rimutils:
         return numpy.max(im, axis=0)
 
     @classmethod
-    def find_seeds(cls, im: numpy.ndarray, window_size: int, max_number_seeds: int = numpy.inf) -> numpy.ndarray:
-        if im == None or im == False or window_size == None or window_size == False:
+    def find_seeds(cls, im: numpy.ndarray, window_size: int, binary_dilation_radius: int = 0, min_distance_edge: float = 0.0, max_number_seeds: int = numpy.inf) -> numpy.ndarray:
+        if im is None or im is False or window_size is None or window_size is False:
             return numpy.empty((0))
 
 
         # Window size must be an odd number for the skimage local threshold function.
-        if window_size%2==0:
+        if window_size % 2 == 0:
             window_size += 1
 
+        selem = numpy.ones((window_size, window_size))
+
         # Binarize image using a local threshold.
-        thresholded_im = threshold_local(im, window_size, method='mean')
+        threshold_im = threshold_local(im, window_size, method='mean')
+        thresholded_im = im > threshold_im
+
+        # This next step tries to separate objects. If the object is dark (e.g. cell outline labels, with a dark
+        # cytoplasm), dilate the signal to merge borders. If the object is bright (e.g. nuclei labels), erode
+        # the signal.
+        # binary_dilation_radius set to a negative value indicates to erode the data.
+        if binary_dilation_radius > 0:
+            selem_separation = disk(binary_dilation_radius)
+            thresholded_im = binary_closing(thresholded_im, selem_separation)
+            thresholded_im = ~ thresholded_im
+        # -4 seems to be a good value for nuclei images.
+        elif binary_dilation_radius < 0:
+            selem_separation = disk(-binary_dilation_radius)
+            thresholded_im = binary_opening(thresholded_im, selem_separation)
 
         # Calculate distance transform.
         distance_im = ndimage.distance_transform_edt(thresholded_im)
 
         # Extract the local maxima from the distance transform.
-        coords_maxima = peak_local_max(distance_im, num_peaks=max_number_seeds)
+        coords_maxima = peak_local_max(distance_im, threshold_abs=min_distance_edge, min_distance=int(window_size/4), num_peaks=max_number_seeds)
 
         return coords_maxima
 

@@ -16,6 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+# todo:
+# move gaussian filtering INSIDE the rimutils functions (find_seeds or waterseed)?
+
 import numpy
 from PyQt5 import QtWidgets
 from shapely.geometry import Point
@@ -288,11 +291,12 @@ class RCBSegment(RCallback):
             theimage = self.pjs.slices[theslices[i]].copy()
             theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
             # Expand the seeds in the image.
-            seed_coordinates = rimutils.find_seeds(theimage, parameters['window_size'])
+            # ADD WHEELS TO DIALOG FOR WINDOW_SIZE, OPENING/CLOSING SIZE, MIN_DT_VALUE
+            seed_coordinates = rimutils.find_seeds(theimage, parameters['window_size'], 3, 1.2)
 
             # Add the coordinates to the list of fiducials.
-            for aSeed in range(seed_coordinates.shape[0]):
-                self.pjs.addFiducial(seed_coordinates[0], seed_coordinates[1], theslices[i])
+            for aSeed in seed_coordinates:
+                self.pjs.addFiducial(aSeed[1], aSeed[0], theslices[i])
 
         self.pjs.statusbar.showMessage("Done!")
 
