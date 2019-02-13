@@ -32,19 +32,24 @@ from pyjamas.rutils import RUtils
 
 
 class RCBSegment(RCallback):
-    DEFAULT_WINDOW_SZ = 64
-    DEFAULT_SMOOTHING_SIGMA = 0.8
-    DEFAULT_ALPHA_CONCAVE_HULL = 25  # Trial and error ...
-    _MIN_CELL_AREA = 10
-    _MAX_CELL_AREA = 10000
-    CENTER_SEEDS_CLOSER_TO_THE_EDGE = 6
+    DEFAULT_WINDOW_SZ: int = 64
+    DEFAULT_SMOOTHING_SIGMA: float = 0.8
+    DEFAULT_BINARY_DILATIONS: int = -4 # positive to segment dark objects with brigh background, negative for the opposite.
+    DEFAULT_MINIMUM_DISTANCE_TRANSFORM: float = 5.0
+    DEFAULT_MAX_SEED_NUMBER: int = 10000
+    DEFAULT_ALPHA_CONCAVE_HULL: int = 25  # Trial and error ...
+    _MIN_CELL_AREA: int = 10
+    _MAX_CELL_AREA: int = 10000
+    CENTER_SEEDS_CLOSER_TO_THE_EDGE: float = 6.0
 
     # Smallest possible value for firstSlice is 1.
-    def cbFindSeeds(self, firstSlice: int = None, lastSlice: int = None, window_size: int = None, sigma: float = None) -> bool:
+    def cbFindSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, window_size: int = None,
+                    bindilation: int = None, mindist: float = None, numseeds: int = None) -> bool:
 
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or
-            window_size is False or window_size is None or sigma is False or sigma is None) and self.pjs is not None:
+            window_size is False or window_size is None or sigma is False or sigma is None or bindilation is False or
+            bindilation is None or mindist is False or mindist is None or numseeds is False or numseeds is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.findseeds.FindSeedsDialog()
             if self.pjs.n_frames == 1:
@@ -54,7 +59,10 @@ class RCBSegment(RCallback):
 
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        gaussian_sigma=dialogs.findseeds.FindSeedsDialog.gaussianSigma,
-                       winsz=dialogs.findseeds.FindSeedsDialog.window_size)
+                       winsz=dialogs.findseeds.FindSeedsDialog.window_size,
+                       bindilation=dialogs.findseeds.FindSeedsDialog.binary_dilation_number,
+                       mindist=dialogs.findseeds.FindSeedsDialog.min_distance_transform,
+                       numseeds=dialogs.findseeds.FindSeedsDialog.max_seed_number)
             dialog.exec_()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
@@ -65,7 +73,9 @@ class RCBSegment(RCallback):
 
         # Otherwise, continue with the supplied parameters.
         else:
-            theparameters = {'first': firstSlice, 'last': lastSlice, 'window_size': window_size, 'sigma': sigma}
+            theparameters = {'first': firstSlice, 'last': lastSlice, 'window_size': window_size, 'sigma': sigma,
+                             'binary_dilation_number': bindilation, 'max_seed_number': numseeds,
+                             'min_distance_transform': mindist}
             continue_flag = True
 
         # When you have the input parameters:
