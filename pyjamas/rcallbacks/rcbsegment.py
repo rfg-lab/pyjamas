@@ -302,7 +302,10 @@ class RCBSegment(RCallback):
             theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
             # Expand the seeds in the image.
             # ADD WHEELS TO DIALOG FOR WINDOW_SIZE, OPENING/CLOSING SIZE, MIN_DT_VALUE
-            seed_coordinates = rimutils.find_seeds(theimage, parameters['window_size'], 3, 1.2)
+            seed_coordinates = rimutils.find_seeds(theimage, parameters['window_size'],
+                                                   parameters['binary_dilation_number'],
+                                                   parameters['min_distance_transform'],
+                                                   parameters['max_seed_number'], output_intermediate=True)
 
             # Add the coordinates to the list of fiducials.
             for aSeed in seed_coordinates:

@@ -24,6 +24,7 @@ import numpy
 from tensorflow.python.client.session import InteractiveSession as tf_InteractiveSession
 from tensorflow import image as tf_image
 
+from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage import rimclassifier
 from .featurecalculator import FeatureCalculator
@@ -92,6 +93,9 @@ class rimclassifier(ABC):
             # If it is not a directory, read the image, calculate the hog features and append to a list.
             # (this is apparently faster than appending to an ndarray:
             # https://stackoverflow.com/questions/22392497/how-to-add-a-new-row-to-an-empty-numpy-array)
+            _, ext = os.path.splitext(f)
+            if ext not in rimage.image_extensions:
+                continue
 
             thepath = os.path.join(folder, f)
 
@@ -126,10 +130,10 @@ class rimclassifier(ABC):
         pass
 
     def non_max_suppression(self, box_array: numpy.ndarray, prob_array: numpy.ndarray, prob_threshold_fn: float, iou_threshold_fn: float, max_num_objects_fn: int) -> numpy.ndarray:
-        if box_array is None or box_array is False:
+        if box_array is None or box_array is False or len(box_array) == 0:
             return None
 
-        if prob_array is None or prob_array is False:
+        if prob_array is None or prob_array is False or len(prob_array) == 0:
             return None
 
         if max_num_objects_fn is None or max_num_objects_fn is False:

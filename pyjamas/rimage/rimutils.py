@@ -78,7 +78,9 @@ class rimutils:
         return numpy.max(im, axis=0)
 
     @classmethod
-    def find_seeds(cls, im: numpy.ndarray, window_size: int, binary_dilation_radius: int = 0, min_distance_edge: float = 0.0, max_number_seeds: int = numpy.inf) -> numpy.ndarray:
+    def find_seeds(cls, im: numpy.ndarray, window_size: int, binary_dilation_radius: int = 0,
+                   min_distance_edge: float = 0.0, max_number_seeds: int = numpy.inf,
+                   output_intermediate: bool = False) -> numpy.ndarray:
         if im is None or im is False or window_size is None or window_size is False:
             return numpy.empty((0))
 
@@ -112,8 +114,66 @@ class rimutils:
         # Extract the local maxima from the distance transform.
         coords_maxima = peak_local_max(distance_im, threshold_abs=min_distance_edge, min_distance=int(window_size/4), num_peaks=max_number_seeds)
 
+        if output_intermediate:
+            fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
+
         return coords_maxima
 
+    @classmethod
+    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str]=None, color_map: str = 'gray') -> tuple:
+        """
+
+        :param image_tuple:
+        :param color_map: see https://matplotlib.org/examples/color/colormaps_reference.html
+        :return:
+        """
+        rows: int = -1
+        columns: int = -1
+
+        images = numpy.asarray(image_tuple)
+
+        num_dims = images.ndim
+        if num_dims == 2:
+            images = numpy.expand_dims(numpy.expand_dims(images, 0), 0)
+            num_dims = 4
+        elif num_dims == 3:
+            images = numpy.expand_dims(images, 0)
+            num_dims = 4
+
+        if num_dims == 4:
+            rows = images.shape[0]
+            columns = images.shape[1]
+        elif num_dims == 1:
+            rows = images.shape[0]
+            maxncols = 0
+            for ii in range(rows):
+                ndim_row = numpy.ndim(images[ii])
+                if ndim_row == 2:
+                    row_length = 1
+                elif ndim_row == 3:
+                    row_length = numpy.asarray(images[ii]).shape[0]
+                maxncols = numpy.amax((maxncols, row_length))
+            columns = maxncols
+        else:
+            return ()
+
+        fig, ax = plt.subplots(rows, columns, figsize=(columns*1.5, rows*1.5))
+
+        for ii in range(rows):
+            image_row = numpy.asarray(images[ii])
+            if numpy.ndim(image_row) == 2:
+                image_row = numpy.expand_dims(image_row, 0)
+            for jj in range(image_row.shape[0]):
+                if rows == 1:
+                    ax[jj].imshow(image_row[jj], cmap=color_map)
+                    if image_titles is not None:
+                        ax[jj].set_title(image_titles[jj])
+                else:
+                    ax[ii, jj].imshow(image_row[jj], cmap=color_map)
+                    ax[ii, jj].set_title(image_titles[ii][jj])
+        plt.show()
+
+        return fig, ax
 
     @classmethod
     def show(cls, im: numpy.ndarray):

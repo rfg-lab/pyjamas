@@ -21,8 +21,7 @@ https://setuptools.readthedocs.io/en/latest/setuptools.html#eggsecutable-scripts
 
 """Building the package:
 pythonw setup.py sdist bdist_wheel
-# pythonw setup.py develop/
-tar tzf dist/*.gz
+#tar tzf dist/*.gz
 pythonw -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
 pip install -i https://test.pypi.org/simple/ pyjamas
 

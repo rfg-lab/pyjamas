@@ -546,8 +546,6 @@ class PyJAMAS(QtCore.QObject):
         self._poly_ = []  # Stores polyline coordinates while they are being drawn. Dunder (__a__) is reserved for special methods (e.g. __len__()).
         self._agraphicsitem_ = None  # Stores a graphicsitem transiently (e.g. a rectangle as it is being dragged).
 
-        self.batch_classifier: pyjamas.rimage.rimclassifier.batchclassifier.BatchClassifier = pyjamas.rimage.rimclassifier.batchclassifier.BatchClassifier(self.n_frames)
-
         return True
 
     def initImage(self):
@@ -558,12 +556,14 @@ class PyJAMAS(QtCore.QObject):
             self.width = self.slices.shape[2]  # number of columns.
         elif len(self.slices.shape) == 2:
             self.imagedata = self.slices
-            self.n_frames = 1
-            self.height = self.slices.shape[0]  # number of rows.
-            self.width = self.slices.shape[1]
+            self.n_frames: int = 1
+            self.height: int = self.slices.shape[0]  # number of rows.
+            self.width: int = self.slices.shape[1]
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
+        self.batch_classifier: pyjamas.rimage.rimclassifier.batchclassifier.BatchClassifier = pyjamas.rimage.rimclassifier.batchclassifier.BatchClassifier(self.n_frames)
+
 
         self.displayData()
 
@@ -701,6 +701,10 @@ class PyJAMAS(QtCore.QObject):
                 self.fiducials[z].remove(deleteCoords)
                 self.gScene.removeItem(theClickedItem)
                 # print('Fiducials on frame ' + str(self.curslice) + ': ' + self.fiducials[self.curslice].__str__())
+
+                # If fiducial ids are on display, repaint them.
+                if self.display_fiducial_ids:
+                    self.repaint()
 
         return True
 
@@ -855,7 +859,7 @@ class PyJAMAS(QtCore.QObject):
                 file_name_str = str(file_name).lower()
                 _, extension = os.path.splitext(file_name_str)
 
-                if extension in PyJAMAS.image_extensions:
+                if extension in rimcore.rimage.image_extensions:
                     self._cbLoadTS.cbLoadTimeSeries(file_name_str)
                 elif extension == PyJAMAS.data_extension:
                     self._cbLoadAnn.cbLoadAnnotations(file_name_str)

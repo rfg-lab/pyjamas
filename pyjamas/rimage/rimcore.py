@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import Tuple
+
 import matplotlib
 matplotlib.use('TkAgg')  # https://stackoverflow.com/questions/21784641/installation-issue-with-matplotlib-python
 import matplotlib.pyplot as plt
@@ -36,6 +38,8 @@ class rimage:
     Because numpy arrays are accessed by row and col, all methods implemented here will use the row, col convention even to
     represent points.
     """
+
+    image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg')
 
     def __init__(self, image_in):
         self.image_array:numpy.array = image_in
