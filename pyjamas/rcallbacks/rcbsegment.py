@@ -36,7 +36,8 @@ class RCBSegment(RCallback):
     DEFAULT_SMOOTHING_SIGMA: float = 0.8
     DEFAULT_BINARY_DILATIONS: int = -4 # positive to segment dark objects with brigh background, negative for the opposite.
     DEFAULT_MINIMUM_DISTANCE_TRANSFORM: float = 5.0
-    DEFAULT_MAX_SEED_NUMBER: int = 10000
+    DEFAULT_MAX_SEED_NUMBER: int = 100
+    DEFAULT_PREVIEW: bool = False
     DEFAULT_ALPHA_CONCAVE_HULL: int = 25  # Trial and error ...
     _MIN_CELL_AREA: int = 10
     _MAX_CELL_AREA: int = 10000
@@ -44,12 +45,12 @@ class RCBSegment(RCallback):
 
     # Smallest possible value for firstSlice is 1.
     def cbFindSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, window_size: int = None,
-                    bindilation: int = None, mindist: float = None, numseeds: int = None) -> bool:
+                    bindilation: int = None, mindist: float = None, preview: bool = None) -> bool:
 
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or
             window_size is False or window_size is None or sigma is False or sigma is None or bindilation is False or
-            bindilation is None or mindist is False or mindist is None or numseeds is False or numseeds is None) and self.pjs is not None:
+            bindilation is None or mindist is False or mindist is None or preview is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.findseeds.FindSeedsDialog()
             if self.pjs.n_frames == 1:
@@ -62,7 +63,7 @@ class RCBSegment(RCallback):
                        winsz=dialogs.findseeds.FindSeedsDialog.window_size,
                        bindilation=dialogs.findseeds.FindSeedsDialog.binary_dilation_number,
                        mindist=dialogs.findseeds.FindSeedsDialog.min_distance_transform,
-                       numseeds=dialogs.findseeds.FindSeedsDialog.max_seed_number)
+                       preview_flag=dialogs.findseeds.FindSeedsDialog.preview)
             dialog.exec_()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
@@ -74,8 +75,8 @@ class RCBSegment(RCallback):
         # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'window_size': window_size, 'sigma': sigma,
-                             'binary_dilation_number': bindilation, 'max_seed_number': numseeds,
-                             'min_distance_transform': mindist}
+                             'binary_dilation_number': bindilation,
+                             'min_distance_transform': mindist, 'preview': preview}
             continue_flag = True
 
         # When you have the input parameters:
@@ -302,10 +303,10 @@ class RCBSegment(RCallback):
             theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
             # Expand the seeds in the image.
             # ADD WHEELS TO DIALOG FOR WINDOW_SIZE, OPENING/CLOSING SIZE, MIN_DT_VALUE
-            seed_coordinates = rimutils.find_seeds(theimage, parameters['window_size'],
-                                                   parameters['binary_dilation_number'],
-                                                   parameters['min_distance_transform'],
-                                                   parameters['max_seed_number'], output_intermediate=True)
+            seed_coordinates = rimutils.find_seeds(theimage, parameters.get('window_size',RCBSegment.DEFAULT_WINDOW_SZ),
+                                                   parameters.get('binary_dilation_number', RCBSegment.DEFAULT_BINARY_DILATIONS),
+                                                   parameters.get('min_distance_transform', RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM),
+                                                   output_intermediate=parameters.get('preview', RCBSegment.DEFAULT_PREVIEW))
 
             # Add the coordinates to the list of fiducials.
             for aSeed in seed_coordinates:

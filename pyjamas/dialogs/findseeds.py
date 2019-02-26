@@ -26,17 +26,16 @@ from .propagateseeds import PropagateSeedsDialog
 class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
     MIN_BINARY_DILATION: int = -10
     MAX_BINARY_DILATION: int = 10
-    MIN_NUM_SEEDS: int = 1
-    MAX_NUM_SEEDS: int = 10000
 
     binary_dilation_number: int = 0
     min_distance_transform: float = -1.0
-    max_seed_number: int = -1
+
+    preview: bool = False
 
     def init(self):
         super().__init__()
 
-    def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, winsz=None, bindilation=None, mindist=None, numseeds=None):
+    def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, winsz=None, bindilation=None, mindist=None, preview_flag=None):
         import pyjamas.rcallbacks as rcallbacks
 
         # Parameter error control.
@@ -70,20 +69,24 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         else:
             FindSeedsDialog.min_distance_transform = mindist
 
-        if FindSeedsDialog.max_seed_number < 0:
-            FindSeedsDialog.max_seed_number = rcallbacks.rcbsegment.RCBSegment.DEFAULT_MAX_SEED_NUMBER
+        if FindSeedsDialog.preview is None:
+            FindSeedsDialog.preview = rcallbacks.rcbsegment.RCBSegment.DEFAULT_PREVIEW
         else:
-            FindSeedsDialog.max_seed_number = numseeds
+            FindSeedsDialog.preview = preview_flag
 
         Dialog.setObjectName("Dialog")
-        Dialog.resize(223, 357)
+        Dialog.resize(223, 391)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(Dialog.sizePolicy().hasHeightForWidth())
         Dialog.setSizePolicy(sizePolicy)
+        self.previewCB = QtWidgets.QCheckBox(Dialog)
+        self.previewCB.setGeometry(QtCore.QRect(30, 277, 87, 20))
+        self.previewCB.setObjectName("previewCB")
+        self.previewCB.setChecked(FindSeedsDialog.preview)
         self.buttonBox = QtWidgets.QDialogButtonBox(Dialog)
-        self.buttonBox.setGeometry(QtCore.QRect(-150, 313, 341, 32))
+        self.buttonBox.setGeometry(QtCore.QRect(-150, 307, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
         self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
@@ -109,7 +112,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.label.setGeometry(QtCore.QRect(35, 26, 56, 24))
         self.label.setObjectName("label")
         self.groupBox_3 = QtWidgets.QGroupBox(Dialog)
-        self.groupBox_3.setGeometry(QtCore.QRect(20, 130, 181, 171))
+        self.groupBox_3.setGeometry(QtCore.QRect(20, 130, 181, 141))
         self.groupBox_3.setObjectName("groupBox_3")
         self.label_3 = QtWidgets.QLabel(self.groupBox_3)
         self.label_3.setGeometry(QtCore.QRect(40, 25, 81, 24))
@@ -143,15 +146,6 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.leMinDT.setGeometry(QtCore.QRect(127, 111, 41, 21))
         self.leMinDT.setObjectName("leMinDT")
         self.leMinDT.setText(str(FindSeedsDialog.min_distance_transform))
-        self.sbmaxseeds = QtWidgets.QSpinBox(self.groupBox_3)
-        self.sbmaxseeds.setGeometry(QtCore.QRect(126, 138, 48, 24))
-        self.sbmaxseeds.setObjectName("sbmaxseeds")
-        self.sbmaxseeds.setMinimum(FindSeedsDialog.MIN_NUM_SEEDS)
-        self.sbmaxseeds.setMaximum(FindSeedsDialog.MAX_NUM_SEEDS)
-        self.sbmaxseeds.setValue(FindSeedsDialog.max_seed_number)
-        self.label_7 = QtWidgets.QLabel(self.groupBox_3)
-        self.label_7.setGeometry(QtCore.QRect(6, 138, 111, 24))
-        self.label_7.setObjectName("label_7")
 
         self.retranslateUi(Dialog)
         self.buttonBox.rejected.connect(Dialog.reject)
@@ -170,7 +164,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.label_5.setText(_translate("Dialog", "binary dilations"))
         self.label_6.setText(_translate("Dialog", "minimum distance\n"
                                                   "to background"))
-        self.label_7.setText(_translate("Dialog", "max. seed number"))
+        self.previewCB.setText(_translate("Dialog", "preview"))
 
     def parameters(self):
         FindSeedsDialog.firstSlice = self.sbFirst.value()
@@ -178,14 +172,14 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         FindSeedsDialog.gaussianSigma = float(self.leGaussianSigma.text())
         FindSeedsDialog.window_size = self.sbwinsize.value()
         FindSeedsDialog.binary_dilation_number = self.sbdilation.value()
-        FindSeedsDialog.max_seed_number = self.sbmaxseeds.value()
         FindSeedsDialog.min_distance_transform = float(self.leMinDT.text())
+        FindSeedsDialog.preview = self.previewCB.isChecked()
 
         theparameters = {'first': FindSeedsDialog.firstSlice, 'last': FindSeedsDialog.lastSlice,
                          'sigma': FindSeedsDialog.gaussianSigma,
                          'window_size': FindSeedsDialog.window_size,
                          'binary_dilation_number': FindSeedsDialog.binary_dilation_number,
-                         'max_seed_number': FindSeedsDialog.max_seed_number,
-                         'min_distance_transform': FindSeedsDialog.min_distance_transform}
+                         'min_distance_transform': FindSeedsDialog.min_distance_transform,
+                         'preview': FindSeedsDialog.preview}
 
         return theparameters

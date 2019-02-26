@@ -30,8 +30,8 @@ from scipy.sparse.csgraph import csgraph_from_dense
 from skimage import io
 from skimage.feature import peak_local_max
 from skimage.filters import threshold_local
-from skimage.measure import find_contours
-from skimage.morphology import binary_closing, binary_opening, dilation, disk, watershed
+from skimage.measure import find_contours, regionprops
+from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square, watershed
 import warnings
 
 
@@ -79,7 +79,7 @@ class rimutils:
 
     @classmethod
     def find_seeds(cls, im: numpy.ndarray, window_size: int, binary_dilation_radius: int = 0,
-                   min_distance_edge: float = 0.0, max_number_seeds: int = numpy.inf,
+                   min_distance_edge: float = 0.0,
                    output_intermediate: bool = False) -> numpy.ndarray:
         if im is None or im is False or window_size is None or window_size is False:
             return numpy.empty((0))
@@ -88,8 +88,6 @@ class rimutils:
         # Window size must be an odd number for the skimage local threshold function.
         if window_size % 2 == 0:
             window_size += 1
-
-        selem = numpy.ones((window_size, window_size))
 
         # Binarize image using a local threshold.
         threshold_im = threshold_local(im, window_size, method='mean')
@@ -112,11 +110,17 @@ class rimutils:
         distance_im = ndimage.distance_transform_edt(thresholded_im)
 
         # Extract the local maxima from the distance transform.
-        coords_maxima = peak_local_max(distance_im, threshold_abs=min_distance_edge, min_distance=int(window_size/4), num_peaks=max_number_seeds)
+        maxima_im = peak_local_max(distance_im, threshold_abs=min_distance_edge, min_distance=int(window_size/4), indices=False)
+        maxima_im = label(dilation(maxima_im, square(5)))
+        properties_msr = regionprops(maxima_im)
+
+        coords_maxima = [seed_props.centroid for seed_props in properties_msr]
 
         if output_intermediate:
-            fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
-
+            #fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
+            fig, ax = rimutils.figdisplay(((thresholded_im.astype(int), distance_im), (im, im)), image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
+            ax[1, 1].imshow(dilation(maxima_im, square(5)), cmap='jet', alpha=.5)
+            plt.show()
         return coords_maxima
 
     @classmethod

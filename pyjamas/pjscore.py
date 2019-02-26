@@ -46,8 +46,12 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
-     - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
+     - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), identify a second seed (in the pixel with the lowest pixel value in the image - is this necessary?), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
+     - Segment within ROI.
+     - Delete all seeds outside polygon -> test skimage,measure.points_in_poly function to test polygon inclusion.
      - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
+     - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
+     - Remove shapely dependency by using skimage.measure.points_in_poly???
      - Logistic regression, Random forests, Neural networks.
      - Batch measure movies (polygon_analysis_script_wh).
      - Find seeds - add polygon centroids as fiducials.
@@ -192,6 +196,7 @@ class PyJAMAS(QtCore.QObject):
      - Make sure that the default working folder (self.cwd) is being used every time a file dialog is open.
      - Add about option that displays the LICENSE file.
      - Test other watershed functions (e.g. opencv). CURRENT ONE IS BAD!!!
+     - When displaying fiducial ids, a newly added fiducial should also get its id displayed.
     '''
 
     # Logo path.
@@ -662,6 +667,10 @@ class PyJAMAS(QtCore.QObject):
                                              PyJAMAS.fiducial_color,
                                              PyJAMAS.fiducial_brush_style)
             theItem.setPos(x - PyJAMAS.fiducial_radius / 2, y - PyJAMAS.fiducial_radius / 2)
+
+            # If fiducial ids are on display, repaint them.
+            if self.display_fiducial_ids:
+                self.repaint()
 
         return True
 
