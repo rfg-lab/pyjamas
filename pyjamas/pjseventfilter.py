@@ -161,6 +161,27 @@ class PJSEventFilter(QtCore.QObject):
                 self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice)
                 self.pjs._poly_ = []
 
+        # Delete annotations outside polyline.
+        elif self.pjs.annotation_mode == PyJAMAS.delete_annotations_outside_polyline:
+            if event.type() == QtCore.QEvent.MouseButtonPress:
+                # Find an assign the polyline clicked on.
+                self.pjs._agraphicsitem_ = self.pjs.findGraphicItem(self.x, self.y, QtWidgets.QGraphicsPolygonItem)
+
+                if type(self.pjs._agraphicsitem_) == QtWidgets.QGraphicsPolygonItem:
+                    theClickedPolygon = self.pjs._agraphicsitem_.polygon()
+
+                    try:
+                        index = self.pjs.polylines[self.pjs.curslice].index(theClickedPolygon)
+                    except LookupError:
+                        return None
+                    else:
+                        self.pjs._poly_ = self.pjs.polylines[self.pjs.curslice][index]
+
+                        # Delete every annotation outside.
+                        self.removeAnnotationsPolyline(self.pjs._poly_, False)
+                else:
+                    return None
+
         # LiveWire.
         elif self.pjs.annotation_mode == PyJAMAS.livewire:
             if event.type() == QtCore.QEvent.MouseButtonPress:

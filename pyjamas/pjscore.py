@@ -212,6 +212,7 @@ class PyJAMAS(QtCore.QObject):
     livewire: int = 4
     move_polyline: int = 5
     export_fiducial_polyline: int = 6
+    delete_annotations_outside_polyline: int = 7
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -505,6 +506,10 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', QtCore.Qt.Key_Minus,
                          self._cbDeleteAllAnn.cbDeleteAllAnn)
 
+        # Move polyline.
+        self._cbDeleteAnnOutsidePoly = rcallbacks.rcbdeleteannoutsidepoly.RCBDeleteAnnOutsidePoly(self)
+        self.addMenuItem(self.menuAnnotations, 'Delete annotations outside polygon', QtCore.Qt.Key_E, self._cbDeleteAnnOutsidePoly.cbDeleteAnnOutsidePoly)
+
         self.menubar.addMenu(self.menuAnnotations)
 
         # MEASUREMENTS MENU --------------------------------------------------------------------
@@ -714,6 +719,16 @@ class PyJAMAS(QtCore.QObject):
                 # If fiducial ids are on display, repaint them.
                 if self.display_fiducial_ids:
                     self.repaint()
+
+        return True
+
+    def removeAnnotationsPolyline(self, polyline:list=None, inside_flag:bool=True):
+        # Go through the list of fiducials.
+        for i, thefiducial in enumerate(self.fiducials[self.curslice]):
+            is_inside: bool = True # CHANGE!!!
+
+            if (is_inside and inside_flag) or ((not is_inside) and (not inside_flag)):
+                self.removeFiducial(thefiducial[0], thefiducial[1], self.curslice)
 
         return True
 
