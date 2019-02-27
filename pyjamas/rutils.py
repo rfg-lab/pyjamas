@@ -39,6 +39,21 @@ class RUtils:
         return shapely.geometry.Polygon(point_list)
 
     @classmethod
+    def qpolygonf2list(cls, aqpolygonf: QtGui.QPolygonF) -> list:
+        if aqpolygonf is False or type(aqpolygonf) != QtGui.QPolygonF:
+            return list(None)
+
+        qpointf_list = list(aqpolygonf)
+
+        point_list = [[qpointf.x(), qpointf.y()] for qpointf in qpointf_list]
+
+        return point_list
+
+    @classmethod
+    def qpolygonf2ndarray(cls, aqpolygonf: QtGui.QPolygonF) -> numpy.ndarray:
+        return numpy.asarray(RUtils.qpolygonf2list(aqpolygonf))
+
+    @classmethod
     def isperipheralpoint(cls, point_array: numpy.ndarray, index: int, concave_hull: bool = False,
                           alpha: float = -1.) -> bool:
 

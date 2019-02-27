@@ -21,9 +21,9 @@ from .rcallback import RCallback
 from PyQt5 import QtCore, QtWidgets
 
 
-class RCBDeleteAnnOutsidePoly(RCallback):
-    def cbMovePolyline(self):
-        self.pjs.annotation_mode = pjscore.PyJAMAS.delete_annotations_outside_polyline
+class RCBDeleteFiducialsPoly(RCallback):
+    def cbDeleteFiducialsOutsidePoly(self):
+        self.pjs.annotation_mode = pjscore.PyJAMAS.delete_fiducials_outside_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
 

@@ -21,7 +21,8 @@ from . import rcallback, rcbloadtimeseries, rcbsavetimeseries, rcbloadannotation
     rcbrectangles, rcbpolylines, rcblivewire, rcbdeletecurrentann, rcbdeleteallann, rcbmeasurepoly, rcbsetbrushsize, \
     rcbcrop, rcbsegment, rcbmovepolyline, rcbsaveimage, rcbtimeslider, rcbhideann, rcbdisplayfiducialids, \
     rcbexportsiestaannotations, rcbimage, rcbexportpolylineannotations, rcbsetcwd, rcbbatchprojectconcatenate, \
-    rcbloadclassifier, rcbsaveclassifier, rcbcreateSVM, rcbapplyclassifier, rcbnonmax, rcbabout
+    rcbloadclassifier, rcbsaveclassifier, rcbcreateSVM, rcbapplyclassifier, rcbnonmax, rcbabout, \
+    rcbdeletefiducialsinoutpoly
 
 __all__ = [rcallback.RCallback, rcbloadtimeseries.RCBLoadTimeSeries, rcbsavetimeseries.RCBSaveTimeSeries,
            rcbloadannotations.RCBLoadAnnotations,
@@ -36,4 +37,4 @@ __all__ = [rcallback.RCallback, rcbloadtimeseries.RCBLoadTimeSeries, rcbsavetime
            rcbexportpolylineannotations.RCBExportPolylineAnnotations, rcbsetcwd.RCBSetCWD,
            rcbbatchprojectconcatenate.RCBBatchProjectConcat, rcbloadclassifier.RCBLoadClassifier,
            rcbsaveclassifier.RCBSaveClassifier, rcbcreateSVM.RCBCreateSVM, rcbapplyclassifier.RCBApplyClassifier,
-           rcbnonmax.RCBNonMax, rcbabout.RCBAbout]
+           rcbnonmax.RCBNonMax, rcbabout.RCBAbout, rcbdeletefiducialsinoutpoly.RCBDeleteFiducialsPoly]

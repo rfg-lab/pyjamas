@@ -22,10 +22,12 @@ from functools import partial
 
 import numpy
 from PyQt5 import QtCore, QtGui, QtWidgets
+from skimage.measure import points_in_poly
 
 import pyjamas.rimage.rimclassifier.batchclassifier
 from pyjamas.dragdropmainwindow import DragDropMainWindow
 import pyjamas.rimage.rimcore as rimcore
+from pyjamas.rutils import RUtils
 
 
 class PyJAMAS(QtCore.QObject):
@@ -212,7 +214,7 @@ class PyJAMAS(QtCore.QObject):
     livewire: int = 4
     move_polyline: int = 5
     export_fiducial_polyline: int = 6
-    delete_annotations_outside_polyline: int = 7
+    delete_fiducials_outside_polyline: int = 7
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -507,8 +509,9 @@ class PyJAMAS(QtCore.QObject):
                          self._cbDeleteAllAnn.cbDeleteAllAnn)
 
         # Move polyline.
-        self._cbDeleteAnnOutsidePoly = rcallbacks.rcbdeleteannoutsidepoly.RCBDeleteAnnOutsidePoly(self)
-        self.addMenuItem(self.menuAnnotations, 'Delete annotations outside polygon', QtCore.Qt.Key_E, self._cbDeleteAnnOutsidePoly.cbDeleteAnnOutsidePoly)
+        self._cbDeleteFiducialsOutsidePoly = rcallbacks.rcbdeletefiducialsinoutpoly.RCBDeleteFiducialsPoly(self)
+        self.addMenuItem(self.menuAnnotations, 'Delete fiducials outside polyline', QtCore.Qt.Key_E,
+                         self._cbDeleteFiducialsOutsidePoly.cbDeleteFiducialsOutsidePoly)
 
         self.menubar.addMenu(self.menuAnnotations)
 
@@ -722,11 +725,13 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def removeAnnotationsPolyline(self, polyline:list=None, inside_flag:bool=True):
+    def removeFiducialsPolyline(self, polyline:QtGui.QPolygonF=None, inside_flag:bool=True):
         # Go through the list of fiducials.
-        for i, thefiducial in enumerate(self.fiducials[self.curslice]):
-            is_inside: bool = True # CHANGE!!!
+        polyline_list = RUtils.qpolygonf2ndarray(polyline)
 
+        inside_poly_flags: numpy.ndarray = points_in_poly(self.fiducials[self.curslice], polyline_list)
+
+        for thefiducial, is_inside in zip(self.fiducials[self.curslice], inside_poly_flags):
             if (is_inside and inside_flag) or ((not is_inside) and (not inside_flag)):
                 self.removeFiducial(thefiducial[0], thefiducial[1], self.curslice)
 
