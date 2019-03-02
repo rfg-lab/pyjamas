@@ -31,7 +31,7 @@ class MeasurePolyDialog(object):
     pixels = True
     image = True
 
-    def init(self):
+    def __init__(self):
         super().__init__()
 
     def setupUi(self, Dialog, savepath=None, firstslice=None, lastslice=None):

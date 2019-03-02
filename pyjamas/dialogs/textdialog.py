@@ -20,6 +20,9 @@ from PyQt5 import QtCore, QtWidgets
 
 
 class TextDialog(object):
+    def __init__(self):
+        super().__init__()
+
     def setupUi(self, Dialog):
         Dialog.setObjectName("Dialog")
         Dialog.resize(653, 459)

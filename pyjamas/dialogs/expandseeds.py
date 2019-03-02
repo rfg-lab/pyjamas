@@ -26,7 +26,7 @@ class ExpandSeedsDialog(object):
     lastSlice = -1
     gaussianSigma = -1.
 
-    def init(self):
+    def __init__(self):
         super().__init__()
 
     def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None):

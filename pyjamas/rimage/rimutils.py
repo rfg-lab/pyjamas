@@ -17,7 +17,7 @@
 """
 
 import numbers
-from typing import List, Tuple
+from typing import Tuple
 
 import cv2
 import matplotlib.path as mplpth
@@ -79,8 +79,7 @@ class rimutils:
 
     @classmethod
     def find_seeds(cls, im: numpy.ndarray, window_size: int, binary_dilation_radius: int = 0,
-                   min_distance_edge: float = 0.0,
-                   output_intermediate: bool = False) -> numpy.ndarray:
+                   min_distance_edge: float = 0.0) -> (numpy.ndarray, numpy.ndarray):
         if im is None or im is False or window_size is None or window_size is False:
             return numpy.empty((0))
 
@@ -116,12 +115,12 @@ class rimutils:
 
         coords_maxima = [seed_props.centroid for seed_props in properties_msr]
 
-        if output_intermediate:
+        """if output_intermediate:
             #fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
             fig, ax = rimutils.figdisplay(((thresholded_im.astype(int), distance_im), (im, im)), image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
             ax[1, 1].imshow(dilation(maxima_im, square(5)), cmap='jet', alpha=.5)
-            plt.show()
-        return coords_maxima
+            plt.show()"""
+        return coords_maxima, numpy.stack((thresholded_im, distance_im, maxima_im))
 
     @classmethod
     def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str]=None, color_map: str = 'gray') -> tuple:

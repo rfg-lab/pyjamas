@@ -52,7 +52,7 @@ class RCBSegment(RCallback):
             window_size is False or window_size is None or sigma is False or sigma is None or bindilation is False or
             bindilation is None or mindist is False or mindist is None or preview is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
-            ui = dialogs.findseeds.FindSeedsDialog()
+            ui = dialogs.findseeds.FindSeedsDialog(self.pjs.slices[self.pjs.curslice])
             if self.pjs.n_frames == 1:
                 lastSlice = 1
             else:

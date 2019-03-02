@@ -28,7 +28,7 @@ class BatchProjectConcatenateDialog():
     slice_list_str_classvar: str = ''
     file_name_classvar: str = ''
 
-    def init(self):
+    def __init__(self):
         super().__init__()
 
     def setupUi(self, Dialog, input_folder: str = None, slices: str = None, output_file: str = None):

@@ -27,7 +27,7 @@ class TimePointsDialog(object):
     firstSlice: int = -1
     lastSlice: int = -1
 
-    def init(self):
+    def __init__(self):
         super().__init__()
 
     def setupUi(self, Dialog, firstslice: int = None, lastslice: int = None):

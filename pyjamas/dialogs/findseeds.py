@@ -16,11 +16,16 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from matplotlib.figure import Figure
+import matplotlib.pyplot as plt
 import numpy
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PyQt5 import QtCore, QtWidgets
+from skimage.morphology import dilation, square
+
 
 from .expandseeds import ExpandSeedsDialog
 from .propagateseeds import PropagateSeedsDialog
+from pyjamas.rimage.rimutils import rimutils
 
 
 class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
@@ -32,10 +37,14 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
 
     preview: bool = False
 
-    def init(self):
+    def __init__(self, animage: numpy.ndarray):
         super().__init__()
 
-    def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, winsz=None, bindilation=None, mindist=None, preview_flag=None):
+        self.image = animage
+        self.preview_window: Figure = None
+
+    def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, winsz=None, bindilation=None,
+                mindist=None, preview_flag=None):
         import pyjamas.rcallbacks as rcallbacks
 
         # Parameter error control.
@@ -89,7 +98,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.buttonBox = QtWidgets.QDialogButtonBox(Dialog)
         self.buttonBox.setGeometry(QtCore.QRect(-150, 307, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
+        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel | QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
         self.groupBox_2 = QtWidgets.QGroupBox(Dialog)
         self.groupBox_2.setGeometry(QtCore.QRect(20, 20, 181, 101))
@@ -174,23 +183,47 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         FindSeedsDialog.window_size = self.sbwinsize.value()
         FindSeedsDialog.binary_dilation_number = self.sbdilation.value()
         FindSeedsDialog.min_distance_transform = float(self.leMinDT.text())
-        FindSeedsDialog.preview = self.previewCB.isChecked()
 
         theparameters = {'first': FindSeedsDialog.firstSlice, 'last': FindSeedsDialog.lastSlice,
                          'sigma': FindSeedsDialog.gaussianSigma,
                          'window_size': FindSeedsDialog.window_size,
                          'binary_dilation_number': FindSeedsDialog.binary_dilation_number,
-                         'min_distance_transform': FindSeedsDialog.min_distance_transform,
-                         'preview': FindSeedsDialog.preview}
+                         'min_distance_transform': FindSeedsDialog.min_distance_transform}
 
         return theparameters
 
     def preview_state_changed(self):
         if self.previewCB.isChecked():
-            pass
             # create display figure and display intermediate steps.
+            if self.preview_window is None:
+                self.create_preview_window()
+
         else:
             # close display figure.
-            pass
+            if self.preview_window is not None:
+                self.close_preview_window()
+
+    def create_preview_window(self) -> bool:
+        import pyjamas.rcallbacks as rcallbacks
+
+        parameters = self.parameters()
+        _, intermediate_images = rimutils.find_seeds(self.image, parameters.get('window_size',rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ),
+                                                     parameters.get('binary_dilation_number', rcallbacks.rcbsegment.RCBSegment.DEFAULT_BINARY_DILATIONS),
+                                                     parameters.get('min_distance_transform', rcallbacks.rcbsegment.RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM))
+        self.preview_window, ax = rimutils.figdisplay(((intermediate_images[0].astype(int), intermediate_images[1]), (self.image, self.image)),
+                                      image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
+        ax[1, 1].imshow(dilation(intermediate_images[2], square(5)), cmap='jet', alpha=.5)
+        plt.show()
+
+        return True
+
+    def close_preview_window(self) -> bool:
+        plt.close(self.preview_window)
+        self.preview_window = None
+
+        return True
+
+    def update_preview_window(self):
+        pass
 
     # create similar functions for when other parameters change.

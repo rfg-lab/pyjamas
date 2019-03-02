@@ -31,7 +31,7 @@ class PropagateSeedsDialog(object):
     window_size = -1
     gradientFlag = False
 
-    def init(self):
+    def __init__(self):
         super().__init__()
 
 

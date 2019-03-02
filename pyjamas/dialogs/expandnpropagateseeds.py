@@ -24,7 +24,7 @@ from .propagateseeds import PropagateSeedsDialog
 
 class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
 
-    def init(self):
+    def __init__(self):
         super().__init__()
 
     def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, xcorrwinsz=None):
