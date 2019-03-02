@@ -85,6 +85,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.previewCB.setGeometry(QtCore.QRect(30, 277, 87, 20))
         self.previewCB.setObjectName("previewCB")
         self.previewCB.setChecked(FindSeedsDialog.preview)
+        self.previewCB.stateChanged.connect(self.preview_state_changed)
         self.buttonBox = QtWidgets.QDialogButtonBox(Dialog)
         self.buttonBox.setGeometry(QtCore.QRect(-150, 307, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
@@ -183,3 +184,13 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
                          'preview': FindSeedsDialog.preview}
 
         return theparameters
+
+    def preview_state_changed(self):
+        if self.previewCB.isChecked():
+            pass
+            # create display figure and display intermediate steps.
+        else:
+            # close display figure.
+            pass
+
+    # create similar functions for when other parameters change.

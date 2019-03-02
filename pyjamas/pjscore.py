@@ -50,13 +50,13 @@ class PyJAMAS(QtCore.QObject):
      todo:
      - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), identify a second seed (in the pixel with the lowest pixel value in the image - is this necessary?), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
      - Segment within ROI.
-     - Delete all seeds outside polygon -> test skimage,measure.points_in_poly function to test polygon inclusion.
      - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
      - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
-     - Remove shapely dependency by using skimage.measure.points_in_poly???
+     - Remove shapely dependency by using skimage.measure.points_in_poly??? YES!!
      - Logistic regression, Random forests, Neural networks.
      - Batch measure movies (polygon_analysis_script_wh).
      - Find seeds - add polygon centroids as fiducials.
+     - Add ROI options to find_seeds, expand_seeds, propagate_seeds, etc.
      - Progress in statusbar is not visible!!!
      - Improve watershed.
      - Save display (converts to 8b).
@@ -199,6 +199,8 @@ class PyJAMAS(QtCore.QObject):
      - Add about option that displays the LICENSE file.
      - Test other watershed functions (e.g. opencv). CURRENT ONE IS BAD!!!
      - When displaying fiducial ids, a newly added fiducial should also get its id displayed.
+     - Delete all seeds outside/inside polygon -> test skimage,measure.points_in_poly function to test polygon inclusion.
+
     '''
 
     # Logo path.
@@ -215,6 +217,7 @@ class PyJAMAS(QtCore.QObject):
     move_polyline: int = 5
     export_fiducial_polyline: int = 6
     delete_fiducials_outside_polyline: int = 7
+    delete_fiducials_inside_polyline: int = 8
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -440,7 +443,8 @@ class PyJAMAS(QtCore.QObject):
         self.menuImage.addMenu(self.menuClassifiers)
         # -- Display Classifier: YellowBrick?
         self._cbCreateSVM = rcallbacks.rcbcreateSVM.RCBCreateSVM(self)
-        self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None, self._cbCreateSVM.cbCreateSVM)
+        self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None,
+                         self._cbCreateSVM.cbCreateSVM)
         # -- Logistic Regression
         # -- Decision Trees
 
@@ -452,7 +456,8 @@ class PyJAMAS(QtCore.QObject):
         self.menuClassifiers.addSeparator()
 
         self._cbNonMaxSuppression = rcallbacks.rcbnonmax.RCBNonMax(self)
-        self.addMenuItem(self.menuClassifiers, 'Non-maximum suppression ...', None, self._cbNonMaxSuppression.cbNonMaxSuppression)
+        self.addMenuItem(self.menuClassifiers, 'Non-maximum suppression ...', None,
+                         self._cbNonMaxSuppression.cbNonMaxSuppression)
 
         self.menuImage.addSeparator()
 
@@ -508,10 +513,19 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', QtCore.Qt.Key_Minus,
                          self._cbDeleteAllAnn.cbDeleteAllAnn)
 
-        # Move polyline.
+        # Delete fiducials OUTSIDE polyline.
         self._cbDeleteFiducialsOutsidePoly = rcallbacks.rcbdeletefiducialsinoutpoly.RCBDeleteFiducialsPoly(self)
-        self.addMenuItem(self.menuAnnotations, 'Delete fiducials outside polyline', QtCore.Qt.Key_E,
+        self.addMenuItem(self.menuAnnotations, 'Delete fiducials outside polyline',
+                         QtCore.Qt.SHIFT + QtCore.Qt.Key_O,
                          self._cbDeleteFiducialsOutsidePoly.cbDeleteFiducialsOutsidePoly)
+
+        self.menubar.addMenu(self.menuAnnotations)
+
+        # Delete fiducials INSIDE polyline.
+        self._cbDeleteFiducialsInsidePoly = rcallbacks.rcbdeletefiducialsinoutpoly.RCBDeleteFiducialsPoly(self)
+        self.addMenuItem(self.menuAnnotations, 'Delete fiducials inside polyline',
+                         QtCore.Qt.SHIFT + QtCore.Qt.Key_I,
+                         self._cbDeleteFiducialsInsidePoly.cbDeleteFiducialsInsidePoly)
 
         self.menubar.addMenu(self.menuAnnotations)
 
@@ -575,8 +589,8 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
-        self.batch_classifier: pyjamas.rimage.rimclassifier.batchclassifier.BatchClassifier = pyjamas.rimage.rimclassifier.batchclassifier.BatchClassifier(self.n_frames)
-
+        self.batch_classifier: pyjamas.rimage.rimclassifier.batchclassifier.BatchClassifier = pyjamas.rimage.rimclassifier.batchclassifier.BatchClassifier(
+            self.n_frames)
 
         self.displayData()
 
@@ -725,13 +739,16 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def removeFiducialsPolyline(self, polyline:QtGui.QPolygonF=None, inside_flag:bool=True):
+    def removeFiducialsPolyline(self, polyline: QtGui.QPolygonF = None, inside_flag: bool = True):
         # Go through the list of fiducials.
         polyline_list = RUtils.qpolygonf2ndarray(polyline)
 
         inside_poly_flags: numpy.ndarray = points_in_poly(self.fiducials[self.curslice], polyline_list)
 
-        for thefiducial, is_inside in zip(self.fiducials[self.curslice], inside_poly_flags):
+        # To avoid deleting fiducials from the list we are checking.
+        fiducial_list = self.fiducials[self.curslice].copy()
+
+        for thefiducial, is_inside in zip(fiducial_list, inside_poly_flags):
             if (is_inside and inside_flag) or ((not is_inside) and (not inside_flag)):
                 self.removeFiducial(thefiducial[0], thefiducial[1], self.curslice)
 

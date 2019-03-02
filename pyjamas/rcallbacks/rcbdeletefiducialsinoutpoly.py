@@ -26,4 +26,7 @@ class RCBDeleteFiducialsPoly(RCallback):
         self.pjs.annotation_mode = pjscore.PyJAMAS.delete_fiducials_outside_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
+    def cbDeleteFiducialsInsidePoly(self):
+        self.pjs.annotation_mode = pjscore.PyJAMAS.delete_fiducials_inside_polyline
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 

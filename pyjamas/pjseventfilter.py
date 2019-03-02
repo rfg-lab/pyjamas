@@ -182,6 +182,27 @@ class PJSEventFilter(QtCore.QObject):
                 else:
                     return None
 
+        # Delete fiducials inside polyline.
+        elif self.pjs.annotation_mode == PyJAMAS.delete_fiducials_inside_polyline:
+            if event.type() == QtCore.QEvent.MouseButtonPress:
+                # Find an assign the polyline clicked on.
+                self.pjs._agraphicsitem_ = self.pjs.findGraphicItem(self.x, self.y, QtWidgets.QGraphicsPolygonItem)
+
+                if type(self.pjs._agraphicsitem_) == QtWidgets.QGraphicsPolygonItem:
+                    theClickedPolygon = self.pjs._agraphicsitem_.polygon()
+
+                    try:
+                        index = self.pjs.polylines[self.pjs.curslice].index(theClickedPolygon)
+                    except LookupError:
+                        return None
+                    else:
+                        self.pjs._poly_ = self.pjs.polylines[self.pjs.curslice][index]
+
+                        # Delete every annotation outside.
+                        self.pjs.removeFiducialsPolyline(self.pjs._poly_, True)
+                else:
+                    return None
+
         # LiveWire.
         elif self.pjs.annotation_mode == PyJAMAS.livewire:
             if event.type() == QtCore.QEvent.MouseButtonPress:
