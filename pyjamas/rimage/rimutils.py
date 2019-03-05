@@ -123,7 +123,7 @@ class rimutils:
         return coords_maxima, numpy.stack((thresholded_im, distance_im, maxima_im))
 
     @classmethod
-    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str]=None, color_map: str = 'gray') -> tuple:
+    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str]=None, color_map: str = 'gray', display: bool = True) -> tuple:
         """
 
         :param image_tuple:
@@ -174,7 +174,9 @@ class rimutils:
                 else:
                     ax[ii, jj].imshow(image_row[jj], cmap=color_map)
                     ax[ii, jj].set_title(image_titles[ii][jj])
-        plt.show()
+
+        if display:
+            plt.show()
 
         return fig, ax
 
@@ -221,8 +223,8 @@ class rimutils:
         return graph_sparse, weight_matrix
 
     # 4 neighbours (removing pixels outside the image).
-    @staticmethod
-    def _N4_(row, col, imsize=(numpy.inf, numpy.inf)):
+    @classmethod
+    def _N4_(cls, row, col, imsize=(numpy.inf, numpy.inf)):
         # asarray vs array: The main difference is that array (by default) will make a copy of the object, while asarray will not unless necessary.
         initial = numpy.array([[row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]], dtype=numpy.int16)
         big_enough = numpy.intersect1d((initial[:, 0] >= 0).nonzero(), (initial[:, 1] >= 0).nonzero())
@@ -234,8 +236,8 @@ class rimutils:
         return final
 
     # Diagonal neighbours (removing pixels outside the image).
-    @staticmethod
-    def _ND_(row, col, imsize=(numpy.inf, numpy.inf)):
+    @classmethod
+    def _ND_(cls, row, col, imsize=(numpy.inf, numpy.inf)):
         # asarray vs array: The main difference is that array (by default) will make a copy of the object, while asarray will not unless necessary.
         initial = numpy.array([[row - 1, col - 1], [row + 1, col - 1], [row + 1, col + 1], [row - 1, col + 1]],
                               dtype=numpy.int16)
@@ -248,8 +250,8 @@ class rimutils:
         return final
 
     # 8 neighbours (removing pixels outside the image)
-    @staticmethod
-    def _N8_(row, col, imsize=(numpy.inf, numpy.inf)):
+    @classmethod
+    def _N8_(cls, row, col, imsize=(numpy.inf, numpy.inf)):
         return numpy.vstack((rimutils._N4_(row, col, imsize), rimutils._ND_(row, col, imsize)))
 
     # # array_shape takes on the format [rows, cols]. Object methods slightly slowed (half a microsecond?) than static ones.

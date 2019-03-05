@@ -19,7 +19,7 @@
 from typing import Tuple
 
 import matplotlib
-matplotlib.use('TkAgg')  # https://stackoverflow.com/questions/21784641/installation-issue-with-matplotlib-python
+matplotlib.use('Qt5Agg')  # https://stackoverflow.com/questions/21784641/installation-issue-with-matplotlib-python
 import matplotlib.pyplot as plt
 import numpy
 from scipy.sparse.csgraph import dijkstra

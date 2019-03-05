@@ -24,6 +24,7 @@ from skimage.morphology import dilation, square
 
 
 from .expandseeds import ExpandSeedsDialog
+from .matplotlibdialog import MatplotlibDialog
 from .propagateseeds import PropagateSeedsDialog
 from pyjamas.rimage.rimutils import rimutils
 
@@ -41,7 +42,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         super().__init__()
 
         self.image = animage
-        self.preview_window: Figure = None
+        self.preview_window: MatplotlibDialog = None
 
     def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, winsz=None, bindilation=None,
                 mindist=None, preview_flag=None):
@@ -83,24 +84,25 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         else:
             FindSeedsDialog.preview = preview_flag
 
-        Dialog.setObjectName("Dialog")
-        Dialog.resize(223, 391)
+        self.dialog = Dialog
+        self.dialog.setObjectName("Dialog")
+        self.dialog.resize(223, 391)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(Dialog.sizePolicy().hasHeightForWidth())
-        Dialog.setSizePolicy(sizePolicy)
-        self.previewCB = QtWidgets.QCheckBox(Dialog)
+        sizePolicy.setHeightForWidth(self.dialog.sizePolicy().hasHeightForWidth())
+        self.dialog.setSizePolicy(sizePolicy)
+        self.previewCB = QtWidgets.QCheckBox(self.dialog)
         self.previewCB.setGeometry(QtCore.QRect(30, 277, 87, 20))
         self.previewCB.setObjectName("previewCB")
         self.previewCB.setChecked(FindSeedsDialog.preview)
         self.previewCB.stateChanged.connect(self.preview_state_changed)
-        self.buttonBox = QtWidgets.QDialogButtonBox(Dialog)
+        self.buttonBox = QtWidgets.QDialogButtonBox(self.dialog)
         self.buttonBox.setGeometry(QtCore.QRect(-150, 307, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
         self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel | QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
-        self.groupBox_2 = QtWidgets.QGroupBox(Dialog)
+        self.groupBox_2 = QtWidgets.QGroupBox(self.dialog)
         self.groupBox_2.setGeometry(QtCore.QRect(20, 20, 181, 101))
         self.groupBox_2.setObjectName("groupBox_2")
         self.sbLast = QtWidgets.QSpinBox(self.groupBox_2)
@@ -121,7 +123,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.label = QtWidgets.QLabel(self.groupBox_2)
         self.label.setGeometry(QtCore.QRect(35, 26, 56, 24))
         self.label.setObjectName("label")
-        self.groupBox_3 = QtWidgets.QGroupBox(Dialog)
+        self.groupBox_3 = QtWidgets.QGroupBox(self.dialog)
         self.groupBox_3.setGeometry(QtCore.QRect(20, 130, 181, 141))
         self.groupBox_3.setObjectName("groupBox_3")
         self.label_3 = QtWidgets.QLabel(self.groupBox_3)
@@ -131,12 +133,14 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.leGaussianSigma.setGeometry(QtCore.QRect(127, 27, 41, 21))
         self.leGaussianSigma.setObjectName("leGaussianSigma")
         self.leGaussianSigma.setText(str(FindSeedsDialog.gaussianSigma))
+        self.leGaussianSigma.textChanged.connect(self.update_preview_window)
         self.sbwinsize = QtWidgets.QSpinBox(self.groupBox_3)
         self.sbwinsize.setGeometry(QtCore.QRect(126, 50, 48, 24))
         self.sbwinsize.setObjectName("sbwinsize")
         self.sbwinsize.setMinimum(FindSeedsDialog.SMALLEST_WINDOW_SIZE)
         self.sbwinsize.setMaximum(FindSeedsDialog.MAX_WINDOW_SIZE)
         self.sbwinsize.setValue(FindSeedsDialog.window_size)
+        self.sbwinsize.valueChanged.connect(self.update_preview_window)
         self.label_4 = QtWidgets.QLabel(self.groupBox_3)
         self.label_4.setGeometry(QtCore.QRect(11, 50, 111, 24))
         self.label_4.setObjectName("label_4")
@@ -157,14 +161,22 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.leMinDT.setObjectName("leMinDT")
         self.leMinDT.setText(str(FindSeedsDialog.min_distance_transform))
 
-        self.retranslateUi(Dialog)
-        self.buttonBox.rejected.connect(Dialog.reject)
-        self.buttonBox.accepted.connect(Dialog.accept)
-        QtCore.QMetaObject.connectSlotsByName(Dialog)
+        self.retranslateUi(self.dialog)
+        self.buttonBox.rejected.connect(self.reject)
+        self.buttonBox.accepted.connect(self.accept)
+        QtCore.QMetaObject.connectSlotsByName(self.dialog)
+
+    def accept(self):
+        self.close_preview_window()
+        self.dialog.accept()
+
+    def reject(self):
+        self.close_preview_window()
+        self.dialog.reject()
 
     def retranslateUi(self, Dialog):
         _translate = QtCore.QCoreApplication.translate
-        Dialog.setWindowTitle(_translate("Dialog", "Find seeds"))
+        self.dialog.setWindowTitle(_translate("Dialog", "Find seeds"))
         self.groupBox_2.setTitle(_translate("Dialog", "Slices"))
         self.label_2.setText(_translate("Dialog", "last slice"))
         self.label.setText(_translate("Dialog", "first slice"))
@@ -192,38 +204,60 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
 
         return theparameters
 
-    def preview_state_changed(self):
+    def preview_state_changed(self) -> bool:
         if self.previewCB.isChecked():
             # create display figure and display intermediate steps.
             if self.preview_window is None:
                 self.create_preview_window()
-
+            else:
+                return False
         else:
             # close display figure.
             if self.preview_window is not None:
                 self.close_preview_window()
+            else:
+                return False
+
+        return True
 
     def create_preview_window(self) -> bool:
-        import pyjamas.rcallbacks as rcallbacks
+        self.preview_window = MatplotlibDialog(None, self.generate_figure())
 
-        parameters = self.parameters()
-        _, intermediate_images = rimutils.find_seeds(self.image, parameters.get('window_size',rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ),
-                                                     parameters.get('binary_dilation_number', rcallbacks.rcbsegment.RCBSegment.DEFAULT_BINARY_DILATIONS),
-                                                     parameters.get('min_distance_transform', rcallbacks.rcbsegment.RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM))
-        self.preview_window, ax = rimutils.figdisplay(((intermediate_images[0].astype(int), intermediate_images[1]), (self.image, self.image)),
-                                      image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
-        ax[1, 1].imshow(dilation(intermediate_images[2], square(5)), cmap='jet', alpha=.5)
-        plt.show()
+        # Show as modal window
+        #self.preview_window.exec_()
+
+        # Show as non-modal window.
+        self.preview_window.show()
 
         return True
 
     def close_preview_window(self) -> bool:
-        plt.close(self.preview_window)
-        self.preview_window = None
+        if self.preview_window is not None:
+            self.preview_window.close()
+            self.preview_window = None
 
         return True
 
-    def update_preview_window(self):
-        pass
+    def update_preview_window(self) -> bool:
+        if self.preview_window is None:
+            return False
+
+        self.preview_window.set_figure(self.generate_figure())
+
+        return True
+
+    def generate_figure(self) -> Figure:
+        import pyjamas.rcallbacks as rcallbacks
+
+        parameters = self.parameters()
+        _, intermediate_images = rimutils.find_seeds(self.image, parameters.get('window_size', rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ),
+                                                     parameters.get('binary_dilation_number', rcallbacks.rcbsegment.RCBSegment.DEFAULT_BINARY_DILATIONS),
+                                                     parameters.get('min_distance_transform', rcallbacks.rcbsegment.RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM))
+        figure, ax = rimutils.figdisplay(((intermediate_images[0].astype(int), intermediate_images[1]), (self.image, self.image)),
+                                      image_titles=(('threshold', 'distance'), ('gray', 'seeds')), display=False)
+        ax[1, 1].imshow(dilation(intermediate_images[2], square(5)), cmap='jet', alpha=.5)
+
+        return figure
+
 
     # create similar functions for when other parameters change.

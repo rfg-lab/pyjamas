@@ -66,6 +66,7 @@ class RCBSegment(RCallback):
                        preview_flag=dialogs.findseeds.FindSeedsDialog.preview)
             dialog.exec_()
             dialog.show()
+
             # If the dialog was closed by pressing OK, then run the measurements.
             continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
             theparameters = ui.parameters()
@@ -303,10 +304,10 @@ class RCBSegment(RCallback):
             theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
             # Expand the seeds in the image.
             # ADD WHEELS TO DIALOG FOR WINDOW_SIZE, OPENING/CLOSING SIZE, MIN_DT_VALUE
-            seed_coordinates = rimutils.find_seeds(theimage, parameters.get('window_size',RCBSegment.DEFAULT_WINDOW_SZ),
+            seed_coordinates, _ = rimutils.find_seeds(theimage, parameters.get('window_size',RCBSegment.DEFAULT_WINDOW_SZ),
                                                    parameters.get('binary_dilation_number', RCBSegment.DEFAULT_BINARY_DILATIONS),
                                                    parameters.get('min_distance_transform', RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM),
-                                                   output_intermediate=parameters.get('preview', RCBSegment.DEFAULT_PREVIEW))
+                                                   )
 
             # Add the coordinates to the list of fiducials.
             for aSeed in seed_coordinates:
