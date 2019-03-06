@@ -613,6 +613,7 @@ class PyJAMAS(QtCore.QObject):
         self.menuMeasurements.setTitle(_translate('PyJAMAS', 'Measurements'))
         self.menuBatch.setTitle(_translate('PyJAMAS', 'Batch'))
         self.menuHelp.setTitle(_translate('PyJAMAS', 'Help'))
+        self.menuHelp.setTitle(_translate('PyJAMAS', 'Help'))
 
         return True
 

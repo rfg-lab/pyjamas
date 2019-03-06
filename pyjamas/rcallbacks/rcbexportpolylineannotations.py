@@ -17,14 +17,11 @@
 """
 
 import os
-from typing import List
 
 from PyQt5 import QtCore, QtWidgets
-from shapely.geometry import Point, Polygon
 
 import pyjamas.pjscore as pjscore
 from .rcallback import RCallback
-from pyjamas.rutils import RUtils
 
 
 class RCBExportPolylineAnnotations(RCallback):
@@ -59,11 +56,11 @@ class RCBExportPolylineAnnotations(RCallback):
                 fiducial_list[slice].append(self.pjs.fiducials[slice][fiducial_index])
 
                 # Find the first polygon that contains the fiducial and store it as well.
-                thefiducial: Point = Point(self.pjs.fiducials[slice][fiducial_index])
-                thepolylines: List[Polygon] = [RUtils.qpolygonf2polygon(one_polyline) for one_polyline in self.pjs.polylines[slice]]
+                thefiducial: list = self.pjs.fiducials[slice][fiducial_index]
+                thepolylines: list = [one_polyline for one_polyline in self.pjs.polylines[slice]]
 
                 for index_polyline, one_polyline in enumerate(thepolylines):
-                    if one_polyline.contains(thefiducial):
+                    if one_polyline.containsPoint(QtCore.QPointF(thefiducial[0], thefiducial[1]), QtCore.Qt.OddEvenFill):
                         polyline_list[slice].append(self.pjs.polylines[slice][index_polyline])
                         break
 
