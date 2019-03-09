@@ -21,12 +21,14 @@ import sys
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as NavigationToolbar
 from matplotlib.figure import Figure
+import matplotlib.pyplot as plt
+from PyQt5.QtCore import Qt as Qt
 from PyQt5.QtWidgets import QDialog, QApplication, QVBoxLayout
 #from PyQt5.QtWidgets import QPushButton
 
 
 class MatplotlibDialog(QDialog):
-    def __init__(self, parent=None, figure: Figure = None):
+    def __init__(self, parent=None, figure: Figure = None, title: str = ''):
         super(MatplotlibDialog, self).__init__(parent)
 
         # a figure instance to plot on
@@ -51,9 +53,19 @@ class MatplotlibDialog(QDialog):
         #layout.addWidget(self.button)
         self.setLayout(layout)
 
+        # Add title.
+        self.setWindowTitle(title)
+
+        # Remove close/maximize/minimize buttons, and leave title bar. @todo: Remove?
+        self.setWindowFlags(Qt.CustomizeWindowHint | Qt.WindowTitleHint)
+
     def set_figure(self, figure: Figure = None) -> bool:
+        plt.close(self.figure)
         self.figure = figure
+
+        # Are these two lines necessary? Remove them when updates work to check if they are needed here.
         self.repaint()
+        QApplication.processEvents()
 
     def get_figure(self) -> Figure:
         return self.figure

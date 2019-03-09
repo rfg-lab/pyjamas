@@ -17,7 +17,6 @@
 """
 
 from matplotlib.figure import Figure
-import matplotlib.pyplot as plt
 import numpy
 from PyQt5 import QtCore, QtWidgets
 from skimage.morphology import dilation, square
@@ -133,7 +132,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.leGaussianSigma.setGeometry(QtCore.QRect(127, 27, 41, 21))
         self.leGaussianSigma.setObjectName("leGaussianSigma")
         self.leGaussianSigma.setText(str(FindSeedsDialog.gaussianSigma))
-        self.leGaussianSigma.textChanged.connect(self.update_preview_window)
+        self.leGaussianSigma.editingFinished.connect(self.update_preview_window)
         self.sbwinsize = QtWidgets.QSpinBox(self.groupBox_3)
         self.sbwinsize.setGeometry(QtCore.QRect(126, 50, 48, 24))
         self.sbwinsize.setObjectName("sbwinsize")
@@ -141,6 +140,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.sbwinsize.setMaximum(FindSeedsDialog.MAX_WINDOW_SIZE)
         self.sbwinsize.setValue(FindSeedsDialog.window_size)
         self.sbwinsize.valueChanged.connect(self.update_preview_window)
+        self.sbwinsize.editingFinished.connect(self.update_preview_window)
         self.label_4 = QtWidgets.QLabel(self.groupBox_3)
         self.label_4.setGeometry(QtCore.QRect(11, 50, 111, 24))
         self.label_4.setObjectName("label_4")
@@ -150,6 +150,8 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.sbdilation.setMinimum(FindSeedsDialog.MIN_BINARY_DILATION)
         self.sbdilation.setMaximum(FindSeedsDialog.MAX_BINARY_DILATION)
         self.sbdilation.setValue(FindSeedsDialog.binary_dilation_number)
+        self.sbdilation.valueChanged.connect(self.update_preview_window)
+        self.sbdilation.editingFinished.connect(self.update_preview_window)
         self.label_5 = QtWidgets.QLabel(self.groupBox_3)
         self.label_5.setGeometry(QtCore.QRect(25, 77, 111, 24))
         self.label_5.setObjectName("label_5")
@@ -160,6 +162,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.leMinDT.setGeometry(QtCore.QRect(127, 111, 41, 21))
         self.leMinDT.setObjectName("leMinDT")
         self.leMinDT.setText(str(FindSeedsDialog.min_distance_transform))
+        self.leMinDT.editingFinished.connect(self.update_preview_window)
 
         self.retranslateUi(self.dialog)
         self.buttonBox.rejected.connect(self.reject)
@@ -221,7 +224,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         return True
 
     def create_preview_window(self) -> bool:
-        self.preview_window = MatplotlibDialog(None, self.generate_figure())
+        self.preview_window = MatplotlibDialog(None, self.generate_figure(), "Preview")
 
         # Show as modal window
         #self.preview_window.exec_()
@@ -242,7 +245,9 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         if self.preview_window is None:
             return False
 
+        print("updating")
         self.preview_window.set_figure(self.generate_figure())
+        print("updated")
 
         return True
 
