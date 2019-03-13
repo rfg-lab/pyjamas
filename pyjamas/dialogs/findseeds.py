@@ -25,6 +25,7 @@ from skimage.morphology import dilation, square
 from .expandseeds import ExpandSeedsDialog
 from .matplotlibdialog import MatplotlibDialog
 from .propagateseeds import PropagateSeedsDialog
+from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils
 
 
@@ -37,10 +38,11 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
 
     preview: bool = False
 
-    def __init__(self, animage: numpy.ndarray):
+    def __init__(self, pjs: PyJAMAS):
         super().__init__()
 
-        self.image = animage
+        self.pjs = pjs
+        self.image: numpy.ndarray = self.pjs.slices[self.pjs.curslice]
         self.preview_window: MatplotlibDialog = None
 
     def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, winsz=None, bindilation=None,
@@ -95,7 +97,6 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.previewCB.setGeometry(QtCore.QRect(30, 277, 87, 20))
         self.previewCB.setObjectName("previewCB")
         self.previewCB.setChecked(FindSeedsDialog.preview)
-        self.previewCB.stateChanged.connect(self.preview_state_changed)
         self.buttonBox = QtWidgets.QDialogButtonBox(self.dialog)
         self.buttonBox.setGeometry(QtCore.QRect(-150, 307, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
@@ -132,15 +133,12 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.leGaussianSigma.setGeometry(QtCore.QRect(127, 27, 41, 21))
         self.leGaussianSigma.setObjectName("leGaussianSigma")
         self.leGaussianSigma.setText(str(FindSeedsDialog.gaussianSigma))
-        self.leGaussianSigma.editingFinished.connect(self.update_preview_window)
         self.sbwinsize = QtWidgets.QSpinBox(self.groupBox_3)
         self.sbwinsize.setGeometry(QtCore.QRect(126, 50, 48, 24))
         self.sbwinsize.setObjectName("sbwinsize")
         self.sbwinsize.setMinimum(FindSeedsDialog.SMALLEST_WINDOW_SIZE)
         self.sbwinsize.setMaximum(FindSeedsDialog.MAX_WINDOW_SIZE)
         self.sbwinsize.setValue(FindSeedsDialog.window_size)
-        self.sbwinsize.valueChanged.connect(self.update_preview_window)
-        self.sbwinsize.editingFinished.connect(self.update_preview_window)
         self.label_4 = QtWidgets.QLabel(self.groupBox_3)
         self.label_4.setGeometry(QtCore.QRect(11, 50, 111, 24))
         self.label_4.setObjectName("label_4")
@@ -150,8 +148,6 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.sbdilation.setMinimum(FindSeedsDialog.MIN_BINARY_DILATION)
         self.sbdilation.setMaximum(FindSeedsDialog.MAX_BINARY_DILATION)
         self.sbdilation.setValue(FindSeedsDialog.binary_dilation_number)
-        self.sbdilation.valueChanged.connect(self.update_preview_window)
-        self.sbdilation.editingFinished.connect(self.update_preview_window)
         self.label_5 = QtWidgets.QLabel(self.groupBox_3)
         self.label_5.setGeometry(QtCore.QRect(25, 77, 111, 24))
         self.label_5.setObjectName("label_5")
@@ -162,11 +158,17 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.leMinDT.setGeometry(QtCore.QRect(127, 111, 41, 21))
         self.leMinDT.setObjectName("leMinDT")
         self.leMinDT.setText(str(FindSeedsDialog.min_distance_transform))
-        self.leMinDT.editingFinished.connect(self.update_preview_window)
 
         self.retranslateUi(self.dialog)
         self.buttonBox.rejected.connect(self.reject)
         self.buttonBox.accepted.connect(self.accept)
+        self.previewCB.stateChanged.connect(self.preview_state_changed)
+        self.leGaussianSigma.editingFinished.connect(self.update_preview_window)
+        self.sbdilation.valueChanged.connect(self.update_preview_window)
+        self.sbdilation.editingFinished.connect(self.update_preview_window)
+        self.sbwinsize.valueChanged.connect(self.update_preview_window)
+        self.sbwinsize.editingFinished.connect(self.update_preview_window)
+        self.leMinDT.editingFinished.connect(self.update_preview_window)
         QtCore.QMetaObject.connectSlotsByName(self.dialog)
 
     def accept(self):
@@ -245,9 +247,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         if self.preview_window is None:
             return False
 
-        print("updating")
         self.preview_window.set_figure(self.generate_figure())
-        print("updated")
 
         return True
 

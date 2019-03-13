@@ -169,14 +169,17 @@ class rimutils:
             for jj in range(image_row.shape[0]):
                 if rows == 1:
                     ax[jj].imshow(image_row[jj], cmap=color_map)
+                    ax[jj].axis('off')
                     if image_titles is not None:
                         ax[jj].set_title(image_titles[jj])
                 else:
                     ax[ii, jj].imshow(image_row[jj], cmap=color_map)
+                    ax[ii, jj].axis('off')
                     ax[ii, jj].set_title(image_titles[ii][jj])
 
         if display:
             plt.show()
+            plt.draw()
 
         return fig, ax
 

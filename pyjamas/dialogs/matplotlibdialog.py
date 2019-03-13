@@ -57,15 +57,18 @@ class MatplotlibDialog(QDialog):
         self.setWindowTitle(title)
 
         # Remove close/maximize/minimize buttons, and leave title bar. @todo: Remove?
+        # https://doc.qt.io/archives/qtjambi-4.5.2_01/com/trolltech/qt/core/Qt.WindowType.html
         self.setWindowFlags(Qt.CustomizeWindowHint | Qt.WindowTitleHint)
 
-    def set_figure(self, figure: Figure = None) -> bool:
-        plt.close(self.figure)
-        self.figure = figure
+        self.canvas.draw()
 
-        # Are these two lines necessary? Remove them when updates work to check if they are needed here.
-        self.repaint()
-        QApplication.processEvents()
+    def set_figure(self, figure: Figure = None) -> bool:
+        self.figure = figure
+        self.canvas.figure = self.figure
+        self.canvas.draw()
+
+        return True
+
 
     def get_figure(self) -> Figure:
         return self.figure
