@@ -19,8 +19,8 @@
 from matplotlib.figure import Figure
 import numpy
 from PyQt5 import QtCore, QtWidgets
+import skimage.filters
 from skimage.morphology import dilation, square
-
 
 from .expandseeds import ExpandSeedsDialog
 from .matplotlibdialog import MatplotlibDialog
@@ -163,12 +163,12 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.buttonBox.rejected.connect(self.reject)
         self.buttonBox.accepted.connect(self.accept)
         self.previewCB.stateChanged.connect(self.preview_state_changed)
-        self.leGaussianSigma.editingFinished.connect(self.update_preview_window)
+        self.leGaussianSigma.textEdited.connect(self.update_preview_window)
         self.sbdilation.valueChanged.connect(self.update_preview_window)
-        self.sbdilation.editingFinished.connect(self.update_preview_window)
+        # self.sbdilation.textEdited.connect(self.update_preview_window)
         self.sbwinsize.valueChanged.connect(self.update_preview_window)
-        self.sbwinsize.editingFinished.connect(self.update_preview_window)
-        self.leMinDT.editingFinished.connect(self.update_preview_window)
+        # self.sbwinsize.connect(self.update_preview_window)
+        self.leMinDT.textEdited.connect(self.update_preview_window)
         QtCore.QMetaObject.connectSlotsByName(self.dialog)
 
     def accept(self):
@@ -196,10 +196,18 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
     def parameters(self):
         FindSeedsDialog.firstSlice = self.sbFirst.value()
         FindSeedsDialog.lastSlice = self.sbLast.value()
-        FindSeedsDialog.gaussianSigma = float(self.leGaussianSigma.text())
+        try:
+            FindSeedsDialog.gaussianSigma = float(self.leGaussianSigma.text())
+        except ValueError:
+            FindSeedsDialog.gaussianSigma = FindSeedsDialog.gaussianSigma
+
         FindSeedsDialog.window_size = self.sbwinsize.value()
         FindSeedsDialog.binary_dilation_number = self.sbdilation.value()
-        FindSeedsDialog.min_distance_transform = float(self.leMinDT.text())
+
+        try:
+            FindSeedsDialog.min_distance_transform = float(self.leMinDT.text())
+        except ValueError:
+            FindSeedsDialog.min_distance_transform = FindSeedsDialog.min_distance_transform
 
         theparameters = {'first': FindSeedsDialog.firstSlice, 'last': FindSeedsDialog.lastSlice,
                          'sigma': FindSeedsDialog.gaussianSigma,
@@ -229,7 +237,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.preview_window = MatplotlibDialog(None, self.generate_figure(), "Preview")
 
         # Show as modal window
-        #self.preview_window.exec_()
+        # self.preview_window.exec_()
 
         # Show as non-modal window.
         self.preview_window.show()
@@ -255,14 +263,18 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         import pyjamas.rcallbacks as rcallbacks
 
         parameters = self.parameters()
-        _, intermediate_images = rimutils.find_seeds(self.image, parameters.get('window_size', rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ),
-                                                     parameters.get('binary_dilation_number', rcallbacks.rcbsegment.RCBSegment.DEFAULT_BINARY_DILATIONS),
-                                                     parameters.get('min_distance_transform', rcallbacks.rcbsegment.RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM))
-        figure, ax = rimutils.figdisplay(((intermediate_images[0].astype(int), intermediate_images[1]), (self.image, self.image)),
-                                      image_titles=(('threshold', 'distance'), ('gray', 'seeds')), display=False)
+        theimage = skimage.filters.gaussian(self.image, parameters['sigma'], multichannel=False)
+        _, intermediate_images = rimutils.find_seeds(theimage, parameters.get('window_size',
+                                                                              rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ),
+                                                     parameters.get('binary_dilation_number',
+                                                                    rcallbacks.rcbsegment.RCBSegment.DEFAULT_BINARY_DILATIONS),
+                                                     parameters.get('min_distance_transform',
+                                                                    rcallbacks.rcbsegment.RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM))
+        figure, ax = rimutils.figdisplay(
+            ((theimage, intermediate_images[0].astype(int)), (intermediate_images[1], self.image)),
+            image_titles=(('smooth', 'threshold'), ('distance', 'seeds')), display=False)
         ax[1, 1].imshow(dilation(intermediate_images[2], square(5)), cmap='jet', alpha=.5)
 
         return figure
-
 
     # create similar functions for when other parameters change.

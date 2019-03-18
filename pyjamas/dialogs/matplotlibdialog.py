@@ -16,15 +16,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import Tuple
 import sys
 
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as NavigationToolbar
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 from PyQt5.QtCore import Qt as Qt
 from PyQt5.QtWidgets import QDialog, QApplication, QVBoxLayout
-#from PyQt5.QtWidgets import QPushButton
 
 
 class MatplotlibDialog(QDialog):
@@ -38,23 +37,14 @@ class MatplotlibDialog(QDialog):
         # it takes the `figure` instance as a parameter to __init__
         self.canvas: FigureCanvas = FigureCanvas(self.figure)
 
-        # this is the Navigation widget
-        # it takes the Canvas widget and a parent
-        self.toolbar: NavigationToolbar = NavigationToolbar(self.canvas, self)
-
-        # Just some button connected to `plot` method
-        #self.button = QPushButton('Plot')
-        #self.button.clicked.connect(self.plot)
-
         # set the layout
         layout = QVBoxLayout()
         layout.addWidget(self.canvas)
-        layout.addWidget(self.toolbar)
-        #layout.addWidget(self.button)
         self.setLayout(layout)
 
         # Add title.
         self.setWindowTitle(title)
+        self.window_size: Tuple[int, int] = (self.width(), self.height())
 
         # Remove close/maximize/minimize buttons, and leave title bar. @todo: Remove?
         # https://doc.qt.io/archives/qtjambi-4.5.2_01/com/trolltech/qt/core/Qt.WindowType.html
@@ -62,16 +52,29 @@ class MatplotlibDialog(QDialog):
 
         self.canvas.draw()
 
+        self._adjust_window_size_()
+
     def set_figure(self, figure: Figure = None) -> bool:
+        if self.figure is not None:
+            plt.close(self.figure)
+
         self.figure = figure
         self.canvas.figure = self.figure
+        # delete next two and try self.canvas.figure.show()
         self.canvas.draw()
+
+        self._adjust_window_size_()
 
         return True
 
 
     def get_figure(self) -> Figure:
         return self.figure
+
+    def _adjust_window_size_(self):
+        self.resize(self.window_size[0]+1, self.window_size[1])
+        self.resize(self.window_size[0], self.window_size[1])
+
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)

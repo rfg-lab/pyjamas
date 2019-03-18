@@ -49,8 +49,8 @@ class PyJAMAS(QtCore.QObject):
 
      todo:
      - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), identify a second seed (in the pixel with the lowest pixel value in the image - is this necessary?), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
-     - Use a different navigation toolbar (or no navigation toolbar) in matplotlibdialog.
      - Segment within ROI.
+     - Font size in preview window in findseedsdialog becomes smaller after the first live value change.
      - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
      - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
      - Remove shapely dependency by using skimage.measure.points_in_poly??? Problem are the exterior, centroid and area functions of the shapely.polygon class
@@ -201,6 +201,7 @@ class PyJAMAS(QtCore.QObject):
      - Test other watershed functions (e.g. opencv). CURRENT ONE IS BAD!!!
      - When displaying fiducial ids, a newly added fiducial should also get its id displayed.
      - Delete all seeds outside/inside polygon -> test skimage,measure.points_in_poly function to test polygon inclusion.
+     - Use a different navigation toolbar (or no navigation toolbar) in matplotlibdialog.
 
     '''
 

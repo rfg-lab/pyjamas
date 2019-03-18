@@ -20,6 +20,8 @@ import numbers
 from typing import Tuple
 
 import cv2
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 import matplotlib.path as mplpth
 import matplotlib.pyplot as plt
 import numpy
@@ -109,7 +111,7 @@ class rimutils:
         distance_im = ndimage.distance_transform_edt(thresholded_im)
 
         # Extract the local maxima from the distance transform.
-        maxima_im = peak_local_max(distance_im, threshold_abs=min_distance_edge, min_distance=int(window_size/4), indices=False)
+        maxima_im = peak_local_max(distance_im, threshold_abs=min_distance_edge, min_distance=int(window_size/16), indices=False)
         maxima_im = label(dilation(maxima_im, square(5)))
         properties_msr = regionprops(maxima_im)
 
@@ -123,7 +125,7 @@ class rimutils:
         return coords_maxima, numpy.stack((thresholded_im, distance_im, maxima_im))
 
     @classmethod
-    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str]=None, color_map: str = 'gray', display: bool = True) -> tuple:
+    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str]=None, color_map: str = 'gray', display: bool = True) -> (Figure, Axes):
         """
 
         :param image_tuple:
@@ -184,11 +186,12 @@ class rimutils:
         return fig, ax
 
     @classmethod
-    def show(cls, im: numpy.ndarray):
+    def show(cls, im: numpy.ndarray) -> (Figure, Axes):
+        fig, ax = plt.subplots()
         plt.imshow(toimage(im))
-        plt.show()
+        fig.show()
 
-        return
+        return fig, ax
 
 
     @classmethod
