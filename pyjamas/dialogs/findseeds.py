@@ -32,6 +32,12 @@ from pyjamas.rimage.rimutils import rimutils
 class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
     MIN_BINARY_DILATION: int = -10
     MAX_BINARY_DILATION: int = 10
+    MIN_SIGMA: float = 0.0
+    MAX_SIGMA: float = 10.0
+    STEP_SIGMA: float = 0.1
+    MIN_DT: float = 0.0
+    MAX_DT: float = 50.0
+    STEP_DT: float = 0.1
 
     binary_dilation_number: int = 0
     min_distance_transform: float = -1.0
@@ -129,10 +135,13 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.label_3 = QtWidgets.QLabel(self.groupBox_3)
         self.label_3.setGeometry(QtCore.QRect(40, 25, 81, 24))
         self.label_3.setObjectName("label_3")
-        self.leGaussianSigma = QtWidgets.QLineEdit(self.groupBox_3)
-        self.leGaussianSigma.setGeometry(QtCore.QRect(127, 27, 41, 21))
-        self.leGaussianSigma.setObjectName("leGaussianSigma")
-        self.leGaussianSigma.setText(str(FindSeedsDialog.gaussianSigma))
+        self.sbGaussianSigma = QtWidgets.QDoubleSpinBox(self.groupBox_3)
+        self.sbGaussianSigma.setGeometry(QtCore.QRect(127, 27, 48, 21))
+        self.sbGaussianSigma.setObjectName("sbGaussianSigma")
+        self.sbGaussianSigma.setMinimum(FindSeedsDialog.MIN_SIGMA)
+        self.sbGaussianSigma.setMaximum(FindSeedsDialog.MAX_SIGMA)
+        self.sbGaussianSigma.setValue(FindSeedsDialog.gaussianSigma)
+        self.sbGaussianSigma.setSingleStep(FindSeedsDialog.STEP_SIGMA)
         self.sbwinsize = QtWidgets.QSpinBox(self.groupBox_3)
         self.sbwinsize.setGeometry(QtCore.QRect(126, 50, 48, 24))
         self.sbwinsize.setObjectName("sbwinsize")
@@ -154,21 +163,24 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.label_6 = QtWidgets.QLabel(self.groupBox_3)
         self.label_6.setGeometry(QtCore.QRect(7, 90, 111, 61))
         self.label_6.setObjectName("label_6")
-        self.leMinDT = QtWidgets.QLineEdit(self.groupBox_3)
-        self.leMinDT.setGeometry(QtCore.QRect(127, 111, 41, 21))
-        self.leMinDT.setObjectName("leMinDT")
-        self.leMinDT.setText(str(FindSeedsDialog.min_distance_transform))
+        self.sbMinDT = QtWidgets.QDoubleSpinBox(self.groupBox_3)
+        self.sbMinDT.setGeometry(QtCore.QRect(127, 111, 48, 21))
+        self.sbMinDT.setObjectName("sbMinDT")
+        self.sbMinDT.setMinimum(FindSeedsDialog.MIN_DT)
+        self.sbMinDT.setMaximum(FindSeedsDialog.MAX_DT)
+        self.sbMinDT.setValue(FindSeedsDialog.min_distance_transform)
+        self.sbMinDT.setSingleStep(FindSeedsDialog.STEP_DT)
 
         self.retranslateUi(self.dialog)
         self.buttonBox.rejected.connect(self.reject)
         self.buttonBox.accepted.connect(self.accept)
         self.previewCB.stateChanged.connect(self.preview_state_changed)
-        self.leGaussianSigma.textEdited.connect(self.update_preview_window)
+        self.sbGaussianSigma.valueChanged.connect(self.update_preview_window)
         self.sbdilation.valueChanged.connect(self.update_preview_window)
         # self.sbdilation.textEdited.connect(self.update_preview_window)
         self.sbwinsize.valueChanged.connect(self.update_preview_window)
         # self.sbwinsize.connect(self.update_preview_window)
-        self.leMinDT.textEdited.connect(self.update_preview_window)
+        self.sbMinDT.valueChanged.connect(self.update_preview_window)
         QtCore.QMetaObject.connectSlotsByName(self.dialog)
 
     def accept(self):
@@ -196,18 +208,10 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
     def parameters(self):
         FindSeedsDialog.firstSlice = self.sbFirst.value()
         FindSeedsDialog.lastSlice = self.sbLast.value()
-        try:
-            FindSeedsDialog.gaussianSigma = float(self.leGaussianSigma.text())
-        except ValueError:
-            FindSeedsDialog.gaussianSigma = FindSeedsDialog.gaussianSigma
-
+        FindSeedsDialog.gaussianSigma = self.sbGaussianSigma.value()
         FindSeedsDialog.window_size = self.sbwinsize.value()
         FindSeedsDialog.binary_dilation_number = self.sbdilation.value()
-
-        try:
-            FindSeedsDialog.min_distance_transform = float(self.leMinDT.text())
-        except ValueError:
-            FindSeedsDialog.min_distance_transform = FindSeedsDialog.min_distance_transform
+        FindSeedsDialog.min_distance_transform = self.sbMinDT.value()
 
         theparameters = {'first': FindSeedsDialog.firstSlice, 'last': FindSeedsDialog.lastSlice,
                          'sigma': FindSeedsDialog.gaussianSigma,

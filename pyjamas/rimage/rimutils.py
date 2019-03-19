@@ -117,7 +117,12 @@ class rimutils:
 
         coords_maxima = numpy.asarray([[seed_props.centroid[0], seed_props.centroid[1]] for seed_props in properties_msr], dtype=numpy.int16)
         seed_im_bool = numpy.zeros(max_dist_im.shape, dtype=bool)
-        seed_im_bool[coords_maxima[:, 0], coords_maxima[:, 1]] = True
+
+        try:
+            seed_im_bool[coords_maxima[:, 0], coords_maxima[:, 1]] = True
+        except IndexError:
+            pass
+
         seed_im = label(seed_im_bool)
 
 
