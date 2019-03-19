@@ -111,18 +111,22 @@ class rimutils:
         distance_im = ndimage.distance_transform_edt(thresholded_im)
 
         # Extract the local maxima from the distance transform.
-        maxima_im = peak_local_max(distance_im, threshold_abs=min_distance_edge, min_distance=int(window_size/16), indices=False)
-        maxima_im = label(dilation(maxima_im, square(5)))
-        properties_msr = regionprops(maxima_im)
+        max_dist_im = distance_im >= min_distance_edge
+        max_dist_im = label(dilation(max_dist_im, square(5)))
+        properties_msr = regionprops(max_dist_im)
 
-        coords_maxima = [seed_props.centroid for seed_props in properties_msr]
+        coords_maxima = numpy.asarray([[seed_props.centroid[0], seed_props.centroid[1]] for seed_props in properties_msr], dtype=numpy.int16)
+        seed_im_bool = numpy.zeros(max_dist_im.shape, dtype=bool)
+        seed_im_bool[coords_maxima[:, 0], coords_maxima[:, 1]] = True
+        seed_im = label(seed_im_bool)
+
 
         """if output_intermediate:
             #fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
             fig, ax = rimutils.figdisplay(((thresholded_im.astype(int), distance_im), (im, im)), image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
             ax[1, 1].imshow(dilation(maxima_im, square(5)), cmap='jet', alpha=.5)
             plt.show()"""
-        return coords_maxima, numpy.stack((thresholded_im, distance_im, maxima_im))
+        return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
     @classmethod
     def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str]=None, color_map: str = 'gray', display: bool = True) -> (Figure, Axes):
