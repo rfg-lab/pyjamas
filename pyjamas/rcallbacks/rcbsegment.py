@@ -34,7 +34,7 @@ from pyjamas.rutils import RUtils
 class RCBSegment(RCallback):
     DEFAULT_WINDOW_SZ: int = 64
     DEFAULT_SMOOTHING_SIGMA: float = 0.8
-    DEFAULT_BINARY_DILATIONS: int = -4 # positive to segment dark objects with brigh background, negative for the opposite.
+    DEFAULT_BINARY_DILATIONS: int = -4  # positive to segment dark objects with brigh background, negative for the opposite.
     DEFAULT_MINIMUM_DISTANCE_TRANSFORM: float = 5.0
     DEFAULT_MAX_SEED_NUMBER: int = 100
     DEFAULT_PREVIEW: bool = False
@@ -64,6 +64,11 @@ class RCBSegment(RCallback):
                        bindilation=dialogs.findseeds.FindSeedsDialog.binary_dilation_number,
                        mindist=dialogs.findseeds.FindSeedsDialog.min_distance_transform,
                        preview_flag=dialogs.findseeds.FindSeedsDialog.preview)
+
+            # If you try to make this dialog non-modal, make sure to switch from dialog to using self.dialog.
+            # Otherwise, when you delete the exec line and the method ends, there are no references to the
+            # dialog object and it will disappear.
+            # You will also need to comment out the dialog.close() below.
             dialog.exec_()
             dialog.show()
 
@@ -103,7 +108,8 @@ class RCBSegment(RCallback):
     def cbPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, xcorrWindowSize: int = None) -> bool:
 
         # If not enough parameters, open a dialog.
-        if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
+        if (
+                firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.propagateseeds.PropagateSeedsDialog()
             if self.pjs.n_frames == 1:
@@ -148,7 +154,8 @@ class RCBSegment(RCallback):
     def cbExpandSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None) -> bool:
 
         # If not enough parameters, open a dialog.
-        if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or sigma is False or sigma is None) and self.pjs is not None:
+        if (
+                firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or sigma is False or sigma is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.expandseeds.ExpandSeedsDialog()
             if self.pjs.n_frames == 1:
@@ -193,14 +200,14 @@ class RCBSegment(RCallback):
     def cbExpandNPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
                                 xcorrWindowSize: int = None) -> bool:
         # If not enough parameters, open a dialog.
-        if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None or sigma is False or sigma is None) and self.pjs is not None:
+        if (
+                firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None or sigma is False or sigma is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog()
             if self.pjs.n_frames == 1:
                 lastSlice = 1
             else:
                 lastSlice = self.pjs.slices.shape[0]
-
 
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        gaussian_sigma=dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog.gaussianSigma,
@@ -249,11 +256,11 @@ class RCBSegment(RCallback):
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
 
-        self.pjs.statusbar.showMessage(f"Processing {num_slices-1} images ...")
+        self.pjs.statusbar.showMessage(f"Processing {num_slices - 1} images ...")
 
         # For every slice ...
         for i in range(num_slices - 1):
-            self.pjs.statusbar.showMessage(f"Processing image {i+1}/{num_slices-1} ...")
+            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices - 1} ...")
 
             # Make sure there are fiducials to move.
             if not self.pjs.fiducials[theslices[i]]:
@@ -304,10 +311,13 @@ class RCBSegment(RCallback):
             theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
             # Expand the seeds in the image.
             # ADD WHEELS TO DIALOG FOR WINDOW_SIZE, OPENING/CLOSING SIZE, MIN_DT_VALUE
-            seed_coordinates, _ = rimutils.find_seeds(theimage, parameters.get('window_size',RCBSegment.DEFAULT_WINDOW_SZ),
-                                                   parameters.get('binary_dilation_number', RCBSegment.DEFAULT_BINARY_DILATIONS),
-                                                   parameters.get('min_distance_transform', RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM),
-                                                   )
+            seed_coordinates, _ = rimutils.find_seeds(theimage,
+                                                      parameters.get('window_size', RCBSegment.DEFAULT_WINDOW_SZ),
+                                                      parameters.get('binary_dilation_number',
+                                                                     RCBSegment.DEFAULT_BINARY_DILATIONS),
+                                                      parameters.get('min_distance_transform',
+                                                                     RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM),
+                                                      )
 
             # Add the coordinates to the list of fiducials.
             for aSeed in seed_coordinates:

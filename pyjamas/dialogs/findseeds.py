@@ -93,7 +93,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
 
         self.dialog = Dialog
         self.dialog.setObjectName("Dialog")
-        self.dialog.resize(223, 391)
+        self.dialog.resize(586, 354)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
@@ -170,16 +170,17 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.sbMinDT.setMaximum(FindSeedsDialog.MAX_DT)
         self.sbMinDT.setValue(FindSeedsDialog.min_distance_transform)
         self.sbMinDT.setSingleStep(FindSeedsDialog.STEP_DT)
+        self.preview_window = MatplotlibDialog(self.dialog, self.generate_figure(), "Preview") # OR NONE.
+        self.preview_window.setGeometry(QtCore.QRect(210, 10, 361, 331))
+        self.preview_window.setObjectName("preview_window")
 
-        self.retranslateUi(self.dialog)
+        self.retranslateUi()
         self.buttonBox.rejected.connect(self.reject)
         self.buttonBox.accepted.connect(self.accept)
         self.previewCB.stateChanged.connect(self.preview_state_changed)
         self.sbGaussianSigma.valueChanged.connect(self.update_preview_window)
         self.sbdilation.valueChanged.connect(self.update_preview_window)
-        # self.sbdilation.textEdited.connect(self.update_preview_window)
         self.sbwinsize.valueChanged.connect(self.update_preview_window)
-        # self.sbwinsize.connect(self.update_preview_window)
         self.sbMinDT.valueChanged.connect(self.update_preview_window)
         QtCore.QMetaObject.connectSlotsByName(self.dialog)
 
@@ -191,7 +192,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.close_preview_window()
         self.dialog.reject()
 
-    def retranslateUi(self, Dialog):
+    def retranslateUi(self):
         _translate = QtCore.QCoreApplication.translate
         self.dialog.setWindowTitle(_translate("Dialog", "Find seeds"))
         self.groupBox_2.setTitle(_translate("Dialog", "Slices"))
@@ -241,7 +242,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.preview_window = MatplotlibDialog(None, self.generate_figure(), "Preview")
 
         # Show as modal window
-        # self.preview_window.exec_()
+        #self.preview_window.exec_()
 
         # Show as non-modal window.
         self.preview_window.show()
@@ -280,5 +281,3 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         ax[1, 1].imshow(dilation(intermediate_images[2], square(5)), cmap='jet', alpha=.5)
 
         return figure
-
-    # create similar functions for when other parameters change.

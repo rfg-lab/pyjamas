@@ -20,6 +20,7 @@ from typing import Tuple
 import sys
 
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as NavigationToolbar
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 from PyQt5.QtCore import Qt as Qt
@@ -27,6 +28,7 @@ from PyQt5.QtWidgets import QDialog, QApplication, QVBoxLayout
 
 
 class MatplotlibDialog(QDialog):
+    _ZOOM_ACTION_INDEX_ = 5  # Index of the Zoom action in the NavigationToolbar (self.toolbar.actions()).
     def __init__(self, parent=None, figure: Figure = None, title: str = ''):
         super(MatplotlibDialog, self).__init__(parent)
 
@@ -37,9 +39,19 @@ class MatplotlibDialog(QDialog):
         # it takes the `figure` instance as a parameter to __init__
         self.canvas: FigureCanvas = FigureCanvas(self.figure)
 
+        # this is the Navigation widget
+        # it takes the Canvas widget and a parent
+        self.toolbar: NavigationToolbar = NavigationToolbar(self.canvas, self)
+
+        # Just some button connected to `plot` method
+        #self.button = QPushButton('Plot')
+        #self.button.clicked.connect(self.plot)
+
         # set the layout
         layout = QVBoxLayout()
         layout.addWidget(self.canvas)
+        layout.addWidget(self.toolbar)
+        #layout.addWidget(self.button)
         self.setLayout(layout)
 
         # Add title.
@@ -63,7 +75,7 @@ class MatplotlibDialog(QDialog):
         # delete next two and try self.canvas.figure.show()
         self.canvas.draw()
 
-        self._adjust_window_size_()
+        #self._adjust_window_size_()
 
         return True
 
@@ -72,8 +84,7 @@ class MatplotlibDialog(QDialog):
         return self.figure
 
     def _adjust_window_size_(self):
-        self.resize(self.window_size[0]+1, self.window_size[1])
-        self.resize(self.window_size[0], self.window_size[1])
+        self.toolbar.actions()[MatplotlibDialog._ZOOM_ACTION_INDEX_].trigger()
 
 
 if __name__ == '__main__':

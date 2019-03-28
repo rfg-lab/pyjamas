@@ -48,13 +48,14 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
+     - Logistic regression, Random forests, Neural networks.
+     - Add zoom option to preview dialog in find seeds (requires that FindSeedsDialog is modeless, and for whatever reason I cannot see that dialog if it does not run with exec_()). Alternatively, matplotlib dialog is modal but includes all parameters shown in findseeds.
      - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), identify a second seed (in the pixel with the lowest pixel value in the image - is this necessary?), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
      - Segment within ROI.
      - Font size in preview window in findseedsdialog becomes smaller after the first live value change.
      - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
      - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
      - Remove shapely dependency by using skimage.measure.points_in_poly??? Problem are the exterior, centroid and area functions of the shapely.polygon class
-     - Logistic regression, Random forests, Neural networks.
      - Batch measure movies (polygon_analysis_script_wh).
      - Find seeds - add polygon centroids as fiducials.
      - Add ROI options to find_seeds, expand_seeds, propagate_seeds, etc.
