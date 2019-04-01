@@ -24,11 +24,12 @@ from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as Navigatio
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 from PyQt5.QtCore import Qt as Qt
-from PyQt5.QtWidgets import QDialog, QApplication, QVBoxLayout
+from PyQt5.QtWidgets import QDialog, QApplication, QVBoxLayout, QSizePolicy
 
 
 class MatplotlibDialog(QDialog):
     _ZOOM_ACTION_INDEX_ = 5  # Index of the Zoom action in the NavigationToolbar (self.toolbar.actions()).
+
     def __init__(self, parent=None, figure: Figure = None, title: str = ''):
         super(MatplotlibDialog, self).__init__(parent)
 
@@ -64,7 +65,9 @@ class MatplotlibDialog(QDialog):
 
         self.canvas.draw()
 
-        self._adjust_window_size_()
+        print(f"Window size: {self.width()}, {self.height()}")
+        #print(f"Figure size: {self.canvas.figure.get_figwidth()}, {self.canvas.figure.get_figheight()}")
+        #print(f"Canvas size: {self.canvas.get_width_height()}")
 
     def set_figure(self, figure: Figure = None) -> bool:
         if self.figure is not None:
@@ -72,10 +75,20 @@ class MatplotlibDialog(QDialog):
 
         self.figure = figure
         self.canvas.figure = self.figure
-        # delete next two and try self.canvas.figure.show()
+        #self.canvas = FigureCanvas(self.figure)
+        #layout = QVBoxLayout()
+        #layout.addWidget(self.canvas)
+        #layout.addWidget(self.toolbar)
+        #layout.addWidget(self.button)
+        #self.setLayout(layout)
+
         self.canvas.draw()
 
-        #self._adjust_window_size_()
+        print(f"Window size: {self.width()}, {self.height()}")
+        #print(f"Figure size: {self.canvas.figure.get_figwidth()}, {self.canvas.figure.get_figheight()}")
+        #print(f"Canvas size: {self.canvas.get_width_height()}")
+
+        self._adjust_window_size_()
 
         return True
 
@@ -83,8 +96,18 @@ class MatplotlibDialog(QDialog):
     def get_figure(self) -> Figure:
         return self.figure
 
-    def _adjust_window_size_(self):
-        self.toolbar.actions()[MatplotlibDialog._ZOOM_ACTION_INDEX_].trigger()
+    def _adjust_window_size_(self) -> bool:
+        #self.setFixedWidth(624)
+        #self.setFixedHeight(682)
+        #self.canvas.figure.set_figwidth(3.0)
+        #self.canvas.figure.set_figheight(3.0)
+        #self.toolbar.actions()[MatplotlibDialog._ZOOM_ACTION_INDEX_].trigger()
+        #self.resize(self.window_size[0]+1, self.window_size[1])
+        #self.resize(380, 331)
+        #self.canvas.draw()
+
+        return True
+
 
 
 if __name__ == '__main__':
