@@ -134,7 +134,7 @@ class rimutils:
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
     @classmethod
-    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str]=None, color_map: str = 'gray', display: bool = True) -> (Figure, Axes):
+    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str]=None, color_map: str = 'gray', display: bool = True, font_size: int = 8) -> (Figure, Axes):
         """
 
         :param image_tuple:
@@ -182,11 +182,11 @@ class rimutils:
                     ax[jj].imshow(image_row[jj], cmap=color_map)
                     ax[jj].axis('off')
                     if image_titles is not None:
-                        ax[jj].set_title(image_titles[jj])
+                        ax[jj].set_title(image_titles[jj], fontsize=font_size)
                 else:
                     ax[ii, jj].imshow(image_row[jj], cmap=color_map)
                     ax[ii, jj].axis('off')
-                    ax[ii, jj].set_title(image_titles[ii][jj])
+                    ax[ii, jj].set_title(image_titles[ii][jj], fontsize=font_size)
 
         if display:
             plt.show()
