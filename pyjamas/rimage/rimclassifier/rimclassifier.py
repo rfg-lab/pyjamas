@@ -179,3 +179,14 @@ class rimclassifier(ABC):
 
         return box_array[good_box_indices], prob_array[good_box_indices]
 
+    def segment_objects(self, image: numpy.ndarray, window_size: int = rimutils.FINDSEEDS_DEFAULT_WINSIZE,
+                        binary_dilation_radius: int = 0, min_distance_edge: float = 0.0) -> numpy.ndarray:
+        if self.box_array is None:
+            return None
+
+        for detected_object in self.box_array:
+            minrow, mincol, maxrow, maxcol = detected_object[0], detected_object[1], detected_object[2], detected_object[3]
+            little_image = image[minrow:(maxrow+1), mincol:(maxcol+1)]
+            seed_coords, _ = rimutils.find_seeds(little_image, window_size, binary_dilation_radius, min_distance_edge)
+
+        return seed_coords

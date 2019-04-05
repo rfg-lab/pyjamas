@@ -49,10 +49,8 @@ class PyJAMAS(QtCore.QObject):
 
      todo:
      - Logistic regression, Random forests, Neural networks.
-     - Add zoom option to preview dialog in find seeds (requires that FindSeedsDialog is modeless, and for whatever reason I cannot see that dialog if it does not run with exec_()). Alternatively, matplotlib dialog is modal but includes all parameters shown in findseeds.
      - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), identify a second seed (in the pixel with the lowest pixel value in the image - is this necessary?), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
      - Segment within ROI.
-     - Font size in preview window in findseedsdialog becomes smaller after the first live value change.
      - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
      - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
      - Remove shapely dependency by using skimage.measure.points_in_poly??? Problem are the exterior, centroid and area functions of the shapely.polygon class
@@ -64,7 +62,7 @@ class PyJAMAS(QtCore.QObject):
      - Save display (converts to 8b).
      - Undo button: store n copies of pyjamas in a fifo cue. n is determined by an option. __copy__ and __deepcopy__ methods are already "drafted".
      - Parallelize non_max_suppression in rimclassifier.
-     - Adjust contrast.
+     - Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
      - Track polygons.
      - Instead of using timepoints dialog, use rutils.parse_range_list.
      - Move dragdropmainwindow to dialogs module (?).
@@ -203,8 +201,9 @@ class PyJAMAS(QtCore.QObject):
      - When displaying fiducial ids, a newly added fiducial should also get its id displayed.
      - Delete all seeds outside/inside polygon -> test skimage,measure.points_in_poly function to test polygon inclusion.
      - Use a different navigation toolbar (or no navigation toolbar) in matplotlibdialog.
-
-    '''
+     - Add zoom option to preview dialog in find seeds
+     - Font size in preview window in findseedsdialog becomes smaller after the first live value change.
+     '''
 
     # Logo path.
     logo_filename = 'pyjamas.tif'
@@ -404,6 +403,9 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuImage.addSeparator()
 
+        # Invert image.
+        self.addMenuItem(self.menuImage, 'Invert image', None, self._cbImage.cbInvertImage)
+
         # Maximum intensity projection.
         self.addMenuItem(self.menuImage, 'Maximum intensity projection', None, self._cbImage.cbMIPImage)
 
@@ -461,6 +463,8 @@ class PyJAMAS(QtCore.QObject):
         self._cbNonMaxSuppression = rcallbacks.rcbnonmax.RCBNonMax(self)
         self.addMenuItem(self.menuClassifiers, 'Non-maximum suppression ...', None,
                          self._cbNonMaxSuppression.cbNonMaxSuppression)
+
+        #self.addMenuItem(self.menuClassifiers, 'Segment detected objects ...', None, None)
 
         self.menuImage.addSeparator()
 

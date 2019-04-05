@@ -30,16 +30,17 @@ import scipy.interpolate
 from scipy.misc import toimage
 from scipy.sparse.csgraph import csgraph_from_dense
 from skimage import io
-from skimage.feature import peak_local_max
 from skimage.filters import threshold_local
 from skimage.measure import find_contours, regionprops
 from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square, watershed
+import skimage.util
 import warnings
 
 
 class rimutils:
     # Default sigma to use for the gradient calculation if necessary. This is the same as in dipimage.
     GRADMAG_DEFAULT_SIGMA = 1.0
+    FINDSEEDS_DEFAULT_WINSIZE = 32
 
     # These are some simple functions, but used in different places in the codebase. To avoid having to change them
     # everywhere if, for instance, one day we decide to use a different method to read a stack, I created class methods
@@ -80,9 +81,9 @@ class rimutils:
         return numpy.max(im, axis=0)
 
     @classmethod
-    def find_seeds(cls, im: numpy.ndarray, window_size: int, binary_dilation_radius: int = 0,
+    def find_seeds(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0,
                    min_distance_edge: float = 0.0) -> (numpy.ndarray, numpy.ndarray):
-        if im is None or im is False or window_size is None or window_size is False:
+        if im is None or im is False :
             return numpy.empty((0))
 
 
@@ -607,7 +608,7 @@ class rimutils:
         return Xvaldesired, Yvaldesired, Xf, Yf
 
     @classmethod
-    def stretch(cls, image_array: numpy.ndarray, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255):
+    def stretch(cls, image_array: numpy.ndarray, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255)->numpy.ndarray:
         """
         Linear stretch of the contrast of an image.
         :param low: lower percentile of the image to be mapped to the minimum value (0)
@@ -650,6 +651,13 @@ class rimutils:
 
         if minimum != 0:
             image_out = image_out + minimum
+
+        return image_out
+
+    @classmethod
+    def invert(cls, image_array: numpy.ndarray)->numpy.ndarray:
+        # Define output variable.
+        image_out: numpy.ndarray = skimage.util.invert(image_array)
 
         return image_out
 

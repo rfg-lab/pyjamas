@@ -42,7 +42,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
     binary_dilation_number: int = 0
     min_distance_transform: float = -1.0
 
-    preview: bool = False
+    preview: bool = True
 
     def __init__(self, pjs: PyJAMAS):
         super().__init__()
@@ -170,7 +170,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.sbMinDT.setMaximum(FindSeedsDialog.MAX_DT)
         self.sbMinDT.setValue(FindSeedsDialog.min_distance_transform)
         self.sbMinDT.setSingleStep(FindSeedsDialog.STEP_DT)
-        self.preview_window = MatplotlibDialog(self.dialog, self.generate_figure(), "Preview") # OR NONE.
+        self.preview_window = MatplotlibDialog(self.dialog, self.generate_figure(), "Preview")
         self.preview_window.setGeometry(QtCore.QRect(210, 10, 361, 331))
         self.preview_window.setObjectName("preview_window")
 
@@ -213,54 +213,35 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         FindSeedsDialog.window_size = self.sbwinsize.value()
         FindSeedsDialog.binary_dilation_number = self.sbdilation.value()
         FindSeedsDialog.min_distance_transform = self.sbMinDT.value()
+        FindSeedsDialog.preview = self.previewCB.isChecked()
 
         theparameters = {'first': FindSeedsDialog.firstSlice, 'last': FindSeedsDialog.lastSlice,
                          'sigma': FindSeedsDialog.gaussianSigma,
                          'window_size': FindSeedsDialog.window_size,
                          'binary_dilation_number': FindSeedsDialog.binary_dilation_number,
-                         'min_distance_transform': FindSeedsDialog.min_distance_transform}
+                         'min_distance_transform': FindSeedsDialog.min_distance_transform,
+                         'preview': FindSeedsDialog.preview}
 
         return theparameters
 
     def preview_state_changed(self) -> bool:
-        if self.previewCB.isChecked():
+        self.preview = self.previewCB.isChecked()
+
+        if self.preview:
             # create display figure and display intermediate steps.
-            if self.preview_window is None:
-                self.create_preview_window()
-            else:
-                return False
-        else:
-            # close display figure.
-            if self.preview_window is not None:
-                self.close_preview_window()
-            else:
-                return False
-
-        return True
-
-    def create_preview_window(self) -> bool:
-        self.preview_window = MatplotlibDialog(None, self.generate_figure(), "Preview")
-
-        # Show as modal window
-        #self.preview_window.exec_()
-
-        # Show as non-modal window.
-        self.preview_window.show()
+            self.update_preview_window()
 
         return True
 
     def close_preview_window(self) -> bool:
-        if self.preview_window is not None:
-            self.preview_window.close()
-            self.preview_window = None
+        self.preview_window.close()
+        self.preview_window = None
 
         return True
 
     def update_preview_window(self) -> bool:
-        if self.preview_window is None:
-            return False
-
-        self.preview_window.set_figure(self.generate_figure())
+        if self.preview:
+            self.preview_window.set_figure(self.generate_figure())
 
         return True
 
@@ -278,6 +259,6 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         figure, ax = rimutils.figdisplay(
             ((theimage, intermediate_images[0].astype(int)), (intermediate_images[1], self.image)),
             image_titles=(('smooth', 'threshold'), ('distance', 'seeds')), display=False)
-        ax[1, 1].imshow(dilation(intermediate_images[2], square(5)), cmap='jet', alpha=.5)
+        ax[1, 1].imshow(dilation(intermediate_images[2], square(10)), cmap='jet', alpha=.5)
 
         return figure

@@ -83,3 +83,13 @@ class RCBImage(RCallback):
         self.pjs.initImage()
 
         return True
+
+    def cbInvertImage(self) -> bool:
+        if self.pjs.slices == []:
+            return False
+
+        self.pjs.slices = rimutils.invert(self.pjs.slices)
+
+        self.pjs.initImage()
+
+        return True
