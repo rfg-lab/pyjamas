@@ -655,9 +655,14 @@ class rimutils:
         return image_out
 
     @classmethod
-    def invert(cls, image_array: numpy.ndarray)->numpy.ndarray:
-        # Define output variable.
-        image_out: numpy.ndarray = skimage.util.invert(image_array)
+    def invert(cls, image_array: numpy.ndarray, image_max: bool = True)->numpy.ndarray:
+        image_out: numpy.ndarray = None
+
+        if image_max:
+            theimmax = numpy.amax(image_array)
+            image_out = theimmax-image_array
+        else:
+            image_out = skimage.util.invert(image_array)
 
         return image_out
 

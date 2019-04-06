@@ -22,6 +22,7 @@
 import numpy
 from PyQt5 import QtWidgets
 from shapely.geometry import Point
+from scipy import ndimage
 from scipy.spatial import ConvexHull
 import skimage.filters
 
@@ -103,6 +104,66 @@ class RCBSegment(RCallback):
             return True
         else:
             return False
+
+    def cbSegmentDetectedObjects(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, window_size: int = None,
+                    bindilation: int = None, mindist: float = None, preview: bool = None) -> bool:
+        # If not enough parameters, open a dialog.
+        if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or
+            window_size is False or window_size is None or sigma is False or sigma is None or bindilation is False or
+            bindilation is None or mindist is False or mindist is None or preview is None) and self.pjs is not None:
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.findseeds.FindSeedsDialog(self.pjs)
+            if self.pjs.n_frames == 1:
+                lastSlice = 1
+            else:
+                lastSlice = self.pjs.slices.shape[0]
+
+            ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
+                       gaussian_sigma=dialogs.findseeds.FindSeedsDialog.gaussianSigma,
+                       winsz=dialogs.findseeds.FindSeedsDialog.window_size,
+                       bindilation=dialogs.findseeds.FindSeedsDialog.binary_dilation_number,
+                       mindist=dialogs.findseeds.FindSeedsDialog.min_distance_transform,
+                       preview_flag=dialogs.findseeds.FindSeedsDialog.preview)
+
+            # If you try to make this dialog non-modal, make sure to switch from dialog to using self.dialog.
+            # Otherwise, when you delete the exec line and the method ends, there are no references to the
+            # dialog object and it will disappear.
+            # You will also need to comment out the dialog.close() below.
+            dialog.exec_()
+            dialog.show()
+
+            # If the dialog was closed by pressing OK, then run the measurements.
+            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            theparameters = ui.parameters()
+
+            dialog.close()
+
+        # Otherwise, continue with the supplied parameters.
+        else:
+            theparameters = {'first': firstSlice, 'last': lastSlice, 'window_size': window_size, 'sigma': sigma,
+                             'binary_dilation_number': bindilation,
+                             'min_distance_transform': mindist, 'preview': preview}
+            continue_flag = True
+
+        # When you have the input parameters:
+        if continue_flag:
+            # Propagate forward.
+            if theparameters['first'] <= theparameters['last']:
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'])
+
+            # Propagate backwards.
+            else:
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
+
+            # But DO propagate!!
+            self.segmentROIs(theparameters, theslicenumbers)
+
+            self.pjs.repaint()
+
+            return True
+        else:
+            return False
+
 
     # Smallest possible value for firstSlice is 1.
     def cbPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, xcorrWindowSize: int = None) -> bool:
@@ -322,6 +383,62 @@ class RCBSegment(RCallback):
             # Add the coordinates to the list of fiducials.
             for aSeed in seed_coordinates:
                 self.pjs.addFiducial(aSeed[1], aSeed[0], theslices[i])
+
+        self.pjs.statusbar.showMessage("Done!")
+
+        return True
+
+    def segmentROIs(self, parameters, theslices, centre_seeds=True) -> bool:
+        # Make sure that the slices are in a 1D numpy array.
+        theslices = numpy.atleast_1d(theslices)
+        num_slices = theslices.size
+
+        self.pjs.statusbar.showMessage(f"Processing {num_slices} images ...")
+
+        one = numpy.uint(1)
+
+        # For every slice ...
+        for i in range(num_slices):
+            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices} ...")
+
+            theimage = self.pjs.slices[theslices[i]].copy()
+            theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
+
+            therois = self.pjs.polylines[theslices[i]]
+
+            # For every ROI ...
+            for aroi in therois:
+                # This code borrowed from rcbcrop.cbCrop.
+                if aroi != []:
+                    minx, miny, maxx, maxy = aroi.boundingRect().getCoords()
+                    minx, miny, maxx, maxy = numpy.uint((minx, miny, maxx, maxy))
+                else:
+                    continue
+
+                # Find seeds only within the roi.
+                if centre_seeds:
+                    seed_coordinates = numpy.asarray([[(miny+maxy)/2 - miny, (minx+maxx)/2 - minx]], dtype=numpy.int16)
+                else:
+                    seed_coordinates, _ = rimutils.find_seeds(theimage[miny:(maxy+one), minx:(maxx+one)],
+                                                              parameters.get('window_size', RCBSegment.DEFAULT_WINDOW_SZ),
+                                                              parameters.get('binary_dilation_number',
+                                                                             RCBSegment.DEFAULT_BINARY_DILATIONS),
+                                                              parameters.get('min_distance_transform',
+                                                                             RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM),
+                                                              )
+
+                    # if more than one seed, keep only the central one.
+
+                # Add the coordinates to the list of fiducials.
+                for aSeed in seed_coordinates:
+                    self.pjs.addFiducial(minx+aSeed[1], miny+aSeed[0], theslices[i])
+
+                # Expand the seeds.
+                contour_list = rimutils.waterseed(ndimage.gaussian_gradient_magnitude(theimage[miny:(maxy+one), minx:(maxx+one)], parameters['sigma']), seed_coordinates[:, [1, 0]])
+
+                # Add the contours to the list of annotations.
+                for aContour in contour_list:
+                    self.pjs.addPolyline(aContour, theslices[i])
 
         self.pjs.statusbar.showMessage("Done!")
 

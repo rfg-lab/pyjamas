@@ -50,7 +50,7 @@ class RCBCrop(RCallback):
             minx, miny = numpy.min(coordinates, axis=0)
             maxx, maxy = numpy.max(coordinates, axis=0)
 
-        # Make sure you are working with integers to prevent errrors when slicing the original image.
+        # Make sure you are working with integers to prevent errors when slicing the original image.
         minx, miny, maxx, maxy = numpy.uint((minx, miny, maxx, maxy))
 
 

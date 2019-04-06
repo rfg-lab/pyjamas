@@ -63,6 +63,7 @@ class PyJAMAS(QtCore.QObject):
      - Undo button: store n copies of pyjamas in a fifo cue. n is determined by an option. __copy__ and __deepcopy__ methods are already "drafted".
      - Parallelize non_max_suppression in rimclassifier.
      - Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
+     - Many of the options in the Image dialog get rid of all annotations (e.g. invert, which probably should not).
      - Track polygons.
      - Instead of using timepoints dialog, use rutils.parse_range_list.
      - Move dragdropmainwindow to dialogs module (?).
@@ -203,6 +204,7 @@ class PyJAMAS(QtCore.QObject):
      - Use a different navigation toolbar (or no navigation toolbar) in matplotlibdialog.
      - Add zoom option to preview dialog in find seeds
      - Font size in preview window in findseedsdialog becomes smaller after the first live value change.
+     - Invert image.
      '''
 
     # Logo path.
@@ -464,7 +466,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuClassifiers, 'Non-maximum suppression ...', None,
                          self._cbNonMaxSuppression.cbNonMaxSuppression)
 
-        #self.addMenuItem(self.menuClassifiers, 'Segment detected objects ...', None, None)
+        self.addMenuItem(self.menuClassifiers, 'Segment detected objects ...', None, self._cbSegmentation.cbSegmentDetectedObjects)
 
         self.menuImage.addSeparator()
 
