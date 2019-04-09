@@ -401,10 +401,11 @@ class RCBSegment(RCallback):
         for i in range(num_slices):
             self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices} ...")
 
-            theimage = self.pjs.slices[theslices[i]].copy()
+            theimage: numpy.ndarray = self.pjs.slices[theslices[i]].copy()
+
             theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
 
-            therois = self.pjs.polylines[theslices[i]]
+            therois = self.pjs.polylines[theslices[i]].copy()  # without this copy instruction, the loop below will also go through newly added (within the loop) polygons
 
             # For every ROI ...
             for aroi in therois:
@@ -415,11 +416,16 @@ class RCBSegment(RCallback):
                 else:
                     continue
 
+                roi_im: numpy.ndarray = theimage[miny:(maxy+one), minx:(maxx+one)]
+                rows, columns = roi_im.shape
+                corner_coords = numpy.asarray([[0, 0], [0, columns - 1], [rows - 1, columns - 1], [rows - 1, 0]],
+                                              dtype=numpy.int16)  # in row, col
+
                 # Find seeds only within the roi.
                 if centre_seeds:
                     seed_coordinates = numpy.asarray([[(miny+maxy)/2 - miny, (minx+maxx)/2 - minx]], dtype=numpy.int16)
                 else:
-                    seed_coordinates, _ = rimutils.find_seeds(theimage[miny:(maxy+one), minx:(maxx+one)],
+                    seed_coordinates, _ = rimutils.find_seeds(roi_im,
                                                               parameters.get('window_size', RCBSegment.DEFAULT_WINDOW_SZ),
                                                               parameters.get('binary_dilation_number',
                                                                              RCBSegment.DEFAULT_BINARY_DILATIONS),
@@ -433,11 +439,21 @@ class RCBSegment(RCallback):
                 for aSeed in seed_coordinates:
                     self.pjs.addFiducial(minx+aSeed[1], miny+aSeed[0], theslices[i])
 
-                # Expand the seeds.
-                contour_list = rimutils.waterseed(ndimage.gaussian_gradient_magnitude(theimage[miny:(maxy+one), minx:(maxx+one)], parameters['sigma']), seed_coordinates[:, [1, 0]])
+
+                # Find the dimmest corner of the image gradient to be used as background seed.
+                roi_grad: numpy.ndarray = ndimage.gaussian_gradient_magnitude(roi_im, parameters['sigma'])
+                ind: int = numpy.argmin(roi_grad[corner_coords[:, 0], corner_coords[:, 1]])
+
+                theseeds: numpy.ndarray = numpy.vstack((corner_coords[ind, [1, 0]], seed_coordinates[:, [1, 0]]))
+
+                # Expand the seeds on the gradient of the roi.
+                contour_list = rimutils.waterseed(roi_grad, theseeds)
 
                 # Add the contours to the list of annotations.
                 for aContour in contour_list:
+                    for aPoint in aContour:
+                        aPoint[0], aPoint[1] = aPoint[0] + minx, aPoint[1] + miny
+
                     self.pjs.addPolyline(aContour, theslices[i])
 
         self.pjs.statusbar.showMessage("Done!")
