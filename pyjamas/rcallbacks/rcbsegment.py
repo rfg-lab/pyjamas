@@ -451,6 +451,9 @@ class RCBSegment(RCallback):
 
                 # Add the contours to the list of annotations.
                 for aContour in contour_list:
+                    if rimutils.border_object(numpy.asarray(aContour, dtype=int), maxx-minx+1, maxy-miny+1):
+                        continue
+
                     for aPoint in aContour:
                         aPoint[0], aPoint[1] = aPoint[0] + minx, aPoint[1] + miny
 

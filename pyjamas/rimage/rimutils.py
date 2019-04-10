@@ -744,3 +744,15 @@ class rimutils:
                     maxcol += 1
 
                 yield image[minrow:maxrow, mincol:maxcol], row, col
+
+    @classmethod
+    def border_object(cls, coordinates: numpy.ndarray, width: int, height: int) -> bool:
+        """
+
+
+        :param coordinates: assumes in x, y pairs (not row, col).
+        :param width: number of columns.
+        :param height: number of rows.
+        :return:
+        """
+        return any(coordinates[:, 0] == 0) or any(coordinates[:, 1] == 0) or any(coordinates[:, 0] == (width-1)) or any(coordinates[:, 1] == (height-1))
