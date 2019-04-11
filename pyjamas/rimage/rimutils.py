@@ -708,8 +708,7 @@ class rimutils:
             aContour = aContour[0]
 
             # Add polygon only if not touching edge.
-            if numpy.all((aContour[:, 0] > 0) & (aContour[:, 0] < image.shape[0] - 1) & (aContour[:, 1] > 0) &
-                         (aContour[:, 1] < image.shape[1] - 1)):
+            if not rimutils.border_object(aContour, seed_image.shape[0], seed_image.shape[1]):
                 aContour = (numpy.asarray(aContour)[:, ::-1]).tolist()
                 contour_list.append(aContour)
 
@@ -754,5 +753,11 @@ class rimutils:
         :param width: number of columns.
         :param height: number of rows.
         :return:
+
+        THIS METHOD IS ABOUT TWICE AS FAST AS interior_object BELOW.
         """
         return any(coordinates[:, 0] == 0) or any(coordinates[:, 1] == 0) or any(coordinates[:, 0] == (width-1)) or any(coordinates[:, 1] == (height-1))
+
+    @classmethod
+    def interior_object(cls, coordinates: numpy.ndarray, width: int, height: int) -> bool:
+        return numpy.all((coordinates[:, 0] > 0) & (coordinates[:, 0] < (width - 1)) & (coordinates[:, 1] > 0) & (coordinates[:, 1] < (height - 1)))
