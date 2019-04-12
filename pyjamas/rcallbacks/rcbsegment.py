@@ -444,8 +444,11 @@ class RCBSegment(RCallback):
 
             therois = self.pjs.polylines[theslices[i]].copy()  # without this copy instruction, the loop below will also go through newly added (within the loop) polygons
 
+            theindex = -1
+
             # For every ROI ...
             for aroi in therois:
+                theindex += 1
                 # This code borrowed from rcbcrop.cbCrop.
                 if aroi != []:
                     minx, miny, maxx, maxy = aroi.boundingRect().getCoords()
@@ -496,7 +499,7 @@ class RCBSegment(RCallback):
                     for aPoint in aContour:
                         aPoint[0], aPoint[1] = aPoint[0] + minx, aPoint[1] + miny
 
-                    self.pjs.addPolyline(aContour, theslices[i])
+                    self.pjs.replacePolyline(theindex, aContour, theslices[i])
 
         self.pjs.statusbar.showMessage("Done!")
 

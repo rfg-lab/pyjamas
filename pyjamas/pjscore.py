@@ -813,13 +813,27 @@ class PyJAMAS(QtCore.QObject):
 
         return theItem
 
-    def addPolyline(self, coordinates, z):
+    def addPolyline(self, coordinates: list, z: int) -> bool:
         thepolyline = QtGui.QPolygonF()
 
         for thepoint in coordinates:
             thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
 
         self.polylines[z].append(thepolyline)
+
+        # Draw the polyline if it is being added to the right time point.
+        if z == self.curslice:
+            self.drawPolyline(thepolyline)
+
+        return True
+
+    def replacePolyline(self, index: int, coordinates: list, z: int) -> bool:
+        thepolyline = QtGui.QPolygonF()
+
+        for thepoint in coordinates:
+            thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
+
+        self.polylines[z][index] = thepolyline
 
         # Draw the polyline if it is being added to the right time point.
         if z == self.curslice:
