@@ -105,15 +105,13 @@ class RCBSegment(RCallback):
         else:
             return False
 
-    def cbSegmentDetectedObjects(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, window_size: int = None,
-                    bindilation: int = None, mindist: float = None, preview: bool = None) -> bool:
+    def cbSegmentDetectedObjects(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None) -> bool:
 
         continue_flag: bool = False
 
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or
-            window_size is False or window_size is None or sigma is False or sigma is None or bindilation is False or
-            bindilation is None or mindist is False or mindist is None or preview is None) and self.pjs is not None:
+            sigma is False or sigma is None) and self.pjs is not None:
 
             firstSlice = self.pjs.curslice + 1
 
@@ -123,66 +121,21 @@ class RCBSegment(RCallback):
                 lastSlice = self.pjs.slices.shape[0]
 
             dialog = QtWidgets.QDialog()
+            ui = dialogs.expandseeds.ExpandSeedsDialog()
 
-            # Seeds in the centre of objects or find them using a local threshold + distance transform?
-            reply: QtWidgets.QMessageBox.StandardButton = QtWidgets.QMessageBox.question(dialog,
-                                                                                         'Segment detected objects',
-                                                                                         'Place seeds at the centre '
-                                                                                         'of the ROIs?',
-                                                                                         QtWidgets.QMessageBox.Yes,
-                                                                                         QtWidgets.QMessageBox.No)
-            if reply == QtWidgets.QMessageBox.Yes:
-                # Time points?
-                ui = dialogs.timepoints.TimePointsDialog()
-                ui.setupUi(dialog, firstSlice, lastSlice)
+            ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice,
+                       gaussian_sigma=dialogs.expandseeds.ExpandSeedsDialog.gaussianSigma)
+            dialog.exec_()
+            dialog.show()
+            # If the dialog was closed by pressing OK, then run the measurements.
+            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            theparameters = ui.parameters()
 
-                dialog.exec_()
-                dialog.show()
-
-                continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
-                firstSlice, lastSlice = ui.parameters()
-
-                dialog.close()
-
-                if continue_flag:
-                    dialog = QtWidgets.QDialog()
-                    sigma, continue_flag = QtWidgets.QInputDialog.getDouble(dialog, 'Segment detected objects',
-                                                                            'Sigma for image smoothing: ',
-                                                                            dialogs.findseeds.FindSeedsDialog.gaussianSigma,
-                                                                            dialogs.findseeds.FindSeedsDialog.MIN_SIGMA,
-                                                                            dialogs.findseeds.FindSeedsDialog.MAX_SIGMA, 2)
-                    theparameters = {'first': firstSlice, 'last': lastSlice, 'window_size': None, 'sigma': sigma,
-                                     'binary_dilation_number': None,
-                                     'min_distance_transform': None, 'preview': None}
-
-            else:
-                ui = dialogs.findseeds.FindSeedsDialog(self.pjs)
-
-                ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice,
-                           gaussian_sigma=dialogs.findseeds.FindSeedsDialog.gaussianSigma,
-                           winsz=dialogs.findseeds.FindSeedsDialog.window_size,
-                           bindilation=dialogs.findseeds.FindSeedsDialog.binary_dilation_number,
-                           mindist=dialogs.findseeds.FindSeedsDialog.min_distance_transform,
-                           preview_flag=dialogs.findseeds.FindSeedsDialog.preview)
-
-                # If you try to make this dialog non-modal, make sure to switch from dialog to using self.dialog.
-                # Otherwise, when you delete the exec line and the method ends, there are no references to the
-                # dialog object and it will disappear.
-                # You will also need to comment out the dialog.close() below.
-                dialog.exec_()
-                dialog.show()
-
-                # If the dialog was closed by pressing OK, then run the measurements.
-                continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
-                theparameters = ui.parameters()
-
-                dialog.close()
+            dialog.close()
 
         # Otherwise, continue with the supplied parameters.
         else:
-            theparameters = {'first': firstSlice, 'last': lastSlice, 'window_size': window_size, 'sigma': sigma,
-                             'binary_dilation_number': bindilation,
-                             'min_distance_transform': mindist, 'preview': preview}
+            theparameters = {'first': firstSlice, 'last': lastSlice, 'sigma': sigma}
             continue_flag = True
 
         # When you have the input parameters:
@@ -256,12 +209,15 @@ class RCBSegment(RCallback):
                 firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or sigma is False or sigma is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.expandseeds.ExpandSeedsDialog()
+
+            firstSlice = self.pjs.curslice + 1
+
             if self.pjs.n_frames == 1:
                 lastSlice = 1
             else:
                 lastSlice = self.pjs.slices.shape[0]
 
-            ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
+            ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice,
                        gaussian_sigma=dialogs.expandseeds.ExpandSeedsDialog.gaussianSigma)
             dialog.exec_()
             dialog.show()
@@ -426,6 +382,13 @@ class RCBSegment(RCallback):
         return True
 
     def segmentROIs(self, parameters, theslices, centre_seeds=True) -> bool:
+        """
+
+        :param parameters:
+        :param theslices:
+        :param centre_seeds: if False, a seed detection algorithm will be used to find the seeds.
+        :return:
+        """
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
