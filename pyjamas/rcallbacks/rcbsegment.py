@@ -202,6 +202,55 @@ class RCBSegment(RCallback):
         else:
             return False
 
+    # Smallest possible value for firstSlice is 1.
+    def cbCentroidSeeds(self, firstSlice: int = None, lastSlice: int = None) -> bool:
+
+        # If not enough parameters, open a dialog.
+        if (
+                firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None) and self.pjs is not None:
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.timepoints.TimePointsDialog()
+
+            firstSlice = self.pjs.curslice + 1
+            if self.pjs.n_frames == 1:
+                lastSlice = 1
+            else:
+                lastSlice = self.pjs.slices.shape[0]
+
+            ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice)
+            dialog.exec_()
+            dialog.show()
+            # If the dialog was closed by pressing OK, then run the measurements.
+            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            theparameters_tuple = ui.parameters()
+            theparameters = {'first': theparameters_tuple[0], 'last': theparameters_tuple[1]}
+
+            dialog.close()
+
+        # Otherwise, continue with the supplied parameters.
+        else:
+            theparameters = {'first': firstSlice, 'last': lastSlice}
+            continue_flag = True
+
+        # When you have the input parameters:
+        if continue_flag:
+            # Propagate forward.
+            if theparameters['first'] <= theparameters['last']:
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'])
+
+            # Propagate backwards.
+            else:
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
+
+            # But DO propagate!!
+            self.centroidSeeds(theparameters, theslicenumbers)
+
+            self.pjs.repaint()
+
+            return True
+        else:
+            return False
+
     def cbExpandSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None) -> bool:
 
         # If not enough parameters, open a dialog.
@@ -350,6 +399,28 @@ class RCBSegment(RCallback):
 
         return
 
+    def centroidSeeds(self, parameters: dict, theslices: numpy.ndarray) -> bool:
+
+        # Make sure that the slices are in a 1D numpy array.
+        theslices = numpy.atleast_1d(theslices)
+        num_slices = theslices.size
+
+        self.pjs.statusbar.showMessage(f"Processing {num_slices - 1} images ...")
+
+        # For every slice ...
+        for i in range(num_slices):
+            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices - 1} ...")
+
+            thepolylines = [RUtils.qpolygonf2polygon(one_polyline) for one_polyline in self.pjs.polylines[theslices[i]]]
+
+            for one_polyline in thepolylines:
+                polycentroid = one_polyline.centroid
+                self.pjs.addFiducial(int(polycentroid.x), int(polycentroid.y), theslices[i])
+
+        self.pjs.statusbar.showMessage("Done!")
+
+        return True
+
     def findSeeds(self, parameters, theslices) -> bool:
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
@@ -412,7 +483,8 @@ class RCBSegment(RCallback):
             # For every ROI ...
             for aroi in therois:
                 theindex += 1
-                # This code borrowed from rcbcrop.cbCrop.
+                # This code borrowed from rcbcrop.cbCrop. Places a seed at the center of the bounding box.
+                # Because most classifiers will "detect" objects using rectangles, this works well. here.
                 if aroi != []:
                     minx, miny, maxx, maxy = aroi.boundingRect().getCoords()
                     minx, miny, maxx, maxy = numpy.uint((minx, miny, maxx, maxy))

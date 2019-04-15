@@ -48,14 +48,12 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
+     - Batch measure movies (polygon_analysis_script_wh).
      - Logistic regression, Random forests, Neural networks.
-     - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), identify a second seed (in the pixel with the lowest pixel value in the image - is this necessary?), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
      - Segment within ROI.
      - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
      - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
      - Remove shapely dependency by using skimage.measure.points_in_poly??? Problem are the exterior, centroid and area functions of the shapely.polygon class
-     - Batch measure movies (polygon_analysis_script_wh).
-     - Find seeds - add polygon centroids as fiducials.
      - Add ROI options to find_seeds, expand_seeds, propagate_seeds, etc.
      - Progress in statusbar is not visible!!! Is this because the dialogs are modal?
      - Improve watershed.
@@ -205,6 +203,8 @@ class PyJAMAS(QtCore.QObject):
      - Add zoom option to preview dialog in find seeds
      - Font size in preview window in findseedsdialog becomes smaller after the first live value change.
      - Invert image.
+     - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), identify a second seed (in the pixel with the lowest pixel value in the image - is this necessary?), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
+     - Find seeds - add polygon centroids as fiducials.
      '''
 
     # Logo path.
@@ -433,6 +433,10 @@ class PyJAMAS(QtCore.QObject):
         self._cbSegmentation = rcallbacks.rcbsegment.RCBSegment(self)
         self.addMenuItem(self.menuImage, 'Find seeds ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_S,
                          self._cbSegmentation.cbFindSeeds)
+
+        # Add fiducials in the centre of polylines.
+        self.addMenuItem(self.menuImage, 'Add seeds in polyline centroids ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_C,
+                         self._cbSegmentation.cbCentroidSeeds)
 
         # Propagate seeds.
         self.addMenuItem(self.menuImage, 'Propagate seeds ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_E,
