@@ -27,6 +27,7 @@ from skimage.measure import points_in_poly
 import pyjamas.rimage.rimclassifier.batchclassifier
 from pyjamas.dragdropmainwindow import DragDropMainWindow
 import pyjamas.rimage.rimcore as rimcore
+from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
 
 
@@ -50,19 +51,20 @@ class PyJAMAS(QtCore.QObject):
      todo:
      - Batch measure movies (polygon_analysis_script_wh).
      - Logistic regression, Random forests, Neural networks.
-     - Segment within ROI.
+     - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
+     - Track polygons/fiducials.
+     - Improve watershed.
+     - Q Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
+     - Q Progress in statusbar is not visible!!! Is this because the dialogs are modal?
+     - Q Save display (converts to 8b).
+     - Q Export movie.
+     - Add ROI options to find_seeds, expand_seeds, propagate_seeds, etc.
      - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
      - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
      - Remove shapely dependency by using skimage.measure.points_in_poly??? Problem are the exterior, centroid and area functions of the shapely.polygon class
-     - Add ROI options to find_seeds, expand_seeds, propagate_seeds, etc.
-     - Progress in statusbar is not visible!!! Is this because the dialogs are modal?
-     - Improve watershed.
-     - Save display (converts to 8b).
      - Undo button: store n copies of pyjamas in a fifo cue. n is determined by an option. __copy__ and __deepcopy__ methods are already "drafted".
      - Parallelize non_max_suppression in rimclassifier.
-     - Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
-     - Many of the options in the Image dialog get rid of all annotations (e.g. invert, which probably should not).
-     - Track polygons.
+     - Many of the options in the Image dialog get rid of all annotations (e.g. invert, which probably should not). At least issue a warning the first time.
      - Instead of using timepoints dialog, use rutils.parse_range_list.
      - Move dragdropmainwindow to dialogs module (?).
      - Bug: keyboard (mouse?) does not work on original pyjamas after crop into new window.
@@ -666,9 +668,9 @@ class PyJAMAS(QtCore.QObject):
         # themax = numpy.max(self.imagedata)
 
         # Now we stretch the image for display. I tested skimage.exposure.rescale_intensity and my own stretch method
-        # (implemented below following the code in dipimage). stretch took 419 us, vs 484 us for rescale_intensity.
+        # (implemented  following the code in dipimage). stretch took 419 us, vs 484 us for rescale_intensity.
         # img_16bit_to_8bit = exposure.rescale_intensity(self.imagedata, in_range=(themin, themax), out_range=(0, 255))
-        img_16bit_to_8bit = rimcore.rimage(self.imagedata).stretch()
+        img_16bit_to_8bit = rimutils.stretch(self.imagedata)
         img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
 
         # Display image. The fourth parameter in the QImage constructor is 1*self.width for grayscale images,

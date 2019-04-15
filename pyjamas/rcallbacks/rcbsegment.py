@@ -243,7 +243,7 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO propagate!!
-            self.centroidSeeds(theparameters, theslicenumbers)
+            self.centroidSeeds(theslicenumbers)
 
             self.pjs.repaint()
 
@@ -399,7 +399,7 @@ class RCBSegment(RCallback):
 
         return
 
-    def centroidSeeds(self, parameters: dict, theslices: numpy.ndarray) -> bool:
+    def centroidSeeds(self, theslices: numpy.ndarray) -> bool:
 
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
