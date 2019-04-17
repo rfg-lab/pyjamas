@@ -21,8 +21,7 @@ from PyQt5 import QtWidgets
 
 from pyjamas import dialogs
 from pyjamas.rcallbacks.rcallback import RCallback
-
-
+from pyjamas.rutils import RUtils
 class RCBTrackFiducials(RCallback):
     def cbTrackFiducials(self, firstSlice: int = None, lastSlice: int = None) -> bool:
 
@@ -92,9 +91,8 @@ class RCBTrackFiducials(RCallback):
             fiducials_dest = self.pjs.fiducials[theslices[i + 1]]
 
             # Find distance between all pairs of fiducials.
-            dt = rutils.floyd()
-            """dt = mfloyd([pnts1;pnts2], ones(size(pnts1, 1) + size(pnts2, 1)), 1);
-            dt = dt(1:size(pnts1, 1), (size(pnts1, 1) + 1): end);"""
+            distance_matrix: numpy.ndarray = RUtils.point2point_distances(fiducials_orig, fiducials_dest)
+            sorted_indices = distance_matrix.argsort()
 
             # For each fiducials_orig[ii] select the closest fiducials_dest[jj].
             """[dt, theindices] = sort(dt, 2); 

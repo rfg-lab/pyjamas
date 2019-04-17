@@ -210,7 +210,7 @@ class RUtils:
                 for text in re.split(nsre, s)]
 
     @classmethod
-    def floyd(cls, points_orig: numpy.ndarray, points_dest: numpy.ndarray) -> numpy.ndarray:
+    def point2point_distances(cls, points_orig: numpy.ndarray, points_dest: numpy.ndarray) -> numpy.ndarray:
         return cdist(points_orig, points_dest, 'euclidean')
 
     @classmethod

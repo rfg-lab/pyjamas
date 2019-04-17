@@ -53,6 +53,7 @@ class PyJAMAS(QtCore.QObject):
      - Logistic regression, Random forests, Neural networks.
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
      - Track polygons/fiducials.
+     - Autoplay movie.
      - Improve watershed.
      - Q Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
      - Q Progress in statusbar is not visible!!! Is this because the dialogs are modal?
