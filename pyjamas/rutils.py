@@ -23,6 +23,8 @@ from typing import Iterable, List
 import numpy
 from PyQt5 import QtGui, QtWidgets
 from scipy.spatial import ConvexHull, Delaunay
+from scipy.spatial.distance import cdist
+
 import shapely.geometry
 
 
@@ -208,8 +210,8 @@ class RUtils:
                 for text in re.split(nsre, s)]
 
     @classmethod
-    def floyd(cls, ):
-        pass
+    def floyd(cls, points_orig: numpy.ndarray, points_dest: numpy.ndarray) -> numpy.ndarray:
+        return cdist(points_orig, points_dest, 'euclidean')
 
     @classmethod
     def open_folder_dialog(cls, title: str, starting_folder: str) -> str:

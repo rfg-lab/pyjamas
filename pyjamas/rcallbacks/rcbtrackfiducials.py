@@ -92,6 +92,7 @@ class RCBTrackFiducials(RCallback):
             fiducials_dest = self.pjs.fiducials[theslices[i + 1]]
 
             # Find distance between all pairs of fiducials.
+            dt = rutils.floyd()
             """dt = mfloyd([pnts1;pnts2], ones(size(pnts1, 1) + size(pnts2, 1)), 1);
             dt = dt(1:size(pnts1, 1), (size(pnts1, 1) + 1): end);"""
 
