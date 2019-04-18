@@ -87,18 +87,23 @@ class RCBTrackFiducials(RCallback):
         for i in range(num_slices):
             self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices - 1} ...")
 
-            fiducials_orig = self.pjs.fiducials[theslices[i]]
-            fiducials_dest = self.pjs.fiducials[theslices[i + 1]]
+            fiducials_orig = numpy.array(self.pjs.fiducials[theslices[i]])
+            fiducials_dest = numpy.array(self.pjs.fiducials[theslices[i + 1]])
 
             # Find distance between all pairs of fiducials.
             distance_matrix: numpy.ndarray = RUtils.point2point_distances(fiducials_orig, fiducials_dest)
-            sorted_indices = distance_matrix.argsort()
+            sorted_indices: numpy.ndarray = distance_matrix.argsort()
 
             # For each fiducials_orig[ii] select the closest fiducials_dest[jj].
-            """[dt, theindices] = sort(dt, 2); 
-            I = theindices(:, 1);"""
+            closest_fiducial_index: numpy.ndarray = sorted_indices[:, 0]
 
             # Deal with cases in which more than one fiducial maps to another.
+            # numpy.bincount is faster!!
+            theindex: numpy.ndarray, counts: int = numpy.unique(closest_fiducial_index, return_counts=True)
+            conflictive_indeces = theindex[counts == 2]
+
+            if conflictive_indeces.size > 0:
+                pass
             """[x n] = mmrepeat(sort(I));
                 ind_iiplus1 = x(find(n == 2)); % Points in ii+1 with two points in ii.
                 if numel(ind_iiplus1) > 0
@@ -113,6 +118,7 @@ class RCBTrackFiducials(RCallback):
 
             # Sort fiducials_dest by I.
             """ud.rfiducials(1:ud.rnfiducials(ii+1), 1:2, ii+1) = ud.rfiducials(I, 1:2, ii+1);  """
+            self.pjs.fiducials[theslices[i+1]] = fiducials_dest[closest_fiducial_index].tolist()
 
         self.pjs.statusbar.showMessage("Done!")
 
