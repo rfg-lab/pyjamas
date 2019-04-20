@@ -73,19 +73,32 @@ class RCBTrackFiducials(RCallback):
 
     def track_fiducials(self, theslices: numpy.ndarray) -> bool:
         """
-        MAYBE YOU CAN DRAW SOME INSPIRATION FROM RCBEXPORTPOLYLINEANNOTATIONS.
-        :param theslices:
+        Requires a constant number of fiducials.
+
+        :param theslices: indeces of the slices in which fiducials will be tracked. They do not need to be consecutive.
         :return:
         """
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
 
-        self.pjs.statusbar.showMessage(f"Processing {num_slices - 1} images ...")
-
         # For every slice ...
-        for i in range(num_slices):
-            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices - 1} ...")
+        for i in range(num_slices-1):
+            self.pjs.statusbar.showMessage(f"Processing slices {i + 1}/{num_slices - 1} ...")
+
+            if len(self.pjs.fiducials[theslices[i]]) == 0:
+                self.pjs.statusbar.showMessage(f"Stopping at slice {theslices[i]+1}: there are no fiducials to track there!")
+                return True
+            if len(self.pjs.fiducials[theslices[i+1]]) == 0:
+                self.pjs.statusbar.showMessage(f"Stopping at slice {theslices[i+1]+1}: there are no fiducials to track there!")
+                return True
+
+            if len(self.pjs.fiducials[theslices[i]]) != len(self.pjs.fiducials[theslices[i+1]]):
+                QtWidgets.QMessageBox.critical(None, "Error", f"Error: slices {theslices[i]+1} and "
+                                               f"{theslices[i + 1] + 1} have a different number of fiducials.",
+                                               QtWidgets.QMessageBox.Ok
+                                               )
+                return False
 
             fiducials_orig = numpy.array(self.pjs.fiducials[theslices[i]])
             fiducials_dest = numpy.array(self.pjs.fiducials[theslices[i + 1]])
@@ -98,13 +111,10 @@ class RCBTrackFiducials(RCallback):
             closest_fiducial_index: numpy.ndarray = sorted_indices[:, 0]
 
             # Deal with cases in which more than one fiducial maps to another.
-            # numpy.bincount is faster!!
-            counts: int = None
-
             # bincount is WAY faster than unique.
             #theindex, counts = numpy.unique(closest_fiducial_index, return_counts=True)
             #conflictive_indeces = theindex[counts > 1]
-            counts = numpy.bincount(closest_fiducial_index)
+            counts: int = numpy.bincount(closest_fiducial_index)
 
             if any(counts > 1):
                 conflictive_indeces = numpy.arange(counts.shape[0])[counts > 1]
@@ -112,10 +122,15 @@ class RCBTrackFiducials(RCallback):
                 for anindex in conflictive_indeces:
                     original_fiducials = numpy.arange(closest_fiducial_index.shape[0])[closest_fiducial_index==anindex]
 
-                    #todo: display error message in dialog.
-                    print(f"Error in slice {theslices[i + 1]}, fiducial {anindex}: fiducials {original_fiducials} from slice {theslices[i]} map here.")
+                    QtWidgets.QMessageBox.critical(None, "Error", f"Error in slice {theslices[i + 1]+1}, "
+                                                   f"fiducial {anindex+1}: fiducials "
+                                                   f"{original_fiducials+1} from slice {theslices[i]+1} "
+                                                   f"map here.", QtWidgets.QMessageBox.Ok
+                                                   )
 
-                break
+                    self.pjs.statusbar.showMessage(f"Error in slice {theslices[i + 1]+1}, fiducial {anindex+1}: fiducials {original_fiducials+1} from slice {theslices[i]+1} map here.")
+
+                return False
 
             else:
                 self.pjs.fiducials[theslices[i+1]] = fiducials_dest[closest_fiducial_index].tolist()

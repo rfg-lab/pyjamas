@@ -52,9 +52,11 @@ class PyJAMAS(QtCore.QObject):
      - Batch measure movies (polygon_analysis_script_wh).
      - Logistic regression, Random forests, Neural networks.
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
-     - Track polygons/fiducials.
+     - Add PIV to track_fiducials to improve the results (as an option).
      - Autoplay movie.
-     - Improve watershed.
+     - Improve watershed: are we sure that the images that we feed into the watershed functions are identical in SIESTA and PyJAMAS? For instance, do the Gaussian smoothing functions result in indentical images when identical parameters are used?
+     - Add option to quantify trajectory profile.
+     - Scrollable status bar: https://stackoverflow.com/questions/28655198/best-way-to-display-logs-in-pyqt
      - Q Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
      - Q Progress in statusbar is not visible!!! Is this because the dialogs are modal?
      - Q Save display (converts to 8b).
@@ -208,6 +210,7 @@ class PyJAMAS(QtCore.QObject):
      - Invert image.
      - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), identify a second seed (in the pixel with the lowest pixel value in the image - is this necessary?), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
      - Find seeds - add polygon centroids as fiducials.
+     - Track fiducials.
      '''
 
     # Logo path.
@@ -516,6 +519,12 @@ class PyJAMAS(QtCore.QObject):
         # Move polyline.
         self._cbMovePoly = rcallbacks.rcbmovepolyline.RCBMovePolyline(self)
         self.addMenuItem(self.menuAnnotations, 'Move polyline', QtCore.Qt.Key_M, self._cbMovePoly.cbMovePolyline)
+
+        self.menuAnnotations.addSeparator()
+
+        self._cbTrackFidu = rcallbacks.rcbtrackfiducials.RCBTrackFiducials(self)
+        self.addMenuItem(self.menuAnnotations, 'Track fiducials ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_T,
+                         self._cbTrackFidu.cbTrackFiducials)
 
         self.menuAnnotations.addSeparator()
 
