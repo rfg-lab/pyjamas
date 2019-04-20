@@ -99,26 +99,26 @@ class RCBTrackFiducials(RCallback):
 
             # Deal with cases in which more than one fiducial maps to another.
             # numpy.bincount is faster!!
-            theindex: numpy.ndarray, counts: int = numpy.unique(closest_fiducial_index, return_counts=True)
-            conflictive_indeces = theindex[counts == 2]
+            counts: int = None
 
-            if conflictive_indeces.size > 0:
-                pass
-            """[x n] = mmrepeat(sort(I));
-                ind_iiplus1 = x(find(n == 2)); % Points in ii+1 with two points in ii.
-                if numel(ind_iiplus1) > 0
-                    % Change the fiducial labels in the last time point to the consolidated ones
-                    % so that the error messages make sense.
-                    ud.rfiducials(1:ud.rnfiducials(ii+1), 1:2, ii+1) = pnts2;
-                    for jj = 1:numel(ind_iiplus1)      
-                        fprintf('Error in time point %d, fiducial %d: two fiducials from time point %d are mapped here.\n', ii, ind_iiplus1(jj), ii-1);
-                    end                        
-                    break;
-                end"""
+            # bincount is WAY faster than unique.
+            #theindex, counts = numpy.unique(closest_fiducial_index, return_counts=True)
+            #conflictive_indeces = theindex[counts > 1]
+            counts = numpy.bincount(closest_fiducial_index)
 
-            # Sort fiducials_dest by I.
-            """ud.rfiducials(1:ud.rnfiducials(ii+1), 1:2, ii+1) = ud.rfiducials(I, 1:2, ii+1);  """
-            self.pjs.fiducials[theslices[i+1]] = fiducials_dest[closest_fiducial_index].tolist()
+            if any(counts > 1):
+                conflictive_indeces = numpy.arange(counts.shape[0])[counts > 1]
+
+                for anindex in conflictive_indeces:
+                    original_fiducials = numpy.arange(closest_fiducial_index.shape[0])[closest_fiducial_index==anindex]
+
+                    #todo: display error message in dialog.
+                    print(f"Error in slice {theslices[i + 1]}, fiducial {anindex}: fiducials {original_fiducials} from slice {theslices[i]} map here.")
+
+                break
+
+            else:
+                self.pjs.fiducials[theslices[i+1]] = fiducials_dest[closest_fiducial_index].tolist()
 
         self.pjs.statusbar.showMessage("Done!")
 
