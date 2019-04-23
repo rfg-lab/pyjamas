@@ -23,6 +23,7 @@ import numpy
 from PyQt5 import QtWidgets
 
 from .rcallback import RCallback
+from pyjamas.pjsthreads import Thread
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
 
@@ -93,15 +94,35 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbPlay(self) -> bool:
+    def cbPlay(self) -> bool: # oh_no
+        athread = Thread(self.play_movie)
+        #athread.signals.result.connect(self.print_output)
+        athread.signals.finished.connect(self.thread_complete)
+        athread.signals.progress.connect(self.progress_fn)
+
+        self.pjs.threadpool.start(athread)
+
+
+    def play_movie(self, progress_callback) -> bool: #execute_this_fn
         start = time.time()
         period = 1.0 / self.pjs.fps
 
         while self.pjs.curslice < self.pjs.n_frames - 1:
             if (time.time() - start) > period:
                 start += period
-                self.pjs._cbNextFrame.cbNextFrame()
+                # Because this is the function that will run in a thread, it cannot
+                # manipulate the gui (or errors will happen - gui manipulations must
+                # be in the thread that owns the gui). Instead, we can emit a signal
+                # when it corresponds, and the signal can be slotted in a function
+                # in the main thread that modifies the gui.
+                #self.pjs._cbNextFrame.cbNextFrame()
+                progress_callback.emit(self.pjs.curslice)
 
         return True
 
+    def progress_fn(self, n):
+        self.pjs._cbNextFrame.cbNextFrame()
+
+    def thread_complete(self):
+        self.pjs._cbTimeSlider.cbGoTo(0)
 

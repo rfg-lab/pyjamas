@@ -51,15 +51,14 @@ class PyJAMAS(QtCore.QObject):
      todo:
      - Batch measure movies (polygon_analysis_script_wh).
      - Logistic regression, Random forests, Neural networks.
+     - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
      - Add PIV to track_fiducials to improve the results (as an option).
-     - Autoplay movie (+ fps option)
      - Improve watershed: are we sure that the images that we feed into the watershed functions are identical in SIESTA and PyJAMAS? For instance, do the Gaussian smoothing functions result in indentical images when identical parameters are used?
      - Add option to quantify trajectory profile.
      - Merge rcbnextframe, rcbprevframe and rcbtimeslider.
      - Scrollable status bar: https://stackoverflow.com/questions/28655198/best-way-to-display-logs-in-pyqt
      - Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
-     - Progress in statusbar is not visible!!! Is this because the dialogs are modal?
      - Save display (converts to 8b).
      - Export movie.
      - Add ROI options to find_seeds, expand_seeds, propagate_seeds, etc.
@@ -83,6 +82,7 @@ class PyJAMAS(QtCore.QObject):
      - MEDUSA: http://scikit-image.org/docs/dev/auto_examples/edges/plot_active_contours.html
      - Distance-transform based watershed.
      - Filter output section in rimutils.flow.
+     - Add option for floating point fps (e.g. 0.5). Currently only integers are acceptable.
      - Add options to do MIP and concatenation of files in folders, so that you can get rid of ImageJ.
      - Add option to change brightness and contrast (a la Fiji).
      - Consider splitting rcallbacks module into submodules (one per menu?).
@@ -212,6 +212,7 @@ class PyJAMAS(QtCore.QObject):
      - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), identify a second seed (in the pixel with the lowest pixel value in the image - is this necessary?), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
      - Find seeds - add polygon centroids as fiducials.
      - Track fiducials.
+     - Autoplay movie (+ fps option)
      '''
 
     # Logo path.
@@ -309,6 +310,9 @@ class PyJAMAS(QtCore.QObject):
         self.statusbar = QtWidgets.QStatusBar(self.MainWindow)
         self.statusbar.setObjectName('statusbar')
         self.MainWindow.setStatusBar(self.statusbar)
+
+        self.threadpool = QtCore.QThreadPool()
+        #print("Multithreading with maximum %d threads" % self.threadpool.maxThreadCount())
 
         # IO MENU ----------------------------------------------------------------------
         # Load image action

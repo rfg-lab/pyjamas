@@ -22,12 +22,13 @@ from .rcallback import RCallback
 
 class RCBNextFrame(RCallback):
     def cbNextFrame(self):
-        if self.pjs.slices == [] or self.pjs.curslice == self.pjs.n_frames - 1:
-            return False
+        if self.pjs.curslice < self.pjs.n_frames - 1:
+            self.pjs.curslice = self.pjs.curslice + 1
+        elif self.pjs.curslice == self.pjs.n_frames - 1:
+            self.pjs.curslice = 0
 
-        self.pjs.curslice = self.pjs.curslice + 1  # Check that there are enough of this.
         self.pjs.imagedata = self.pjs.slices[self.pjs.curslice]
-        self.pjs.timeSlider.setValue(self.pjs.timeSlider.value()+1)
+        self.pjs.timeSlider.setValue(self.pjs.curslice+1)
 
         self.pjs.displayData()
 

@@ -16,9 +16,10 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from . import pjscore, pjseventfilter, rutils, dragdropmainwindow
+from . import pjscore, pjseventfilter, pjsthreads, rutils, dragdropmainwindow
 
 name = "pyjamas"
 __version__ = '0.1.0'
 
-__all__ = [pjscore.PyJAMAS, pjseventfilter.PJSEventFilter, rutils.RUtils, dragdropmainwindow.DragDropMainWindow]
+__all__ = [pjscore.PyJAMAS, pjseventfilter.PJSEventFilter, pjsthreads.ThreadSignals, pjsthreads.Thread, rutils.RUtils,
+           dragdropmainwindow.DragDropMainWindow]
