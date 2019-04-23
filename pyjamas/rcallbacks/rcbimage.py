@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import time
 from typing import List
 
 import numpy
@@ -33,9 +34,6 @@ class RCBImage(RCallback):
     LEFT_RIGHT: int = 2
 
     def cbRotateImage(self, direction: int = CW) -> bool:
-        if self.pjs.slices == []:
-            return False
-
         if direction == self.CW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x, -1) for x in self.pjs.slices]) # An order of magnitude slower than below.
             self.pjs.slices = numpy.rot90(self.pjs.slices, -1, (1, 2))
@@ -49,9 +47,6 @@ class RCBImage(RCallback):
         return True
 
     def cbFlipImage(self, direction: int = LEFT_RIGHT) -> bool:
-        if self.pjs.slices == []:
-            return False
-
         if direction == self.LEFT_RIGHT:
             # self.pjs.slices = numpy.flip(self.pjs.slices, 2)  # Order or magnitude slower than the code below.
             self.pjs.slices = self.pjs.slices[..., ::-1]
@@ -64,9 +59,6 @@ class RCBImage(RCallback):
         return True
 
     def cbMIPImage(self, slice_list: List[int]) -> bool:
-        if self.pjs.slices == []:
-            return False
-
         if slice_list is False:
             slice_list_str, ok_pressed = QtWidgets.QInputDialog.getText(None, "Maximum intenstiy projection", "Enter a range of slices (e.g. 0, 1, 4-8, 15): ", QtWidgets.QLineEdit.Normal, "")
 
@@ -78,6 +70,15 @@ class RCBImage(RCallback):
             else:
                 slice_list = RUtils.parse_range_list(slice_list_str)
 
+        # This line here is necessary: for some mysterious reason, if doing an MIP from a slice
+        # other than the first one, there is an error that I was unable to debug, but seemed related
+        # to the Qt backend based on the debugger error.
+        """/Users/rodrigo/src/pyjamas/pyjamas/rimage/rimutils.py:641: RuntimeWarning: divide by zero encountered in true_divide
+            sc = (maximum - minimum) / (high - low)
+            /Users/rodrigo/src/pyjamas/pyjamas/rimage/rimutils.py:648: RuntimeWarning: invalid value encountered in multiply
+            image_out = image_out * sc"""
+        self.pjs._cbTimeSlider.cbGoTo(0)
+
         self.pjs.slices = rimutils.mip(self.pjs.slices[slice_list])
 
         self.pjs.initImage()
@@ -85,11 +86,22 @@ class RCBImage(RCallback):
         return True
 
     def cbInvertImage(self) -> bool:
-        if self.pjs.slices == []:
-            return False
-
         self.pjs.slices = rimutils.invert(self.pjs.slices)
+        self.pjs.prepare_image()
 
-        self.pjs.initImage()
+        self.pjs.displayData()
 
         return True
+
+    def cbPlay(self) -> bool:
+        start = time.time()
+        period = 1.0 / self.pjs.fps
+
+        while self.pjs.curslice < self.pjs.n_frames - 1:
+            if (time.time() - start) > period:
+                start += period
+                self.pjs._cbNextFrame.cbNextFrame()
+
+        return True
+
+

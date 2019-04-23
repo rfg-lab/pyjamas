@@ -621,9 +621,7 @@ class rimutils:
         """
 
         if low > high:
-            tmp = low
-            low = high
-            high = tmp
+            high, low = low, high
 
         # Define output variable.
         image_out: numpy.ndarray = image_array

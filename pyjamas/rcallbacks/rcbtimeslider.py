@@ -19,16 +19,25 @@
 from .rcallback import RCallback
 
 
+# todo: merge the two methods into a single one that can accept one parameter.
 class RCBTimeSlider(RCallback):
-    def cbTimeSlider(self):
-        if self.pjs.slices == []:
-            return False
-
+    def cbTimeSlider(self) -> bool:
         self.pjs.curslice = self.pjs.timeSlider.value()-1
         self.pjs.imagedata = self.pjs.slices[self.pjs.curslice]
 
         self.pjs.displayData()
 
-        return
+        return True
 
+    def cbGoTo(self, slice_index: int) -> bool:
+        if slice_index < 0 or slice_index >= self.pjs.n_frames:
+            return False
+
+        self.pjs.curslice = slice_index
+        self.pjs.imagedata = self.pjs.slices[self.pjs.curslice]
+        self.pjs.timeSlider.setValue(slice_index+1)
+
+        self.pjs.displayData()
+
+        return True
 

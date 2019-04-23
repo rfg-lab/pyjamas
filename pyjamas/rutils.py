@@ -18,6 +18,7 @@
 
 from itertools import chain
 import re
+import time
 from typing import Iterable, List
 
 import numpy

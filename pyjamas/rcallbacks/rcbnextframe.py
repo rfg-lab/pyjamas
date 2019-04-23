@@ -18,6 +18,7 @@
 
 from .rcallback import RCallback
 
+# todo: merge with rcbtimeslider and rcbprevframe.
 
 class RCBNextFrame(RCallback):
     def cbNextFrame(self):

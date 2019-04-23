@@ -53,14 +53,15 @@ class PyJAMAS(QtCore.QObject):
      - Logistic regression, Random forests, Neural networks.
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
      - Add PIV to track_fiducials to improve the results (as an option).
-     - Autoplay movie.
+     - Autoplay movie (+ fps option)
      - Improve watershed: are we sure that the images that we feed into the watershed functions are identical in SIESTA and PyJAMAS? For instance, do the Gaussian smoothing functions result in indentical images when identical parameters are used?
      - Add option to quantify trajectory profile.
+     - Merge rcbnextframe, rcbprevframe and rcbtimeslider.
      - Scrollable status bar: https://stackoverflow.com/questions/28655198/best-way-to-display-logs-in-pyqt
-     - Q Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
-     - Q Progress in statusbar is not visible!!! Is this because the dialogs are modal?
-     - Q Save display (converts to 8b).
-     - Q Export movie.
+     - Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
+     - Progress in statusbar is not visible!!! Is this because the dialogs are modal?
+     - Save display (converts to 8b).
+     - Export movie.
      - Add ROI options to find_seeds, expand_seeds, propagate_seeds, etc.
      - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
      - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
@@ -382,6 +383,10 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuOptions, 'Display fiducial ids', QtCore.Qt.Key_I,
                          self._cbFiducalIDs.cbDisplayFiducialIDs)
 
+        self._cbFramesPerSec = rcallbacks.rcbframespersec.RCBFramesPerSec(self)
+        self.addMenuItem(self.menuOptions, 'Set frames per sec ...', None,
+                         self._cbFramesPerSec.cbFramesPerSec)
+
         self._cbCWD = rcallbacks.rcbsetcwd.RCBSetCWD(self)
         self.addMenuItem(self.menuOptions, 'Set working folder ...', None, self._cbCWD.cbSetCWD)
 
@@ -390,6 +395,10 @@ class PyJAMAS(QtCore.QObject):
         # IMAGE MENU ----------------------------------------------------------------------
         # Rotate image CW.
         self._cbImage = rcallbacks.rcbimage.RCBImage(self)
+        self.addMenuItem(self.menuImage, 'Play sequence', QtCore.Qt.Key_Backslash, self._cbImage.cbPlay)
+
+        self.menuImage.addSeparator()
+
         self.addMenuItem(self.menuImage, 'Rotate 90 degree clockwise', QtCore.Qt.SHIFT + QtCore.Qt.Key_Right,
                          partial(self._cbImage.cbRotateImage,
                                  direction=rcallbacks.rcbimage.RCBImage.CW))
@@ -530,12 +539,12 @@ class PyJAMAS(QtCore.QObject):
 
         # Delete annotations on the current image.
         self._cbDeleteCurrentAnn = rcallbacks.rcbdeletecurrentann.RCBDeleteCurrentAnn(self)
-        self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', QtCore.Qt.Key_Backslash,
+        self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', QtCore.Qt.Key_Minus,
                          self._cbDeleteCurrentAnn.cbDeleteCurrentAnn)
 
         # Delete ALL annotations.
         self._cbDeleteAllAnn = rcallbacks.rcbdeleteallann.RCBDeleteAllAnn(self)
-        self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', QtCore.Qt.Key_Minus,
+        self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', QtCore.Qt.Key_Underscore,
                          self._cbDeleteAllAnn.cbDeleteAllAnn)
 
         # Delete fiducials OUTSIDE polyline.
@@ -582,9 +591,10 @@ class PyJAMAS(QtCore.QObject):
     def initData(self):
         self._imageItem = None  # pixmap containing the image currently being displayed.
         self.zoom_index = 0  # index into PyJAMAS.zoom_factors to establish the zoom level.
-        self.brush_size = 3  # brush size to paint polylines
-        self.show_annotations = True  # display or not annotations.
-        self.display_fiducial_ids = False  # display an identifier next to each fiducial
+        self.brush_size: int = 3  # brush size to paint polylines
+        self.show_annotations: bool = True  # display or not annotations.
+        self.display_fiducial_ids: bool = False  # display an identifier next to each fiducial
+        self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie.
 
         self._cbLoadTS.cbLoadTimeSeries(PyJAMAS.logo_path)
         self.cwd = os.getcwd()
@@ -600,17 +610,22 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def initImage(self):
+    def prepare_image(self):
         if len(self.slices.shape) == 3:
             self.imagedata = self.slices[self.curslice]
             self.n_frames = self.slices.shape[0]
             self.height = self.slices.shape[1]  # number of rows.
             self.width = self.slices.shape[2]  # number of columns.
+            self.curslice = 0
         elif len(self.slices.shape) == 2:
             self.imagedata = self.slices
             self.n_frames: int = 1
             self.height: int = self.slices.shape[0]  # number of rows.
             self.width: int = self.slices.shape[1]
+            self.curslice: int = 0
+
+    def initImage(self):
+        self.prepare_image()
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
@@ -680,6 +695,7 @@ class PyJAMAS(QtCore.QObject):
         # Now we stretch the image for display. I tested skimage.exposure.rescale_intensity and my own stretch method
         # (implemented  following the code in dipimage). stretch took 419 us, vs 484 us for rescale_intensity.
         # img_16bit_to_8bit = exposure.rescale_intensity(self.imagedata, in_range=(themin, themax), out_range=(0, 255))
+
         img_16bit_to_8bit = rimutils.stretch(self.imagedata)
         img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
 

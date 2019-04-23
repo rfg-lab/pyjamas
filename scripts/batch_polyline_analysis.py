@@ -1,0 +1,79 @@
+# Equivalent to polygon analysis script_wh.
+
+# todo later:
+# - Review all plotting infrastructure.
+# - Substitute prints with progress bar.
+
+import numpy
+import os.path
+from typing import List
+
+from pyjamas.pjscore import PyJAMAS
+
+# Folder lists.
+dirs_test1: List[str] = [
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00036.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00039.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00040.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00045.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00046.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00048.pjs'
+]
+
+dirs_test2: List[str] = [
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00049.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00050.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00052.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00053.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00054.pjs'
+]
+
+
+# Analysis parameters.
+dirs1 = dirs_test1
+dirs2 = dirs_test2
+
+analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
+analysis_filename_appendix: str = '_analysis'
+intensity_flag: bool = True  # Run intensity section of the analysis/plots?
+black_bg: bool = False  # If the pixel value of background pixels is strictly zero, set this to one. This affects the normalization of fluorescence over time in images that have been registered and where black pixels have been introduced.
+normalize_intensity_flag: int = 2  # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
+
+ntp: int = 308
+
+plot_flag: bool = False  # Display plots.
+t_res = 30  # Time resolution in seconds.
+xy_res = 16/(60*1.5)  # Spatial resolution in microns.
+the_cut_t = 4  # Number of time points before treatment (e.g. number of images before wounding).
+t = (numpy.arange(1, ntp+1)-the_cut_t)*t_res/60.  # Time in minutes.
+time_shifts = numpy.arange(-16, 17)
+
+register_movies: bool = False  # Used for instance for neuroblasts, when no common onset is present.
+a_threshold_for_reg = 1.0  # Area threshold for registration: the first image when the polyline area is below this values is time zero.
+index_reg = ntp-8  # Index that we will call time 0.
+if register_movies:
+    t = t - t[index_reg]  # Time is now with respect to the time point in which all movies are registered (index_reg).
+
+brush_sz = 3  # Width of brush used to quantify polyline annotations.
+
+if analyze_flag:
+    pjs: PyJAMAS = PyJAMAS()
+
+    cwd: str = os.getcwd()
+
+    for ii, annotations_file in enumerate(dirs1):
+        print(f"Analyzing movie {ii+1}/{len(dirs1)} ... ", end="")
+
+        # Load annotation file.
+        if os.path.isfile(annotations_file):
+            pjs._cbLoadAnn.cbLoadAnnotations(annotations_file)
+        else:
+            continue
+
+        file_path, full_file_name = os.path.split(annotations_file)
+        file_name, ext = os.path.splitext(full_file_name)
+
+        # Create analysis file path.
+        full_analysis_file_name = os.path.join(file_path, file_name+analysis_filename_appendix+ext)
+
+

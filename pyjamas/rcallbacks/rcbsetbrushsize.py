@@ -21,16 +21,18 @@ from PyQt5 import QtWidgets
 
 
 class RCBSetBrushSize(RCallback):
-    def cbSetBrushSize(self, sz: int=None) -> int:
+    def cbSetBrushSize(self, sz: int=None) -> bool:
         '''
         Sets the size of the brush used to paint polygons.
         :return: int (selected brush size or -1 if cancelled)
         '''
 
-        brush_size:int = 0
+        brush_size: int = 0
+        ok_flag: bool = None
 
         if sz != None and sz != False:
             brush_size = sz
+            ok_flag = True
         else:
             # Read user input for brush size.
             brush_size, ok_flag = QtWidgets.QInputDialog.getInt(None, 'Set brush size: ', 'Enter new size: ',
@@ -41,7 +43,7 @@ class RCBSetBrushSize(RCallback):
             self.pjs.brush_size = brush_size
             self.pjs.repaint()
 
-            return brush_size
+            return True
 
         else:
-            return -1
+            return False

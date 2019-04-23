@@ -16,10 +16,12 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from PyQt5.QtCore import QRunnable
+
 import pyjamas.pjscore as pjscore
 
 
-class RCallback:
+class RCallback(QRunnable):
     def __init__(self, ui: pjscore.PyJAMAS):
         """
 
