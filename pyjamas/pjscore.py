@@ -616,17 +616,17 @@ class PyJAMAS(QtCore.QObject):
 
     def prepare_image(self):
         if len(self.slices.shape) == 3:
+            self.curslice = 0
             self.imagedata = self.slices[self.curslice]
             self.n_frames = self.slices.shape[0]
             self.height = self.slices.shape[1]  # number of rows.
             self.width = self.slices.shape[2]  # number of columns.
-            self.curslice = 0
         elif len(self.slices.shape) == 2:
+            self.curslice: int = 0
             self.imagedata = self.slices
             self.n_frames: int = 1
             self.height: int = self.slices.shape[0]  # number of rows.
             self.width: int = self.slices.shape[1]
-            self.curslice: int = 0
 
     def initImage(self):
         self.prepare_image()

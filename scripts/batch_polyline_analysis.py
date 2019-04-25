@@ -12,20 +12,20 @@ from pyjamas.pjscore import PyJAMAS
 
 # Folder lists.
 dirs_test1: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00036.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00039.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00040.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00045.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00046.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00048.pjs'
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00036.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00039.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00040.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00045.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00046.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00048.pjs'
 ]
 
 dirs_test2: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00049.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00050.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00052.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00053.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell00054.pjs'
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00049.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00050.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00052.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00053.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00054.pjs'
 ]
 
 
@@ -66,7 +66,7 @@ if analyze_flag:
 
         # Load annotation file.
         if os.path.isfile(annotations_file):
-            pjs._cbLoadAnn.cbLoadAnnotations(annotations_file)
+            pjs._cbLoadAnn.cbLoadAnnotations(annotations_file, virtual_image=True)
         else:
             continue
 
@@ -76,4 +76,20 @@ if analyze_flag:
         # Create analysis file path.
         full_analysis_file_name = os.path.join(file_path, file_name+analysis_filename_appendix+ext)
 
+        # Find indeces of first and last slice with polylines.
+        first: int = 0
+
+        for slice in pjs.polylines:
+            if slice == []:
+                first += 1
+            else:
+                break
+
+        last: int = len(pjs.polylines)-1
+
+        for slice in pjs.polylines[-1::-1]:
+            if slice == []:
+                last -= 1
+            else:
+                break
 

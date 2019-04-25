@@ -18,6 +18,7 @@
 
 import os
 
+import numpy
 from PyQt5 import QtWidgets
 
 from .rcallback import RCallback
@@ -50,8 +51,15 @@ class RCBLoadTimeSeries(RCallback):
         self.pjs.filename = filename
 
         # Initialize image and display.
-        self.pjs.curslice = 0
-
         self.pjs.initImage()
 
         return True
+
+    def cbLoadArray(self, image: numpy.ndarray) -> bool:
+        if image is False or image is None:
+            return False
+
+        self.pjs.slices = image
+
+        self.pjs.initImage()
+

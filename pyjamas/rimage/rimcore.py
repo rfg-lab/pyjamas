@@ -110,10 +110,11 @@ class rimage:
 
         image_out: numpy.array = []
 
+        if high == low:
+            return self.image_array
+
         if low > high:
-            tmp = low
-            low = high
-            high = tmp
+            high, low = low, high
 
         # Define output variable.
         image_out = self.image_array

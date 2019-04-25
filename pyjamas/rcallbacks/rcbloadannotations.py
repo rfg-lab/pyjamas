@@ -20,14 +20,22 @@ import gzip
 import os
 import pickle
 
+import numpy
 from PyQt5 import QtCore, QtGui, QtWidgets
 
 import pyjamas.pjscore as pjscore
-from .rcallback import RCallback
+from pyjamas.rcallbacks.rcallback import RCallback
 
 
 class RCBLoadAnnotations(RCallback):
-    def cbLoadAnnotations(self, filename: str = None):  # Handle IO errors
+    def cbLoadAnnotations(self, filename: str = None, virtual_image: bool = False):  # Handle IO errors
+        """
+
+        :param filename:
+        :param virtual_image: True if a new image must be loaded into pyjamas. This will be a blank image with sufficient dimensions to fit the loaded annotations.
+        :return:
+        """
+
         # Get file name.
         if filename is None or filename is False or filename == '': # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load classifier ...', self.pjs.cwd,
@@ -41,7 +49,7 @@ class RCBLoadAnnotations(RCallback):
 
         try:
             fh = gzip.open(filename, "rb")
-            self.pjs.fiducials = pickle.load(fh)
+            fiducials = pickle.load(fh)
             polyline_list = pickle.load(fh)
 
         except (IOError, OSError) as ex:
@@ -49,6 +57,30 @@ class RCBLoadAnnotations(RCallback):
                 fh.close()
 
             print(ex)
+
+        if virtual_image:
+            # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
+            maxz = len(fiducials)
+            maxx = 0
+            maxy = 0
+
+            # Fiducials and polylines are stored as (x, y) coordinates.
+            # numpy.ndarrays are created with (slices, rows, cols).
+            for slice_fiducials in fiducials:
+                for afiducial in slice_fiducials:
+                    maxx = max(maxx, afiducial[0])
+                    maxy = max(maxy, afiducial[1])
+
+            for slice_polylines in polyline_list:
+                for apolyline in slice_polylines:
+                    for afiducial in apolyline:
+                        maxx = max(maxx, afiducial[0])
+                        maxy = max(maxy, afiducial[1])
+
+            virtual_image = numpy.zeros((maxz, int(maxy+1), int(maxx+1)), dtype=int)
+            self.pjs._cbLoadTS.cbLoadArray(virtual_image)
+
+        self.pjs.fiducials = fiducials
 
         self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
         for i, theframepolylines in enumerate(polyline_list):

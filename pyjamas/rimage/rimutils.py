@@ -620,6 +620,9 @@ class rimutils:
         Has a sister method in rimcore.
         """
 
+        if high == low:
+            return image_array
+
         if low > high:
             high, low = low, high
 

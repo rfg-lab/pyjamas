@@ -94,6 +94,7 @@ class RCBImage(RCallback):
 
         return True
 
+    # Inspiration for multithreading from: # Shamelessly stolen from https://www.mfitzp.com/article/multithreading-pyqt-applications-with-qthreadpool/
     def cbPlay(self) -> bool: # oh_no
         athread = Thread(self.play_movie)
         #athread.signals.result.connect(self.print_output)
