@@ -137,6 +137,7 @@ class RCBMeasurePoly(RCallback):
                 # Areas.
                 if measurements['area']:
                     # Create a polyline and calculate the area.
+                    print([i, j])
                     theareas[i].append(thepolyline.area())
 
                 # Perimeters.

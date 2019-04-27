@@ -37,7 +37,8 @@ dirs2 = dirs_test2
 analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
 intensity_flag: bool = True  # Run intensity section of the analysis/plots?
-black_bg: bool = False  # If the pixel value of background pixels is strictly zero, set this to one. This affects the normalization of fluorescence over time in images that have been registered and where black pixels have been introduced.
+# WE WILL NOT INCLUDE THIS FEATURE BELOW: I don't like the rotations of angles not multiples of 90 degrees, as they require pixel interpolation. And plus, PyJAMAS, only allows 90 degree rotations.
+# black_bg: bool = False  # If the pixel value of background pixels is strictly zero, set this to one. This affects the normalization of fluorescence over time in images that have been registered and where black pixels have been introduced.
 normalize_intensity_flag: int = 2  # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
 
 ntp: int = 308
@@ -56,9 +57,11 @@ if register_movies:
     t = t - t[index_reg]  # Time is now with respect to the time point in which all movies are registered (index_reg).
 
 brush_sz = 3  # Width of brush used to quantify polyline annotations.
+image_extension = '.tif'
 
 if analyze_flag:
     pjs: PyJAMAS = PyJAMAS()
+    pjs.brush_size = brush_sz
 
     cwd: str = os.getcwd()
 
@@ -69,47 +72,61 @@ if analyze_flag:
         measurement_flags = {'area': True, 'perimeter': True, 'pixels': False, 'image': False}
         image_file_path = ''
 
-    for ii, annotations_file in enumerate(dirs1):
-        print(f"Analyzing movie {ii+1}/{len(dirs1)} ... ", end="")
+    for folder_list in [dirs1, dirs2]:
+        for ii, annotations_file in enumerate(folder_list):
+            print(f"Analyzing movie {ii+1}/{len(folder_list)} ... ", end="")
 
-        # YOU WERE HERE. FIGURE OUT IMAGE FILE NAME!!!
-        if intensity_flag:
-            image_file_path = ''
+            file_path, full_file_name = os.path.split(annotations_file)
+            file_name, ext = os.path.splitext(full_file_name)
 
-        # Load annotation file (and image if intensity measurements are happening).
-        if os.path.isfile(annotations_file):
-            pjs._cbLoadAnn.cbLoadAnnotations(annotations_file, image_file=image_file_path)
-        else:
-            continue
+            # Create analysis file path.
+            full_analysis_file_name = os.path.join(file_path, file_name+analysis_filename_appendix+ext)
 
-        file_path, full_file_name = os.path.split(annotations_file)
-        file_name, ext = os.path.splitext(full_file_name)
+            # Figure out image file name.
+            if intensity_flag:
+                _, folder_name = os.path.split(file_path)
+                image_file_path = os.path.join(file_path, folder_name + image_extension)
+                if not os.path.exists(image_file_path):
+                    image_file_path = os.path.join(file_path, folder_name + '_488' + image_extension)
+                    if not os.path.exists(image_file_path):
+                        image_file_path = os.path.join(file_path, folder_name + '_' + image_extension)
+                        if not os.path.exists(image_file_path):
+                            thefiles = [f for f in os.listdir(file_path) if f.endswith(image_extension)]
+                            if len(thefiles) > 0:
+                                image_file_path = thefiles[0]
+                            else:
+                                image_file_path = ''
 
-        # Create analysis file path.
-        full_analysis_file_name = os.path.join(file_path, file_name+analysis_filename_appendix+ext)
-
-        # Find indeces of first and last slice with polylines.
-        first: int = 0
-
-        for slice in pjs.polylines:
-            if slice == []:
-                first += 1
+            # Load annotation file (and image if intensity measurements are happening).
+            if os.path.isfile(annotations_file):
+                pjs._cbLoadAnn.cbLoadAnnotations(annotations_file, image_file=image_file_path)
             else:
-                break
+                continue
 
-        last: int = len(pjs.polylines)-1
+            # Find indeces of first and last slice with polylines.
+            first: int = 0
 
-        for slice in pjs.polylines[-1::-1]:
-            if slice == []:
-                last -= 1
-            else:
-                break
+            for slice in pjs.polylines:
+                if slice == []:
+                    first += 1
+                else:
+                    break
 
-        # Index of last time point before treatment.
-        cut_t: int = the_cut_t - first - 1
-        if cut_t < 0:
-            cut_t = 0
+            last: int = len(pjs.polylines)-1
 
-        pjs._cbMeasurePoly.cbMeasurePoly(first+1, last+1, measurement_flags, full_analysis_file_name)
+            for slice in pjs.polylines[-1::-1]:
+                if slice == []:
+                    last -= 1
+                else:
+                    break
+
+            # Index of last time point before treatment.
+            cut_t: int = the_cut_t - first - 1
+            if cut_t < 0:
+                cut_t = 0
+
+            pjs._cbMeasurePoly.cbMeasurePoly(first, last, measurement_flags, full_analysis_file_name)
+
+
 
 

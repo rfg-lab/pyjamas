@@ -32,7 +32,8 @@ class RCBLoadAnnotations(RCallback):
         """
 
         :param filename:
-        :param virtual_image: True if a new image must be loaded into pyjamas. This will be a blank image with sufficient dimensions to fit the loaded annotations.
+        :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded.
+        '' to create a black image.
         :return:
         """
 
