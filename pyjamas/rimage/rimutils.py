@@ -619,10 +619,6 @@ class rimutils:
 
         Has a sister method in rimcore.
         """
-
-        if high == low:
-            return image_array
-
         if low > high:
             high, low = low, high
 
@@ -639,6 +635,9 @@ class rimutils:
             high = numpy.max(image_array)
         else:
             high = numpy.percentile(image_array, high)
+
+        if high == low:
+            return image_array
 
         # Determine the scaling factor.
         sc = (maximum - minimum) / (high - low)

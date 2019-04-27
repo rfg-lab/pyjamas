@@ -16,9 +16,10 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import csv
 from itertools import chain
+import os.path
 import re
-import time
 from typing import Iterable, List
 
 import numpy
@@ -217,3 +218,22 @@ class RUtils:
     @classmethod
     def open_folder_dialog(cls, title: str, starting_folder: str) -> str:
         return QtWidgets.QFileDialog.getExistingDirectory(None, title, starting_folder)
+
+    @classmethod
+    def write_dict_csv(cls, filename: str = None, adictionary: dict = None) -> bool:
+        if filename == '' or filename is None or filename is False or adictionary is None or adictionary is False:
+            return False
+
+        # Make sure file extension is .csv.
+        _, extension = os.path.splitext(filename)
+        if extension != '.csv':
+            filename += '.csv'
+
+        with open(filename, "w") as fh:
+            writer = csv.writer(fh)
+
+            for akey, avalue in adictionary.items():
+                writer.writerow([akey])  # Putting a string in a list is the way to write the entire string into a single cell. Otherwise, each character in the string is written in a different cell.
+                writer.writerow(avalue)
+
+        return True

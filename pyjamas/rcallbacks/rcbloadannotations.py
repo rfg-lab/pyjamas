@@ -28,7 +28,7 @@ from pyjamas.rcallbacks.rcallback import RCallback
 
 
 class RCBLoadAnnotations(RCallback):
-    def cbLoadAnnotations(self, filename: str = None, virtual_image: bool = False):  # Handle IO errors
+    def cbLoadAnnotations(self, filename: str = None, image_file: str = None):  # Handle IO errors
         """
 
         :param filename:
@@ -58,7 +58,7 @@ class RCBLoadAnnotations(RCallback):
 
             print(ex)
 
-        if virtual_image:
+        if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
             maxz = len(fiducials)
             maxx = 0
@@ -79,6 +79,9 @@ class RCBLoadAnnotations(RCallback):
 
             virtual_image = numpy.zeros((maxz, int(maxy+1), int(maxx+1)), dtype=int)
             self.pjs._cbLoadTS.cbLoadArray(virtual_image)
+
+        elif image_file is not False and image_file is not None:
+            self.pjs._cbLoadTS.cbLoadTimeSeries(image_file)
 
         self.pjs.fiducials = fiducials
 

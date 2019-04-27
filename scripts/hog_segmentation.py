@@ -10,16 +10,15 @@ Done:
 from enum import Enum
 import matplotlib.pyplot as plt
 import matplotlib.patches as ptch
-from matplotlib.colors import ListedColormap
 from skimage.feature import hog
-from skimage import data, exposure, io
+from skimage import exposure, io
 import numpy
-import os, os.path
+import os.path
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 import tensorflow as tf
 from tensorflow import image as tfimage
-from PIL.Image import fromarray
 
 # Where to find the training images and those to be segmented.
 positive_training_folder = '/Users/rodrigo/Documents/WORK/NUCLEAR_SEGMENTATION/0703_Stitched_488_-1_subimages_41_46/training/positive'
@@ -41,6 +40,9 @@ kernel_type = 'linear'
 # Tree params
 tree_max_depth = 4
 
+# Forest params
+trees_in_forest = 25
+ncores = 2
 
 # Possible types of classifier.
 class ClassifierType(Enum):
@@ -49,7 +51,7 @@ class ClassifierType(Enum):
     FOREST = 'forest'
 
 
-classifier_type = ClassifierType.SVM
+classifier_type = ClassifierType.FOREST
 
 # Scanning params.
 step_sz = 5  # For SVM at least, when this parameter equals 1 more objects are recognized than when it equals 5.
@@ -122,12 +124,16 @@ class_combined = numpy.concatenate((numpy.ones((features_positive_array.shape[0]
 
 if classifier_type == ClassifierType.SVM:
     # Train using Platt scaling to generate probabilities in addition to classes (https://stackoverflow.com/questions/15111408/how-does-sklearn-svm-svcs-function-predict-proba-work-internally)
-    svm = SVC(kernel=kernel_type, C=misclass_penalty_C, random_state=1, probability=True)
+    svm = SVC(kernel=kernel_type, C=misclass_penalty_C, random_state=1, probability=True, verbose=0)
     svm.fit(features_combined, class_combined)
 elif classifier_type == ClassifierType.TREE:
     # Train a decision tree.
     tree = DecisionTreeClassifier(criterion='gini', max_depth=tree_max_depth, random_state=1)
     tree.fit(features_combined, class_combined)
+elif classifier_type == ClassifierType.FOREST:
+    # Train a random forest.
+    forest = RandomForestClassifier(criterion='gini', n_estimators=trees_in_forest, random_state=1, n_jobs=ncores, verbose=0)
+    forest.fit(features_combined, class_combined)
 
 # HARD-NEGATIVE MINING -------------------------------------------------------------------------------------------------.
 # List files in the hard-negative training folder.
@@ -141,6 +147,7 @@ for f in thefiles:
     # https://stackoverflow.com/questions/22392497/how-to-add-a-new-row-to-an-empty-numpy-array)
 
     thepath = os.path.join(hard_negative_training_folder, f)
+    print(thepath)
 
     numim = 0
 
@@ -186,6 +193,9 @@ for f in thefiles:
                 elif classifier_type == ClassifierType.TREE:
                     theclass = tree.predict(numpy.expand_dims(features, axis=0))
                     theP = tree.predict_proba(numpy.expand_dims(features, axis=0))
+                elif classifier_type == ClassifierType.FOREST:
+                    theclass = forest.predict(numpy.expand_dims(features, axis=0))
+                    theP = forest.predict_proba(numpy.expand_dims(features, axis=0))
 
                 # If classifier (incorrectly) classifies a given image as an object, add feature vector to negative
                 # training set.
@@ -208,6 +218,11 @@ elif classifier_type == ClassifierType.TREE:
     # Train a decision tree.
     tree = DecisionTreeClassifier(criterion='gini', max_depth=tree_max_depth, random_state=1)
     tree.fit(features_combined, class_combined)
+
+elif classifier_type == ClassifierType.FOREST:
+    # Train a decision tree.
+    forest = RandomForestClassifier(criterion='gini', n_estimators=trees_in_forest, random_state=1, n_jobs=ncores)
+    forest.fit(features_combined, class_combined)
 
 # END HARD NEGATIVE MINING ---------------------------------------------------------------------------------------------
 
@@ -269,6 +284,9 @@ for f in thefiles:
             elif classifier_type == ClassifierType.TREE:
                 theclass = tree.predict(features)
                 theP = tree.predict_proba(features)
+            elif classifier_type == ClassifierType.FOREST:
+                theclass = forest.predict(features)
+                theP = forest.predict_proba(features)
 
             # If there is an object, store the position of the bounding box.
             if theclass == 1:

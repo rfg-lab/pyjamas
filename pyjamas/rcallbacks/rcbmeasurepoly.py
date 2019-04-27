@@ -23,13 +23,16 @@ from PyQt5 import QtWidgets
 
 import pyjamas.dialogs.measurepoly as measurepoly
 import pyjamas.rannotations.rpolyline as rpolyline
-from .rcallback import RCallback
+from pyjamas.rcallbacks.rcallback import RCallback
 
 
 class RCBMeasurePoly(RCallback):
-    def cbMeasurePoly(self, measurement_list='', slice_numbers='', filename=''):
+    def cbMeasurePoly(self, firstSlice: int = None, lastSlice: int = None, measurements: dict = None, filename: str = None) -> dict:
         '''
                 Measures a set of polygons.
+                first_slice and last_slice are slice numbers (start at 1), not indeces (start at zero).
+                measurements is a dictionary of the form {'area': True|False, 'perimeter': True|False, 'pixels': True
+                |False, 'image': True|False}.
                 The function has a number of parameters that can be used to call it from a script.
                 :return: Dictionary with measurement results? Does skimage.measure have a measurement structure. Define
                 measurement class?
@@ -38,34 +41,64 @@ class RCBMeasurePoly(RCallback):
         theresults = {}
 
         # Create and open dialog for measuring polygons.
-        if filename == '' or filename is False or measurement_list == '' or measurement_list  is False or slice_numbers == '' or slice_numbers is False:
+        if filename == '' or filename is False or filename is False or \
+                firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None:
             # Create a measurement dialog that allows input of all this at once (unless all the parameters are given as arguments).
             dialog = QtWidgets.QDialog()
             ui = measurepoly.MeasurePolyDialog()
+
+            firstSlice = self.pjs.curslice + 1
             if self.pjs.n_frames == 1:
                 lastSlice = 1
             else:
                 lastSlice = self.pjs.slices.shape[0]
 
-            ui.setupUi(dialog, savepath=self.pjs.cwd, firstslice=self.pjs.curslice+1, lastslice=lastSlice)
+            ui.setupUi(dialog, savepath=self.pjs.cwd, firstslice=firstSlice, lastslice=lastSlice)
             dialog.exec_()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
             continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            themeasurements = ui.measurements()
+            dialog.close()
+
         else:
+            if firstSlice > lastSlice:
+                firstSlice, lastSlice = lastSlice, firstSlice
+
+            if measurements is False or measurements is None:
+                themeasurements = {
+                    'path': filename,
+                    'first': firstSlice,
+                    'last': lastSlice,
+                    'area': True,
+                    'perimeter': True,
+                    'pixels': True,
+                    'image': True
+                }
+
+            else:
+                themeasurements = {
+                    'path': filename,
+                    'first': firstSlice,
+                    'last': lastSlice,
+                    'area': measurements.get('area', False),
+                    'perimeter': measurements.get('perimeter', False),
+                    'pixels': measurements.get('pixels', False),
+                    'image': measurements.get('image', False)
+                }
+
             continue_flag = True
 
         if continue_flag:
-            themeasurements = ui.measurements()
-            theslicenumbers = range(ui.firstSlice-1, ui.lastSlice)
+            theslicenumbers = numpy.arange(themeasurements['first'] - 1, themeasurements['last'])
 
             theresults = self.measurePolygons(themeasurements, theslicenumbers)
 
             # If a file name was entered, save the data.
             if themeasurements["path"] != '':
-                    # Save CSV file. If you implement the class, maybe just add a writeCSV (and also an openCSV method, and perhaps even saveMAT, loadMAT methods).
-                    # The same could be done with an Annotation class.
-               print(themeasurements)
+                # Save CSV file. If you implement the class, maybe just add a writeCSV (and also an openCSV method, and perhaps even saveMAT, loadMAT methods).
+                # The same could be done with an Annotation class.
+                pass
 
             else:
                 print(theresults)

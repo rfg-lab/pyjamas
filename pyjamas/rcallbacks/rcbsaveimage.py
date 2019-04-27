@@ -20,7 +20,7 @@ import os
 
 from PyQt5 import QtWidgets
 
-from .rcallback import RCallback
+from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimutils import rimutils
 
 

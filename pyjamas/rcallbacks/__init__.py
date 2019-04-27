@@ -22,7 +22,7 @@ from . import rcallback, rcbloadtimeseries, rcbsavetimeseries, rcbloadannotation
     rcbcrop, rcbsegment, rcbmovepolyline, rcbsaveimage, rcbtimeslider, rcbhideann, rcbdisplayfiducialids, \
     rcbexportsiestaannotations, rcbimage, rcbexportpolylineannotations, rcbsetcwd, rcbbatchprojectconcatenate, \
     rcbloadclassifier, rcbsaveclassifier, rcbcreateSVM, rcbapplyclassifier, rcbnonmax, rcbabout, \
-    rcbdeletefiducialsinoutpoly, rcbtrackfiducials, rcbframespersec
+    rcbdeletefiducialsinoutpoly, rcbtrackfiducials, rcbframespersec, rcbsavedisplay
 
 __all__ = [rcallback.RCallback, rcbloadtimeseries.RCBLoadTimeSeries, rcbsavetimeseries.RCBSaveTimeSeries,
            rcbloadannotations.RCBLoadAnnotations,
@@ -38,4 +38,4 @@ __all__ = [rcallback.RCallback, rcbloadtimeseries.RCBLoadTimeSeries, rcbsavetime
            rcbbatchprojectconcatenate.RCBBatchProjectConcat, rcbloadclassifier.RCBLoadClassifier,
            rcbsaveclassifier.RCBSaveClassifier, rcbcreateSVM.RCBCreateSVM, rcbapplyclassifier.RCBApplyClassifier,
            rcbnonmax.RCBNonMax, rcbabout.RCBAbout, rcbdeletefiducialsinoutpoly.RCBDeleteFiducialsPoly,
-           rcbtrackfiducials.RCBTrackFiducials, rcbframespersec.RCBFramesPerSec]
+           rcbtrackfiducials.RCBTrackFiducials, rcbframespersec.RCBFramesPerSec, rcbsavedisplay.RCBSaveDisplay]

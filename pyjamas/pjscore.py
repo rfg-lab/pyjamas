@@ -51,6 +51,7 @@ class PyJAMAS(QtCore.QObject):
      todo:
      - Batch measure movies (polygon_analysis_script_wh).
      - Logistic regression, Random forests, Neural networks.
+     - Display polyline ids.
      - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
      - Add PIV to track_fiducials to improve the results (as an option).
@@ -374,6 +375,13 @@ class PyJAMAS(QtCore.QObject):
         self._cbExportSIESTAAnn = rcallbacks.rcbexportsiestaannotations.RCBExportSIESTAAnnotations(self)
         self.addMenuItem(self.menuIO, 'Export SIESTA annotations ...', None,
                          self._cbExportSIESTAAnn.cbExportSIESTAAnnotations)
+
+        self.menuIO.addSeparator()
+
+        # Save display.
+        self._cbSaveDisplay = rcallbacks.rcbsavedisplay.RCBSaveDisplay(self)
+        self.addMenuItem(self.menuIO, 'Save display ...', None, self._cbSaveDisplay.cbSaveDisplay)
+
 
         self.menubar.addMenu(self.menuIO)
 

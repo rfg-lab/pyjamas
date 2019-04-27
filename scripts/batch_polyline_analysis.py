@@ -10,6 +10,7 @@ from typing import List
 
 from pyjamas.pjscore import PyJAMAS
 
+
 # Folder lists.
 dirs_test1: List[str] = [
     '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00036.pjs',
@@ -61,12 +62,23 @@ if analyze_flag:
 
     cwd: str = os.getcwd()
 
+    if intensity_flag:
+        measurement_flags = None  # Measure EVERYTHING.
+        image_file_path = None  # Will be loaded later.
+    else:
+        measurement_flags = {'area': True, 'perimeter': True, 'pixels': False, 'image': False}
+        image_file_path = ''
+
     for ii, annotations_file in enumerate(dirs1):
         print(f"Analyzing movie {ii+1}/{len(dirs1)} ... ", end="")
 
-        # Load annotation file.
+        # YOU WERE HERE. FIGURE OUT IMAGE FILE NAME!!!
+        if intensity_flag:
+            image_file_path = ''
+
+        # Load annotation file (and image if intensity measurements are happening).
         if os.path.isfile(annotations_file):
-            pjs._cbLoadAnn.cbLoadAnnotations(annotations_file, virtual_image=True)
+            pjs._cbLoadAnn.cbLoadAnnotations(annotations_file, image_file=image_file_path)
         else:
             continue
 
@@ -92,4 +104,12 @@ if analyze_flag:
                 last -= 1
             else:
                 break
+
+        # Index of last time point before treatment.
+        cut_t: int = the_cut_t - first - 1
+        if cut_t < 0:
+            cut_t = 0
+
+        pjs._cbMeasurePoly.cbMeasurePoly(first+1, last+1, measurement_flags, full_analysis_file_name)
+
 

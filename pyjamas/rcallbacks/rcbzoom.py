@@ -17,7 +17,7 @@
 """
 
 import pyjamas.pjscore as pjscore
-from .rcallback import RCallback
+from pyjamas.rcallbacks.rcallback import RCallback
 
 
 class RCBZoom(RCallback):
