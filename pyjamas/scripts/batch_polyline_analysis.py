@@ -9,6 +9,7 @@ import os.path
 from typing import List
 
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.rutils import RUtils
 
 
 # Folder lists.
@@ -34,7 +35,7 @@ dirs_test2: List[str] = [
 dirs1 = dirs_test1
 dirs2 = dirs_test2
 
-analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
+analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
 intensity_flag: bool = True  # Run intensity section of the analysis/plots?
 # WE WILL NOT INCLUDE THIS FEATURE BELOW: I don't like the rotations of angles not multiples of 90 degrees, as they require pixel interpolation. And plus, PyJAMAS, only allows 90 degree rotations.
@@ -43,7 +44,7 @@ normalize_intensity_flag: int = 2  # 0 is raw intensities; 1 normalizes for phot
 
 ntp: int = 308
 
-plot_flag: bool = False  # Display plots.
+plot_flag: bool = True  # Display plots.
 t_res = 30  # Time resolution in seconds.
 xy_res = 16/(60*1.5)  # Spatial resolution in microns.
 the_cut_t = 4  # Number of time points before treatment (e.g. number of images before wounding).
@@ -125,8 +126,21 @@ if analyze_flag:
             if cut_t < 0:
                 cut_t = 0
 
-            pjs._cbMeasurePoly.cbMeasurePoly(first, last, measurement_flags, full_analysis_file_name)
+            pjs._cbMeasurePoly.cbMeasurePoly(first+1, last+1, measurement_flags, full_analysis_file_name)
 
+            print("done!")
+
+    del(pjs)
+
+if plot_flag:
+    for annotations_file in dirs1:
+        file_path, full_file_name = os.path.split(annotations_file)
+        file_name, ext = os.path.splitext(full_file_name)
+
+        # Create analysis file path.
+        full_analysis_file_name = os.path.join(file_path, file_name + analysis_filename_appendix + '.csv')
+
+        msr_dict: dict = RUtils.read_csv_dict(full_analysis_file_name)
 
 
 

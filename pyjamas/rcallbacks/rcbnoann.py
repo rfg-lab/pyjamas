@@ -17,12 +17,12 @@
 """
 
 import pyjamas.pjscore as pjscore
-from .rcallback import RCallback
+from pyjamas.rcallbacks.rcallback import RCallback
 from PyQt5 import QtCore, QtWidgets
 
 
 class RCBNoAnn(RCallback):
-    def cbNoAnn(self):
+    def cbNoAnn(self) -> bool:
         self.pjs.annotation_mode = pjscore.PyJAMAS.no_annotations
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.ArrowCursor)
 

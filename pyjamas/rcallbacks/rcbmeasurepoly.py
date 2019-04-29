@@ -21,6 +21,7 @@ import os
 import numpy
 from PyQt5 import QtWidgets
 
+from pyjamas.rutils import RUtils
 import pyjamas.dialogs.measurepoly as measurepoly
 import pyjamas.rannotations.rpolyline as rpolyline
 from pyjamas.rcallbacks.rcallback import RCallback
@@ -96,29 +97,34 @@ class RCBMeasurePoly(RCallback):
 
             # If a file name was entered, save the data.
             if themeasurements["path"] != '':
-                # Save CSV file. If you implement the class, maybe just add a writeCSV (and also an openCSV method, and perhaps even saveMAT, loadMAT methods).
-                # The same could be done with an Annotation class.
-                pass
+                RUtils.write_dict_csv(filename, theresults)
 
             else:
                 print(theresults)
-                self.pjs.cwd = os.path.dirname(themeasurements["path"])
 
         return theresults
 
     def measurePolygons(self, measurements, slices):
         # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
         # todo: change lists from dictionary into numpy.ndarrays.
+        """
+
+        :param measurements:
+        :param slices: slice indexes -start at 0-, not numbers -start at 1-.
+        :return:
+        """
 
         # Create dictionary with results.
         theresults = {'area': [], 'perimeter': [], 'pixel_values_perimeter': [], 'pixel_values_interior': [], 'image_mean': [], 'image_mode': []}
 
-        theareas = [[] for i in slices]
-        theperimeters = [[] for i in slices]
-        thepixvalsperi = [[] for i in slices]
-        thepixvalsinterior = [[] for i in slices]
-        theimagemeans = []
-        theimagemodes = []
+        n_measurements = max(slices)+1
+
+        theareas = [[] for i in range(n_measurements)]
+        theperimeters = [[] for i in range(n_measurements)]
+        thepixvalsperi = [[] for i in range(n_measurements)]
+        thepixvalsinterior = [[] for i in range(n_measurements)]
+        theimagemeans = [numpy.nan for i in range(n_measurements)]
+        theimagemodes = [numpy.nan for i in range(n_measurements)]
 
         # For every slice ...
         for i in slices:
@@ -137,7 +143,6 @@ class RCBMeasurePoly(RCallback):
                 # Areas.
                 if measurements['area']:
                     # Create a polyline and calculate the area.
-                    print([i, j])
                     theareas[i].append(thepolyline.area())
 
                 # Perimeters.
@@ -152,12 +157,12 @@ class RCBMeasurePoly(RCallback):
 
             # Image statistics.
             if measurements['image']:
-                theimagemeans.append(numpy.mean(theimage))
+                theimagemeans[i] = numpy.mean(theimage)
 
                 # todo: check for the numpy function to calculate the mode. If there isn't one, put the two lines below in a function.
                 imhist = numpy.histogram(theimage, numpy.arange(numpy.max(theimage)+2))
                 themode = imhist[1][numpy.argmax(imhist[0])]
-                theimagemodes.append(themode)
+                theimagemodes[i] = themode
 
         theresults['area'] = theareas
         theresults['perimeter'] = theperimeters

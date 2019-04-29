@@ -225,15 +225,39 @@ class RUtils:
             return False
 
         # Make sure file extension is .csv.
-        _, extension = os.path.splitext(filename)
+        thefile, extension = os.path.splitext(filename)
         if extension != '.csv':
-            filename += '.csv'
+            filename = thefile + '.csv'
 
         with open(filename, "w") as fh:
             writer = csv.writer(fh)
 
             for akey, avalue in adictionary.items():
                 writer.writerow([akey])  # Putting a string in a list is the way to write the entire string into a single cell. Otherwise, each character in the string is written in a different cell.
-                writer.writerow(avalue)
 
+                if type(avalue) == list:
+                    writer.writerow(avalue)
+                else:
+                    writer.writerow([avalue])
         return True
+
+    @classmethod
+    def read_csv_dict(cls, filename: str = None) -> dict:
+        if filename == '' or filename is None or filename is False:
+            return None
+
+        if not os.path.exists(filename):
+            return None
+
+        thedict: dict = {}
+
+        with open(filename, "r") as fh:
+            reader = csv.reader(fh)
+
+            for akey in reader:
+                avalue = next(reader)
+                thedict[akey] = [avalue]
+
+        print(thedict)
+
+        return thedict
