@@ -445,6 +445,9 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuImage.addSeparator()
 
+        self.addMenuItem(self.menuImage, 'Register image', QtCore.Qt.SHIFT + QtCore.Qt.Key_R, self._cbImage.cbRegisterImage)
+
+        self.menuImage.addSeparator()
         # Zoom action.
         self._cbZoom = rcallbacks.rcbzoom.RCBZoom(self)
         self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self._cbZoom.cbZoom)
@@ -458,6 +461,10 @@ class PyJAMAS(QtCore.QObject):
         # Here I use partial to pass parameters to the cbCrop function.
         self.addMenuItem(self.menuImage, 'Crop into a new window', None, partial(self._cbCropNewW.cbCrop,
                                                                                  new_window=True))
+
+        self._cbKymograph = rcallbacks.rcbkymograph.RCBKymograph(self)
+        # Here I use partial to pass parameters to the cbCrop function.
+        self.addMenuItem(self.menuImage, 'Kymograph', None, self._cbKymograph.cbKymograph)
 
         self.menuImage.addSeparator()
 

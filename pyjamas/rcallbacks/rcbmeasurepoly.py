@@ -16,9 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-import os
-
 import numpy
+import pandas as pd
 from PyQt5 import QtWidgets
 
 from pyjamas.rutils import RUtils
@@ -98,6 +97,8 @@ class RCBMeasurePoly(RCallback):
             # If a file name was entered, save the data.
             if themeasurements["path"] != '':
                 RUtils.write_dict_csv(filename, theresults)
+                #results_df = pd.DataFrame(theresults)
+                #pd.
 
             else:
                 print(theresults)

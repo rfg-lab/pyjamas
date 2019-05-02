@@ -94,6 +94,14 @@ class RCBImage(RCallback):
 
         return True
 
+    def cbRegisterImage(self) -> bool:
+        self.pjs.slices = rimutils.register(self.pjs.slices, numpy.asarry(self.pjs.fiducials))
+        self.pjs.prepare_image()
+
+        self.pjs.displayData()
+
+        return True
+
     # Inspiration for multithreading from: # Shamelessly stolen from https://www.mfitzp.com/article/multithreading-pyqt-applications-with-qthreadpool/
     def cbPlay(self) -> bool: # oh_no
         athread = Thread(self.play_movie)

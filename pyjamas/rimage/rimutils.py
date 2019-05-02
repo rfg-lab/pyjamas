@@ -761,3 +761,20 @@ class rimutils:
     @classmethod
     def interior_object(cls, coordinates: numpy.ndarray, width: int, height: int) -> bool:
         return numpy.all((coordinates[:, 0] > 0) & (coordinates[:, 0] < (width - 1)) & (coordinates[:, 1] > 0) & (coordinates[:, 1] < (height - 1)))
+
+    @classmethod
+    def register(cls, image: numpy.ndarray, coordinates: numpy.ndarray) -> numpy.ndarray:
+        pass
+
+    @classmethod
+    def kymograph(cls, image:numpy.ndarray, coordinates: numpy.ndarray) -> numpy.ndarray:
+        minx, maxx = coordinates[:, 0]
+        miny, maxy = coordinates[:, 1]
+
+
+        cropped_image: numpy.ndarray = image[:, miny:(maxy + 1), minx:(maxx + 1)].copy()
+
+        thekymo = numpy.reshape(cropped_image,
+                                (1, cropped_image.shape[1], cropped_image.shape[2]*cropped_image.shape[0]))
+
+        return thekymo
