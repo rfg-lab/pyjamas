@@ -61,17 +61,9 @@ class RCBCrop(RCallback):
             self.pjs._cbLoadTS.cbLoadArray(cropped_image)
 
         else:
-            # Create a new window containing the cropped image.
-            athread = Thread(self._open__new_cropped_window, cropped_image)
-
-            # No need to listen to any signals from the new thread, so start it and go.
-            self.pjs.threadpool.start(athread)
-
-        return True
-
-    def _open__new_cropped_window(self, image: numpy.ndarray) -> bool:
-        new_pjs: pjscore.PyJAMAS = pjscore.PyJAMAS()
-        new_pjs._cbLoadTS.cbLoadArray(image)
+            # Create new pyjamas and crop.
+            new_pjs: pjscore.PyJAMAS = pjscore.PyJAMAS()
+            new_pjs._cbLoadTS.cbLoadArray(cropped_image)
 
         return True
 

@@ -16,16 +16,16 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Tuple
-import os, sys
 from functools import partial
+import os, sys
+from typing import Tuple
 
 import numpy
 from PyQt5 import QtCore, QtGui, QtWidgets
 from skimage.measure import points_in_poly
 
-import pyjamas.rimage.rimclassifier.batchclassifier
 from pyjamas.dragdropmainwindow import DragDropMainWindow
+import pyjamas.rimage.rimclassifier.batchclassifier
 import pyjamas.rimage.rimcore as rimcore
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
@@ -51,9 +51,7 @@ class PyJAMAS(QtCore.QObject):
      todo:
      - Batch measure movies (polygon_analysis_script_wh).
      - Logistic regression, Random forests, Neural networks.
-     - Display polyline ids.
      - Image registration.
-     - Kymographs
      - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
      - Add PIV to track_fiducials to improve the results (as an option).
@@ -216,6 +214,8 @@ class PyJAMAS(QtCore.QObject):
      - Find seeds - add polygon centroids as fiducials.
      - Track fiducials.
      - Autoplay movie (+ fps option)
+     - Kymographs
+     - Display polyline ids.
      '''
 
     # Logo path.
@@ -256,7 +256,7 @@ class PyJAMAS(QtCore.QObject):
         self.initData()  # Initialize object variables.
 
     def setupUI(self):
-        self.app = QtWidgets.QApplication(sys.argv)
+        #self.app = QtWidgets.QApplication(sys.argv)
 
         import pyjamas.pjseventfilter as pjseventfilter
         import pyjamas.rcallbacks as rcallbacks
@@ -397,7 +397,7 @@ class PyJAMAS(QtCore.QObject):
                          self._cbBrushSize.cbSetBrushSize)
 
         self._cbFiducalIDs = rcallbacks.rcbdisplayfiducialids.RCBDisplayFiducialIDs(self)
-        self.addMenuItem(self.menuOptions, 'Display fiducial ids', QtCore.Qt.Key_I,
+        self.addMenuItem(self.menuOptions, 'Display fiducial and polyline ids', QtCore.Qt.Key_I,
                          self._cbFiducalIDs.cbDisplayFiducialIDs)
 
         self._cbFramesPerSec = rcallbacks.rcbframespersec.RCBFramesPerSec(self)
@@ -619,11 +619,11 @@ class PyJAMAS(QtCore.QObject):
         self.show_annotations: bool = True  # display or not annotations.
         self.display_fiducial_ids: bool = False  # display an identifier next to each fiducial
         self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie.
+        self.annotation_mode = PyJAMAS.no_annotations
 
         self._cbLoadTS.cbLoadTimeSeries(PyJAMAS.logo_path)
         self.cwd = os.getcwd()
 
-        self.annotation_mode = PyJAMAS.no_annotations
         QtCore.QMetaObject.connectSlotsByName(self.MainWindow)
 
         self.gView.show()
@@ -635,18 +635,14 @@ class PyJAMAS(QtCore.QObject):
         return True
 
     def prepare_image(self):
-        if len(self.slices.shape) == 3:
-            self.curslice = 0
-            self.imagedata = self.slices[self.curslice]
-            self.n_frames = self.slices.shape[0]
-            self.height = self.slices.shape[1]  # number of rows.
-            self.width = self.slices.shape[2]  # number of columns.
-        elif len(self.slices.shape) == 2:
-            self.curslice: int = 0
-            self.imagedata = self.slices
-            self.n_frames: int = 1
-            self.height: int = self.slices.shape[0]  # number of rows.
-            self.width: int = self.slices.shape[1]
+        if len(self.slices.shape) == 2:
+            self.slices = numpy.expand_dims(self.slices, axis=0)
+
+        self.curslice: int = 0
+        self.imagedata: numpy.ndarray = self.slices[self.curslice]
+        self.n_frames: int = self.slices.shape[0]
+        self.height: int = self.slices.shape[1]  # number of rows.
+        self.width:int = self.slices.shape[2]  # number of columns.
 
     def initImage(self):
         self.prepare_image()
@@ -881,6 +877,10 @@ class PyJAMAS(QtCore.QObject):
         if z == self.curslice:
             self.drawPolyline(thepolyline)
 
+        # If ids are on display, repaint them.
+        if self.display_fiducial_ids:
+            self.repaint()
+
         return True
 
     def replacePolyline(self, index: int, coordinates: list, z: int) -> bool:
@@ -894,6 +894,10 @@ class PyJAMAS(QtCore.QObject):
         # Draw the polyline if it is being added to the right time point.
         if z == self.curslice:
             self.drawPolyline(thepolyline)
+
+        # If ids are on display, repaint them.
+        if self.display_fiducial_ids:
+            self.repaint()
 
         return True
 
@@ -924,6 +928,10 @@ class PyJAMAS(QtCore.QObject):
                 self.polylines[z].pop(index)
                 self.gScene.removeItem(theClickedItem)
 
+                # If ids are on display, repaint them.
+                if self.display_fiducial_ids:
+                    self.repaint()
+
                 return True
         else:
             return False
@@ -942,15 +950,14 @@ class PyJAMAS(QtCore.QObject):
         pen.setWidth(self.brush_size)
         pen.setColor(PyJAMAS.polyline_color)
 
-        for thepoly in self.polylines[self.curslice]:
+        for i, thepoly in enumerate(self.polylines[self.curslice]):
             self.gScene.addPolygon(thepoly, pen, PyJAMAS.polyline_brush_style)
 
-        #            if self.display_fiducial_ids:
-        #                import rutils
-        #                polygon = rutils.RUtils.qpolygonf2polygon(thepoly)
-        #                theItem = self.gScene.addText(str(i+1), PyJAMAS.fiducial_font)
-        #                theItem.setPos(polygon.centroid.x, polygon.centroid.y)
-        #                theItem.setDefaultTextColor(self.polyline_color)
+            if self.display_fiducial_ids:
+                polygon = RUtils.qpolygonf2polygon(thepoly)
+                theItem = self.gScene.addText(str(i + 1), PyJAMAS.fiducial_font)
+                theItem.setPos(polygon.centroid.x, polygon.centroid.y)
+                theItem.setDefaultTextColor(self.polyline_color)
 
         # Paint fiducials after polylines so that polylines are in the foreground.
         for i, thefiducial in enumerate(self.fiducials[self.curslice]):
@@ -1018,8 +1025,10 @@ class PyJAMAS(QtCore.QObject):
 
 
 def main():
-    aPyJAMA = PyJAMAS()
-    sys.exit(aPyJAMA.app.exec_())
+    app = QtWidgets.QApplication(sys.argv)
+
+    aPyJAMA: PyJAMAS = PyJAMAS()
+    sys.exit(app.exec_())
 
 
 if __name__ == '__main__':

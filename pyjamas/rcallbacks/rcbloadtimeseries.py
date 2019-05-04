@@ -61,5 +61,7 @@ class RCBLoadTimeSeries(RCallback):
 
         self.pjs.slices = image
 
+        self.pjs.filename = 'animage'
+
         self.pjs.initImage()
 
