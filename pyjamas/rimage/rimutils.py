@@ -767,14 +767,14 @@ class rimutils:
         pass
 
     @classmethod
-    def kymograph(cls, image:numpy.ndarray, coordinates: numpy.ndarray) -> numpy.ndarray:
+    def kymograph(cls, image: numpy.ndarray, coordinates: numpy.ndarray) -> numpy.ndarray:
         minx, maxx = coordinates[:, 0]
         miny, maxy = coordinates[:, 1]
 
+        minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
 
         cropped_image: numpy.ndarray = image[:, miny:(maxy + 1), minx:(maxx + 1)].copy()
 
-        thekymo = numpy.reshape(cropped_image,
-                                (1, cropped_image.shape[1], cropped_image.shape[2]*cropped_image.shape[0]))
+        thekymo = numpy.hstack(cropped_image)
 
         return thekymo

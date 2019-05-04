@@ -22,8 +22,8 @@ from typing import List
 import numpy
 from PyQt5 import QtWidgets
 
-from .rcallback import RCallback
 from pyjamas.pjsthreads import Thread
+from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
 
@@ -105,12 +105,14 @@ class RCBImage(RCallback):
     # Inspiration for multithreading from: # Shamelessly stolen from https://www.mfitzp.com/article/multithreading-pyqt-applications-with-qthreadpool/
     def cbPlay(self) -> bool: # oh_no
         athread = Thread(self.play_movie)
+        athread.kwargs['progress_callback'] = athread.signals.progress
         #athread.signals.result.connect(self.print_output)
         athread.signals.finished.connect(self.thread_complete)
         athread.signals.progress.connect(self.progress_fn)
 
         self.pjs.threadpool.start(athread)
 
+        return True
 
     def play_movie(self, progress_callback) -> bool: #execute_this_fn
         start = time.time()

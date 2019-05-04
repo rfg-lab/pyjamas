@@ -19,7 +19,8 @@
 import numpy
 
 import pyjamas.pjscore as pjscore
-from .rcallback import RCallback
+from pyjamas.pjsthreads import Thread
+from pyjamas.rcallbacks.rcallback import RCallback
 
 
 class RCBCrop(RCallback):
@@ -51,25 +52,26 @@ class RCBCrop(RCallback):
             maxx, maxy = numpy.max(coordinates, axis=0)
 
         # Make sure you are working with integers to prevent errors when slicing the original image.
-        minx, miny, maxx, maxy = numpy.uint((minx, miny, maxx, maxy))
-
+        minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
+        cropped_image = self.pjs.slices[:, miny:(maxy+1), minx:(maxx+1)]
 
         # Open in current window or new window?
         if not new_window:
             # Crop.
-            one = numpy.uint(1)
-            self.pjs.slices = self.pjs.slices[:, miny:(maxy+one), minx:(maxx+one)]
+            self.pjs._cbLoadTS.cbLoadArray(cropped_image)
 
-            # Initialize annotations and image.
-            self.pjs.initImage()
         else:
             # Create a new window containing the cropped image.
-            new_pjs = pjscore.PyJAMAS()
-            one = numpy.uint(1)
-            new_pjs.slices = self.pjs.slices[:, miny:(maxy + one), minx:(maxx + one)].copy()  # Make a copy of the data.
-            new_pjs.curslice = self.pjs.curslice
+            athread = Thread(self._open__new_cropped_window, cropped_image)
 
-            # Initialize annotations and image.
-            new_pjs.initImage()
+            # No need to listen to any signals from the new thread, so start it and go.
+            self.pjs.threadpool.start(athread)
 
         return True
+
+    def _open__new_cropped_window(self, image: numpy.ndarray) -> bool:
+        new_pjs: pjscore.PyJAMAS = pjscore.PyJAMAS()
+        new_pjs._cbLoadTS.cbLoadArray(image)
+
+        return True
+

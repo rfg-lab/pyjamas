@@ -25,10 +25,10 @@ from pyjamas.rimage.rimutils import rimutils
 
 class RCBKymograph(RCallback):
     """
-    Crops an image.
+    Creates the kymograph of an image.
     """
 
-    def cbKymograph(self, coordinates: numpy.ndarray = None, new_window: bool = False) -> bool:
+    def cbKymograph(self, coordinates: numpy.ndarray = None, new_window: bool = True) -> bool:
         """
 
         :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop.
@@ -52,25 +52,17 @@ class RCBKymograph(RCallback):
             maxx, maxy = numpy.max(coordinates, axis=0)
 
         # Make sure you are working with integers to prevent errors when slicing the original image.
-        minx, miny, maxx, maxy = numpy.uint((minx, miny, maxx, maxy))
+        coordinates: numpy.ndarray = numpy.asarray([[minx, miny], [maxx, maxy]])
 
+        # Make kymograph.
+        thekymo = rimutils.kymograph(self.pjs.slices, coordinates)
 
         # Open in current window or new window?
         if not new_window:
-            # Make kymograph.
-            one = numpy.uint(1)
-            self.pjs.slices = rimutils.kymograph(self.pjs.slices, )#self.pjs.slices[:, miny:(maxy+one), minx:(maxx+one)]
-
-            # Initialize annotations and image.
-            self.pjs.initImage()
+            self.pjs._cbLoadTS.cbLoadArray(thekymo)
         else:
             # Create a new window containing the cropped image.
-            new_pjs = pjscore.PyJAMAS()
-            one = numpy.uint(1)
-            new_pjs.slices = self.pjs.slices[:, miny:(maxy + one), minx:(maxx + one)].copy()  # Make a copy of the data.
-            new_pjs.curslice = self.pjs.curslice
-
-            # Initialize annotations and image.
-            new_pjs.initImage()
+            new_pjs: pjscore.PyJAMAS = pjscore.PyJAMAS()
+            new_pjs._cbLoadTS.cbLoadArray(thekymo)
 
         return True
