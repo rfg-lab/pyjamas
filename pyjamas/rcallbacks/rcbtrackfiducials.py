@@ -22,6 +22,8 @@ from PyQt5 import QtWidgets
 from pyjamas import dialogs
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rutils import RUtils
+
+
 class RCBTrackFiducials(RCallback):
     def cbTrackFiducials(self, firstSlice: int = None, lastSlice: int = None) -> bool:
 

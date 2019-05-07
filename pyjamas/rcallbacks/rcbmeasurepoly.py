@@ -173,3 +173,82 @@ class RCBMeasurePoly(RCallback):
         theresults['image_mode'] = theimagemodes
 
         return theresults
+
+    def measurePolygons_pandas(self, measurements: dict, slices: numpy.ndarray) -> pd.DataFrame:
+        # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
+        # todo: change lists from dictionary into numpy.ndarrays.
+        """
+        Returns a pandas DataFrame in which columns represent time points and rows correspond to image statistics or polylines.
+        :param measurements:
+        :param slices: slice indexes -start at 0-, not numbers -start at 1-.
+        :return:
+        """
+        # Create dictionary with results.
+        theresults = {'image_mean': [], 'image_mode': [], 'area': [], 'perimeter': [], 'pixel_values_perimeter': [], 'pixel_values_interior': []}
+        n_image_metrics: int = 2
+        n_polyline_metrics: int = 4
+        # Find the maximum number of polygons in a slice
+        max_n_polylines = 0
+        for i in slices:
+            theimage = self.pjs.slices[i]
+            # Find the polylines in this slice.
+            polygon_slice = self.pjs.polylines[i]
+            max_n_polylines = max(max_n_polylines, len(polygon_slice))
+
+        row_names = ['image_mean', 'image_mode']
+        row_names.extend(['area_'+str(i) for i in range(1, max_n_polylines+1)])
+        row_names.extend(['perimeter_' + str(i) for i in range(1, max_n_polylines+1)])
+        row_names.extend(['pixel_values_perimeter_' + str(i) for i in range(1, max_n_polylines+1)])
+        row_names.extend(['pixel_values_interior_' + str(i) for i in range(1, max_n_polylines+1)])
+
+        rows: int = n_image_metrics + n_polyline_metrics * max_n_polylines
+        columns: int = slices.shape[0]
+
+        measurement_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((rows, columns)), columns=slices+1, index=row_names)
+
+        # For every slice ...
+        for i in slices:
+            theimage = self.pjs.slices[i]
+
+            # Find the polylines in this slice.
+            polygon_slice = self.pjs.polylines[i]
+
+            n_polylines = len(polygon_slice)
+
+            # For every polyline ...
+            for j in range(n_polylines):
+                # Create a polyline and measure it:
+                thepolyline = rpolyline.RPolyline(polygon_slice[j])
+
+                # Areas.
+                if measurements['area']:
+                    # Create a polyline and calculate the area.
+                    theareas[i].append(thepolyline.area())
+
+                # Perimeters.
+                if measurements['perimeter']:
+                    theperimeters[i].append(thepolyline.perimeter())
+
+                # Pixel values.
+                if measurements['pixels']:
+                    intensities = thepolyline.pixel_values(theimage, self.pjs.brush_size)
+                    thepixvalsperi[i].append(intensities[0])
+                    thepixvalsinterior[i].append(intensities[1])
+
+            # Image statistics.
+            if measurements['image']:
+                theimagemeans[i] = numpy.mean(theimage)
+
+                # todo: check for the numpy function to calculate the mode. If there isn't one, put the two lines below in a function.
+                imhist = numpy.histogram(theimage, numpy.arange(numpy.max(theimage)+2))
+                themode = imhist[1][numpy.argmax(imhist[0])]
+                theimagemodes[i] = themode
+
+        theresults['area'] = theareas
+        theresults['perimeter'] = theperimeters
+        theresults['pixel_values_perimeter'] = thepixvalsperi
+        theresults['pixel_values_interior'] = thepixvalsinterior
+        theresults['image_mean'] = theimagemeans
+        theresults['image_mode'] = theimagemodes
+
+        return theresults

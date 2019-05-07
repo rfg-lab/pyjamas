@@ -49,6 +49,7 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
+     - Track fiducials should extend to polylines. Also, launch thread to do the tracking that emits a signal with its periodic progress, and display the signal in the progress bar.
      - Batch measure movies (polygon_analysis_script_wh).
      - Logistic regression, Random forests, Neural networks.
      - Image registration.
