@@ -778,3 +778,8 @@ class rimutils:
         thekymo = numpy.hstack(cropped_image)
 
         return thekymo
+
+    @classmethod
+    def mode(cls, image: numpy.ndarray) -> int:
+        imhist:numpy.ndarray = numpy.histogram(image, numpy.arange(numpy.max(image) + 2))
+        return imhist[1][numpy.argmax(imhist[0])]

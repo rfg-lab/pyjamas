@@ -20,6 +20,7 @@ import numpy
 import pandas as pd
 from PyQt5 import QtWidgets
 
+from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
 import pyjamas.dialogs.measurepoly as measurepoly
 import pyjamas.rannotations.rpolyline as rpolyline
@@ -105,7 +106,7 @@ class RCBMeasurePoly(RCallback):
 
         return theresults
 
-    def measurePolygons(self, measurements, slices):
+    def measurePolygons(self, measurements: dict, slices: numpy.ndarray) -> dict:
         # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
         # todo: change lists from dictionary into numpy.ndarrays.
         """
@@ -160,7 +161,7 @@ class RCBMeasurePoly(RCallback):
             if measurements['image']:
                 theimagemeans[i] = numpy.mean(theimage)
 
-                # todo: check for the numpy function to calculate the mode. If there isn't one, put the two lines below in a function.
+                # This is way slower than the following: themode = scipy.stats.mode(theimage, axis=None)[0][0]
                 imhist = numpy.histogram(theimage, numpy.arange(numpy.max(theimage)+2))
                 themode = imhist[1][numpy.argmax(imhist[0])]
                 theimagemodes[i] = themode
@@ -184,14 +185,11 @@ class RCBMeasurePoly(RCallback):
         :return:
         """
         # Create dictionary with results.
-        theresults = {'image_mean': [], 'image_mode': [], 'area': [], 'perimeter': [], 'pixel_values_perimeter': [], 'pixel_values_interior': []}
         n_image_metrics: int = 2
         n_polyline_metrics: int = 4
         # Find the maximum number of polygons in a slice
         max_n_polylines = 0
         for i in slices:
-            theimage = self.pjs.slices[i]
-            # Find the polylines in this slice.
             polygon_slice = self.pjs.polylines[i]
             max_n_polylines = max(max_n_polylines, len(polygon_slice))
 
@@ -223,32 +221,24 @@ class RCBMeasurePoly(RCallback):
                 # Areas.
                 if measurements['area']:
                     # Create a polyline and calculate the area.
-                    theareas[i].append(thepolyline.area())
+                    measurement_df.loc['area_'+str(j+1), i+1] = thepolyline.area()
 
                 # Perimeters.
                 if measurements['perimeter']:
-                    theperimeters[i].append(thepolyline.perimeter())
+                    measurement_df.loc['perimeter_' + str(j+1), i + 1] = thepolyline.perimeter()
 
                 # Pixel values.
                 if measurements['pixels']:
                     intensities = thepolyline.pixel_values(theimage, self.pjs.brush_size)
-                    thepixvalsperi[i].append(intensities[0])
-                    thepixvalsinterior[i].append(intensities[1])
+                    measurement_df.loc['pixel_values_perimeter_' + str(j+1), i + 1] = intensities[0]
+                    measurement_df.loc['pixel_values_interior_' + str(j+1), i + 1] = intensities[1]
 
             # Image statistics.
             if measurements['image']:
-                theimagemeans[i] = numpy.mean(theimage)
+                measurement_df.loc['image_mean', i + 1] = numpy.mean(theimage)
 
-                # todo: check for the numpy function to calculate the mode. If there isn't one, put the two lines below in a function.
-                imhist = numpy.histogram(theimage, numpy.arange(numpy.max(theimage)+2))
-                themode = imhist[1][numpy.argmax(imhist[0])]
-                theimagemodes[i] = themode
+                # This is way slower than the following: themode = scipy.stats.mode(theimage, axis=None)[0][0]
+                themode = rimutils.mode(theimage)
+                measurement_df.loc['image_mode', i + 1] = themode
 
-        theresults['area'] = theareas
-        theresults['perimeter'] = theperimeters
-        theresults['pixel_values_perimeter'] = thepixvalsperi
-        theresults['pixel_values_interior'] = thepixvalsinterior
-        theresults['image_mean'] = theimagemeans
-        theresults['image_mode'] = theimagemodes
-
-        return theresults
+        return measurement_df
