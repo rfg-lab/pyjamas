@@ -66,6 +66,8 @@ class RCBMeasurePoly(RCallback):
             if firstSlice > lastSlice:
                 firstSlice, lastSlice = lastSlice, firstSlice
 
+            filename = RUtils.set_extension(filename, '.csv')
+
             if measurements is False or measurements is None:
                 themeasurements = {
                     'path': filename,
@@ -93,13 +95,13 @@ class RCBMeasurePoly(RCallback):
         if continue_flag:
             theslicenumbers = numpy.arange(themeasurements['first'] - 1, themeasurements['last'])
 
-            theresults = self.measurePolygons(themeasurements, theslicenumbers)
+            theresults = self.measurePolygons_pandas(themeasurements, theslicenumbers)
 
             # If a file name was entered, save the data.
             if themeasurements["path"] != '':
-                RUtils.write_dict_csv(filename, theresults)
+                #RUtils.write_dict_csv(filename, theresults)
                 #results_df = pd.DataFrame(theresults)
-                #pd.
+                theresults.to_csv(filename)
 
             else:
                 print(theresults)

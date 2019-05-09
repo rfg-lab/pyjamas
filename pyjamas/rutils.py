@@ -221,6 +221,12 @@ class RUtils:
 
     @classmethod
     def write_dict_csv(cls, filename: str = None, adictionary: dict = None) -> bool:
+        """
+        DELETE THIS METHOD?
+        :param filename:
+        :param adictionary:
+        :return:
+        """
         if filename == '' or filename is None or filename is False or adictionary is None or adictionary is False:
             return False
 
@@ -243,6 +249,11 @@ class RUtils:
 
     @classmethod
     def read_csv_dict(cls, filename: str = None) -> dict:
+        """
+        DELETE THIS METHOD?
+        :param filename:
+        :return:
+        """
         if filename == '' or filename is None or filename is False:
             return None
 
@@ -261,3 +272,12 @@ class RUtils:
         print(thedict)
 
         return thedict
+
+    @classmethod
+    def set_extension(cls, filename: str, extension: str) -> str:
+        # Make sure file extension is extension.
+        thefile, old_ext = os.path.splitext(filename)
+        if old_ext != extension:
+            return thefile + extension
+        else:
+            return filename
