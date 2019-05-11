@@ -257,7 +257,7 @@ class PyJAMAS(QtCore.QObject):
         self.initData()  # Initialize object variables.
 
     def setupUI(self):
-        #self.app = QtWidgets.QApplication(sys.argv)
+        self.app = QtWidgets.QApplication(sys.argv)
 
         import pyjamas.pjseventfilter as pjseventfilter
         import pyjamas.rcallbacks as rcallbacks
@@ -1026,10 +1026,10 @@ class PyJAMAS(QtCore.QObject):
 
 
 def main():
-    app = QtWidgets.QApplication(sys.argv)
+    #app = QtWidgets.QApplication(sys.argv)
 
     aPyJAMA: PyJAMAS = PyJAMAS()
-    sys.exit(app.exec_())
+    sys.exit(aPyJAMA.app.exec_())
 
 
 if __name__ == '__main__':

@@ -187,7 +187,7 @@ class RCBMeasurePoly(RCallback):
         :return:
         """
         # Create dictionary with results.
-        n_image_metrics: int = 2
+        n_image_metrics: int = 3
         n_polyline_metrics: int = 4
         # Find the maximum number of polygons in a slice
         max_n_polylines = 0
@@ -195,8 +195,8 @@ class RCBMeasurePoly(RCallback):
             polygon_slice = self.pjs.polylines[i]
             max_n_polylines = max(max_n_polylines, len(polygon_slice))
 
-        row_names = ['image_mean', 'image_mode']
-        row_names.extend(['area_'+str(i) for i in range(1, max_n_polylines+1)])
+        row_names = ['slice_number', 'image_mean', 'image_mode']
+        row_names.extend(['area_' + str(i) for i in range(1, max_n_polylines+1)])
         row_names.extend(['perimeter_' + str(i) for i in range(1, max_n_polylines+1)])
         row_names.extend(['pixel_values_perimeter_' + str(i) for i in range(1, max_n_polylines+1)])
         row_names.extend(['pixel_values_interior_' + str(i) for i in range(1, max_n_polylines+1)])
@@ -208,6 +208,9 @@ class RCBMeasurePoly(RCallback):
 
         # For every slice ...
         for i in slices:
+            # When indexing a DataFrame, the i+1 is the name of the column, not an index.
+            measurement_df.loc['slice_number', i + 1] = i+1
+
             theimage = self.pjs.slices[i]
 
             # Find the polylines in this slice.
@@ -223,7 +226,7 @@ class RCBMeasurePoly(RCallback):
                 # Areas.
                 if measurements['area']:
                     # Create a polyline and calculate the area.
-                    measurement_df.loc['area_'+str(j+1), i+1] = thepolyline.area()
+                    measurement_df.loc['area_' + str(j+1), i + 1] = thepolyline.area()
 
                 # Perimeters.
                 if measurements['perimeter']:

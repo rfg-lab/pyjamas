@@ -4,12 +4,14 @@
 # - Review all plotting infrastructure.
 # - Substitute prints with progress bar.
 
-import numpy
 import os.path
+import shutil
 from typing import List
 
+import numpy
+import pandas as pd
+
 from pyjamas.pjscore import PyJAMAS
-from pyjamas.rutils import RUtils
 
 
 # Folder lists.
@@ -30,21 +32,32 @@ dirs_test2: List[str] = [
     '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00054.pjs'
 ]
 
+dirs_test1_short: List[str] = [
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00036.pjs',
+]
+
+dirs_test2_short: List[str] = [
+]
 
 # Analysis parameters.
-dirs1 = dirs_test1
-dirs2 = dirs_test2
+dirs1 = dirs_test1_short
+dirs2 = dirs_test2_short
 
 analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
+analysis_extension = '.csv'
+save_script: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
+script_filename_appendix: str = '_analysis_script'
+script_extension = '.py'
 intensity_flag: bool = True  # Run intensity section of the analysis/plots?
+image_extension = '.tif'
 # WE WILL NOT INCLUDE THIS FEATURE BELOW: I don't like the rotations of angles not multiples of 90 degrees, as they require pixel interpolation. And plus, PyJAMAS, only allows 90 degree rotations.
 # black_bg: bool = False  # If the pixel value of background pixels is strictly zero, set this to one. This affects the normalization of fluorescence over time in images that have been registered and where black pixels have been introduced.
 normalize_intensity_flag: int = 2  # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
 
 ntp: int = 308
 
-plot_flag: bool = False  # Display plots.
+plot_flag: bool = True  # Display plots.
 t_res = 30  # Time resolution in seconds.
 xy_res = 16/(60*1.5)  # Spatial resolution in microns.
 the_cut_t = 4  # Number of time points before treatment (e.g. number of images before wounding).
@@ -58,7 +71,6 @@ if register_movies:
     t = t - t[index_reg]  # Time is now with respect to the time point in which all movies are registered (index_reg).
 
 brush_sz = 3  # Width of brush used to quantify polyline annotations.
-image_extension = '.tif'
 
 if analyze_flag:
     pjs: PyJAMAS = PyJAMAS()
@@ -81,7 +93,9 @@ if analyze_flag:
             file_name, ext = os.path.splitext(full_file_name)
 
             # Create analysis file path.
-            full_analysis_file_name = os.path.join(file_path, file_name+analysis_filename_appendix+ext)
+            full_analysis_file_name = os.path.join(file_path, file_name+analysis_filename_appendix+analysis_extension)
+            full_script_file_name = os.path.join(file_path,
+                                                   file_name + script_filename_appendix + script_extension)
 
             # Figure out image file name.
             if intensity_flag:
@@ -128,9 +142,12 @@ if analyze_flag:
 
             pjs._cbMeasurePoly.cbMeasurePoly(first+1, last+1, measurement_flags, full_analysis_file_name)
 
+            if save_script:
+                shutil.copyfile(__file__, full_script_file_name)
+
             print("done!")
 
-    del(pjs)  # THIS DOES NOT REALLY CLOSE THE WINDOW!!!
+    #del(pjs)  # THIS DOES NOT REALLY CLOSE THE WINDOW!!!
 
 if plot_flag:
     for annotations_file in dirs1:
@@ -138,9 +155,9 @@ if plot_flag:
         file_name, ext = os.path.splitext(full_file_name)
 
         # Create analysis file path.
-        full_analysis_file_name = os.path.join(file_path, file_name + analysis_filename_appendix + '.csv')
+        full_analysis_file_name = os.path.join(file_path, file_name + analysis_filename_appendix + analysis_extension)
 
-        msr_dict: dict = RUtils.read_csv_dict(full_analysis_file_name)
-
+        msr_df = pd.read_csv(full_analysis_file_name, index_col=0)
+        print(msr_df)
 
 
