@@ -16,33 +16,38 @@ from pyjamas.pjscore import PyJAMAS
 
 # Folder lists.
 dirs_test1: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00028.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00029.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00052.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00053.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00059.pjs'
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00002.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00003.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00005.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00007.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00008.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00009.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00010.pjs',
 ]
 
 dirs_test2: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00060.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00061.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00065.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00068.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00071.pjs'
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00022.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00028.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00031.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00032.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00035.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00036.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00040.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00041.pjs',
 ]
 
 dirs_test1_short: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00028.pjs',
+    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/20100803n2_488/cell_00031.pjs',
 ]
 
 dirs_test2_short: List[str] = [
 ]
 
 # Analysis parameters.
-dirs1 = dirs_test1_short
-dirs2 = dirs_test2_short
+dirs1 = dirs_test1
+dirs2 = dirs_test2
 
-analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
+analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
 analysis_extension = '.csv'
 save_script: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
@@ -63,11 +68,11 @@ index_time_zero = 4  # Number of time points before treatment (e.g. number of im
 t = (numpy.arange(1, ntp+1)-index_time_zero)*t_res/60.  # Time in minutes.
 time_shifts = numpy.arange(-16, 17)
 
-register_movies: bool = False  # Used for instance for neuroblasts, when no common onset is present.
-a_threshold_for_reg = 1.0  # Area threshold for registration: the first image when the polyline area is below this values is time zero.
-index_reg = ntp-8  # Index that we will call time 0.
-if register_movies:
-    t = t - t[index_reg]  # Time is now with respect to the time point in which all movies are registered (index_reg).
+#register_movies: bool = False  # Used for instance for neuroblasts, when no common onset is present.
+#a_threshold_for_reg = 1.0  # Area threshold for registration: the first image when the polyline area is below this values is time zero.
+#index_reg = ntp-8  # Index that we will call time 0 in the DataFrame (only for register_movies == True).
+#if register_movies:
+#    t = t - t[index_reg]  # Time is now with respect to the time point in which all movies are registered (index_reg).
 
 brush_sz = 3  # Width of brush used to quantify polyline annotations.
 
@@ -149,7 +154,13 @@ if analyze_flag:
     #del(pjs)  # THIS DOES NOT REALLY CLOSE THE WINDOW!!!
 
 if plot_flag:
-    for annotations_file in dirs1:
+
+    n_files_to_analyze = len(dirs1) + len(dirs2)
+
+    a_abs_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
+    p_abs_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
+
+    for ii, annotations_file in enumerate(dirs1+dirs2):
         file_path, full_file_name = os.path.split(annotations_file)
         file_name, ext = os.path.splitext(full_file_name)
 
@@ -157,6 +168,13 @@ if plot_flag:
         full_analysis_file_name = os.path.join(file_path, file_name + analysis_filename_appendix + analysis_extension)
 
         msr_df = pd.read_csv(full_analysis_file_name, index_col=0)
-        print(msr_df)
+        #print(msr_df)
+
+        index_list = numpy.asarray(msr_df.values[0], dtype=int)
+
+        a_abs_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['area_1', :])
+        p_abs_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['perimeter_1', :])
+
+
 
 

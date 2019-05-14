@@ -112,7 +112,7 @@ class RCBMeasurePoly(RCallback):
         # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
         # todo: change lists from dictionary into numpy.ndarrays.
         """
-
+        DEPRECATED: delete.
         :param measurements:
         :param slices: slice indexes -start at 0-, not numbers -start at 1-.
         :return:
