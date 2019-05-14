@@ -22,6 +22,7 @@ import numpy
 from PyQt5 import QtWidgets
 
 from .rcallback import RCallback
+from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 
 
@@ -40,6 +41,12 @@ class RCBLoadTimeSeries(RCallback):
             filename = fname[0]
             if filename == '':
                 return False
+
+        _, ext = os.path.splitext(filename)
+
+        if ext not in rimage.image_extensions:
+            self.pjs.statusbar.showMessage("That does not look like an image.")
+            return False
 
         # Read image.
         self.pjs.slices = rimutils.read_stack(filename)

@@ -16,24 +16,23 @@ from pyjamas.pjscore import PyJAMAS
 
 # Folder lists.
 dirs_test1: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00036.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00039.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00040.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00045.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00046.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00048.pjs'
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00028.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00029.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00052.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00053.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00059.pjs'
 ]
 
 dirs_test2: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00049.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00050.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00052.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00053.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00054.pjs'
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00060.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00061.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00065.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00068.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00071.pjs'
 ]
 
 dirs_test1_short: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00036.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00028.pjs',
 ]
 
 dirs_test2_short: List[str] = [
@@ -60,8 +59,8 @@ ntp: int = 308
 plot_flag: bool = True  # Display plots.
 t_res = 30  # Time resolution in seconds.
 xy_res = 16/(60*1.5)  # Spatial resolution in microns.
-the_cut_t = 4  # Number of time points before treatment (e.g. number of images before wounding).
-t = (numpy.arange(1, ntp+1)-the_cut_t)*t_res/60.  # Time in minutes.
+index_time_zero = 4  # Number of time points before treatment (e.g. number of images before wounding).
+t = (numpy.arange(1, ntp+1)-index_time_zero)*t_res/60.  # Time in minutes.
 time_shifts = numpy.arange(-16, 17)
 
 register_movies: bool = False  # Used for instance for neuroblasts, when no common onset is present.
@@ -136,7 +135,7 @@ if analyze_flag:
                     break
 
             # Index of last time point before treatment.
-            cut_t: int = the_cut_t - first - 1
+            cut_t: int = index_time_zero - first - 1
             if cut_t < 0:
                 cut_t = 0
 

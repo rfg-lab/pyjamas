@@ -49,7 +49,7 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
-     - Track fiducials should extend to polylines. Also, launch thread to do the tracking that emits a signal with its periodic progress, and display the signal in the progress bar.
+     - Launch thread to do the tracking that emits a signal with its periodic progress, and display the signal in the progress bar.
      - Batch measure movies (polygon_analysis_script_wh).
      - Logistic regression, Random forests, Neural networks.
      - Image registration.
@@ -217,6 +217,7 @@ class PyJAMAS(QtCore.QObject):
      - Autoplay movie (+ fps option)
      - Kymographs
      - Display polyline ids.
+     - Track fiducials should extend to polylines.
      '''
 
     # Logo path.
@@ -952,6 +953,9 @@ class PyJAMAS(QtCore.QObject):
         pen.setColor(PyJAMAS.polyline_color)
 
         for i, thepoly in enumerate(self.polylines[self.curslice]):
+            if thepoly == [] or list(thepoly) == []:
+                continue
+
             self.gScene.addPolygon(thepoly, pen, PyJAMAS.polyline_brush_style)
 
             if self.display_fiducial_ids:
