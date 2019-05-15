@@ -16,28 +16,23 @@ from pyjamas.pjscore import PyJAMAS
 
 # Folder lists.
 dirs_test1: List[str] = [
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00002.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00003.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00005.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00007.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00008.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00009.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00010.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00028.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00029.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00052.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00053.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00059.pjs'
 ]
 
 dirs_test2: List[str] = [
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00022.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00028.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00031.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00032.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00035.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00036.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00040.pjs',
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/Early embryos/20100803n2_488/cell_00041.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00060.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00061.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00065.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00068.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00071.pjs'
 ]
 
 dirs_test1_short: List[str] = [
-    '/Users/rodrigo/data/Images/DANIELLE/CellDensity/20100803n2_488/cell_00031.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00028.pjs',
 ]
 
 dirs_test2_short: List[str] = [
@@ -47,7 +42,7 @@ dirs_test2_short: List[str] = [
 dirs1 = dirs_test1
 dirs2 = dirs_test2
 
-analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
+analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
 analysis_extension = '.csv'
 save_script: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
@@ -159,6 +154,11 @@ if plot_flag:
 
     a_abs_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
     p_abs_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
+    pixels_interior_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
+    pixels_perimeter_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t,
+                                                    index=numpy.arange(n_files_to_analyze))
+    image_mean_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
+    image_mode_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
 
     for ii, annotations_file in enumerate(dirs1+dirs2):
         file_path, full_file_name = os.path.split(annotations_file)
@@ -168,13 +168,14 @@ if plot_flag:
         full_analysis_file_name = os.path.join(file_path, file_name + analysis_filename_appendix + analysis_extension)
 
         msr_df = pd.read_csv(full_analysis_file_name, index_col=0)
-        #print(msr_df)
 
         index_list = numpy.asarray(msr_df.values[0], dtype=int)
 
         a_abs_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['area_1', :])
         p_abs_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['perimeter_1', :])
-
-
+        pixels_interior_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['pixel_values_interior_1', :])
+        pixels_perimeter_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['pixel_values_perimeter_1', :])
+        image_mean_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['image_mean', :])
+        image_mode_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['image_mode', :])
 
 
