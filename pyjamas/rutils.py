@@ -17,8 +17,10 @@
 """
 
 import csv
+import gzip
 from itertools import chain
 import os.path
+import pickle
 import re
 from typing import Iterable, List
 
@@ -281,3 +283,20 @@ class RUtils:
             return thefile + extension
         else:
             return filename
+
+    @classmethod
+    def pickle_this(cls, an_object: object, filename: str):
+        fh = None
+
+        try:
+            fh = gzip.open(filename, "wb")
+            pickle.dump(an_object, fh, pickle.HIGHEST_PROTOCOL)
+
+        except (IOError, OSError) as ex:
+            if fh is not None:
+                fh.close()
+
+            print(ex)
+            return False
+
+        return True

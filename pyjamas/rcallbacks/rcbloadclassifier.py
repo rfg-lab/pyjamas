@@ -21,10 +21,12 @@ import os
 import pickle
 
 from PyQt5 import QtWidgets
+from sklearn.linear_model.logistic import LogisticRegression
 from sklearn.svm.classes import SVC
 
-from .rcallback import RCallback
+from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
+from pyjamas.rimage.rimclassifier.rimlr import lr
 from pyjamas.rimage.rimclassifier.rimsvm import svm
 
 
@@ -57,6 +59,11 @@ class RCBLoadClassifier(RCallback):
 
         if type(theparameters['classifier']) is SVC:
             self.pjs.batch_classifier.image_classifier = svm(theparameters)
+        elif type(theparameters['classifier']) is LogisticRegression:
+            self.pjs.batch_classifier.image_classifier = lr(theparameters)
+        else:
+            self.pjs.statusbar.showMessage(f"Wrong classifier type.")
+            return False
 
         # Modify current path.
         self.pjs.cwd = filename[0:filename.rfind(os.sep)]

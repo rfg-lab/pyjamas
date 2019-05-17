@@ -27,8 +27,8 @@ from tensorflow import image as tf_image
 from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage import rimclassifier
-from .featurecalculator import FeatureCalculator
-from .featurecalculator_sog import FeatureCalculatorSOG
+from pyjamas.rimage.rimclassifier.featurecalculator import FeatureCalculator
+from pyjamas.rimage.rimclassifier.featurecalculator_sog import FeatureCalculatorSOG
 
 
 class rimclassifier(ABC):
@@ -113,17 +113,122 @@ class rimclassifier(ABC):
 
         return features
 
-    @abstractmethod
     def fit(self) -> bool:
-        pass
+        if self.fc is None or self.fc is False:
+            return False
 
-    @abstractmethod
+        self.features_positive_array = self.compute_features(self.positive_training_folder)
+        self.features_negative_array = self.compute_features(self.negative_training_folder)
+
+        self.train()
+        self.hard_negative_mining()
+
+        return True
+
     def hard_negative_mining(self) -> bool:
-        pass
+        if self.fc is None or self.fc is False:
+            return False
 
-    @abstractmethod
-    def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):
-        pass
+        new_negative_features: numpy.ndarray = None
+
+        thefiles = os.listdir(self.hard_negative_training_folder)
+
+        for f in thefiles:
+            # If it is not a directory, read the image, calculate the hog features and append to a list.
+            # (this is apparently faster than appending to an ndarray:
+            # https://stackoverflow.com/questions/22392497/how-to-add-a-new-row-to-an-empty-numpy-array)
+
+            thepath = os.path.join(self.hard_negative_training_folder, f)
+
+            if os.path.isfile(thepath):
+                # Read the file as an image.
+                image = rimutils.read_stack(thepath)
+                image = numpy.squeeze(image)
+
+                subimages = rimutils.generate_subimages(image, self.train_image_size, self.step_sz)
+
+                for subim in subimages:
+                    # At each window, extract features.
+                    self.fc.calculate_features(subim[0])
+
+                    # Apply classifier.
+                    imfeatures: numpy.ndarray = self.fc.gimme_features()
+                    theclass = self.classifier.predict(imfeatures)
+
+                    # If classifier (incorrectly) classifies a given image as an object, add feature vector to negative
+                    # training set.
+                    if theclass == 1:
+                        if new_negative_features is None:
+                            new_negative_features = imfeatures
+                        else:
+                            new_negative_features = numpy.vstack((new_negative_features, imfeatures))
+
+        # Re-train your classifier using hard-negative samples as well.
+        self.features_negative_array = numpy.vstack((self.features_negative_array, new_negative_features))
+
+        self.train()
+
+    def train(self) -> bool:
+        if self.features_positive_array is False or self.features_positive_array is None or \
+                self.features_negative_array is False or self.features_negative_array is None:
+            return False
+
+        features_combined = numpy.vstack((self.features_positive_array, self.features_negative_array))
+        class_combined = numpy.concatenate((numpy.ones((self.features_positive_array.shape[0],), dtype=int),
+                                            -1 * numpy.ones((self.features_negative_array.shape[0],), dtype=int)))
+
+        self.classifier.fit(features_combined, class_combined)
+        return True
+
+    # Could this method be in rimclassifier? it uses predict and predict_proba.
+    # Can create a batch_find method that loops over this one.
+    def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):  # rename to predict to stay consistent with scikit-learn?
+        if self.fc is None or self.fc is False or image is None or image is False:
+            return False
+
+        image = numpy.squeeze(image)
+
+        row_rad = int(numpy.floor(self.train_image_size[0] / 2))
+        col_rad = int(numpy.floor(self.train_image_size[1] / 2))
+
+        self.object_positions: list = []
+        self.object_map: numpy.ndarray = numpy.zeros(image.shape)
+        box_list: list = []
+        prob_list: list = []
+
+        subimages = rimutils.generate_subimages(image, self.train_image_size, self.step_sz)
+
+        for subim, row, col in subimages:
+            # At each window, extract HOG descriptors.
+            self.fc.calculate_features(subim)
+
+            # Apply the classifier.
+            theclass = self.classifier.predict(self.fc.gimme_features())
+            theP = self.classifier.predict_proba(self.fc.gimme_features())
+
+            # If there is an object, store the position of the bounding box.
+            if theclass == 1:
+                minrow = row - row_rad
+                maxrow = row + row_rad
+                if self.train_image_size[0] % 2 == 1:
+                    maxrow += 1
+
+                mincol = col - col_rad
+                maxcol = col + col_rad
+                if self.train_image_size[1] % 2 == 1:
+                    maxcol += 1
+
+                self.object_positions.append([row, col])
+                self.object_map[row, col] = 1
+                box_list.append([minrow, mincol, maxrow,
+                                 maxcol])  # this is the right order for tensorflow. Before, we used to use [mincol, minrow, maxcol, maxrow]
+                prob_list.append(theP[0][1])  # theP[0][0] contains the probability of the other class (-1)
+
+        self.box_array = numpy.asarray(box_list)
+        self.prob_array = numpy.asarray(prob_list)
+
+        return self.box_array.copy(), self.prob_array.copy()
+
 
     @abstractmethod
     def save_classifier(self, filename: str) -> bool:

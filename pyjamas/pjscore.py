@@ -25,7 +25,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 from skimage.measure import points_in_poly
 
 from pyjamas.dragdropmainwindow import DragDropMainWindow
-import pyjamas.rimage.rimclassifier.batchclassifier
+from pyjamas.rimage.rimclassifier.batchclassifier import BatchClassifier
 import pyjamas.rimage.rimcore as rimcore
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
@@ -51,7 +51,7 @@ class PyJAMAS(QtCore.QObject):
      todo:
      - Launch thread to do the tracking that emits a signal with its periodic progress, and display the signal in the progress bar.
      - Batch measure movies (polygon_analysis_script_wh).
-     - Logistic regression, Random forests, Neural networks.
+     - Random forests, Neural networks, K-means clustering (https://www.kdnuggets.com/2019/05/guide-k-means-clustering-algorithm.html)
      - Image registration.
      - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
@@ -218,6 +218,7 @@ class PyJAMAS(QtCore.QObject):
      - Kymographs
      - Display polyline ids.
      - Track fiducials should extend to polylines.
+     - Logistic regression.
      '''
 
     # Logo path.
@@ -465,7 +466,6 @@ class PyJAMAS(QtCore.QObject):
                                                                                  new_window=True))
 
         self._cbKymograph = rcallbacks.rcbkymograph.RCBKymograph(self)
-        # Here I use partial to pass parameters to the cbCrop function.
         self.addMenuItem(self.menuImage, 'Kymograph', None, self._cbKymograph.cbKymograph)
 
         self.menuImage.addSeparator()
@@ -494,10 +494,12 @@ class PyJAMAS(QtCore.QObject):
         # Classifiers.
         self.menuImage.addMenu(self.menuClassifiers)
         # -- Display Classifier: YellowBrick?
+        self._cbCreateLR = rcallbacks.rcbcreateLR.RCBCreateLR(self)
+        self.addMenuItem(self.menuClassifiers, 'Create and train logistic regression model ...', None,
+                         self._cbCreateLR.cbCreateLR)
         self._cbCreateSVM = rcallbacks.rcbcreateSVM.RCBCreateSVM(self)
         self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None,
                          self._cbCreateSVM.cbCreateSVM)
-        # -- Logistic Regression
         # -- Decision Trees
 
         self.menuClassifiers.addSeparator()
@@ -622,6 +624,7 @@ class PyJAMAS(QtCore.QObject):
         self.display_fiducial_ids: bool = False  # display an identifier next to each fiducial
         self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie.
         self.annotation_mode = PyJAMAS.no_annotations
+        self.batch_classifier: BatchClassifier = None
 
         self._cbLoadTS.cbLoadTimeSeries(PyJAMAS.logo_path)
         self.cwd = os.getcwd()
@@ -651,8 +654,12 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
-        self.batch_classifier: pyjamas.rimage.rimclassifier.batchclassifier.BatchClassifier = pyjamas.rimage.rimclassifier.batchclassifier.BatchClassifier(
-            self.n_frames)
+
+        # Make sure to continue to store the classifier in memory.
+        if self.batch_classifier is not None:
+            self.batch_classifier = BatchClassifier(self.n_frames, self.batch_classifier.image_classifier)
+        else:
+            self.batch_classifier = BatchClassifier(self.n_frames)
 
         self.displayData()
 

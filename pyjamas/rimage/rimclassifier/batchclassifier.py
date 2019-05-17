@@ -18,16 +18,21 @@
 
 import numpy
 
-from .rimclassifier import rimclassifier
+from pyjamas.rimage.rimclassifier import rimclassifier
 
 
 class BatchClassifier(object):
-    def __init__(self, n_frames):
+    def __init__(self, n_frames: int, classifier: rimclassifier = None):
         self.n_frames = n_frames
-        self.image_classifier: rimclassifier = None
+
         self.prob_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
         self.box_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
         self.good_box_indices = [None for i in range(self.n_frames)]
+
+        if classifier is not None:
+            self.image_classifier: rimclassifier = classifier
+        else:
+            self.image_classifier: rimclassifier = None
 
     def fit(self) -> bool:
         if self.image_classifier is None:

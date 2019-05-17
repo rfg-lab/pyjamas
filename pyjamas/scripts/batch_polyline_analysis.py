@@ -4,10 +4,12 @@
 # - Review all plotting infrastructure.
 # - Substitute prints with progress bar.
 
+from enum import Enum, auto
 import os.path
 import shutil
 from typing import List
 
+import matplotlib.pyplot as plt
 import numpy
 import pandas as pd
 
@@ -52,16 +54,26 @@ intensity_flag: bool = True  # Run intensity section of the analysis/plots?
 image_extension = '.tif'
 # WE WILL NOT INCLUDE THIS FEATURE BELOW: I don't like the rotations of angles not multiples of 90 degrees, as they require pixel interpolation. And plus, PyJAMAS, only allows 90 degree rotations.
 # black_bg: bool = False  # If the pixel value of background pixels is strictly zero, set this to one. This affects the normalization of fluorescence over time in images that have been registered and where black pixels have been introduced.
-normalize_intensity_flag: int = 2  # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
 
+class normalization_modes(Enum):
+    """
+      # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
+    """
+    RAW_INTENSITIES: int = auto()
+    PHOTOBLEACHING: int = auto()
+    BACKGROUND_PHOTOBLEACHING_MEAN: int = auto()
+
+normalize_intensity_flag: normalization_modes = normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN
 ntp: int = 308
 
-plot_flag: bool = True  # Display plots.
+compile_data_flag: bool = True  # Read all data and compile into DataFrames.
+plot_flag: bool = True  # Generate and display plots.
 t_res = 30  # Time resolution in seconds.
 xy_res = 16/(60*1.5)  # Spatial resolution in microns.
 index_time_zero = 4  # Number of time points before treatment (e.g. number of images before wounding).
 t = (numpy.arange(1, ntp+1)-index_time_zero)*t_res/60.  # Time in minutes.
 time_shifts = numpy.arange(-16, 17)
+
 
 #register_movies: bool = False  # Used for instance for neuroblasts, when no common onset is present.
 #a_threshold_for_reg = 1.0  # Area threshold for registration: the first image when the polyline area is below this values is time zero.
@@ -148,8 +160,7 @@ if analyze_flag:
 
     #del(pjs)  # THIS DOES NOT REALLY CLOSE THE WINDOW!!!
 
-if plot_flag:
-
+if compile_data_flag:
     n_files_to_analyze = len(dirs1) + len(dirs2)
 
     a_abs_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
@@ -159,6 +170,9 @@ if plot_flag:
                                                     index=numpy.arange(n_files_to_analyze))
     image_mean_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
     image_mode_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
+    norm_pixels_interior_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
+    norm_pixels_perimeter_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t,
+                                                    index=numpy.arange(n_files_to_analyze))
 
     for ii, annotations_file in enumerate(dirs1+dirs2):
         file_path, full_file_name = os.path.split(annotations_file)
@@ -177,5 +191,22 @@ if plot_flag:
         pixels_perimeter_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['pixel_values_perimeter_1', :])
         image_mean_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['image_mean', :])
         image_mode_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['image_mode', :])
+
+        if normalize_intensity_flag == normalization_modes.RAW_INTENSITIES:
+            norm_pixels_interior_df = pixels_interior_df.copy()
+            norm_pixels_perimeter_df = pixels_perimeter_df.copy()
+
+        elif normalize_intensity_flag == normalization_modes.PHOTOBLEACHING:
+            norm_pixels_interior_df = pixels_interior_df/image_mean_df
+            norm_pixels_perimeter_df = pixels_perimeter_df / image_mean_df
+
+        elif normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN:
+            norm_pixels_interior_df = (pixels_interior_df - image_mode_df) / image_mean_df
+            norm_pixels_perimeter_df = (pixels_perimeter_df - image_mode_df) / image_mean_df
+
+    if plot_flag:
+        plt.figure()
+
+
 
 
