@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from enum import Enum, auto
 import numbers
 from typing import Tuple
 
@@ -33,6 +34,7 @@ from skimage import io
 from skimage.filters import threshold_local
 from skimage.measure import find_contours, regionprops
 from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square, watershed
+from skimage.transform import warp, EuclideanTransform
 import skimage.util
 import warnings
 
@@ -41,6 +43,11 @@ class rimutils:
     # Default sigma to use for the gradient calculation if necessary. This is the same as in dipimage.
     GRADMAG_DEFAULT_SIGMA = 1.0
     FINDSEEDS_DEFAULT_WINSIZE = 32
+
+    class RegistrationMethod(Enum):
+        CRUDE = auto()
+        PIV = auto()
+
 
     # These are some simple functions, but used in different places in the codebase. To avoid having to change them
     # everywhere if, for instance, one day we decide to use a different method to read a stack, I created class methods
@@ -763,7 +770,29 @@ class rimutils:
         return numpy.all((coordinates[:, 0] > 0) & (coordinates[:, 0] < (width - 1)) & (coordinates[:, 1] > 0) & (coordinates[:, 1] < (height - 1)))
 
     @classmethod
-    def register_crude(cls, image: numpy.ndarray, coordinates: numpy.ndarray, reference_slice_index: int = 0) -> numpy.ndarray:
+    def shift_image(cls, image: numpy.ndarray, translation_vector: numpy.ndarray) -> numpy.ndarray:
+        if image is False or image is None or translation_vector is False or translation_vector is None \
+                or len(translation_vector) != 2:
+            return numpy.empty((1, 0), None, None)
+
+        translate_transform = EuclideanTransform(translation=-1*translation_vector)
+
+        return warp(image, inverse_map=translate_transform, order=0, preserve_range=True).astype(type(image[0, 0]))
+
+
+
+    @classmethod
+    def findshift_crude(cls, image: numpy.ndarray, coordinates: numpy.ndarray, reference_slice_index: int = 0) -> numpy.ndarray:
+        """
+        Returns the mean displacement of each image slice with respect to a reference slice. coordinates is a 3D array
+        with one slice per image slice, and a 2D matrix per slice containing the X Y coordinates of the fiducials.
+        Keep in mind that all slices must have the same number of fiducials (can use [-1 -1] pairs to pad the array).
+
+        :param image:
+        :param coordinates:
+        :param reference_slice_index:
+        :return:
+        """
         if image is False or image is None or image.ndim < 3 or coordinates is False or coordinates is None:
             return numpy.empty((1, 0), None, None)
 
@@ -782,7 +811,44 @@ class rimutils:
             # If there are fiducials ...
             if target_fiducials[0, 0] > -1:
                 d[a_slice_index, :] = numpy.round(numpy.mean(reference_fiducials[0:n_fiducials_for_registration, :]-target_fiducials[0:n_fiducials_for_registration, :], axis=0)).astype(int)
+
         return d
+
+    @classmethod
+    def register(cls, image: numpy.ndarray, coordinates: numpy.ndarray, reference_slice_index: int = 0,
+                 method: RegistrationMethod = RegistrationMethod.CRUDE) -> numpy.ndarray:
+        """
+        Registers image slices to one reference slice using the coordinates of corresponding fiducials.
+        coordinates is a 3D array with one slice per image slice, and a 2D matrix per slice containing
+        the X Y coordinates of the fiducials. Keep in mind that all slices must have the same number of
+        fiducials (can use [-1 -1] pairs to pad the array).
+
+        Calls findshift_crude or findshift_piv.
+        Calls shift_image.
+
+        :param image:
+        :param coordinates:
+        :param reference_slice_index:
+        :param method: one of rimutils.RegistrationMethod[CRUDE | PIV].
+        :return:
+        """
+        if image is False or image is None or image.ndim < 3 or coordinates is False or coordinates is None:
+            return numpy.empty((1, 0), None, None)
+
+        registered_image = numpy.ndarray(image.shape)
+
+        if method == cls.RegistrationMethod.CRUDE:
+            d = cls.findshift_crude(image, coordinates, reference_slice_index)
+
+            for slice_index, a_slice in enumerate(image.shape[0]):
+                registered_image[slice_index] = cls.shift_image(a_slice, d)
+
+        elif method == cls.RegistrationMethod.PIV:
+            print("PIV-based registration not implemented yet.")
+            registered_image = image.copy()
+
+        return registered_image
+
 
     @classmethod
     def register_piv(cls, image: numpy.ndarray, coordinates: numpy.ndarray, reference_slice_index: int = 0) -> numpy.ndarray:
