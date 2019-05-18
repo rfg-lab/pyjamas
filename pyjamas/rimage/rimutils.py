@@ -763,7 +763,29 @@ class rimutils:
         return numpy.all((coordinates[:, 0] > 0) & (coordinates[:, 0] < (width - 1)) & (coordinates[:, 1] > 0) & (coordinates[:, 1] < (height - 1)))
 
     @classmethod
-    def register(cls, image: numpy.ndarray, coordinates: numpy.ndarray) -> numpy.ndarray:
+    def register_crude(cls, image: numpy.ndarray, coordinates: numpy.ndarray, reference_slice_index: int = 0) -> numpy.ndarray:
+        if image is False or image is None or image.ndim < 3 or coordinates is False or coordinates is None:
+            return numpy.empty((1, 0), None, None)
+
+        d: numpy.ndarray = numpy.zeros((image.shape[0], 2))
+
+        reference_fiducials = coordinates[reference_slice_index]
+
+        n_fiducials_for_registration = 0
+        for a_fiducial in reference_fiducials:
+            if a_fiducial[0] != -1:
+                n_fiducials_for_registration += 1
+
+        for a_slice_index in range(image.shape[0]):
+            target_fiducials = coordinates[a_slice_index]
+
+            # If there are fiducials ...
+            if target_fiducials[0, 0] > -1:
+                d[a_slice_index, :] = numpy.round(numpy.mean(reference_fiducials[0:n_fiducials_for_registration, :]-target_fiducials[0:n_fiducials_for_registration, :], axis=0)).astype(int)
+        return d
+
+    @classmethod
+    def register_piv(cls, image: numpy.ndarray, coordinates: numpy.ndarray, reference_slice_index: int = 0) -> numpy.ndarray:
         pass
 
     @classmethod

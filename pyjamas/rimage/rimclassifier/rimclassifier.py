@@ -78,6 +78,10 @@ class rimclassifier(ABC):
         self.box_array: numpy.ndarray = None
         self.prob_array: numpy.ndarray = None
 
+    @abstractmethod
+    def save_classifier(self, filename: str) -> bool:
+        pass
+
     def compute_features(self, folder: str = None) -> numpy.ndarray:
         if self.fc is None or self.fc is False or not os.path.exists(folder):
             return numpy.empty((1,))
@@ -229,10 +233,6 @@ class rimclassifier(ABC):
 
         return self.box_array.copy(), self.prob_array.copy()
 
-
-    @abstractmethod
-    def save_classifier(self, filename: str) -> bool:
-        pass
 
     def non_max_suppression(self, box_array: numpy.ndarray, prob_array: numpy.ndarray, prob_threshold_fn: float, iou_threshold_fn: float, max_num_objects_fn: int) -> numpy.ndarray:
         if box_array is None or box_array is False or len(box_array) == 0:

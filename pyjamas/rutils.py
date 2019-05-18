@@ -277,6 +277,15 @@ class RUtils:
 
     @classmethod
     def set_extension(cls, filename: str, extension: str) -> str:
+        """
+        Generates a string based on filename that concludes in the desired extension.
+        If the filename string already had an extension, it will be substituted with
+        the provided one.
+
+        :param filename:
+        :param extension:
+        :return:
+        """
         # Make sure file extension is extension.
         thefile, old_ext = os.path.splitext(filename)
         if old_ext != extension:
@@ -285,7 +294,15 @@ class RUtils:
             return filename
 
     @classmethod
-    def pickle_this(cls, an_object: object, filename: str):
+    def pickle_this(cls, an_object: object, filename: str) -> bool:
+        """
+        Saves a python object into a file after zipping.
+        Sample use: saving scikit-learn classifiers after they have been trained.
+
+        :param an_object: object to zip and pickle.
+        :param filename: include the desired extension!
+        :return:
+        """
         fh = None
 
         try:
@@ -300,3 +317,30 @@ class RUtils:
             return False
 
         return True
+
+    @classmethod
+    def pjsfiducials_to_array(cls, fiducials: List) -> numpy.ndarray:
+        """
+        Converts a list of fiducials from PyJAMAS (a sparse list) into a numpy.ndarray with a constant
+        number of elements.
+
+        Empty space in the array is filled with -1 (if we used nans, the array
+        would be of type float and take up a lot more space; this is because ndarrays can only
+        contain one data type and type(numpy.nan) returns float).
+
+        :param fiducials:
+        :return:
+        """
+        # Find dimension with the most elements.
+        n_fiducials_per_slice = [len(a_slice) for a_slice in fiducials]
+        max_n_fiducials: int = max(n_fiducials_per_slice)
+        n_slices = len(fiducials)
+
+
+        coordinates: numpy.ndarray = numpy.full((n_slices, max_n_fiducials, 2), -1, dtype=int)
+
+        for a_slice in range(n_slices):
+            if n_fiducials_per_slice[a_slice] > 0:
+                coordinates[a_slice, 0:n_fiducials_per_slice[a_slice], :] = fiducials[a_slice]
+
+        return coordinates

@@ -55,6 +55,7 @@ class PyJAMAS(QtCore.QObject):
      - Image registration.
      - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
+     - PIV-based image registration.
      - Add PIV to track_fiducials to improve the results (as an option).
      - Improve watershed: are we sure that the images that we feed into the watershed functions are identical in SIESTA and PyJAMAS? For instance, do the Gaussian smoothing functions result in indentical images when identical parameters are used?
      - Add option to quantify trajectory profile.
