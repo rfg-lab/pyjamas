@@ -816,7 +816,7 @@ class rimutils:
 
     @classmethod
     def register(cls, image: numpy.ndarray, coordinates: numpy.ndarray, reference_slice_index: int = 0,
-                 method: RegistrationMethod = RegistrationMethod.CRUDE) -> numpy.ndarray:
+                 method: RegistrationMethod = RegistrationMethod.CRUDE) -> (numpy.ndarray, numpy.ndarray):
         """
         Registers image slices to one reference slice using the coordinates of corresponding fiducials.
         coordinates is a 3D array with one slice per image slice, and a 2D matrix per slice containing
@@ -840,14 +840,14 @@ class rimutils:
         if method == cls.RegistrationMethod.CRUDE:
             d = cls.findshift_crude(image, coordinates, reference_slice_index)
 
-            for slice_index, a_slice in enumerate(image.shape[0]):
-                registered_image[slice_index] = cls.shift_image(a_slice, d)
+            for slice_index, a_slice in enumerate(image):
+                registered_image[slice_index] = cls.shift_image(a_slice, d[slice_index])
 
         elif method == cls.RegistrationMethod.PIV:
             print("PIV-based registration not implemented yet.")
             registered_image = image.copy()
 
-        return registered_image
+        return registered_image, d
 
 
     @classmethod

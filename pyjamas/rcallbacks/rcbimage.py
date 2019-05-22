@@ -20,7 +20,7 @@ import time
 from typing import List
 
 import numpy
-from PyQt5 import QtWidgets
+from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.pjsthreads import Thread
 from pyjamas.rcallbacks.rcallback import RCallback
@@ -95,8 +95,11 @@ class RCBImage(RCallback):
         return True
 
     def cbRegisterImage(self) -> bool:
-        self.pjs.slices = rimutils.register(self.pjs.slices, numpy.asarry(self.pjs.fiducials))
+        working_slice = self.pjs.curslice
+        self.pjs.slices, distances = rimutils.register(self.pjs.slices, RUtils.pjsfiducials_to_array(self.pjs.fiducials), self.pjs.curslice)
+        self.shift_annotations(distances)
         self.pjs.prepare_image()
+        self.pjs._cbTimeSlider.cbGoTo(working_slice)
 
         self.pjs.displayData()
 
@@ -137,3 +140,18 @@ class RCBImage(RCallback):
     def thread_complete(self):
         self.pjs._cbTimeSlider.cbGoTo(0)
 
+    def shift_annotations(self, translation_vector: numpy.ndarray) -> bool:
+        if translation_vector is False or translation_vector is None:
+            return False
+
+        for slice_index in range(self.pjs.n_frames):
+            theshift = translation_vector[slice_index].astype(int)
+
+
+            for fiducial_index in range(len(self.pjs.fiducials[slice_index])):
+                 self.pjs.fiducials[slice_index][fiducial_index] += theshift
+
+            for polyline_index in range(len(self.pjs.polylines[slice_index])):
+                self.pjs.polylines[slice_index][polyline_index] += QtCore.QPointF(theshift[0], theshift[1])
+
+        return True
