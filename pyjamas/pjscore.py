@@ -52,9 +52,9 @@ class PyJAMAS(QtCore.QObject):
      - Launch thread to do the tracking that emits a signal with its periodic progress, and display the signal in the progress bar.
      - Batch measure movies (polygon_analysis_script_wh).
      - Random forests, Neural networks, K-means clustering (https://www.kdnuggets.com/2019/05/guide-k-means-clustering-algorithm.html)
-     - Image registration.
      - Create one file per callback function, and use a common name ('cb'?) for the callback function in each case?
      - Open and closed trajectories.
+     - Copy polylines.
      - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
      - PIV-based image registration.
@@ -222,6 +222,7 @@ class PyJAMAS(QtCore.QObject):
      - Display polyline ids.
      - Track fiducials should extend to polylines.
      - Logistic regression.
+     - Image registration.
      '''
 
     # Logo path.

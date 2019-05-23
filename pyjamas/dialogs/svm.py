@@ -146,7 +146,7 @@ class SVMDialog(object):
         self.comboKernel = QtWidgets.QComboBox(self.groupBox_5)
         self.comboKernel.setGeometry(QtCore.QRect(310, 28, 104, 26))
         self.comboKernel.setObjectName("comboKernel")
-        for ii in range(len(rimsvm.svm.KERNEL_TYPES)):
+        for ii, _ in enumerate(rimsvm.svm.KERNEL_TYPES):
             self.comboKernel.addItem("")
         self.comboKernel.setCurrentIndex(SVMDialog.kernel_type)
         self.label_8.raise_()
