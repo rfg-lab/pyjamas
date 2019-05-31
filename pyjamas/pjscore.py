@@ -49,10 +49,10 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
-     - Launch thread to do the tracking that emits a signal with its periodic progress, and display the signal in the progress bar.
+     - Follow track fiducials example to run in a thread with segmentation and classification options.
      - Batch measure movies (polygon_analysis_script_wh).
      - Random forests, Neural networks, K-means clustering (https://www.kdnuggets.com/2019/05/guide-k-means-clustering-algorithm.html)
-     - Create one file per callback function, and use a common name ('cb'?) for the callback function in each case?
+     - Create one class per callback function, and use a common name ('cb'?) for the callback function in each case?
      - Open and closed trajectories.
      - Copy polylines.
      - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
@@ -135,7 +135,6 @@ class PyJAMAS(QtCore.QObject):
      - Go to time point.
      - Move to time point 1, 2, 3, 4, ...
      - Jump 10, 20, 30, 40, etc, time points.
-     - Play movies -> option for FPS.
      - Color images & split channels: how important is this? That is barely used in SIESTA.
      - Save/load batch classifier
      - Encode initial image, rather than as an image.
@@ -223,6 +222,7 @@ class PyJAMAS(QtCore.QObject):
      - Track fiducials should extend to polylines.
      - Logistic regression.
      - Image registration.
+     - Launch thread to do the tracking that emits a signal with its periodic progress, and display the signal in the progress bar.
      '''
 
     # Logo path.

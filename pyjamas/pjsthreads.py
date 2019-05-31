@@ -22,11 +22,15 @@ class ThreadSignals(QObject):
     progress
         `int` indicating % progress
 
+    stop
+        'str' indicating why the operation stopped (without crashing the software).
+
     '''
     finished = pyqtSignal()
     error = pyqtSignal(tuple)
     result = pyqtSignal(object)
     progress = pyqtSignal(int)
+    stop = pyqtSignal(str)
 
 
 class Thread(QRunnable):

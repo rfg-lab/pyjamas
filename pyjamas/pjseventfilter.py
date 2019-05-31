@@ -130,7 +130,7 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
 
                 # Delete last point if middle click
-                elif event.buttons() == QtCore.Qt.MiddleButton:
+                elif event.buttons() == QtCore.Qt.MiddleButton and self.pjs._poly_ is not []:
                     self.pjs._poly_ = self.pjs._poly_[0:-1]
                     if self.pjs._agraphicsitem_:
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
@@ -228,7 +228,7 @@ class PJSEventFilter(QtCore.QObject):
 
                         self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
                 # Delete last point if middle click # NOT DONE YET.
-                elif event.buttons() == QtCore.Qt.MiddleButton:
+                elif event.buttons() == QtCore.Qt.MiddleButton and self.pjs._poly_ is not []:
                     self.pjs._poly_ = self.pjs._poly_[0:-1]
                     if self.pjs._agraphicsitem_:
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)

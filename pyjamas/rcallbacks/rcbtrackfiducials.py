@@ -20,6 +20,7 @@ import numpy
 from PyQt5 import QtWidgets
 
 from pyjamas import dialogs
+from pyjamas.pjsthreads import Thread
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rutils import RUtils
 
@@ -64,16 +65,32 @@ class RCBTrackFiducials(RCallback):
             else:
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
-            # But DO propagate!!
-            self.track_fiducials(theslicenumbers)
+            # But DO propagate (in a thread)!!
+            athread = Thread(self.track_fiducials)
+            athread.kwargs['theslices'] = theslicenumbers
+            athread.kwargs['progress_callback'] = athread.signals.progress
+            athread.kwargs['stop_callback'] = athread.signals.stop
 
-            self.pjs.repaint()
+            athread.signals.finished.connect(self.thread_complete)
+            athread.signals.progress.connect(self.progress_fn)
+            athread.signals.stop.connect(self.stop_fn)
+
+            self.pjs.threadpool.start(athread)
 
             return True
         else:
             return False
 
-    def track_fiducials(self, theslices: numpy.ndarray) -> bool:
+    def thread_complete(self):
+        self.pjs.repaint()
+
+    def stop_fn(self, stop_message: str):
+        self.pjs.statusbar.showMessage(stop_message)
+
+    def progress_fn(self, n: int):
+        self.pjs.statusbar.showMessage(f" {n}% completed")
+
+    def track_fiducials(self, theslices: numpy.ndarray, progress_callback, stop_callback) -> bool:
         """
         Requires a constant number of fiducials.
 
@@ -86,20 +103,16 @@ class RCBTrackFiducials(RCallback):
 
         # For every slice ...
         for i in range(num_slices-1):
-            self.pjs.statusbar.showMessage(f"Processing slices {i + 1}/{num_slices - 1} ...")
-
             if len(self.pjs.fiducials[theslices[i]]) == 0:
-                self.pjs.statusbar.showMessage(f"Stopping at slice {theslices[i]+1}: there are no fiducials to track there!")
+                stop_callback.emit(f"Stopping at slice {theslices[i]+1}: there are no fiducials to track there!")
                 return True
+
             if len(self.pjs.fiducials[theslices[i+1]]) == 0:
-                self.pjs.statusbar.showMessage(f"Stopping at slice {theslices[i+1]+1}: there are no fiducials to track there!")
+                stop_callback.emit(f"Stopping at slice {theslices[i+1]+1}: there are no fiducials to track there!")
                 return True
 
             if len(self.pjs.fiducials[theslices[i]]) != len(self.pjs.fiducials[theslices[i+1]]):
-                QtWidgets.QMessageBox.critical(None, "Error", f"Error: slices {theslices[i]+1} and "
-                                               f"{theslices[i + 1] + 1} have a different number of fiducials.",
-                                               QtWidgets.QMessageBox.Ok
-                                               )
+                stop_callback.emit(f"Error: slices {theslices[i]+1} and {theslices[i + 1] + 1} have a different number of fiducials.")
                 return False
 
             fiducials_orig = numpy.array(self.pjs.fiducials[theslices[i]])
@@ -120,23 +133,13 @@ class RCBTrackFiducials(RCallback):
 
             if any(counts > 1):
                 conflictive_indeces = numpy.arange(counts.shape[0])[counts > 1]
-
-                for anindex in conflictive_indeces:
-                    original_fiducials = numpy.arange(closest_fiducial_index.shape[0])[closest_fiducial_index==anindex]
-
-                    QtWidgets.QMessageBox.critical(None, "Error", f"Error in slice {theslices[i + 1]+1}, "
-                                                   f"fiducial {anindex+1}: fiducials "
-                                                   f"{original_fiducials+1} from slice {theslices[i]+1} "
-                                                   f"map here.", QtWidgets.QMessageBox.Ok
-                                                   )
-
-                    self.pjs.statusbar.showMessage(f"Error in slice {theslices[i + 1]+1}, fiducial {anindex+1}: fiducials {original_fiducials+1} from slice {theslices[i]+1} map here.")
-
+                original_fiducials = numpy.arange(closest_fiducial_index.shape[0])[closest_fiducial_index == conflictive_indeces[0]]
+                stop_callback.emit(f"Error in slice {theslices[i + 1]+1}, fiducial {conflictive_indeces[0]+1}: fiducials {original_fiducials+1} from slice {theslices[i]+1} map here.")
                 return False
 
             else:
                 self.pjs.fiducials[theslices[i+1]] = fiducials_dest[closest_fiducial_index].tolist()
 
-        self.pjs.statusbar.showMessage("Done!")
+            progress_callback.emit(int((100*(i+1))/(num_slices-1)))
 
         return True

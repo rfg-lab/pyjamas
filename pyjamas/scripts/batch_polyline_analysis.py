@@ -12,6 +12,7 @@ from typing import List
 import matplotlib.pyplot as plt
 import numpy
 import pandas as pd
+import seaborn as sns
 
 from pyjamas.pjscore import PyJAMAS
 
@@ -44,7 +45,7 @@ dirs_test2_short: List[str] = [
 dirs1 = dirs_test1
 dirs2 = dirs_test2
 
-analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
+analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
 analysis_extension = '.csv'
 save_script: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
@@ -65,15 +66,21 @@ class normalization_modes(Enum):
 
 normalize_intensity_flag: normalization_modes = normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN
 ntp: int = 308
-
-compile_data_flag: bool = True  # Read all data and compile into DataFrames.
-plot_flag: bool = True  # Generate and display plots.
 t_res = 30  # Time resolution in seconds.
 xy_res = 16/(60*1.5)  # Spatial resolution in microns.
 index_time_zero = 4  # Number of time points before treatment (e.g. number of images before wounding).
 t = (numpy.arange(1, ntp+1)-index_time_zero)*t_res/60.  # Time in minutes.
 time_shifts = numpy.arange(-16, 17)
 
+compile_data_flag: bool = True  # Read all data and compile into DataFrames.
+plot_flag: bool = True  # Generate and display plots.
+measurement_list = ['area', 'perimeter', 'pix_vals_interior', 'pix_vals_perimeter', 'image_mean', 'image_mode',
+                    'norm_pix_vals_interior', 'norm_pix_vals_perimeter']
+column_list = ['exp_group', 'embryo_idx', 'time'] + measurement_list
+group_labels = ['control', 'treatment']
+ci_value = 'sd'
+err_style_value = 'band'
+line_width = 3
 
 #register_movies: bool = False  # Used for instance for neuroblasts, when no common onset is present.
 #a_threshold_for_reg = 1.0  # Area threshold for registration: the first image when the polyline area is below this values is time zero.
@@ -163,7 +170,7 @@ if analyze_flag:
 if compile_data_flag:
     n_files_to_analyze = len(dirs1) + len(dirs2)
 
-    a_abs_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
+    """a_abs_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
     p_abs_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
     pixels_interior_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
     pixels_perimeter_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t,
@@ -172,7 +179,12 @@ if compile_data_flag:
     image_mode_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
     norm_pixels_interior_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
     norm_pixels_perimeter_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t,
-                                                    index=numpy.arange(n_files_to_analyze))
+                                                    index=numpy.arange(n_files_to_analyze))"""
+
+    all_data: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze*ntp, len(column_list))), columns=column_list)
+
+    min_ind: int = 0
+    max_ind: int = 0
 
     for ii, annotations_file in enumerate(dirs1+dirs2):
         file_path, full_file_name = os.path.split(annotations_file)
@@ -185,28 +197,56 @@ if compile_data_flag:
 
         index_list = numpy.asarray(msr_df.values[0], dtype=int)
 
-        a_abs_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['area_1', :])
-        p_abs_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['perimeter_1', :])
-        pixels_interior_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['pixel_values_interior_1', :])
-        pixels_perimeter_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['pixel_values_perimeter_1', :])
-        image_mean_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['image_mean', :])
-        image_mode_df.iloc[ii, index_list] = numpy.asarray(msr_df.loc['image_mode', :])
+        min_ind = max_ind
+        max_ind = min_ind+ntp
 
-        if normalize_intensity_flag == normalization_modes.RAW_INTENSITIES:
-            norm_pixels_interior_df = pixels_interior_df.copy()
-            norm_pixels_perimeter_df = pixels_perimeter_df.copy()
 
-        elif normalize_intensity_flag == normalization_modes.PHOTOBLEACHING:
-            norm_pixels_interior_df = pixels_interior_df/image_mean_df
-            norm_pixels_perimeter_df = pixels_perimeter_df / image_mean_df
+        if annotations_file in dirs1:
+            all_data['exp_group'].iloc[min_ind:max_ind] = group_labels[0]
+            all_data['embryo_idx'].iloc[min_ind:max_ind] = dirs1.index(annotations_file)
+        else:
+            all_data['exp_group'].iloc[min_ind:max_ind] = group_labels[1]
+            all_data['embryo_idx'].iloc[min_ind:max_ind] = dirs2.index(annotations_file)
 
-        elif normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN:
-            norm_pixels_interior_df = (pixels_interior_df - image_mode_df) / image_mean_df
-            norm_pixels_perimeter_df = (pixels_perimeter_df - image_mode_df) / image_mean_df
+        all_data['time'].values[min_ind:max_ind] = t
+        all_data['area'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['area_1', :])
+        all_data['perimeter'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['perimeter_1', :])
+        all_data['pix_vals_interior'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['pixel_values_interior_1', :])
+        all_data['pix_vals_perimeter'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['pixel_values_perimeter_1', :])
+        all_data['image_mean'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mean', :])
+        all_data['image_mode'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mode', :])
+
+    if normalize_intensity_flag == normalization_modes.RAW_INTENSITIES:
+        all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values
+        all_data['norm_pix_vals_perimeter'] = all_data['pix_vals_perimeter'].values
+
+    elif normalize_intensity_flag == normalization_modes.PHOTOBLEACHING:
+        all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values / all_data['image_mean'].values
+        all_data['norm_pix_vals_perimeter'] = all_data['pix_vals_perimeter'] / all_data['image_mean'].values
+
+    elif normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN:
+        all_data['norm_pix_vals_interior'] = (all_data['pix_vals_interior'].values - all_data['image_mode'].values) / all_data['image_mean'].values
+        all_data['norm_pix_vals_perimeter'] = (all_data['pix_vals_perimeter'] - all_data['image_mode'].values) / all_data['image_mean'].values
+
 
     if plot_flag:
-        plt.figure()
+        sns.set()
+        sns.set_style("white")
 
+        # Mean plots comparing two groups.
+        # todo: outward pointing ticks, axes units, exponential fits of the data as violin plots or box plots.
+        for a_measurement in measurement_list:
+            ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, ci=ci_value, err_style=err_style_value, lw=line_width, legend=None)
+            ax.set_ylim([min(ax.dataLim.ymin-.05*ax.dataLim.ymin, 0), ax.dataLim.ymax+.05*ax.dataLim.ymax])
 
+            sns.despine()
+            plt.show()
 
+        # Plot individual curves for each of the folders.
+        # use data=all_data.query("exp_group=='treatment'") to plot only the treatment group (for example).
+        for a_measurement in measurement_list:
+            ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, estimator=None, units='embryo_idx', lw=line_width, legend=None)
+            ax.set_ylim([min(ax.dataLim.ymin-.05*ax.dataLim.ymin, 0), ax.dataLim.ymax+.05*ax.dataLim.ymax])
 
+            sns.despine()
+            plt.show()
