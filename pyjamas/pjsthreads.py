@@ -1,7 +1,8 @@
 # Shamelessly stolen from https://www.mfitzp.com/article/multithreading-pyqt-applications-with-qthreadpool/
-from PyQt5.QtCore import *
+import sys
+import traceback
 
-import traceback, sys
+from PyQt5.QtCore import *
 
 
 class ThreadSignals(QObject):
@@ -74,3 +75,4 @@ class Thread(QRunnable):
             self.signals.result.emit(result)  # Return the result of the processing
         finally:
             self.signals.finished.emit()  # Done
+

@@ -16,7 +16,10 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import Callable
+
 import pyjamas.pjscore as pjscore
+from pyjamas.pjsthreads import Thread
 
 
 class RCallback():
@@ -28,3 +31,47 @@ class RCallback():
         super(RCallback, self).__init__()
 
         self.pjs = ui
+
+    def launch_thread(self, run_fn: Callable, params: dict = None, progress_fn: Callable = None, result_fn: Callable = None, stop_fn: Callable = None, error_fn: Callable = None, finished_fn: Callable = None):
+        athread = Thread(run_fn)
+
+        for a_param in params:
+            if a_param == 'progress' and params.get(a_param):
+                athread.kwargs['progress_signal'] = athread.signals.progress
+            elif a_param == 'stop' and params.get(a_param):
+                athread.kwargs['stop_signal'] = athread.signals.stop
+            elif a_param == 'error' and params.get(a_param):
+                athread.kwargs['error_signal'] = athread.signals.error
+            elif a_param == 'finished' and params.get(a_param):
+                athread.kwargs['finnished_signal'] = athread.signals.finished
+            elif a_param == 'result' and params.get(a_param):
+                athread.kwargs['result_signal'] = athread.signals.result
+            else:
+                athread.kwargs[a_param] = params.get(a_param)
+
+        if progress_fn is not None and progress_fn is not False:
+            athread.signals.progress.connect(progress_fn)
+
+        if error_fn is not None and error_fn is not False:
+            athread.signals.error.connect(error_fn)
+
+        if result_fn is not None and result_fn is not False:
+            athread.signals.result.connect(result_fn)
+
+        if stop_fn is not None and stop_fn is not False:
+            athread.signals.stop.connect(stop_fn)
+
+        if finished_fn is not None and finished_fn is not False:
+            athread.signals.finished.connect(finished_fn)
+
+        self.pjs.threadpool.start(athread)
+
+    def finished_fn(self):
+        self.pjs.repaint()
+
+    def stop_fn(self, stop_message: str):
+        self.pjs.statusbar.showMessage(stop_message)
+
+    def progress_fn(self, n: int):
+        self.pjs.statusbar.showMessage(f" {n}% completed")
+

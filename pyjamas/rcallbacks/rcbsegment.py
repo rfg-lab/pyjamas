@@ -27,7 +27,8 @@ from scipy.spatial import ConvexHull
 import skimage.filters
 
 import pyjamas.dialogs as dialogs
-from .rcallback import RCallback
+from pyjamas.pjsthreads import ThreadSignals
+from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
 
@@ -159,8 +160,7 @@ class RCBSegment(RCallback):
     def cbPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, xcorrWindowSize: int = None) -> bool:
 
         # If not enough parameters, open a dialog.
-        if (
-                firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
+        if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.propagateseeds.PropagateSeedsDialog()
             if self.pjs.n_frames == 1:
@@ -194,9 +194,10 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO propagate!!
-            self.propagateSeeds(theparameters, theslicenumbers)
+            self.launch_thread(self.propagateSeeds, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True, 'stop': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+            #self.propagateSeeds(theparameters, theslicenumbers)
 
-            self.pjs.repaint()
+            #self.pjs.repaint()
 
             return True
         else:
@@ -347,7 +348,7 @@ class RCBSegment(RCallback):
         else:
             return False
 
-    def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray):
+    def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray, progress_signal: ThreadSignals, stop_signal: ThreadSignals) -> bool:
 
         # Output parameters.
         Xflow: numpy.ndarray = numpy.empty(0)
@@ -359,16 +360,13 @@ class RCBSegment(RCallback):
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
 
-        self.pjs.statusbar.showMessage(f"Processing {num_slices - 1} images ...")
+        # Make sure there are fiducials to move.
+        if len(self.pjs.fiducials[theslices[0]]) == 0:
+            stop_signal.emit(f"Stopping at slice {theslices[i] + 1}: there are no fiducials to move there.")
+            return False
 
         # For every slice ...
         for i in range(num_slices - 1):
-            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices - 1} ...")
-
-            # Make sure there are fiducials to move.
-            if not self.pjs.fiducials[theslices[i]]:
-                return
-
             # Calculate the optic flow between consecutive images and interpolate at the fiducials.
             Xflow, Yflow, _, _ = rimutils.flow(self.pjs.slices[theslices[i]],
                                                self.pjs.slices[theslices[i + 1]],
@@ -395,9 +393,9 @@ class RCBSegment(RCallback):
             # ... before copying them onto the next slice.
             self.pjs.fiducials[theslices[i + 1]] = destination_point_array.tolist()
 
-        self.pjs.statusbar.showMessage("Done!")
+            progress_signal.emit(int((100*(i+1))/(num_slices-1)))
 
-        return
+        return True
 
     def centroidSeeds(self, theslices: numpy.ndarray) -> bool:
 

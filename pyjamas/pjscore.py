@@ -222,7 +222,7 @@ class PyJAMAS(QtCore.QObject):
      - Track fiducials should extend to polylines.
      - Logistic regression.
      - Image registration.
-     - Launch thread to do the tracking that emits a signal with its periodic progress, and display the signal in the progress bar.
+     - Launch thread to do fiducial tracking, signal propagation, and display progress in the progress bar.
      '''
 
     # Logo path.
