@@ -223,7 +223,8 @@ class PyJAMAS(QtCore.QObject):
      - Logistic regression.
      - Image registration.
      - Launch thread to do fiducial tracking, signal propagation, and display progress in the progress bar.
-     '''
+     - Add option to go to slice 0/end using RCBTimeSlicer.cbGoto.
+      '''
 
     # Logo path.
     logo_filename = 'pyjamas.tif'
@@ -528,6 +529,10 @@ class PyJAMAS(QtCore.QObject):
         # Previous image action
         self._cbPrevFrame = rcallbacks.rcbprevframe.RCBPrevFrame(self)
         self.addMenuItem(self.menuImage, 'Previous frame', QtCore.Qt.Key_Comma, self._cbPrevFrame.cbPrevFrame)
+
+        # Beginning and end actions
+        self.addMenuItem(self.menuImage, 'Go to beginning', QtCore.Qt.Key_1, partial(self._cbTimeSlider.cbGoTo, slice_index=0))
+        self.addMenuItem(self.menuImage, 'Go to end', QtCore.Qt.Key_0, partial(self._cbTimeSlider.cbGoTo, slice_index=-1))
 
         self.menubar.addMenu(self.menuImage)
 
