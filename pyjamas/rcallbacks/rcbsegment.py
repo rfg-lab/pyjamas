@@ -98,9 +98,7 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO propagate!!
-            self.findSeeds(theparameters, theslicenumbers)
-
-            self.pjs.repaint()
+            self.launch_thread(self.findSeeds, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True}, finished_fn=self.finished_fn, progress_fn=self.progress_fn)
 
             return True
         else:
@@ -150,9 +148,8 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO propagate!!
-            self.segmentROIs(theparameters, theslicenumbers)
+            self.launch_thread(self.segmentROIs, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
 
-            self.pjs.repaint()
 
         return continue_flag
 
@@ -195,9 +192,6 @@ class RCBSegment(RCallback):
 
             # But DO propagate!!
             self.launch_thread(self.propagateSeeds, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True, 'stop': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
-            #self.propagateSeeds(theparameters, theslicenumbers)
-
-            #self.pjs.repaint()
 
             return True
         else:
@@ -244,9 +238,9 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO propagate!!
-            self.centroidSeeds(theslicenumbers)
-
-            self.pjs.repaint()
+            self.launch_thread(self.centroidSeeds,
+                               {'theslices': theslicenumbers, 'progress': True},
+                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
 
             return True
         else:
@@ -293,10 +287,9 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO expand!!
-            self.expandSeeds(theparameters, theslicenumbers)
-
-            self.pjs.repaint()
-
+            self.launch_thread(self.expandSeeds,
+                               {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
+                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
             return True
         else:
             return False
@@ -340,10 +333,10 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO expand!!
-            self.expandNPropagateSeeds(theparameters, theslicenumbers)
-
-            self.pjs.repaint()
-
+            self.launch_thread(self.expandNPropagateSeeds,
+                               {'parameters': theparameters, 'theslices': theslicenumbers,
+                                'progress': True, 'stop': True},
+                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
             return True
         else:
             return False
@@ -393,43 +386,39 @@ class RCBSegment(RCallback):
             # ... before copying them onto the next slice.
             self.pjs.fiducials[theslices[i + 1]] = destination_point_array.tolist()
 
-            progress_signal.emit(int((100*(i+1))/(num_slices-1)))
+            # Only emit progress signal if doing more than one slice.
+            if num_slices > 1:
+                progress_signal.emit(int((100*(i+1))/(num_slices-1)))
 
         return True
 
-    def centroidSeeds(self, theslices: numpy.ndarray) -> bool:
+    def centroidSeeds(self, theslices: numpy.ndarray, progress_signal: ThreadSignals) -> bool:
 
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
 
-        self.pjs.statusbar.showMessage(f"Processing {num_slices - 1} images ...")
-
         # For every slice ...
         for i in range(num_slices):
-            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices - 1} ...")
-
             thepolylines = [RUtils.qpolygonf2polygon(one_polyline) for one_polyline in self.pjs.polylines[theslices[i]]]
 
             for one_polyline in thepolylines:
                 polycentroid = one_polyline.centroid
-                self.pjs.addFiducial(int(polycentroid.x), int(polycentroid.y), theslices[i])
+                self.pjs.addFiducial(int(polycentroid.x), int(polycentroid.y), theslices[i], paint=False)
 
-        self.pjs.statusbar.showMessage("Done!")
+            # Only emit progress signal if doing more than one slice.
+            if num_slices > 1:
+                progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         return True
 
-    def findSeeds(self, parameters, theslices) -> bool:
+    def findSeeds(self, parameters, theslices, progress_signal: ThreadSignals) -> bool:
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
 
-        self.pjs.statusbar.showMessage(f"Processing {num_slices} images ...")
-
         # For every slice ...
         for i in range(num_slices):
-            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices} ...")
-
             theimage = self.pjs.slices[theslices[i]].copy()
             theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
             # Expand the seeds in the image.
@@ -444,35 +433,35 @@ class RCBSegment(RCallback):
 
             # Add the coordinates to the list of fiducials.
             for aSeed in seed_coordinates:
-                self.pjs.addFiducial(aSeed[1], aSeed[0], theslices[i])
+                self.pjs.addFiducial(aSeed[1], aSeed[0], theslices[i], paint=False)
 
-        self.pjs.statusbar.showMessage("Done!")
+            # Only emit progress signal if doing more than one slice.
+            if num_slices > 1:
+                progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         return True
 
-    def segmentROIs(self, parameters, theslices, centre_seeds=True) -> bool:
+    def segmentROIs(self, parameters, theslices, progress_signal: ThreadSignals) -> bool:
         """
 
         :param parameters:
         :param theslices:
-        :param centre_seeds: if False, a seed detection algorithm will be used to find the seeds.
         :return:
         """
+
+        centre_seeds: bool = parameters.get('centre_seeds', True)
+
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
-
-        self.pjs.statusbar.showMessage(f"Processing {num_slices} images ...")
 
         one = numpy.uint(1)
 
         # For every slice ...
         for i in range(num_slices):
-            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices} ...")
-
             theimage: numpy.ndarray = self.pjs.slices[theslices[i]].copy()
 
-            theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
+            theimage = skimage.filters.gaussian(theimage, parameters.get('sigma', 0), multichannel=False)
 
             therois = self.pjs.polylines[theslices[i]].copy()  # without this copy instruction, the loop below will also go through newly added (within the loop) polygons
 
@@ -510,7 +499,7 @@ class RCBSegment(RCallback):
 
                 # Add the coordinates to the list of fiducials.
                 for aSeed in seed_coordinates:
-                    self.pjs.addFiducial(minx+aSeed[1], miny+aSeed[0], theslices[i])
+                    self.pjs.addFiducial(minx+aSeed[1], miny+aSeed[0], theslices[i], paint=False)
 
 
                 # Find the dimmest corner of the image gradient to be used as background seed.
@@ -532,23 +521,21 @@ class RCBSegment(RCallback):
                     for aPoint in aContour:
                         aPoint[0], aPoint[1] = aPoint[0] + minx, aPoint[1] + miny
 
-                    self.pjs.replacePolyline(theindex, aContour, theslices[i])
+                    self.pjs.replacePolyline(theindex, aContour, theslices[i], paint=False)
 
-        self.pjs.statusbar.showMessage("Done!")
+                # Only emit progress signal if doing more than one slice.
+                if num_slices > 1:
+                    progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         return True
 
-    def expandSeeds(self, parameters, theslices) -> bool:
+    def expandSeeds(self, parameters, theslices, progress_signal: ThreadSignals) -> bool:
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
 
-        self.pjs.statusbar.showMessage(f"Processing {num_slices} images ...")
-
         # For every slice ...
         for i in range(num_slices):
-            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices} ...")
-
             # Make sure there are fiducials to expand.
             if not self.pjs.fiducials[theslices[i]]:
                 continue
@@ -564,9 +551,11 @@ class RCBSegment(RCallback):
 
             # Add the contours to the list of annotations.
             for aContour in contour_list:
-                self.pjs.addPolyline(aContour, theslices[i])
+                self.pjs.addPolyline(aContour, theslices[i], paint=False)
 
-        self.pjs.statusbar.showMessage("Done!")
+            # Only emit progress signal if doing more than one slice.
+            if num_slices > 1:
+                progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         return True
 
@@ -616,35 +605,31 @@ class RCBSegment(RCallback):
 
         return
 
-    def expandNPropagateSeeds(self, parameters, theslices):
+    def expandNPropagateSeeds(self, parameters, theslices, progress_signal: ThreadSignals, stop_signal: ThreadSignals) -> bool:
 
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
 
-        self.pjs.statusbar.showMessage(f"Processing {num_slices} images ...")
-
         # For every slice ...
         for i in range(num_slices - 1):
-            self.pjs.statusbar.showMessage(f"Processing image {i + 1}/{num_slices} ...")
-
             # Expand in the current time point.
-            self.expandSeeds(parameters, theslices[i])
+            self.expandSeeds(parameters, theslices[i], progress_signal)
 
             # Center seeds.
-            self.centerSeeds(RCBSegment.CENTER_SEEDS_CLOSER_TO_THE_EDGE, theslices[i], True)
+            self.centerSeeds(RCBSegment.CENTER_SEEDS_CLOSER_TO_THE_EDGE, theslices[i])
 
             # Propagate to the next time point.
-            self.propagateSeeds(parameters, theslices[i:i + 2])
+            self.propagateSeeds(parameters, theslices[i:i + 2], progress_signal, stop_signal)
+
+            progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         # Finally, expand in the last time point and center the seeds.
-        self.pjs.statusbar.showMessage(f"Processing image {num_slices}/{num_slices} ...")
-
-        self.expandSeeds(parameters, theslices[-1])
+        self.expandSeeds(parameters, theslices[-1], progress_signal)
 
         # Center seeds.
-        self.centerSeeds(RCBSegment.CENTER_SEEDS_CLOSER_TO_THE_EDGE, theslices[-1], True)
+        self.centerSeeds(RCBSegment.CENTER_SEEDS_CLOSER_TO_THE_EDGE, theslices[-1])
 
-        self.pjs.statusbar.showMessage("Done!")
+        progress_signal.emit(int(100))
 
-        return
+        return True

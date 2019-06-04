@@ -758,13 +758,21 @@ class PyJAMAS(QtCore.QObject):
 
     # Perhaps create a class RAnnotations, and a PyJAMAS object has an RAnnotations property, that contains fields fiducials, polylines, etc. Does it contain the GraphicsScene as well? Yes, it is the argument to the constructor.
     # Add and remove methods take on an additional argument, the current slice. Constants are taken from class properties (PyJAMAS.fiducial_color, etc.).
-    def addFiducial(self, x, y, z):
+    def addFiducial(self, x, y, z, paint=True):
+        """
+
+        :param x:
+        :param y:
+        :param z:
+        :param paint: when set to False, the screen will not be repainted. This helps when adding fiducials on a different thread (which is not allowed to modify the GUI - see https://doc.qt.io/qt-5/thread-basics.html#gui-thread-and-worker-thread)
+        :return:
+        """
         self.fiducials[z].append([x, y])
         # print('Fiducials on frame ' + str(self.curslice) + ': ' + self.fiducials[self.curslice].__str__())
 
         # Add ellipse at (0,0). Then move it to the right position. This is important so that scenePos() returns the proper coordinates for the item.
         # If you add here directly in the (x, y) coordinates, scenePos() returns [0, 0].
-        if z == self.curslice:
+        if paint and z == self.curslice:
             theItem = self.gScene.addEllipse(0, 0, PyJAMAS.fiducial_radius, PyJAMAS.fiducial_radius,
                                              PyJAMAS.fiducial_color,
                                              PyJAMAS.fiducial_brush_style)
@@ -883,7 +891,7 @@ class PyJAMAS(QtCore.QObject):
 
         return theItem
 
-    def addPolyline(self, coordinates: list, z: int) -> bool:
+    def addPolyline(self, coordinates: list, z: int, paint: bool = True) -> bool:
         thepolyline = QtGui.QPolygonF()
 
         for thepoint in coordinates:
@@ -892,16 +900,16 @@ class PyJAMAS(QtCore.QObject):
         self.polylines[z].append(thepolyline)
 
         # Draw the polyline if it is being added to the right time point.
-        if z == self.curslice:
+        if paint and z == self.curslice:
             self.drawPolyline(thepolyline)
 
-        # If ids are on display, repaint them.
-        if self.display_fiducial_ids:
-            self.repaint()
+            # If ids are on display, repaint them.
+            if self.display_fiducial_ids:
+                self.repaint()
 
         return True
 
-    def replacePolyline(self, index: int, coordinates: list, z: int) -> bool:
+    def replacePolyline(self, index: int, coordinates: list, z: int, paint: bool = True) -> bool:
         thepolyline = QtGui.QPolygonF()
 
         for thepoint in coordinates:
@@ -910,12 +918,12 @@ class PyJAMAS(QtCore.QObject):
         self.polylines[z][index] = thepolyline
 
         # Draw the polyline if it is being added to the right time point.
-        if z == self.curslice:
+        if paint and z == self.curslice:
             self.drawPolyline(thepolyline)
 
-        # If ids are on display, repaint them.
-        if self.display_fiducial_ids:
-            self.repaint()
+            # If ids are on display, repaint them.
+            if self.display_fiducial_ids:
+                self.repaint()
 
         return True
 
