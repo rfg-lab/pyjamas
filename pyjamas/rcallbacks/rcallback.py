@@ -43,7 +43,7 @@ class RCallback():
             elif a_param == 'error' and params.get(a_param):
                 athread.kwargs['error_signal'] = athread.signals.error
             elif a_param == 'finished' and params.get(a_param):
-                athread.kwargs['finnished_signal'] = athread.signals.finished
+                athread.kwargs['finished_signal'] = athread.signals.finished
             elif a_param == 'result' and params.get(a_param):
                 athread.kwargs['result_signal'] = athread.signals.result
             else:

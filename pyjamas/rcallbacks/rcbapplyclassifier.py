@@ -68,7 +68,7 @@ class RCBApplyClassifier(RCallback):
         for index in theslices:
             self.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index], index)
 
-        self.pjs.statusbar.showMessage("Done!")
+        self.pjs.statusbar.showMessage("Done!")  # todo: launch in thread.
 
         return True
 

@@ -77,7 +77,7 @@ class RCBSaveAnnotations(RCallback):
 
             print(ex)
 
-        self.pjs.statusbar.showMessage('Saved {0}.'.format(filename))
+        self.pjs.statusbar.showMessage(f"Saved {filename}.")
 
         return True
 

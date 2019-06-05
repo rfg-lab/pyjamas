@@ -23,9 +23,10 @@ import numpy
 from PyQt5 import QtWidgets
 
 import pyjamas.dialogs as dialogs
-from .rcallback import RCallback
+from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimutils import rimutils as rimutils
 import pyjamas.rutils as rutils
+from pyjamas.pjsthreads import ThreadSignals
 
 
 class RCBBatchProjectConcat(RCallback):
@@ -57,7 +58,11 @@ class RCBBatchProjectConcat(RCallback):
             continue_flag = True
 
         if continue_flag:
-            return_value = self.batch_project_concatenate(theparameters)
+            return_value = self.launch_thread(self.batch_project_concatenate,
+                               {'parameters': theparameters, 'progress': True, 'stop': True},
+                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+
+            #return_value = self.batch_project_concatenate(theparameters)
 
             if return_value:
                 self.pjs.cwd = os.path.abspath(theparameters['input_folder'])
@@ -66,14 +71,16 @@ class RCBBatchProjectConcat(RCallback):
         else:
             return False
 
-    def batch_project_concatenate(self, parameters: dict = None) -> bool:
+    def batch_project_concatenate(self, parameters: dict, progress_signal: ThreadSignals, stop_signal: ThreadSignals) -> bool:
         folder_name: str = parameters.get('input_folder', None)
         slices: str = parameters.get('slice_list', None)
         file_name: str = parameters.get('file_name', None)
         if file_name[-4:] != RCBBatchProjectConcat.OUTPUT_EXTENSION:
             file_name = file_name + RCBBatchProjectConcat.OUTPUT_EXTENSION
 
-        assert os.path.exists(folder_name), 'Output folder does not exist!'
+        if not os.path.exists(folder_name):
+            stop_signal.emit('Output folder does not exist!')
+            return False
 
         file_list: List[str] = os.listdir(folder_name)
         file_list.sort(key=rutils.RUtils.natural_sort)
@@ -83,11 +90,7 @@ class RCBBatchProjectConcat(RCallback):
         projected_image: numpy.ndarray = None
         projected_array: numpy.ndarray = None
 
-        self.pjs.statusbar.showMessage(f"Processing stacks in {folder_name} ...")
-
         for ind, thefile in enumerate(file_list):
-            self.pjs.statusbar.showMessage(f"Processing file {ind+1} / {n_files} ...")
-
             _, extension = os.path.splitext(thefile)
 
             if extension.lower() in RCBBatchProjectConcat.VALID_EXTENSIONS:
@@ -105,7 +108,7 @@ class RCBBatchProjectConcat(RCallback):
                 else:
                     projected_array = projected_image.copy()
 
-        self.pjs.statusbar.showMessage("Done!")
+            progress_signal.emit(int((100 * (ind + 1)) / n_files))
 
         # Now write the file.
         rimutils.write_stack(os.path.join(folder_name, file_name), projected_array)

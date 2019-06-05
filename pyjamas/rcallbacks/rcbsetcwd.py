@@ -34,7 +34,7 @@ class RCBSetCWD(RCallback):
 
         if os.path.exists(folder_name):
             self.pjs.cwd = os.path.abspath(folder_name)
-            self.pjs.statusbar.showMessage('Working folder set to {0}.'.format(self.pjs.cwd))
+            self.pjs.statusbar.showMessage(f"Working folder set to {self.pjs.cwd}.")
 
             return True
 

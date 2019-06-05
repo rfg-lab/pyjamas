@@ -55,7 +55,6 @@ class PyJAMAS(QtCore.QObject):
      - Create one class per callback function, and use a common name ('cb'?) for the callback function in each case?
      - Open and closed trajectories.
      - Copy polylines.
-     - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
      - PIV-based image registration.
      - Add PIV to track_fiducials to improve the results (as an option).
@@ -224,6 +223,7 @@ class PyJAMAS(QtCore.QObject):
      - Image registration.
      - Launch thread to do fiducial tracking, signal propagation, and display progress in the progress bar.
      - Add option to go to slice 0/end using RCBTimeSlicer.cbGoto.
+     - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
       '''
 
     # Logo path.
