@@ -18,6 +18,7 @@
 
 import numpy
 
+from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rimage.rimclassifier import rimclassifier
 
 
@@ -42,9 +43,10 @@ class BatchClassifier(object):
 
         return True
 
-    def predict(self, slices: numpy.ndarray, indices: numpy.ndarray):
+    def predict(self, slices: numpy.ndarray, indices: numpy.ndarray, progress_signal: ThreadSignals = None) -> bool:
         # Make sure that the slices are in a 1D numpy array.
         indices = numpy.atleast_1d(indices)
+        num_slices = len(indices)
 
         # For every slice ...
         for i, index in enumerate(indices):
@@ -54,6 +56,9 @@ class BatchClassifier(object):
                 theimage = slices.copy()
 
             self.box_arrays[index], self.prob_arrays[index] = self.image_classifier.predict(theimage)
+
+            if progress_signal is not None:
+                progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         return True
 

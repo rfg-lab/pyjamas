@@ -62,8 +62,6 @@ class RCBBatchProjectConcat(RCallback):
                                {'parameters': theparameters, 'progress': True, 'stop': True},
                                finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
 
-            #return_value = self.batch_project_concatenate(theparameters)
-
             if return_value:
                 self.pjs.cwd = os.path.abspath(theparameters['input_folder'])
 

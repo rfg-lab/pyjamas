@@ -20,7 +20,8 @@ import numpy
 from PyQt5 import QtWidgets
 
 import pyjamas.dialogs as dialogs
-from .rcallback import RCallback
+from pyjamas.pjsthreads import ThreadSignals
+from pyjamas.rcallbacks.rcallback import RCallback
 
 
 class RCBApplyClassifier(RCallback):
@@ -52,23 +53,25 @@ class RCBApplyClassifier(RCallback):
             else:
                 theslicenumbers = numpy.arange(lastSlice - 1, firstSlice, dtype=int)
 
-            self.apply_classifier(theslicenumbers)
-
-            self.pjs.repaint()
+            self.launch_thread(self.apply_classifier, {'theslices': theslicenumbers, 'progress': True, 'stop': True},
+                               finished_fn=self.finished_fn,  progress_fn=self.progress_fn, stop_fn=self.stop_fn)
 
             return True
         else:
             return False
 
-    def apply_classifier(self, theslices: numpy.ndarray) -> bool:
-        self.pjs.statusbar.showMessage(f"Applying classifier to {str(len(theslices))} images. Please wait.")
-        self.pjs.batch_classifier.predict(self.pjs.slices, theslices)
+    def apply_classifier(self, theslices: numpy.ndarray, progress_signal: ThreadSignals, stop_signal: ThreadSignals) -> bool:
+        # Make sure that the slices are in a 1D numpy array.
+        theslices = numpy.atleast_1d(theslices)
+        num_slices = theslices.size
+
+        stop_signal.emit("Applying classifier ...")
+
+        self.pjs.batch_classifier.predict(self.pjs.slices, theslices, progress_signal)
 
         # For every slice ...
         for index in theslices:
             self.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index], index)
-
-        self.pjs.statusbar.showMessage("Done!")  # todo: launch in thread.
 
         return True
 
@@ -82,7 +85,7 @@ class RCBApplyClassifier(RCallback):
         for aBox in boxes:
             # Boxes stored as [minrow, mincol, maxrow, maxcol]
             self.pjs.addPolyline([[aBox[1], aBox[0]], [aBox[3], aBox[0]], [aBox[3], aBox[2]],
-                                  [aBox[1], aBox[2]]], slice_index)
+                                  [aBox[1], aBox[2]]], slice_index, paint=False)
 
         return True
 
