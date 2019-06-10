@@ -52,9 +52,9 @@ class PyJAMAS(QtCore.QObject):
      - Follow track fiducials example to run in a thread with segmentation and classification options.
      - Batch measure movies (polygon_analysis_script_wh).
      - Random forests, Neural networks, K-means clustering (https://www.kdnuggets.com/2019/05/guide-k-means-clustering-algorithm.html)
-     - Create one class per callback function, and use a common name ('cb'?) for the callback function in each case?
-     - Open and closed trajectories.
      - Copy polylines.
+     - Open and closed trajectories.
+     - Create one class per callback function, and use a common name ('cb'?) for the callback function in each case?
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
      - PIV-based image registration.
      - Add PIV to track_fiducials to improve the results (as an option).
@@ -241,6 +241,7 @@ class PyJAMAS(QtCore.QObject):
     export_fiducial_polyline: int = 6
     delete_fiducials_outside_polyline: int = 7
     delete_fiducials_inside_polyline: int = 8
+    copy_polyline: int = 9
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -561,6 +562,12 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuAnnotations, 'LiveWire', QtCore.Qt.Key_W, self._cbLW.cbLiveWire)
 
         self.menuAnnotations.addSeparator()
+
+        # Copy and paste polyline
+        self._cbCopyPastePoly = rcallbacks.rcbcopypastepolyline.RCBMCopyPastePolyline(self)
+        self.addMenuItem(self.menuAnnotations, 'Copy polyline', QtCore.Qt.Key_C, self._cbCopyPastePoly.cbCopyPolyline)
+
+        self.addMenuItem(self.menuAnnotations, 'Paste polyline', QtCore.Qt.Key_V, self._cbCopyPastePoly.cbPastePolyline)
 
         # Move polyline.
         self._cbMovePoly = rcallbacks.rcbmovepolyline.RCBMovePolyline(self)

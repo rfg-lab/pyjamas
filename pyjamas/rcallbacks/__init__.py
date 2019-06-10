@@ -23,7 +23,7 @@ from . import rcallback, rcbloadtimeseries, rcbsavetimeseries, rcbloadannotation
     rcbexportsiestaannotations, rcbimage, rcbexportpolylineannotations, rcbsetcwd, rcbbatchprojectconcatenate, \
     rcbloadclassifier, rcbsaveclassifier, rcbcreateSVM, rcbapplyclassifier, rcbnonmax, rcbabout, \
     rcbdeletefiducialsinoutpoly, rcbtrackfiducials, rcbframespersec, rcbsavedisplay, rcbquit, rcbkymograph, \
-    rcbcreateLR
+    rcbcreateLR, rcbcopypastepolyline
 
 __all__ = [rcallback.RCallback, rcbloadtimeseries.RCBLoadTimeSeries, rcbsavetimeseries.RCBSaveTimeSeries,
            rcbloadannotations.RCBLoadAnnotations,
@@ -40,4 +40,4 @@ __all__ = [rcallback.RCallback, rcbloadtimeseries.RCBLoadTimeSeries, rcbsavetime
            rcbsaveclassifier.RCBSaveClassifier, rcbcreateSVM.RCBCreateSVM, rcbapplyclassifier.RCBApplyClassifier,
            rcbnonmax.RCBNonMax, rcbabout.RCBAbout, rcbdeletefiducialsinoutpoly.RCBDeleteFiducialsPoly,
            rcbtrackfiducials.RCBTrackFiducials, rcbframespersec.RCBFramesPerSec, rcbsavedisplay.RCBSaveDisplay,
-           rcbquit.RCBQuit, rcbkymograph.RCBKymograph, rcbcreateLR.RCBCreateLR]
+           rcbquit.RCBQuit, rcbkymograph.RCBKymograph, rcbcreateLR.RCBCreateLR, rcbcopypastepolyline.RCBCopyPastePolyline]
