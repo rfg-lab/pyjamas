@@ -23,7 +23,7 @@ import scipy.io
 
 
 class RCBImportSIESTAAnnotations(RCallback):
-    def cbImportSIESTAAnnotations(self, filename=''):
+    def cbImportSIESTAAnnotations(self, filename='', image_file: str = None):
         # Get file name.
         if filename == '' or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Import SIESTA annotations ...', self.pjs.cwd,

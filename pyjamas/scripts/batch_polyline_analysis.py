@@ -82,6 +82,10 @@ ci_value = 'sd'
 err_style_value = 'band'
 line_width = 3
 
+class annotation_file_extensions(Enum):
+    PYJAMAS: str = '.pjs'
+    SIESTA: str = '.mat'
+
 #register_movies: bool = False  # Used for instance for neuroblasts, when no common onset is present.
 #a_threshold_for_reg = 1.0  # Area threshold for registration: the first image when the polyline area is below this values is time zero.
 #index_reg = ntp-8  # Index that we will call time 0 in the DataFrame (only for register_movies == True).
@@ -131,8 +135,10 @@ if analyze_flag:
                                 image_file_path = ''
 
             # Load annotation file (and image if intensity measurements are happening).
-            if os.path.isfile(annotations_file):
+            if os.path.isfile(annotations_file) and ext == annotation_file_extensions.PYJAMAS:
                 pjs._cbLoadAnn.cbLoadAnnotations(annotations_file, image_file=image_file_path)
+            elif os.path.isfile(annotations_file) and ext == annotation_file_extensions.SIESTA:
+                pjs._cbImportSIESTAAnn.cbImportSIESTAAnnotations(annotations_file)
             else:
                 continue
 
