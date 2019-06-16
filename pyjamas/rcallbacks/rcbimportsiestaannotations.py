@@ -16,16 +16,18 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from .rcallback import RCallback
-from PyQt5 import QtWidgets
+import numpy
 import os
+from PyQt5 import QtWidgets
 import scipy.io
+
+from pyjamas.rcallbacks.rcallback import RCallback
 
 
 class RCBImportSIESTAAnnotations(RCallback):
     def cbImportSIESTAAnnotations(self, filename='', image_file: str = None):
         # Get file name.
-        if filename == '' or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+        if filename == '' or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Import SIESTA annotations ...', self.pjs.cwd,
                                                           filter='SIESTA annotations (*.mat)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
@@ -41,31 +43,51 @@ class RCBImportSIESTAAnnotations(RCallback):
 
         ud = matlabVars['ud'][0][0]
 
-        rfidu = ud.rfiducials
-        rpoly = ud.rpolygons
+        fiducials = numpy.transpose(ud.rfiducials, [2, 0, 1])
+        polyline_list = numpy.transpose(ud.rpolygons, [2, 0, 1])
 
-        fidu_shape = rfidu.shape
+        if image_file == '':  # Create a blank image.
+            # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
+            maxz = len(fiducials)
+            maxx = 0
+            maxy = 0
+
+            # Fiducials and polylines are stored as (x, y) coordinates.
+            # numpy.ndarrays are created with (slices, rows, cols).
+            for slice_fiducials in fiducials:
+                for afiducial in slice_fiducials:
+                    maxx = max(maxx, afiducial[0])
+                    maxy = max(maxy, afiducial[1])
+
+            for slice_polylines in polyline_list:
+                for apolyline in slice_polylines:
+                    # For some reason, loadmat puts the polygons within a list.
+                    if len(apolyline) == 1:
+                        for afiducial in apolyline[0]:
+                            if len(afiducial) > 0:
+                                maxx = max(maxx, afiducial[0])
+                                maxy = max(maxy, afiducial[1])
+
+            virtual_image = numpy.zeros((maxz, int(maxy + 1), int(maxx + 1)), dtype=int)
+            self.pjs._cbLoadTS.cbLoadArray(virtual_image)
+
+        elif image_file is not False and image_file is not None:
+            self.pjs._cbLoadTS.cbLoadTimeSeries(image_file)
 
         self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
 
-        for z in range(fidu_shape[2]):
-            for row in range(fidu_shape[0]):
-                if rfidu[row, 0, z] >= 0:
-                    #  self.pjs.fiducials[z].append(rfidu[row, 0:2, z].tolist())
-                    self.pjs.addFiducial(int(rfidu[row, 0, z]), int(rfidu[row, 1, z]), z)  # Conversion to int here is critical: otherwise, testing for coordinate equality is a mess.
+        for slice_fiducials in fiducials:
+            for afiducial in slice_fiducials:
+                if afiducial[-1] >= 0:
+                    self.pjs.addFiducial(int(afiducial[0]), int(afiducial[1]), int(afiducial[2]))
 
-        poly_shape = rpoly.shape
         self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
 
-        for z in range(poly_shape[2]):
-            for row in range(poly_shape[0]):
-                thepolyline = rpoly[row, 0, z].tolist()
-                if thepolyline != []:
-                    self.pjs.addPolyline(thepolyline, z)
-
-                    #self.pjs.polylines[z].append(QtGui.QPolygonF())
-                    #for k, thepoint in enumerate(thepolyline):
-                    #    self.pjs.polylines[z][-1].append(QtCore.QPointF(thepoint[0], thepoint[1]))
+        for z, slice_polylines in enumerate(polyline_list):
+            for apolyline in slice_polylines:
+                # For some reason, loadmat puts the polygons within a list.
+                if len(apolyline[0]) > 1:
+                    self.pjs.addPolyline(apolyline[0].tolist(), z)
 
         self.pjs.repaint()
 
@@ -73,4 +95,3 @@ class RCBImportSIESTAAnnotations(RCallback):
         self.pjs.cwd = filename[0:filename.rfind(os.sep)]
 
         return True
-

@@ -35,17 +35,17 @@ dirs_test2: List[str] = [
 ]
 
 dirs_test1_short: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00028.pjs',
+    '/Users/rodrigo/Images/20100810n2_488.mat',
 ]
 
 dirs_test2_short: List[str] = [
 ]
 
 # Analysis parameters.
-dirs1 = dirs_test1
-dirs2 = dirs_test2
+dirs1 = dirs_test1_short
+dirs2 = dirs_test2_short
 
-analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
+analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
 analysis_extension = '.csv'
 save_script: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
@@ -130,15 +130,15 @@ if analyze_flag:
                         if not os.path.exists(image_file_path):
                             thefiles = [f for f in os.listdir(file_path) if f.endswith(image_extension)]
                             if len(thefiles) > 0:
-                                image_file_path = thefiles[0]
+                                image_file_path = os.path.join(file_path, thefiles[0])
                             else:
                                 image_file_path = ''
 
             # Load annotation file (and image if intensity measurements are happening).
-            if os.path.isfile(annotations_file) and ext == annotation_file_extensions.PYJAMAS:
+            if os.path.isfile(annotations_file) and ext == annotation_file_extensions.PYJAMAS.value:
                 pjs._cbLoadAnn.cbLoadAnnotations(annotations_file, image_file=image_file_path)
-            elif os.path.isfile(annotations_file) and ext == annotation_file_extensions.SIESTA:
-                pjs._cbImportSIESTAAnn.cbImportSIESTAAnnotations(annotations_file)
+            elif os.path.isfile(annotations_file) and ext == annotation_file_extensions.SIESTA.value:
+                pjs._cbImportSIESTAAnn.cbImportSIESTAAnnotations(annotations_file, image_file=image_file_path)
             else:
                 continue
 

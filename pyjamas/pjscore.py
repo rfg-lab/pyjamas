@@ -49,6 +49,7 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
+     - Fix error with export annotations to SIESTA format (see examples under rodrigo/Images and try to export the .pjs annotations there).
      - Follow track fiducials example to run in a thread with segmentation and classification options.
      - Batch measure movies (polygon_analysis_script_wh).
      - Random forests, Neural networks, K-means clustering (https://www.kdnuggets.com/2019/05/guide-k-means-clustering-algorithm.html)
@@ -564,7 +565,7 @@ class PyJAMAS(QtCore.QObject):
         self.menuAnnotations.addSeparator()
 
         # Copy and paste polyline
-        self._cbCopyPastePoly = rcallbacks.rcbcopypastepolyline.RCBMCopyPastePolyline(self)
+        self._cbCopyPastePoly = rcallbacks.rcbcopypastepolyline.RCBCopyPastePolyline(self)
         self.addMenuItem(self.menuAnnotations, 'Copy polyline', QtCore.Qt.Key_C, self._cbCopyPastePoly.cbCopyPolyline)
 
         self.addMenuItem(self.menuAnnotations, 'Paste polyline', QtCore.Qt.Key_V, self._cbCopyPastePoly.cbPastePolyline)

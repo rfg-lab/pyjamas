@@ -111,14 +111,18 @@ class RPolyline(rannotation.RAnnotation):
         :param line_width: brush size used to calculate boundary and interior, numpy.uint8 = 3
         :return: (numpy.double, numpy.double)
         """
-        perimeter_intensity = 0.0
-        interior_intensity = 0.0
+        perimeter_intensity = numpy.nan
+        interior_intensity = numpy.nan
 
         # Find points under the annotation and calculate their mean intensity.
         edge_mask, inside_mask = self.tomask(image.shape,
                                              line_width)  # RPolyline.bresenham_wide_line2d(self.points, line_width) # todo: store this coordinates as a class property?
-        perimeter_intensity = numpy.mean(image[edge_mask[::, 0], edge_mask[::, 1]]) # image is indexed like this: image[(rows), (cols)]
-        interior_intensity = numpy.mean(image[inside_mask[::, 0], inside_mask[::, 1]])
+
+        if edge_mask.size > 0:
+            perimeter_intensity = numpy.mean(image[edge_mask[::, 0], edge_mask[::, 1]]) # image is indexed like this: image[(rows), (cols)]
+
+        if inside_mask.size > 0:
+            interior_intensity = numpy.mean(image[inside_mask[::, 0], inside_mask[::, 1]])
 
         return perimeter_intensity, interior_intensity
 
