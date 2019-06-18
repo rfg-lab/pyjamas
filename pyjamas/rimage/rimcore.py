@@ -25,7 +25,7 @@ import numpy
 from scipy.sparse.csgraph import dijkstra
 from scipy.misc import toimage
 
-from .rimutils import rimutils
+from pyjamas.rimage.rimutils import rimutils
 
 
 # SHOULD THIS BE CALLED RImageOps and all methods be static (similar to PIL.ImageOps)

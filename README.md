@@ -1,4 +1,4 @@
-# PyJAMAS 2019.6.2
+# PyJAMAS 2019.6
 
 [**Py**JAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is **J**ust **A** **M**ore **A**wesome **S**iesta.
 
