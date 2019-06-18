@@ -49,11 +49,11 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
-     - Fix error with export annotations to SIESTA format (see examples under rodrigo/Images and try to export the .pjs annotations there).
      - Follow track fiducials example to run in a thread with segmentation and classification options.
+     - Should crop into new window launch a new thread?
      - Batch measure movies (polygon_analysis_script_wh).
      - Random forests, Neural networks, K-means clustering (https://www.kdnuggets.com/2019/05/guide-k-means-clustering-algorithm.html)
-     - Copy polylines.
+     - Move polylines with cursor.
      - Open and closed trajectories.
      - Create one class per callback function, and use a common name ('cb'?) for the callback function in each case?
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
@@ -136,8 +136,7 @@ class PyJAMAS(QtCore.QObject):
      - Move to time point 1, 2, 3, 4, ...
      - Jump 10, 20, 30, 40, etc, time points.
      - Color images & split channels: how important is this? That is barely used in SIESTA.
-     - Save/load batch classifier
-     - Encode initial image, rather than as an image.
+     - Encode initial image, rather than distributing it as an image.
 
 
      DONE (in chronological order):
@@ -225,6 +224,8 @@ class PyJAMAS(QtCore.QObject):
      - Launch thread to do fiducial tracking, signal propagation, and display progress in the progress bar.
      - Add option to go to slice 0/end using RCBTimeSlicer.cbGoto.
      - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
+     - Fix error with export annotations to SIESTA format.
+     - Copy&paste polylines.
       '''
 
     # Logo path.
@@ -232,7 +233,7 @@ class PyJAMAS(QtCore.QObject):
     logo_folder = os.path.split(__file__)[0]
     logo_path = os.path.join(logo_folder, logo_filename)
 
-    # Annotation modes.
+    # Annotation modes. @todo: convert into enum and use auto() to generate constants (?).
     no_annotations: int = 0
     fiducials: int = 1
     rectangles: int = 2
@@ -652,6 +653,7 @@ class PyJAMAS(QtCore.QObject):
         self.MainWindow.show()
 
         self._poly_ = []  # Stores polyline coordinates while they are being drawn. Dunder (__a__) is reserved for special methods (e.g. __len__()).
+        self._copied_poly_ = None  # Stores copied polyline to be pasted.
         self._agraphicsitem_ = None  # Stores a graphicsitem transiently (e.g. a rectangle as it is being dragged).
 
         return True
@@ -803,6 +805,22 @@ class PyJAMAS(QtCore.QObject):
                 return (theClickedItem)
 
         return None
+
+    def find_clicked_polyline(self, x: int, y: int) -> int:
+        self._agraphicsitem_ = self.findGraphicItem(x, y, QtWidgets.QGraphicsPolygonItem)
+
+        if type(self._agraphicsitem_) == QtWidgets.QGraphicsPolygonItem:
+            theClickedPolygon = self._agraphicsitem_.polygon()
+
+            try:
+                index = self.polylines[self.curslice].index(theClickedPolygon)
+            except LookupError:
+                return -1
+            else:
+                self._poly_ = self.polylines[self.curslice][index]
+                return index
+        else:
+            return -1
 
     def removeFiducial(self, x, y, z):
         # Grab items within a small square around the click point.

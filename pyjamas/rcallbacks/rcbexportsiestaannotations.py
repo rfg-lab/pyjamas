@@ -71,8 +71,9 @@ class RCBExportSIESTAAnnotations(RCallback):
 
                 for iSlice, thefiducials in enumerate(self.pjs.fiducials):
                     if thefiducials:
-                        rfiducials[:, 0:2, iSlice] = numpy.asarray(thefiducials, dtype=numpy.float)
-                        rfiducials[:, 2, iSlice] = numpy.float(iSlice)
+                        thefiducials_array = numpy.asarray(thefiducials, dtype=numpy.float)
+                        rfiducials[0:thefiducials_array.shape[0], 0:2, iSlice] = thefiducials_array
+                        rfiducials[0:thefiducials_array.shape[0], 2, iSlice] = numpy.float(iSlice)
 
                     thepolylines = self.pjs.polylines[iSlice]
 

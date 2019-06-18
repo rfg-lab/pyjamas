@@ -30,7 +30,7 @@ or
 pythonw -m twine upload dist/*
 pip install pyjamas-rfglab
 
-To fill in the install_requires field, try pipreqs pyjamas from the src folder.
+To fill in the install_requires field below, try pipreqs pyjamas from the src folder.
 NOTE: When installing a package from testPyPI, the dependencies are also installed from there.
 So you will get package not found errors.
 
@@ -54,7 +54,7 @@ sys.executable = os.path.join(bin_path, interpreter_name)
 
 setuptools.setup(
     name="pyjamas-rfglab",
-    version="0.1.0.23",
+    version="2019.6.2",  # Calendar versioning: year.month.minor (+1 next time you upload, this is always the previous release number)
     author="Rodrigo Fernandez-Gonzalez",
     author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
     description="PyJAMAS is Just A More Awesome SIESTA",

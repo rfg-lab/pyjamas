@@ -164,43 +164,32 @@ class PJSEventFilter(QtCore.QObject):
         # Delete fiducials outside polyline.
         elif self.pjs.annotation_mode == PyJAMAS.delete_fiducials_outside_polyline:
             if event.type() == QtCore.QEvent.MouseButtonPress:
-                # Find an assign the polyline clicked on.
-                self.pjs._agraphicsitem_ = self.pjs.findGraphicItem(self.x, self.y, QtWidgets.QGraphicsPolygonItem)
-
-                if type(self.pjs._agraphicsitem_) == QtWidgets.QGraphicsPolygonItem:
-                    theClickedPolygon = self.pjs._agraphicsitem_.polygon()
-
-                    try:
-                        index = self.pjs.polylines[self.pjs.curslice].index(theClickedPolygon)
-                    except LookupError:
-                        return None
-                    else:
-                        self.pjs._poly_ = self.pjs.polylines[self.pjs.curslice][index]
-
-                        # Delete every annotation outside.
-                        self.pjs.removeFiducialsPolyline(self.pjs._poly_, False)
+                index = self.pjs.find_clicked_polyline(self.x, self.y)
+                if index >= 0:
+                    # Delete every annotation outside.
+                    self.pjs.removeFiducialsPolyline(self.pjs._poly_, False)
                 else:
                     return None
 
         # Delete fiducials inside polyline.
         elif self.pjs.annotation_mode == PyJAMAS.delete_fiducials_inside_polyline:
             if event.type() == QtCore.QEvent.MouseButtonPress:
-                # Find an assign the polyline clicked on.
-                self.pjs._agraphicsitem_ = self.pjs.findGraphicItem(self.x, self.y, QtWidgets.QGraphicsPolygonItem)
-
-                if type(self.pjs._agraphicsitem_) == QtWidgets.QGraphicsPolygonItem:
-                    theClickedPolygon = self.pjs._agraphicsitem_.polygon()
-
-                    try:
-                        index = self.pjs.polylines[self.pjs.curslice].index(theClickedPolygon)
-                    except LookupError:
-                        return None
-                    else:
-                        self.pjs._poly_ = self.pjs.polylines[self.pjs.curslice][index]
-
-                        # Delete every annotation outside.
-                        self.pjs.removeFiducialsPolyline(self.pjs._poly_, True)
+                index = self.pjs.find_clicked_polyline(self.x, self.y)
+                if index >= 0:
+                    # Delete every annotation outside.
+                    self.pjs.removeFiducialsPolyline(self.pjs._poly_, True)
                 else:
+                    return None
+
+        # Copy polyline.
+        elif self.pjs.annotation_mode == PyJAMAS.copy_polyline:
+            if event.type() == QtCore.QEvent.MouseButtonPress:
+                index = self.pjs.find_clicked_polyline(self.x, self.y)
+
+                # Not using self.pjs._poly_ here, as other operations on the UI will overwrite it.
+                self.pjs._copied_poly_ = self.pjs.polylines[self.pjs.curslice][index]
+
+                if index < 0:
                     return None
 
         # LiveWire.
@@ -274,19 +263,9 @@ class PJSEventFilter(QtCore.QObject):
         # Move polylines.
         elif self.pjs.annotation_mode == PyJAMAS.move_polyline:
             if event.type() == QtCore.QEvent.MouseButtonPress:
-                # Find an assign the polyline clicked on.
-                self.pjs._agraphicsitem_ = self.pjs.findGraphicItem(self.x, self.y, QtWidgets.QGraphicsPolygonItem)
+                index = self.pjs.find_clicked_polyline(self.x, self.y)
 
-                if type(self.pjs._agraphicsitem_) == QtWidgets.QGraphicsPolygonItem:
-                    theClickedPolygon = self.pjs._agraphicsitem_.polygon()
-
-                    try:
-                        index = self.pjs.polylines[self.pjs.curslice].index(theClickedPolygon)
-                    except LookupError:
-                        return None
-                    else:
-                        self.pjs._poly_ = self.pjs.polylines[self.pjs.curslice][index]
-                else:
+                if index < 0:
                     return None
 
             # Redraw polyline as the user moves the cursor.
