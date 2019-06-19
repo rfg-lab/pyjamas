@@ -35,8 +35,13 @@ class PyJAMAS(QtCore.QObject):
     '''
     PyJAMAS is Just A More Awesome Siesta.
 
-    Uses semantic versioning: https://semver.org/.
-    Currently on 0.1.0.
+    Uses calendar versioning (https://calver.org).
+    Format: YYYY.M.minor
+
+    YYYY - Full year - 2006, 2016, 2106
+    M - Short month - 6, 16, 106
+    minor - minor version number, starts at 0 for a given YYYY.M combination.
+
 
     PyJAMAS() creates a PyJAMAS user interface.
 
@@ -52,6 +57,7 @@ class PyJAMAS(QtCore.QObject):
      - Follow track fiducials example to run in a thread with segmentation and classification options.
      - Should crop into new window launch a new thread?
      - Batch measure movies (polygon_analysis_script_wh).
+     - Remove shapely dependency by using skimage.measure.points_in_poly??? Problem are the exterior, centroid and area functions of the shapely.polygon class
      - Random forests, Neural networks, K-means clustering (https://www.kdnuggets.com/2019/05/guide-k-means-clustering-algorithm.html)
      - Move polylines with cursor.
      - Open and closed trajectories.
@@ -69,7 +75,6 @@ class PyJAMAS(QtCore.QObject):
      - Add ROI options to find_seeds, expand_seeds, propagate_seeds, etc.
      - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
      - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
-     - Remove shapely dependency by using skimage.measure.points_in_poly??? Problem are the exterior, centroid and area functions of the shapely.polygon class
      - Undo button: store n copies of pyjamas in a fifo cue. n is determined by an option. __copy__ and __deepcopy__ methods are already "drafted".
      - Parallelize non_max_suppression in rimclassifier.
      - Many of the options in the Image dialog get rid of all annotations (e.g. invert, which probably should not). At least issue a warning the first time.
