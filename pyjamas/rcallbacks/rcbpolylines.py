@@ -24,6 +24,7 @@ from PyQt5 import QtCore, QtWidgets
 class RCBPolylines(RCallback):
     def cbPolylines(self):
         self.pjs.annotation_mode = pjscore.PyJAMAS.polylines
+        self.pjs._poly_ = []
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
 

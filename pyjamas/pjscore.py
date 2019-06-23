@@ -64,6 +64,7 @@ class PyJAMAS(QtCore.QObject):
      - Create one class per callback function, and use a common name ('cb'?) for the callback function in each case?
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
      - PIV-based image registration.
+     - Add control point to polylines that allow polyline editing.
      - Add PIV to track_fiducials to improve the results (as an option).
      - Improve watershed: are we sure that the images that we feed into the watershed functions are identical in SIESTA and PyJAMAS? For instance, do the Gaussian smoothing functions result in indentical images when identical parameters are used?
      - Add option to quantify trajectory profile.
@@ -268,8 +269,8 @@ class PyJAMAS(QtCore.QObject):
     livewire_margin: int = 5
 
     def __init__(self):
-        self.setupUI()  # Build the GUI.
         self.initData()  # Initialize object variables.
+        self.setupUI()  # Build the GUI.
 
     def setupUI(self):
         self.app = QtWidgets.QApplication(sys.argv)
@@ -295,7 +296,8 @@ class PyJAMAS(QtCore.QObject):
         self.gView.setMouseTracking(
             True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
         self.filter = pjseventfilter.PJSEventFilter(self)
-        self.gView.viewport().installEventFilter(self.filter)
+        self.gView.viewport().installEventFilter(self.filter)  # Capture mouse, but not keypress events.
+        self.gView.installEventFilter(self.filter) # Captures key press events but not mouse ones.
         self.MainWindow.setCentralWidget(self.gView)
 
         self.timeSlider = QtWidgets.QSlider(self.MainWindow)
@@ -639,7 +641,15 @@ class PyJAMAS(QtCore.QObject):
         self.menubar.setNativeMenuBar(True)
         self.retranslateUi(self.MainWindow)
 
-    def initData(self):
+        # Init UI.
+        self._cbLoadTS.cbLoadTimeSeries(PyJAMAS.logo_path)
+        QtCore.QMetaObject.connectSlotsByName(self.MainWindow)
+
+        self.gView.show()
+        self.MainWindow.show()
+
+
+    def initData(self) -> bool:
         self._imageItem = None  # pixmap containing the image currently being displayed.
         self.zoom_index = 0  # index into PyJAMAS.zoom_factors to establish the zoom level.
         self.brush_size: int = 3  # brush size to paint polylines
@@ -649,13 +659,7 @@ class PyJAMAS(QtCore.QObject):
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchClassifier = None
 
-        self._cbLoadTS.cbLoadTimeSeries(PyJAMAS.logo_path)
         self.cwd = os.getcwd()
-
-        QtCore.QMetaObject.connectSlotsByName(self.MainWindow)
-
-        self.gView.show()
-        self.MainWindow.show()
 
         self._poly_ = []  # Stores polyline coordinates while they are being drawn. Dunder (__a__) is reserved for special methods (e.g. __len__()).
         self._copied_poly_ = None  # Stores copied polyline to be pasted.
@@ -1063,6 +1067,13 @@ class PyJAMAS(QtCore.QObject):
                 return False
 
         return True
+
+    @classmethod
+    def new_pjs(cls, theimage: numpy.ndarray):
+        thenewpjs: PyJAMAS = PyJAMAS()
+        thenewpjs._cbLoadTS.cbLoadArray(theimage)
+
+        return thenewpjs
 
     def __copy__(self):
         newone = type(self)()

@@ -24,6 +24,7 @@ from PyQt5 import QtCore, QtWidgets
 class RCBRectangles(RCallback):
     def cbRectangles(self):
         self.pjs.annotation_mode = pjscore.PyJAMAS.rectangles
+        self.pjs._poly_ = []
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
 

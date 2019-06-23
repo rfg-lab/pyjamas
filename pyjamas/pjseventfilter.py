@@ -24,6 +24,8 @@ import pyjamas.rimage as rimage
 
 
 class PJSEventFilter(QtCore.QObject):
+    POLYLINE_MOVE_STEP = 1
+
     def __init__(self, ui):
         """
 
@@ -38,6 +40,13 @@ class PJSEventFilter(QtCore.QObject):
         self.y: int = -1
 
     def eventFilter(self, source, event: QtCore.QEvent):
+        #print(source.__class__.__name__)
+
+        #if source.__class__.__name__ == 'QGraphicsView':
+        #    if event.type() == QtCore.QEvent.KeyPress:
+
+        #    return QtCore.QObject.eventFilter(self.pjs, source, event)
+
         # Event coordinates.
         if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
             thepoint = self.pjs.gView.mapToScene(event.x(), event.y())
@@ -262,17 +271,18 @@ class PJSEventFilter(QtCore.QObject):
 
         # Move polylines.
         elif self.pjs.annotation_mode == PyJAMAS.move_polyline:
+            # Select polyline with the mouse.
             if event.type() == QtCore.QEvent.MouseButtonPress:
                 index = self.pjs.find_clicked_polyline(self.x, self.y)
 
                 if index < 0:
                     return None
 
+            # Move with the mouse.
             # Redraw polyline as the user moves the cursor.
             elif event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton and self.x_prev > -1 and self.y_prev > -1:
                 if self.pjs._agraphicsitem_:
-                    self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
-
+                    #self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
                     theshift = QtCore.QPointF(self.x - self.x_prev, self.y - self.y_prev)
 
                     for i in range(self.pjs._poly_.size()):
@@ -304,12 +314,71 @@ class PJSEventFilter(QtCore.QObject):
                         for i in range(self.pjs._poly_.size()):
                             self.pjs._poly_[i] += theshift
 
-                    self.pjs._agraphicsitem_ = self.pjs.drawPolyline(self.pjs._poly_)
+                    #self.pjs._agraphicsitem_ = self.pjs.drawPolyline(self.pjs._poly_)
+                    self.pjs._agraphicsitem_.moveBy(theshift.x(), theshift.y())
+
                     self.pjs.repaint()
 
             # Update polyline as mouse button is released.
-            elif event.type() == QtCore.QEvent.MouseButtonRelease and self.pjs._poly_ != []:
-                self.pjs._poly_ = []
+            #elif event.type() == QtCore.QEvent.MouseButtonRelease and self.pjs._poly_ != []:
+            #    self.pjs._poly_ = []
+
+            # Move with the keyboard.
+            elif event.type() == QtCore.QEvent.KeyPress and self.x_prev > -1 and self.y_prev > -1:
+                if self.pjs._agraphicsitem_ and self.pjs._poly_ != []:
+                    if event.key() == QtCore.Qt.Key_Left:
+                        theshift = QtCore.QPointF(- PJSEventFilter.POLYLINE_MOVE_STEP, 0)
+                    elif event.key() == QtCore.Qt.Key_Right:
+                        theshift = QtCore.QPointF(PJSEventFilter.POLYLINE_MOVE_STEP, 0)
+                    elif event.key() == QtCore.Qt.Key_Down:
+                        theshift = QtCore.QPointF(0, PJSEventFilter.POLYLINE_MOVE_STEP)
+                    elif event.key() == QtCore.Qt.Key_Up:
+                        theshift = QtCore.QPointF(0, - PJSEventFilter.POLYLINE_MOVE_STEP)
+                    else:
+                        return None
+
+                    for i in range(self.pjs._poly_.size()):
+                        self.pjs._poly_[i] += theshift
+
+                    # Make sure you stay within the image: first find bounding box.
+                    theboundingrect = self.pjs._poly_.boundingRect()
+
+                    thex = theboundingrect.x()
+                    they = theboundingrect.y()
+                    themaxx = thex + theboundingrect.width()
+                    themaxy = they + theboundingrect.height()
+
+                    # Make sure the bounding box is within the image. If not, ...
+                    if thex < 0 or they < 0 or themaxx >= self.pjs.width or themaxy >= self.pjs.height:
+                        theshift = QtCore.QPointF(0, 0)
+
+                        # Shift the X and/or Y coordinates accordingly.
+                        if thex < 0:
+                            theshift.setX(theshift.x() - thex)
+                        if themaxx >= self.pjs.width:
+                            theshift.setX(theshift.x() - (themaxx - self.pjs.width + 1))
+                        if they < 0:
+                            theshift.setY(theshift.y() - they)
+                        if themaxy >= self.pjs.height:
+                            theshift.setY(theshift.y() - (themaxy - self.pjs.height + 1))
+
+                        # This is the shift happening!
+                        for i in range(self.pjs._poly_.size()):
+                            self.pjs._poly_[i] += theshift
+
+                    #self.pjs._agraphicsitem_ = self.pjs.drawPolyline(self.pjs._poly_)
+                    self.pjs._agraphicsitem_.moveBy(theshift.x(), theshift.y())
+
+                    self.pjs.repaint()
+
+                    theboundingrect = self.pjs._poly_.boundingRect()
+                    self.pjs.statusbar.showMessage(
+                        '{0}/{1}\t({2}, {3}) -> w: {4}, h: {5}'.format(str(self.pjs.curslice + 1),
+                                                                       str(self.pjs.n_frames), str(
+                                int(theboundingrect.x())), str(
+                                int(theboundingrect.y())), str(int(theboundingrect.width()+1)),
+                                                                       str(int(theboundingrect.height()+1))))
+
 
         # Export polylines associated with a fiducial.
         elif self.pjs.annotation_mode == PyJAMAS.export_fiducial_polyline:

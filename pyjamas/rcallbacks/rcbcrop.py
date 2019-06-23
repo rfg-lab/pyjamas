@@ -19,7 +19,6 @@
 import numpy
 
 import pyjamas.pjscore as pjscore
-from pyjamas.pjsthreads import Thread
 from pyjamas.rcallbacks.rcallback import RCallback
 
 

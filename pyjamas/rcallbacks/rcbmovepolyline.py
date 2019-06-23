@@ -25,5 +25,3 @@ class RCBMovePolyline(RCallback):
     def cbMovePolyline(self):
         self.pjs.annotation_mode = pjscore.PyJAMAS.move_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
-
-
