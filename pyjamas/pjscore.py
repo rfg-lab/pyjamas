@@ -59,7 +59,6 @@ class PyJAMAS(QtCore.QObject):
      - Batch measure movies (polygon_analysis_script_wh).
      - Remove shapely dependency by using skimage.measure.points_in_poly??? Problem are the exterior, centroid and area functions of the shapely.polygon class
      - Random forests, Neural networks, K-means clustering (https://www.kdnuggets.com/2019/05/guide-k-means-clustering-algorithm.html)
-     - Move polylines with cursor.
      - Open and closed trajectories.
      - Create one class per callback function, and use a common name ('cb'?) for the callback function in each case?
      - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
@@ -232,6 +231,7 @@ class PyJAMAS(QtCore.QObject):
      - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
      - Fix error with export annotations to SIESTA format.
      - Copy&paste polylines.
+     - Move polylines with cursor.
       '''
 
     # Logo path.
