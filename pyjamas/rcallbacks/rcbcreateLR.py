@@ -42,8 +42,8 @@ class RCBCreateLR(RCallback):
 
         if continue_flag:
             self.pjs.batch_classifier.image_classifier = rimlr.lr(parameters)
-            self.pjs.batch_classifier.fit()
-            self.pjs.statusbar.showMessage("Trained logistic regression model!")  # todo: launch in thread.
+            self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn)  # self.pjs.batch_classifier.fit()
+            #self.pjs.statusbar.showMessage("Trained logistic regression model!")  # todo: launch in thread.
             return True
 
         else:

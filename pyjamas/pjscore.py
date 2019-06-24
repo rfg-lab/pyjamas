@@ -70,8 +70,8 @@ class PyJAMAS(QtCore.QObject):
      - Merge rcbnextframe, rcbprevframe and rcbtimeslider.
      - Scrollable status bar: https://stackoverflow.com/questions/28655198/best-way-to-display-logs-in-pyqt
      - Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
-     - Save display (converts to 8b).
      - Export movie.
+     - Middle mouse button undoes last click while drawing polylines.
      - Add ROI options to find_seeds, expand_seeds, propagate_seeds, etc.
      - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
      - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
@@ -232,6 +232,7 @@ class PyJAMAS(QtCore.QObject):
      - Fix error with export annotations to SIESTA format.
      - Copy&paste polylines.
      - Move polylines with cursor.
+     - Save display (converts to 8b).
       '''
 
     # Logo path.
