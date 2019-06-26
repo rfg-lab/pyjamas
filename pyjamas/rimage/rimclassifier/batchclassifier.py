@@ -35,17 +35,17 @@ class BatchClassifier(object):
         else:
             self.image_classifier: rimclassifier = None
 
-    def fit(self, complete_signal: ThreadSignals = None) -> bool:
+    def fit(self, stop_signal: ThreadSignals = None) -> bool:
         if self.image_classifier is None:
             return False
 
-        if complete_signal is not None:
-            complete_signal.emit('Launching classifier training ...')
+        if stop_signal is not None:
+            stop_signal.emit('Launching classifier training ...')
 
         self.image_classifier.fit()
 
-        if complete_signal is not None:
-            complete_signal.emit('Classifier training completed.')
+        if stop_signal is not None:
+            stop_signal.emit('Classifier training completed.')
         return True
 
     def predict(self, slices: numpy.ndarray, indices: numpy.ndarray, progress_signal: ThreadSignals = None) -> bool:

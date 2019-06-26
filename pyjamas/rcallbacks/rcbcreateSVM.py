@@ -42,8 +42,10 @@ class RCBCreateSVM(RCallback):
 
         if continue_flag:
             self.pjs.batch_classifier.image_classifier = rimsvm.svm(parameters)
-            self.pjs.batch_classifier.fit()
-            self.pjs.statusbar.showMessage("Trained support vector machine!")  # todo: launch in thread
+            self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
+                               stop_fn=self.stop_fn)  # self.pjs.batch_classifier.fit()
+
+            #self.pjs.statusbar.showMessage("Trained support vector machine!")
             return True
 
         else:
