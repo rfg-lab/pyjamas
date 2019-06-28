@@ -17,7 +17,8 @@
 """
 
 from functools import partial
-import os, sys
+import os
+import sys
 from typing import Tuple
 
 import numpy
@@ -640,7 +641,7 @@ class PyJAMAS(QtCore.QObject):
         self.menubar.addMenu(self.menuHelp)
 
         self.menubar.setNativeMenuBar(True)
-        self.retranslateUi(self.MainWindow)
+        self.retranslateUi()
 
         # Init UI.
         self._cbLoadTS.cbLoadTimeSeries(PyJAMAS.logo_path)
@@ -669,14 +670,14 @@ class PyJAMAS(QtCore.QObject):
         return True
 
     def prepare_image(self):
-        if len(self.slices.shape) == 2:
+        if hasattr(self, 'slices') and len(self.slices.shape) == 2:
             self.slices = numpy.expand_dims(self.slices, axis=0)
 
         self.curslice: int = 0
         self.imagedata: numpy.ndarray = self.slices[self.curslice]
         self.n_frames: int = self.slices.shape[0]
         self.height: int = self.slices.shape[1]  # number of rows.
-        self.width:int = self.slices.shape[2]  # number of columns.
+        self.width: int = self.slices.shape[2]  # number of columns.
 
     def initImage(self):
         self.prepare_image()
@@ -701,7 +702,7 @@ class PyJAMAS(QtCore.QObject):
         self.timeSlider.setMaximum(self.n_frames)
         self.timeSlider.setValue(1)
 
-    def retranslateUi(self, PyJAMAS):
+    def retranslateUi(self):
         _translate = QtCore.QCoreApplication.translate
         self.menuIO.setTitle(_translate('PyJAMAS', 'IO'))
         self.menuOptions.setTitle(_translate('PyJAMAS', 'Options'))
@@ -710,7 +711,6 @@ class PyJAMAS(QtCore.QObject):
         self.menuAnnotations.setTitle(_translate('PyJAMAS', 'Annotations'))
         self.menuMeasurements.setTitle(_translate('PyJAMAS', 'Measurements'))
         self.menuBatch.setTitle(_translate('PyJAMAS', 'Batch'))
-        self.menuHelp.setTitle(_translate('PyJAMAS', 'Help'))
         self.menuHelp.setTitle(_translate('PyJAMAS', 'Help'))
 
         return True
@@ -724,7 +724,7 @@ class PyJAMAS(QtCore.QObject):
         newAction.setObjectName('action' + theitemname)
         newAction.triggered.connect(thecallbackfunction)
 
-        if theshortcut != None:
+        if theshortcut is not None:
             newAction.setShortcut(theshortcut)
 
             # There are other possible values for the ShortcutContext in Qt.ShortcutContext. This is key for shortcuts to work when setNativeMenuBar(True) is used.
@@ -763,7 +763,7 @@ class PyJAMAS(QtCore.QObject):
                             QtGui.QImage.Format_Grayscale8)
         pixmap = QtGui.QPixmap.fromImage(qImg)
 
-        if self._imageItem != None:
+        if self._imageItem is not None:
             self.gScene.removeItem(self._imageItem)
 
         self._imageItem = QtWidgets.QGraphicsPixmapItem(pixmap)
@@ -811,15 +811,15 @@ class PyJAMAS(QtCore.QObject):
 
         # Because there are layers, if a rectangle was drawn on the ellipse, the rectangle will come first. So we look for the ellipse.
         for theClickedItem in theItems:
-            if type(theClickedItem) == class_type:
-                return (theClickedItem)
+            if isinstance(theClickedItem, class_type):
+                return theClickedItem
 
         return None
 
     def find_clicked_polyline(self, x: int, y: int) -> int:
         self._agraphicsitem_ = self.findGraphicItem(x, y, QtWidgets.QGraphicsPolygonItem)
 
-        if type(self._agraphicsitem_) == QtWidgets.QGraphicsPolygonItem:
+        if isinstance(self._agraphicsitem_, QtWidgets.QGraphicsPolygonItem):
             theClickedPolygon = self._agraphicsitem_.polygon()
 
             try:
@@ -847,7 +847,7 @@ class PyJAMAS(QtCore.QObject):
         theClickedItem = self.findGraphicItem(x, y, QtWidgets.QGraphicsEllipseItem)
 
         # If you found an ellipse:
-        if type(theClickedItem) == QtWidgets.QGraphicsEllipseItem:
+        if isinstance(theClickedItem, QtWidgets.QGraphicsEllipseItem):
             # Get coordinates. Find item in fiducial list. If you can find it, delete it there and delete the item from the scene.
             pos = theClickedItem.scenePos()
             deleteCoords = [int(pos.x() + PyJAMAS.fiducial_radius / 2), int(pos.y() + PyJAMAS.fiducial_radius / 2)]
@@ -881,14 +881,10 @@ class PyJAMAS(QtCore.QObject):
     def drawRectangle(self, x0, y0, x1, y1):
         # print([x0,y0].__str__() + " " + [x1, y1].__str__())
         if x0 > x1:
-            dummy = x1
-            x1 = x0
-            x0 = dummy
+            x0, x1 = x1, x0
 
         if y0 > y1:
-            dummy = y1
-            y1 = y0
-            y0 = dummy
+            y0, y1 = y1, y0
 
         # print([x0,y0].__str__() + " " + [x1, y1].__str__())
         pen = QtGui.QPen()
@@ -904,7 +900,7 @@ class PyJAMAS(QtCore.QObject):
     def drawPath(self, coordinates):
         thepolyline = QtGui.QPolygonF()
 
-        for i, thepoint in enumerate(coordinates):
+        for thepoint in coordinates:
             thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
 
         thepath = QtGui.QPainterPath()
@@ -979,7 +975,7 @@ class PyJAMAS(QtCore.QObject):
 
         # print("(" + theClickedItem.scenePos().x().__str__() + ", " + theClickedItem.scenePos().y().__str__() + ") " + theClickedItem.type().__str__())
         # If you clicked on a polyline (not only the edge, but anywhere inside as well):
-        if type(theClickedItem) == QtWidgets.QGraphicsPolygonItem:
+        if isinstance(theClickedItem, QtWidgets.QGraphicsPolygonItem):
             theClickedPolygon = theClickedItem.polygon()
 
             try:
@@ -1002,7 +998,9 @@ class PyJAMAS(QtCore.QObject):
         allItems = self.gScene.items()
 
         for i in allItems:
-            if type(i) in [QtWidgets.QGraphicsEllipseItem, QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsTextItem]:
+            if isinstance(i,
+                          (QtWidgets.QGraphicsEllipseItem, QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsTextItem)
+                          ):
                 self.gScene.removeItem(i)
 
         return True

@@ -73,7 +73,7 @@ class RCBNonMax(RCallback):
 
             for index in theslicenumbers:
                 self.pjs._cbDeleteCurrentAnn.cbDeleteCurrentAnn(index)
-                self.pjs._cbApplyClassifier.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index][self.pjs.batch_classifier.good_box_indices[index]], index)
+                self.pjs._cbApplyClassifier.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index][self.pjs.batch_classifier.good_box_indices[index]], index, True)
 
             self.pjs.repaint()
 

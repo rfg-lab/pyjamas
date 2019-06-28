@@ -71,11 +71,11 @@ class RCBApplyClassifier(RCallback):
 
         # For every slice ...
         for index in theslices:
-            self.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index], index)
+            self.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index], index, False)
 
         return True
 
-    def add_classifier_boxes(self, boxes: numpy.ndarray = None, slice_index: int = None) -> bool:  # The first slice_index should be 0.
+    def add_classifier_boxes(self, boxes: numpy.ndarray = None, slice_index: int = None, paint: bool = True) -> bool:  # The first slice_index should be 0.
         if boxes is None or boxes is False or boxes == []:
             return False
 
@@ -85,7 +85,7 @@ class RCBApplyClassifier(RCallback):
         for aBox in boxes:
             # Boxes stored as [minrow, mincol, maxrow, maxcol]
             self.pjs.addPolyline([[aBox[1], aBox[0]], [aBox[3], aBox[0]], [aBox[3], aBox[2]],
-                                  [aBox[1], aBox[2]]], slice_index, paint=False)
+                                  [aBox[1], aBox[2]]], slice_index, paint=paint)
 
         return True
 

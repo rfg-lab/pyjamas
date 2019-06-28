@@ -16,8 +16,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from functools import partial
-
 from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.pjscore import PyJAMAS
@@ -117,7 +115,6 @@ class NonMaxDialog(object):
         self.update_curslice()
         self.Dialog.raise_()
         self.Dialog.activateWindow()
-
         return True
 
     def _update_prob(self) -> bool:
@@ -162,7 +159,7 @@ class NonMaxDialog(object):
         self.pjs._cbDeleteCurrentAnn.cbDeleteCurrentAnn()
         self.pjs._cbApplyClassifier.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[curslice][
                                                              self.pjs.batch_classifier.good_box_indices[
-                                                                 curslice]], curslice)
+                                                                 curslice]], curslice, True)
 
         return True
 
