@@ -697,7 +697,7 @@ class rimutils:
                 label) + 'th of your watershed seeds being too close to or outside the image limits.')
             return contour_list
 
-        seed_image = dilation(seed_image)
+        seed_image = dilation(seed_image, disk(3))
 
         # Run watershed.
         #image_color = cv2.cvtColor(rimutils.stretch(image).astype(numpy.uint8), cv2.COLOR_GRAY2BGR)

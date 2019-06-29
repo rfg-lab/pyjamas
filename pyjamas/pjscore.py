@@ -55,7 +55,6 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
-     - Follow track fiducials example to run in a thread with segmentation and classification options.
      - Should crop into new window launch a new thread?
      - Batch measure movies (polygon_analysis_script_wh).
      - Remove shapely dependency by using skimage.measure.points_in_poly??? Problem are the exterior, centroid and area functions of the shapely.polygon class
@@ -66,7 +65,6 @@ class PyJAMAS(QtCore.QObject):
      - PIV-based image registration.
      - Add control point to polylines that allow polyline editing.
      - Add PIV to track_fiducials to improve the results (as an option).
-     - Improve watershed: are we sure that the images that we feed into the watershed functions are identical in SIESTA and PyJAMAS? For instance, do the Gaussian smoothing functions result in indentical images when identical parameters are used?
      - Add option to quantify trajectory profile.
      - Merge rcbnextframe, rcbprevframe and rcbtimeslider.
      - Scrollable status bar: https://stackoverflow.com/questions/28655198/best-way-to-display-logs-in-pyqt
@@ -234,6 +232,8 @@ class PyJAMAS(QtCore.QObject):
      - Copy&paste polylines.
      - Move polylines with cursor.
      - Save display (converts to 8b).
+     - Follow track fiducials example to run in a thread with segmentation and classification options.
+     - Improve watershed: are we sure that the images that we feed into the watershed functions are identical in SIESTA and PyJAMAS? For instance, do the Gaussian smoothing functions result in indentical images when identical parameters are used?
       '''
 
     # Logo path.
