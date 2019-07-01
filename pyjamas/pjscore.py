@@ -40,7 +40,7 @@ class PyJAMAS(QtCore.QObject):
     Format: YYYY.M.minor
 
     YYYY - Full year - 2006, 2016, 2106
-    M - Short month - 6, 16, 106
+    M - Short month - 6, 16, 10
     minor - minor version number, starts at 0 for a given YYYY.M combination.
 
 
@@ -55,70 +55,9 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
-     - Should crop into new window launch a new thread?
-     - Batch measure movies (polygon_analysis_script_wh).
-     - Remove shapely dependency by using skimage.measure.points_in_poly??? Problem are the exterior, centroid and area functions of the shapely.polygon class
-     - Random forests, Neural networks, K-means clustering (https://www.kdnuggets.com/2019/05/guide-k-means-clustering-algorithm.html)
-     - Open and closed trajectories.
-     - Create one class per callback function, and use a common name ('cb'?) for the callback function in each case?
-     - Standardize features for classifiers (see Chapter 2 in Raschka). Uses sklearn's StandardScaler.
-     - PIV-based image registration.
-     - Add control point to polylines that allow polyline editing.
-     - Add PIV to track_fiducials to improve the results (as an option).
-     - Add option to quantify trajectory profile.
-     - Merge rcbnextframe, rcbprevframe and rcbtimeslider.
-     - Scrollable status bar: https://stackoverflow.com/questions/28655198/best-way-to-display-logs-in-pyqt
-     - Adjust contrast (currently linear stretch between 0 and max: see pjscore.displayData, add options for custom min/max values, based on displaying the histogram and the resulting image within the dialog).
-     - Export movie.
-     - Middle mouse button undoes last click while drawing polylines.
-     - Add ROI options to find_seeds, expand_seeds, propagate_seeds, etc.
-     - cbFindSeeds allows selection of thresholding method, and displays all possible outcomes for one image using skimage.filters import try_all_threshold
-     - Menus disappear when opening a matplotlib figure - can be solved my minimizing and remaximizing the main window.
-     - Undo button: store n copies of pyjamas in a fifo cue. n is determined by an option. __copy__ and __deepcopy__ methods are already "drafted".
-     - Parallelize non_max_suppression in rimclassifier.
-     - Many of the options in the Image dialog get rid of all annotations (e.g. invert, which probably should not). At least issue a warning the first time.
-     - Instead of using timepoints dialog, use rutils.parse_range_list.
-     - Move dragdropmainwindow to dialogs module (?).
-     - Bug: keyboard (mouse?) does not work on original pyjamas after crop into new window.
-     - Bug: some times scrollbar not properly repositioned after zoom/window resize (when image is big or small?).
-       BUT IT WORKS BEAUTIFULLY IF YOU ADD A FIDUCIAL IN THE IMAGE BEFORE RESIZING.
-     - Add image/path parameter to the constructor of PyJAMAS (to avoid loading logo). Use in rcbcrop for crop into new pyjamas.
-     - Conway's game of life for initial image (start with Pyjamas pattern). Add a "divertimento" that binarizes the image and
-     uses it as the initial configuration for Conway's. Need "binarize" option.
-     - Move everything in rimcore to rimutils (as class methods). Get rid of rimcore. Alternatively, implement
-     rimutils methods as instance methods in rimcore.
-     - centerSeeds is SLOW!!! Can it be optimized? Check Cython's pure python mode - https://cython.readthedocs.io/en/latest/src/tutorial/pure.html
-     - MEDUSA: http://scikit-image.org/docs/dev/auto_examples/edges/plot_active_contours.html
-     - Distance-transform based watershed.
-     - Filter output section in rimutils.flow.
-     - Add option for floating point fps (e.g. 0.5). Currently only integers are acceptable.
-     - Add options to do MIP and concatenation of files in folders, so that you can get rid of ImageJ.
-     - Add option to change brightness and contrast (a la Fiji).
-     - Consider splitting rcallbacks module into submodules (one per menu?).
      - Add option to add a polygon with the alpha shape of the fiducials (ask for the value of alpha)
      - See scipy.spatial.ConvexHull and modify RUtils.concave_hull to return the points in order.
-     - In expand seeds, compare images pixel by pixel with Matlab. Are the results in PyJAMAS as good as SIESTA's?
-     - Consider storing all callback classes into a single class, such that one can use a = PyJAMAS(), a.callbacks.load_time_series(filename)
-     (rather than the current a.load_time_series_object.load_time_series(filename)).
-     - Consider merging rcbimage (flip, rotate, etc.) and rcbsaveimage.
-     - Circular import: right now PyJAMAS imports rcallbacks inside a method because if imported at the beginning,
-     rcallbacks also imports PyJAMAS at the beginning and that leads to an issue: the from rcallbacks import * at the beginning
-     of pyjamas jumps to rcallbacks.py, and the import pyjamas at the beginning of rcallbacks jumps back to pyjamas. When
-     the execution realizes the circular loop, it continues a reaches calls to rcallbacks that have not been defined because ...
-     Is this solved in Python 3.7 con future import? Try to search for importing an undefined package and circular imports in stackoverflow.
-     - (Same as above?) Cyclic import between pyjamas and rcallback ends up up a module 'pyjamas' has no attribute 'PyJAMAS'. So I
-       delayed the import of rcallbacks until the setupUI method in this class.
-     - Fix the problem with skimage io.imread loading 4-page images in rcbloadtimeseries (documented there).
-     - Single fiducial seed propagation crashes.
-     - add gradient option to flow calculations.
-     - Write rimcore.makeGraph in cython (how to debug?).
-     - Sparse matrices in cython (see https://www.evernote.com/shard/s448/nl/82435167/75e1d48a-fde9-4f5b-8b4c-7eebd3a2e7c9/)
-     - Deep learning-based image segmentation
      - Raise exceptions instead of returning nones
-     - Profile with quantifiedcode.
-     - Add a "BATCH" menu to process multiple images
-     - Quantify laser cutting (local_all_these_movies_time).
-     - Quantify and plot polygon data (polygon_analysis_script_wh?).
      - LiveTrajectories.
      - LiveA* (calling mex code?).
      - QuPID
