@@ -55,30 +55,11 @@ class PyJAMAS(QtCore.QObject):
 
 
      todo:
-     - Add option to add a polygon with the alpha shape of the fiducials (ask for the value of alpha)
-     - See scipy.spatial.ConvexHull and modify RUtils.concave_hull to return the points in order.
-     - Raise exceptions instead of returning nones
-     - LiveTrajectories.
-     - LiveA* (calling mex code?).
-     - QuPID
-     - Zoom out -> when you load an image, zoom it out if it is too big to fit in the screen.
-     - Docstring document of properties, methods and classes. Use sphinx: http://www.sphinx-doc.org/en/stable/tutorial.html
-     - Copy & paste polylines.
-     - Is there any reason that we are drawing QGraphicsItems and storing QPoint and QPolygonF? Would it make any sense
-        to store the QGraphicsItems in fiducials or polylines?
-     - Deep learning-based image super-resolution (or other approaches, see Eugene Myers', but also others').
-     - Find a better initial image.
-     - Include default, initial image in a data file.
-     - Rescale intensity (for display, currently just linear stretch, but within skimage.exposure, there are multiple
-     options for this. Also, in QtGui.QImage (see displayData) Format_Alpha8 gives you images a la Tony Harris, with inverted signal.
-     - Enhance with Laplacian (see Fig. 3.40 in Gonzalez&Woods, 2nd ed).
 
      NOT SO IMPORTANT
-     - Segment only in ROI (see call to watershed in rimcore, it has a mask parameter for this).
      - Go to time point.
      - Move to time point 1, 2, 3, 4, ...
      - Jump 10, 20, 30, 40, etc, time points.
-     - Color images & split channels: how important is this? That is barely used in SIESTA.
      - Encode initial image, rather than distributing it as an image.
 
 
