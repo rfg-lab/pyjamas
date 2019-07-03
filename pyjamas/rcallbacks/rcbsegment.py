@@ -47,7 +47,7 @@ class RCBSegment(RCallback):
 
     # Smallest possible value for firstSlice is 1.
     def cbFindSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, window_size: int = None,
-                    bindilation: int = None, mindist: float = None, preview: bool = None) -> bool:
+                    bindilation: int = None, mindist: float = None, preview: bool = None, run_in_thread: bool = True) -> bool:
 
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or
@@ -98,13 +98,15 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO propagate!!
-            self.launch_thread(self.findSeeds, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True}, finished_fn=self.finished_fn, progress_fn=self.progress_fn)
+            if run_in_thread:
+                self.launch_thread(self.findSeeds, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True}, finished_fn=self.finished_fn, progress_fn=self.progress_fn)
+            else:
+                self.findSeeds(theparameters, theslicenumbers)
+                self.pjs.repaint()
 
-            return True
-        else:
-            return False
+        return continue_flag
 
-    def cbSegmentDetectedObjects(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None) -> bool:
+    def cbSegmentDetectedObjects(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, run_in_thread: bool = True) -> bool:
 
         continue_flag: bool = False
 
@@ -148,13 +150,16 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO propagate!!
-            self.launch_thread(self.segmentROIs, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
-
+            if run_in_thread:
+                self.launch_thread(self.segmentROIs, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+            else:
+                self.segmentROIs(theparameters, theslicenumbers)
+                self.pjs.repaint()
 
         return continue_flag
 
     # Smallest possible value for firstSlice is 1.
-    def cbPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, xcorrWindowSize: int = None) -> bool:
+    def cbPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, xcorrWindowSize: int = None, run_in_thread: bool = True) -> bool:
 
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
@@ -191,14 +196,16 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO propagate!!
-            self.launch_thread(self.propagateSeeds, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True, 'stop': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+            if run_in_thread:
+                self.launch_thread(self.propagateSeeds, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True, 'stop': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+            else:
+                self.propagateSeeds(theparameters, theslicenumbers)
+                self.pjs.repaint()
 
-            return True
-        else:
-            return False
+        return continue_flag
 
     # Smallest possible value for firstSlice is 1.
-    def cbCentroidSeeds(self, firstSlice: int = None, lastSlice: int = None) -> bool:
+    def cbCentroidSeeds(self, firstSlice: int = None, lastSlice: int = None, run_in_thread: bool = True) -> bool:
 
         # If not enough parameters, open a dialog.
         if (
@@ -238,15 +245,17 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO propagate!!
-            self.launch_thread(self.centroidSeeds,
-                               {'theslices': theslicenumbers, 'progress': True},
-                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+            if run_in_thread:
+                self.launch_thread(self.centroidSeeds,
+                                   {'theslices': theslicenumbers, 'progress': True},
+                                   finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+            else:
+                self.centroidSeeds(theslicenumbers)
+                self.pjs.repaint()
 
-            return True
-        else:
-            return False
+        return continue_flag
 
-    def cbExpandSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None) -> bool:
+    def cbExpandSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, run_in_thread: bool = True) -> bool:
 
         # If not enough parameters, open a dialog.
         if (
@@ -287,15 +296,18 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO expand!!
-            self.launch_thread(self.expandSeeds,
-                               {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
-                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
-            return True
-        else:
-            return False
+            if run_in_thread:
+                self.launch_thread(self.expandSeeds,
+                                   {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
+                                   finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+            else:
+                self.expandSeeds(theparameters, theslicenumbers)
+                self.pjs.repaint()
+
+        return continue_flag
 
     def cbExpandNPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
-                                xcorrWindowSize: int = None) -> bool:
+                                xcorrWindowSize: int = None, run_in_thread: bool = True) -> bool:
         # If not enough parameters, open a dialog.
         if (
                 firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None or sigma is False or sigma is None) and self.pjs is not None:
@@ -333,15 +345,17 @@ class RCBSegment(RCallback):
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
             # But DO expand!!
-            self.launch_thread(self.expandNPropagateSeeds,
-                               {'parameters': theparameters, 'theslices': theslicenumbers,
-                                'progress': True, 'stop': True},
-                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
-            return True
-        else:
-            return False
+            if run_in_thread:
+                self.launch_thread(self.expandNPropagateSeeds,
+                                   {'parameters': theparameters, 'theslices': theslicenumbers,
+                                    'progress': True, 'stop': True},
+                                   finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+            else:
+                self.expandNPropagateSeeds(theparameters, theslicenumbers)
+                self.pjs.repaint()
+        return continue_flag
 
-    def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray, progress_signal: ThreadSignals, stop_signal: ThreadSignals) -> bool:
+    def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray, progress_signal: ThreadSignals = None, stop_signal: ThreadSignals = None) -> bool:
 
         # Output parameters.
         Xflow: numpy.ndarray = numpy.empty(0)
@@ -355,7 +369,8 @@ class RCBSegment(RCallback):
 
         # Make sure there are fiducials to move.
         if len(self.pjs.fiducials[theslices[0]]) == 0:
-            stop_signal.emit(f"Stopping at slice {theslices[i] + 1}: there are no fiducials to move there.")
+            if stop_signal is not None:
+                stop_signal.emit(f"Stopping at slice {theslices[0] + 1}: there are no fiducials to move there.")
             return False
 
         # For every slice ...
@@ -387,12 +402,12 @@ class RCBSegment(RCallback):
             self.pjs.fiducials[theslices[i + 1]] = destination_point_array.tolist()
 
             # Only emit progress signal if doing more than one slice.
-            if num_slices > 1:
+            if num_slices > 1 and progress_signal is not None:
                 progress_signal.emit(int((100*(i+1))/(num_slices-1)))
 
         return True
 
-    def centroidSeeds(self, theslices: numpy.ndarray, progress_signal: ThreadSignals) -> bool:
+    def centroidSeeds(self, theslices: numpy.ndarray, progress_signal: ThreadSignals = None) -> bool:
 
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
@@ -407,12 +422,12 @@ class RCBSegment(RCallback):
                 self.pjs.addFiducial(int(polycentroid.x), int(polycentroid.y), theslices[i], paint=False)
 
             # Only emit progress signal if doing more than one slice.
-            if num_slices > 1:
+            if num_slices > 1 and progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         return True
 
-    def findSeeds(self, parameters, theslices, progress_signal: ThreadSignals) -> bool:
+    def findSeeds(self, parameters, theslices, progress_signal: ThreadSignals = None) -> bool:
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
@@ -436,12 +451,12 @@ class RCBSegment(RCallback):
                 self.pjs.addFiducial(aSeed[1], aSeed[0], theslices[i], paint=False)
 
             # Only emit progress signal if doing more than one slice.
-            if num_slices > 1:
+            if num_slices > 1 and progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         return True
 
-    def segmentROIs(self, parameters, theslices, progress_signal: ThreadSignals) -> bool:
+    def segmentROIs(self, parameters, theslices, progress_signal: ThreadSignals = None) -> bool:
         """
 
         :param parameters:
@@ -524,12 +539,12 @@ class RCBSegment(RCallback):
                     self.pjs.replacePolyline(theindex, aContour, theslices[i], paint=False)
 
                 # Only emit progress signal if doing more than one slice.
-                if num_slices > 1:
+                if num_slices > 1 and progress_signal is not None:
                     progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         return True
 
-    def expandSeeds(self, parameters, theslices, progress_signal: ThreadSignals) -> bool:
+    def expandSeeds(self, parameters, theslices, progress_signal: ThreadSignals = None) -> bool:
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
@@ -554,7 +569,7 @@ class RCBSegment(RCallback):
                 self.pjs.addPolyline(aContour, theslices[i], paint=False)
 
             # Only emit progress signal if doing more than one slice.
-            if num_slices > 1:
+            if num_slices > 1 and progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         return True
@@ -605,7 +620,7 @@ class RCBSegment(RCallback):
 
         return
 
-    def expandNPropagateSeeds(self, parameters, theslices, progress_signal: ThreadSignals, stop_signal: ThreadSignals) -> bool:
+    def expandNPropagateSeeds(self, parameters, theslices, progress_signal: ThreadSignals = None, stop_signal: ThreadSignals = None) -> bool:
 
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
@@ -622,7 +637,8 @@ class RCBSegment(RCallback):
             # Propagate to the next time point.
             self.propagateSeeds(parameters, theslices[i:i + 2], progress_signal, stop_signal)
 
-            progress_signal.emit(int((100 * (i + 1)) / num_slices))
+            if progress_signal is not None:
+                progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         # Finally, expand in the last time point and center the seeds.
         self.expandSeeds(parameters, theslices[-1], progress_signal)
@@ -630,6 +646,7 @@ class RCBSegment(RCallback):
         # Center seeds.
         self.centerSeeds(RCBSegment.CENTER_SEEDS_CLOSER_TO_THE_EDGE, theslices[-1])
 
-        progress_signal.emit(int(100))
+        if progress_signal is not None:
+            progress_signal.emit(int(100))
 
         return True

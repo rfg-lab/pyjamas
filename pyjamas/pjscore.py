@@ -56,13 +56,6 @@ class PyJAMAS(QtCore.QObject):
 
      todo:
 
-     NOT SO IMPORTANT
-     - Go to time point.
-     - Move to time point 1, 2, 3, 4, ...
-     - Jump 10, 20, 30, 40, etc, time points.
-     - Encode initial image, rather than distributing it as an image.
-
-
      DONE (in chronological order):
      - Load initial image.
      - Compare pillow.Image and scikit-image (which is a lot better documented). ENDED UP MOVING TO SCIKIT, BECAUSE

@@ -1,4 +1,4 @@
-# PyJAMAS 2019.6
+# PyJAMAS 2019.7
 
 [**Py**JAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is **J**ust **A** **M**ore **A**wesome **S**iesta.
 
@@ -22,10 +22,10 @@ is that [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) uses some t
 is not yet friends with Python >= 3.7.  
 
 [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) does **NOT** work with Python 2. We try to use type
-annotations (whenever we remember), and the style that we use is not supported in Python 2.
+annotations (whenever we remember), and the annotation style that we use is not supported in Python 2.
 
 
-If you are interested in using [Python](https://www.python.org/downloads/) for your research, you could consider
+If you are interested in using [Python](https://www.python.org/downloads/) for your research, you should consider
 installing [Anaconda](https://www.anaconda.com/distribution/#download-section), a scientific Python
 distribution. The most recent version of [Anaconda](https://www.anaconda.com/distribution/#download-section)
 (a scientific Python distribution) comes with Python >= 3.7. To downgrade to
