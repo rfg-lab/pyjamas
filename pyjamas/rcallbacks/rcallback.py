@@ -32,7 +32,7 @@ class RCallback():
 
         self.pjs = ui
 
-    def launch_thread(self, run_fn: Callable, params: dict = None, progress_fn: Callable = None, result_fn: Callable = None, stop_fn: Callable = None, error_fn: Callable = None, finished_fn: Callable = None):
+    def launch_thread(self, run_fn: Callable, params: dict = None, wait_for_thread: bool = False, progress_fn: Callable = None, result_fn: Callable = None, stop_fn: Callable = None, error_fn: Callable = None, finished_fn: Callable = None):
         athread = Thread(run_fn)
 
         for a_param in params:
@@ -65,6 +65,9 @@ class RCallback():
             athread.signals.finished.connect(finished_fn)
 
         self.pjs.threadpool.start(athread)
+
+        if wait_for_thread:
+            self.pjs.threadpool.waitForDone()
 
     def finished_fn(self):
         self.pjs.repaint()
