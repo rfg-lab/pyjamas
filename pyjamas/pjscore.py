@@ -46,115 +46,14 @@ class PyJAMAS(QtCore.QObject):
 
     PyJAMAS() creates a PyJAMAS user interface.
 
-    PROPERTIES -----------------------
-    (Created with the following code:
-    thekeys = list(self.__dict__.keys())
-    thetypes = [str(type(x)) for x in self.__dict__.values()]
-    [(x, thetypes[ind]) for ind, x in enumerate(thekeys)]
-    )
-
-
-     todo:
-
-     DONE (in chronological order):
-     - Load initial image.
-     - Compare pillow.Image and scikit-image (which is a lot better documented). ENDED UP MOVING TO SCIKIT, BECAUSE
-       OF THE BETTER DOC, BUT ALSO BECAUSE SO FAR WE ONLY USE LOAD METHODS, AND THOSE USE THE SAME LIBTIFF USED IN
-       PILLOW. PLUS SCIKIT HAS A LOT MORE ALGORITHMIC DEVELOPMENT BEHIND.
-     - Display coordinates and pixel value as mouse moves on image.
-     - Zoom.
-     - Polylines.
-     - Delete all annotations in a time point/in the movie.
-     - Cannot delete imported fiducials (but not problem with polylines).
-     - drawPolyline/addPolyline and removePolyline need restructuring so that addPolyline does not depend on drawPolyline,
-     but can be used to add a polyline to PyJAMAS in any time point (and thus called from loadannotations, importannotations,
-     etc.
-     - Show that PyJAMAS is faster than SIESTA handling images with LOTS of annotations.
-     - Break event filter into smaller function calls. It's gonna become a monster function otherwise. Maybe even
-     take it outside and create an eventListener class that does all the event handling.
-     - Deleting a rectangle has some weird bug when deleting a rectangle overlapped by another one. From that
-        point on, if you try to delete the last rectangle drawn, you will not see the rectangle disappear until
-        the mouse is pressed again.
-     - LiveWire.
-     - Refactor rimcore to use row, col, not x, y (N4, N8, ND).
-     - Profile with CProfile/
-     - Recover focus after import SIESTA annotations.
-     - requirements.txt (pipreqs .). Now one can install with pip install -r requirements.txt
-     - Save annotations as xml files (similar to labelImg, to train TensorFlow. Or do csv directly, since xml
-        annotations are converted into csv with python xml_to_csv.py
-     - Still, some images will not open properly????? The pixel values are correct, but the order in whcih they are
-        displayed is not. See, for instance, Clipboard_2.tif in the training folder. SOLVED BY ADDING AN ADDITIONAL PARAMETER
-        IN THE QIMAGE CONSTRUCTOR USED IN DISPLAY_DATA.
-     - When drawing polygons and rectangles, limit coordinates to within the image (or clip them at the end). Righjt now
-        it is possible to draw beyond the image limits if the window is bigger than the image.
-     - Measure polygons (skimage.measure). Need to check coordinate range and exit if polygon outside the image.
-     - Brush size.
-     - Native Menu Bar.
-     - Save time series.
-     - Crop image
-     - Crop into a new window.
-     - Move polylines.
-     - Optic flow
-     - Seed propagation
-     - Scrollbar to move across time points.
-     - Hide annotations.
-     - Display fiducial ids.
-     - Watershed (with Gaussian filtering BEFORE!!!)
-     - Import/Export SIESTA annotations
-     - Apply centerSeeds only to central, not peripheral seeds.
-     - Remove magic numbers from rcbsegment.
-     - Use concave hull of seeds to decide which ones are at the edges (instead of convex hull).
-     - Gradient-based watershed -> this does not work very well (double edges?)
-     - Add options to flip, rotate.
-     - Export tracked polygons.
-     - Argument parser for MIP.
-     - Add progress information to project and concatenate.
-     - Batch classifier hard_negative_mining? Necessary to wrap rimclassifier function? NO, as fit in rimclassifier
-       already calls hard_negative_mining.
-     - Time points in non-max suppression.
-     - Move progress dialog to rutils (?) and add progress info, for instance in batch classifier. ENDED UP MOVING
-     PROGRESS INFORMATION TO STATUS BAR.
-     - Maximum suppression dial.
-     - Classifier (a different GUI?).
-     - Change flow field interpolation to linear, as done in rflow.m. The bivariate spline performs significantly worse ...
-     - Make sure that optic flow does not push points too close to the image boundaries or outside (or at least has a
-     flag that prevents that).
-     - Open files dragged onto the window (both images and annotations).
-     - Make sure that the default working folder (self.cwd) is being used every time a file dialog is open.
-     - Add about option that displays the LICENSE file.
-     - Test other watershed functions (e.g. opencv). CURRENT ONE IS BAD!!!
-     - When displaying fiducial ids, a newly added fiducial should also get its id displayed.
-     - Delete all seeds outside/inside polygon -> test skimage,measure.points_in_poly function to test polygon inclusion.
-     - Use a different navigation toolbar (or no navigation toolbar) in matplotlibdialog.
-     - Add zoom option to preview dialog in find seeds
-     - Font size in preview window in findseedsdialog becomes smaller after the first live value change.
-     - Invert image.
-     - Segment objects localized by classifier: 1. Segmenting cardioblasts - for each detection, take the image, adaptive threshold, distance transform, identify one seed (close to the centre, discard image edges), identify a second seed (in the pixel with the lowest pixel value in the image - is this necessary?), and expand using the watershed on the gradient of the original image (or the inverted original image). Get rid of contours overlapping more than 10% with a pre-existing one when you are done (or as you go).
-     - Find seeds - add polygon centroids as fiducials.
-     - Track fiducials.
-     - Autoplay movie (+ fps option)
-     - Kymographs
-     - Display polyline ids.
-     - Track fiducials should extend to polylines.
-     - Logistic regression.
-     - Image registration.
-     - Launch thread to do fiducial tracking, signal propagation, and display progress in the progress bar.
-     - Add option to go to slice 0/end using RCBTimeSlicer.cbGoto.
-     - Progress in statusbar is not visible!!! Is this because the dialogs are modal? Need multithreading!! See cbPlay, play_movie and progress_fn in rcbimage, and pjsthreads.
-     - Fix error with export annotations to SIESTA format.
-     - Copy&paste polylines.
-     - Move polylines with cursor.
-     - Save display (converts to 8b).
-     - Follow track fiducials example to run in a thread with segmentation and classification options.
-     - Improve watershed: are we sure that the images that we feed into the watershed functions are identical in SIESTA and PyJAMAS? For instance, do the Gaussian smoothing functions result in indentical images when identical parameters are used?
-      '''
+    '''
 
     # Logo path.
     logo_filename = 'pyjamas.tif'
     logo_folder = os.path.split(__file__)[0]
     logo_path = os.path.join(logo_folder, logo_filename)
 
-    # Annotation modes. @todo: convert into enum and use auto() to generate constants (?).
+    # Annotation modes.
     no_annotations: int = 0
     fiducials: int = 1
     rectangles: int = 2

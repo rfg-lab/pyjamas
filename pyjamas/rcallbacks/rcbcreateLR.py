@@ -24,7 +24,7 @@ import pyjamas.rimage.rimclassifier.rimlr as rimlr
 
 
 class RCBCreateLR(RCallback):
-    def cbCreateLR(self, parameters: dict = None) -> bool:  # Handle IO errors.
+    def cbCreateLR(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
         continue_flag = True
 
         if parameters is None or parameters is False:
@@ -42,8 +42,9 @@ class RCBCreateLR(RCallback):
 
         if continue_flag:
             self.pjs.batch_classifier.image_classifier = rimlr.lr(parameters)
-            self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn)  # self.pjs.batch_classifier.fit()
-            #self.pjs.statusbar.showMessage("Trained logistic regression model!")  # todo: launch in thread.
+            self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
+                               stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
+
             return True
 
         else:

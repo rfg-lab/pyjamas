@@ -19,7 +19,6 @@
 from pyjamas.rcallbacks.rcallback import RCallback
 
 
-# todo: merge the two methods into a single one that can accept one parameter.
 class RCBTimeSlider(RCallback):
     def cbTimeSlider(self) -> bool:
         self.pjs.curslice = self.pjs.timeSlider.value()-1

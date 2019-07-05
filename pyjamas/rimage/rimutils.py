@@ -437,7 +437,7 @@ class rimutils:
 
                     # Do this only for the windows that we are interested
                     # in (otherwise everything slows down dramatically).
-                    # (@todo: that may not be true for the opencv implementation, which is FAAAAAAST!)
+                    # (that may not be true for the opencv implementation, which is FAAAAAAST!)
                     # First condition: normxcorr2 in Matlab would crash if all the values in the template were equal.
                     # Second condition:  make sure that at least 50% of the
                     # pixels are non-zero (this happens, for instance, when

@@ -26,7 +26,7 @@ from pyjamas.rutils import RUtils
 
 
 class RCBTrackFiducials(RCallback):
-    def cbTrackFiducials(self, firstSlice: int = None, lastSlice: int = None) -> bool:
+    def cbTrackFiducials(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:
 
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None) \
@@ -77,7 +77,9 @@ class RCBTrackFiducials(RCallback):
 
             self.pjs.threadpool.start(athread)"""
 
-            self.launch_thread(self.track_fiducials, {'theslices': theslicenumbers, 'progress': True, 'stop': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+            self.launch_thread(self.track_fiducials, {'theslices': theslicenumbers, 'progress': True, 'stop': True},
+                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn,
+                               wait_for_thread=wait_for_thread)
 
             return True
         else:
@@ -97,15 +99,18 @@ class RCBTrackFiducials(RCallback):
         # For every slice ...
         for i in range(num_slices-1):
             if len(self.pjs.fiducials[theslices[i]]) == 0:
-                stop_signal.emit(f"Stopping at slice {theslices[i]+1}: there are no fiducials to track there!")
+                if stop_signal is not None:
+                    stop_signal.emit(f"Stopping at slice {theslices[i]+1}: there are no fiducials to track there!")
                 return True
 
             if len(self.pjs.fiducials[theslices[i+1]]) == 0:
-                stop_signal.emit(f"Stopping at slice {theslices[i+1]+1}: there are no fiducials to track there!")
+                if stop_signal is not None:
+                    stop_signal.emit(f"Stopping at slice {theslices[i+1]+1}: there are no fiducials to track there!")
                 return True
 
             if len(self.pjs.fiducials[theslices[i]]) != len(self.pjs.fiducials[theslices[i+1]]):
-                stop_signal.emit(f"Error: slices {theslices[i]+1} and {theslices[i + 1] + 1} have a different number of fiducials.")
+                if stop_signal is not None:
+                    stop_signal.emit(f"Error: slices {theslices[i]+1} and {theslices[i + 1] + 1} have a different number of fiducials.")
                 return False
 
             fiducials_orig = numpy.array(self.pjs.fiducials[theslices[i]])
@@ -127,12 +132,15 @@ class RCBTrackFiducials(RCallback):
             if any(counts > 1):
                 conflictive_indeces = numpy.arange(counts.shape[0])[counts > 1]
                 original_fiducials = numpy.arange(closest_fiducial_index.shape[0])[closest_fiducial_index == conflictive_indeces[0]]
-                stop_signal.emit(f"Error in slice {theslices[i + 1]+1}, fiducial {conflictive_indeces[0]+1}: fiducials {original_fiducials+1} from slice {theslices[i]+1} map here.")
+
+                if stop_signal is not None:
+                    stop_signal.emit(f"Error in slice {theslices[i + 1]+1}, fiducial {conflictive_indeces[0]+1}: fiducials {original_fiducials+1} from slice {theslices[i]+1} map here.")
                 return False
 
             else:
                 self.pjs.fiducials[theslices[i+1]] = fiducials_dest[closest_fiducial_index].tolist()
 
-            progress_signal.emit(int((100*(i+1))/(num_slices-1)))
+            if progress_signal is not None:
+                progress_signal.emit(int((100*(i+1))/(num_slices-1)))
 
         return True

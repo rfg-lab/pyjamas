@@ -67,7 +67,6 @@ class RPolyline(rannotation.RAnnotation):
         counterclockwise order, and negative if they are in clockwise order (Beyer 1987).
         Beyer, W. H. (Ed.). CRC Standard Mathematical Tables, 28th ed. Boca Raton, FL: CRC Press, pp. 123-124, 1987.
 
-        todo: Good candidate for cythonizing.
         :return: double
         """
         if not self.closed_flag:
@@ -90,7 +89,6 @@ class RPolyline(rannotation.RAnnotation):
         """
         Calculate the perimeter of a polygon.
 
-        todo: Good candidate for cythonizing.
         :return: double
         """
 
@@ -116,8 +114,7 @@ class RPolyline(rannotation.RAnnotation):
 
         # Find points under the annotation and calculate their mean intensity.
         edge_mask, inside_mask = self.tomask(image.shape,
-                                             line_width)  # RPolyline.bresenham_wide_line2d(self.points, line_width) # todo: store this coordinates as a class property?
-
+                                             line_width)  # RPolyline.bresenham_wide_line2d(self.points, line_width)
         if edge_mask.size > 0:
             perimeter_intensity = numpy.mean(image[edge_mask[::, 0], edge_mask[::, 1]]) # image is indexed like this: image[(rows), (cols)]
 

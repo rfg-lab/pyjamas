@@ -59,7 +59,7 @@ class MatplotlibDialog(QDialog):
         self.setWindowTitle(title)
         self.window_size: Tuple[int, int] = (self.width(), self.height())
 
-        # Remove close/maximize/minimize buttons, and leave title bar. @todo: Remove?
+        # Remove close/maximize/minimize buttons, and leave title bar.
         # https://doc.qt.io/archives/qtjambi-4.5.2_01/com/trolltech/qt/core/Qt.WindowType.html
         self.setWindowFlags(Qt.CustomizeWindowHint | Qt.WindowTitleHint)
 

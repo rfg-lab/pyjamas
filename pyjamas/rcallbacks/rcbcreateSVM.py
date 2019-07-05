@@ -24,7 +24,7 @@ import pyjamas.rimage.rimclassifier.rimsvm as rimsvm
 
 
 class RCBCreateSVM(RCallback):
-    def cbCreateSVM(self, parameters: dict = None) -> bool:  # Handle IO errors.
+    def cbCreateSVM(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
         continue_flag = True
 
         if parameters is None or parameters is False:
@@ -43,9 +43,8 @@ class RCBCreateSVM(RCallback):
         if continue_flag:
             self.pjs.batch_classifier.image_classifier = rimsvm.svm(parameters)
             self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
-                               stop_fn=self.stop_fn)  # self.pjs.batch_classifier.fit()
+                               stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
 
-            #self.pjs.statusbar.showMessage("Trained support vector machine!")
             return True
 
         else:

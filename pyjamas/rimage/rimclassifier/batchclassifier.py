@@ -42,6 +42,7 @@ class BatchClassifier(object):
         if stop_signal is not None:
             stop_signal.emit('Launching classifier training ...')
 
+
         self.image_classifier.fit()
 
         if stop_signal is not None:

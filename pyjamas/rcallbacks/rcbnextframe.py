@@ -16,9 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from .rcallback import RCallback
+from pyjamas.rcallbacks.rcallback import RCallback
 
-# todo: merge with rcbtimeslider and rcbprevframe.
 
 class RCBNextFrame(RCallback):
     def cbNextFrame(self):

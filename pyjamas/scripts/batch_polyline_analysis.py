@@ -12,40 +12,63 @@ from typing import List
 import matplotlib.pyplot as plt
 import numpy
 import pandas as pd
+import pylustrator
 import seaborn as sns
 
 from pyjamas.pjscore import PyJAMAS
 
 
 # Folder lists.
-dirs_test1: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00028.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00029.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00052.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00053.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00059.pjs'
+dirs_cells1: List[str] = [
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_001.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_002.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_003.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_004.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_001.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_002.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_003.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_004.mat'
 ]
 
-dirs_test2: List[str] = [
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00060.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00061.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00065.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00068.pjs',
-    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00071.pjs'
+dirs_cells2: List[str] = [
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_001.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_002.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_003.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_004.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_001.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_002.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_003.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_004.mat',
 ]
 
-dirs_test1_short: List[str] = [
-    '/Users/rodrigo/Images/20100810n2_488.mat',
+dirs_wounds1: List[str] = [
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_001.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_002.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_003.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_004.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_001.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_002.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_003.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_004.mat'
 ]
 
-dirs_test2_short: List[str] = [
+dirs_wounds2: List[str] = [
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_001.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_002.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_003.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_004.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_001.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_002.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_003.mat',
+    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_004.mat',
 ]
+
 
 # Analysis parameters.
-dirs1 = dirs_test1_short
-dirs2 = dirs_test2_short
+dirs1 = dirs_test1
+dirs2 = dirs_test2
 
-analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
+analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
 analysis_extension = '.csv'
 save_script: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
@@ -216,6 +239,7 @@ if compile_data_flag:
 
         all_data['time'].values[min_ind:max_ind] = t
         all_data['area'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['area_1', :])
+        all_data['norm_area'].values[min_ind+index_list] = all_data['area'].values / numpy.mean()
         all_data['perimeter'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['perimeter_1', :])
         all_data['pix_vals_interior'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['pixel_values_interior_1', :])
         all_data['pix_vals_perimeter'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['pixel_values_perimeter_1', :])

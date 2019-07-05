@@ -60,9 +60,10 @@ class RCBCrop(RCallback):
             self.pjs._cbLoadTS.cbLoadArray(cropped_image)
 
         else:
+            self.launch_thread(pjscore.PyJAMAS.new_pjs, {'theimage': cropped_image})
+
             # Create new pyjamas and crop.
-            new_pjs: pjscore.PyJAMAS = pjscore.PyJAMAS()
-            new_pjs._cbLoadTS.cbLoadArray(cropped_image)
+            #new_pjs: pjscore.PyJAMAS = pjscore.PyJAMAS()
+            #new_pjs._cbLoadTS.cbLoadArray(cropped_image)
 
         return True
-

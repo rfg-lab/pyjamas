@@ -34,8 +34,8 @@ class RCBBatchProjectConcat(RCallback):
     VALID_EXTENSIONS: Tuple[str] = ('.tif', '.tiff')
     OUTPUT_EXTENSION: str = '.tif'
 
-    def cbBatchProjectConcat(self, input_folder_name: str = None, slice_str: str = None, output_file_name: str = None) \
-            -> bool:
+    def cbBatchProjectConcat(self, input_folder_name: str = None, slice_str: str = None, output_file_name: str = None,
+                             wait_for_thread: bool = False) -> bool:
         # If not enough parameters, open dialog.
         if input_folder_name == '' or input_folder_name is False or not os.path.exists(
                 input_folder_name):  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
@@ -60,7 +60,8 @@ class RCBBatchProjectConcat(RCallback):
         if continue_flag:
             return_value = self.launch_thread(self.batch_project_concatenate,
                                {'parameters': theparameters, 'progress': True, 'stop': True},
-                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
+                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn,
+                               wait_for_thread=wait_for_thread)
 
             if return_value:
                 self.pjs.cwd = os.path.abspath(theparameters['input_folder'])
@@ -77,7 +78,8 @@ class RCBBatchProjectConcat(RCallback):
             file_name = file_name + RCBBatchProjectConcat.OUTPUT_EXTENSION
 
         if not os.path.exists(folder_name):
-            stop_signal.emit('Output folder does not exist!')
+            if stop_signal is not None:
+                stop_signal.emit('Output folder does not exist!')
             return False
 
         file_list: List[str] = os.listdir(folder_name)
@@ -106,7 +108,8 @@ class RCBBatchProjectConcat(RCallback):
                 else:
                     projected_array = projected_image.copy()
 
-            progress_signal.emit(int((100 * (ind + 1)) / n_files))
+            if progress_signal is not None:
+                progress_signal.emit(int((100 * (ind + 1)) / n_files))
 
         # Now write the file.
         rimutils.write_stack(os.path.join(folder_name, file_name), projected_array)

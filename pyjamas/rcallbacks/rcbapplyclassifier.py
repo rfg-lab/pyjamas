@@ -25,7 +25,7 @@ from pyjamas.rcallbacks.rcallback import RCallback
 
 
 class RCBApplyClassifier(RCallback):
-    def cbApplyClassifier(self, firstSlice: int = None, lastSlice: int = None) -> bool:  # Handle IO errors.
+    def cbApplyClassifier(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.timepoints.TimePointsDialog()
@@ -54,7 +54,8 @@ class RCBApplyClassifier(RCallback):
                 theslicenumbers = numpy.arange(lastSlice - 1, firstSlice, dtype=int)
 
             self.launch_thread(self.apply_classifier, {'theslices': theslicenumbers, 'progress': True, 'stop': True},
-                               finished_fn=self.finished_fn,  progress_fn=self.progress_fn, stop_fn=self.stop_fn)
+                               finished_fn=self.finished_fn,  progress_fn=self.progress_fn, stop_fn=self.stop_fn,
+                               wait_for_thread=wait_for_thread)
 
             return True
         else:
@@ -65,7 +66,8 @@ class RCBApplyClassifier(RCallback):
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
 
-        stop_signal.emit("Applying classifier ...")
+        if stop_signal is not None:
+            stop_signal.emit("Applying classifier ...")
 
         self.pjs.batch_classifier.predict(self.pjs.slices, theslices, progress_signal)
 
