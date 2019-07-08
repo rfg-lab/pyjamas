@@ -42,31 +42,24 @@ dirs_cells2: List[str] = [
 ]
 
 dirs_wounds1: List[str] = [
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_001.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_002.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_003.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261112/annotations_cell_004.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_001.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_002.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_003.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/50pDMSO_11261314/annotations_cell_004.mat'
+    '/Users/rodrigo/data/Images/WOUND_HEALING/H2OvsY27632/20130706/n3/annotations_healing.mat',
+    '/Users/rodrigo/data/Images/WOUND_HEALING/H2OvsY27632/20130708/n1/annotations_healing.mat',
+    '/Users/rodrigo/data/Images/WOUND_HEALING/H2OvsY27632/20130708/n2/annotations_healing.mat',
+    '/Users/rodrigo/data/Images/WOUND_HEALING/H2OvsY27632/20130708/n3/annotations_healing.mat',
+    '/Users/rodrigo/data/Images/WOUND_HEALING/H2OvsY27632/20130708/n4/annotations_healing.mat',
 ]
 
 dirs_wounds2: List[str] = [
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_001.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_002.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_003.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263031/annotations_cell_004.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_001.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_002.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_003.mat',
-    '/Users/rodrigo/data/Images/JESSICA/CytochalasinD/20151128CytoD/5mMCytoD_11263233/annotations_cell_004.mat',
+    '/Users/rodrigo/data/Images/WOUND_HEALING/H2OvsY27632/20130709/n1/annotations_healing.mat',
+    '/Users/rodrigo/data/Images/WOUND_HEALING/H2OvsY27632/20130709/n2/annotations_healing.mat',
+    '/Users/rodrigo/data/Images/WOUND_HEALING/H2OvsY27632/20130709/n3/annotations_healing.mat',
+    '/Users/rodrigo/data/Images/WOUND_HEALING/H2OvsY27632/20130709/n6/annotations_healing.mat',
 ]
 
 
 # Analysis parameters.
-dirs1 = dirs_test1
-dirs2 = dirs_test2
+dirs1 = dirs_wounds1
+dirs2 = dirs_wounds2
 
 analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
@@ -97,9 +90,9 @@ time_shifts = numpy.arange(-16, 17)
 
 compile_data_flag: bool = True  # Read all data and compile into DataFrames.
 plot_flag: bool = True  # Generate and display plots.
-measurement_list = ['area', 'perimeter', 'pix_vals_interior', 'pix_vals_perimeter', 'image_mean', 'image_mode',
+measurement_list = ['area', 'area_norm', 'perimeter', 'circularity', 'pix_vals_interior', 'pix_vals_perimeter', 'image_mean', 'image_mode',
                     'norm_pix_vals_interior', 'norm_pix_vals_perimeter']
-column_list = ['exp_group', 'embryo_idx', 'time'] + measurement_list
+column_list = ['exp_group', 'exp_idx', 'time'] + measurement_list
 group_labels = ['control', 'treatment']
 ci_value = 'sd'
 err_style_value = 'band'
@@ -210,6 +203,9 @@ if compile_data_flag:
     norm_pixels_perimeter_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t,
                                                     index=numpy.arange(n_files_to_analyze))"""
 
+    # all_data is the DataFrame in which all the data will be compiled.
+    # It contains one row per folder (i.e. annotation file) and time point.
+    # Each row contains multiple columns with the values for different metrics in different folders and time points.
     all_data: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze*ntp, len(column_list))), columns=column_list)
 
     min_ind: int = 0
@@ -226,25 +222,30 @@ if compile_data_flag:
 
         index_list = numpy.asarray(msr_df.values[0], dtype=int)
 
+        # min_ind and max_ind delimit the rows in all_data that correspond to the time points for the current folder.
         min_ind = max_ind
         max_ind = min_ind+ntp
 
-
+        # Determine both the experimental group and the experiment index within that group.
         if annotations_file in dirs1:
             all_data['exp_group'].iloc[min_ind:max_ind] = group_labels[0]
-            all_data['embryo_idx'].iloc[min_ind:max_ind] = dirs1.index(annotations_file)
+            all_data['exp_idx'].iloc[min_ind:max_ind] = dirs1.index(annotations_file)
         else:
             all_data['exp_group'].iloc[min_ind:max_ind] = group_labels[1]
-            all_data['embryo_idx'].iloc[min_ind:max_ind] = dirs2.index(annotations_file)
+            all_data['exp_idx'].iloc[min_ind:max_ind] = dirs2.index(annotations_file)
 
         all_data['time'].values[min_ind:max_ind] = t
-        all_data['area'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['area_1', :])
-        all_data['norm_area'].values[min_ind+index_list] = all_data['area'].values / numpy.mean()
-        all_data['perimeter'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['perimeter_1', :])
-        all_data['pix_vals_interior'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['pixel_values_interior_1', :])
-        all_data['pix_vals_perimeter'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['pixel_values_perimeter_1', :])
-        all_data['image_mean'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mean', :])
-        all_data['image_mode'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mode', :])
+        all_data['area'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['area_1'])
+        all_data['area_norm'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['area_1']) \
+                                                             / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:index_time_zero])
+        all_data['perimeter'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['perimeter_1'])
+        all_data['pix_vals_interior'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['pixel_values_interior_1'])
+        all_data['pix_vals_perimeter'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])
+        all_data['image_mean'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mean'])
+        all_data['image_mode'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mode'])
+
+    all_data['circularity'] = 4 * numpy.pi * all_data['area'].values / numpy.square(all_data['perimeter'].values)
+    #todo: normalized measurements, wound area rate exponential fitting + rate calculation.
 
     if normalize_intensity_flag == normalization_modes.RAW_INTENSITIES:
         all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values
@@ -275,7 +276,7 @@ if compile_data_flag:
         # Plot individual curves for each of the folders.
         # use data=all_data.query("exp_group=='treatment'") to plot only the treatment group (for example).
         for a_measurement in measurement_list:
-            ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, estimator=None, units='embryo_idx', lw=line_width, legend=None)
+            ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, estimator=None, units='exp_idx', lw=line_width, legend=None)
             ax.set_ylim([min(ax.dataLim.ymin-.05*ax.dataLim.ymin, 0), ax.dataLim.ymax+.05*ax.dataLim.ymax])
 
             sns.despine()
