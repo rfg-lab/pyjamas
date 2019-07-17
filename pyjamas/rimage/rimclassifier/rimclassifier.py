@@ -130,7 +130,14 @@ class rimclassifier(ABC):
         return True
 
     def hard_negative_mining(self) -> bool:
+        """
+
+        :return: True if hard negative training completed False if not.
+        """
         if self.fc is None or self.fc is False:
+            return False
+
+        if self.hard_negative_training_folder == '' or self.hard_negative_training_folder is False:
             return False
 
         new_negative_features: numpy.ndarray = None
@@ -171,6 +178,8 @@ class rimclassifier(ABC):
         self.features_negative_array = numpy.vstack((self.features_negative_array, new_negative_features))
 
         self.train()
+
+        return True
 
     def train(self) -> bool:
         if self.features_positive_array is False or self.features_positive_array is None or \

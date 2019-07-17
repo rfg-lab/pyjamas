@@ -288,11 +288,11 @@ class PyJAMAS(QtCore.QObject):
         self._cbCrop = rcallbacks.rcbcrop.RCBCrop(self)
         self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, self._cbCrop.cbCrop)
 
-        # Crop action.
-        self._cbCropNewW = rcallbacks.rcbcrop.RCBCrop(self)
-        # Here I use partial to pass parameters to the cbCrop function.
-        self.addMenuItem(self.menuImage, 'Crop into a new window', None, partial(self._cbCropNewW.cbCrop,
-                                                                                 new_window=True))
+        ## Crop action.
+        #self._cbCropNewW = rcallbacks.rcbcrop.RCBCrop(self)
+        ## Here I use partial to pass parameters to the cbCrop function.
+        #self.addMenuItem(self.menuImage, 'Crop into a new window', None, partial(self._cbCropNewW.cbCrop,
+        #                                                                         new_window=True))
 
         self._cbKymograph = rcallbacks.rcbkymograph.RCBKymograph(self)
         self.addMenuItem(self.menuImage, 'Kymograph', None, self._cbKymograph.cbKymograph)

@@ -231,6 +231,8 @@ class SVMDialog(object):
 
         self.positive_training_folder_edit.setText(folder)
 
+        return True
+
     def _open_negative_folder_dialog(self) -> bool:
         folder = rutils.RUtils.open_folder_dialog("Negative training folder", SVMDialog.negative_training_folder)
 
@@ -239,6 +241,8 @@ class SVMDialog(object):
 
         self.negative_training_folder_edit.setText(folder)
 
+        return True
+
     def _open_hard_folder_dialog(self) -> bool:
         folder = rutils.RUtils.open_folder_dialog("Negative training folder", SVMDialog.hard_negative_training_folder)
 
@@ -246,4 +250,6 @@ class SVMDialog(object):
             return False
 
         self.hard_negative_training_folder_edit.setText(folder)
+
+        return True
 

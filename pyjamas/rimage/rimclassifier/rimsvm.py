@@ -38,8 +38,8 @@ class svm(rimclassifier):
         # SVM-specific parameters.
         self.misclass_penalty_C: float = parameters.get('C', svm.DEFAULT_C)
         self.kernel_type: int = parameters.get('kernel_type', svm.DEFAULT_KERNEL_TYPE)
-        self.classifier = parameters.get('classifier', SVC(kernel=svm.KERNEL_TYPES[self.kernel_type], C=self.misclass_penalty_C,
-                                       random_state=1, probability=True))
+        self.classifier = parameters.get('classifier', SVC(kernel=svm.KERNEL_TYPES[self.kernel_type],
+                                                           C=self.misclass_penalty_C, random_state=1, probability=True))
 
     def save_classifier(self, filename: str) -> bool:
         theclassifier = {

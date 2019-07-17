@@ -19,7 +19,7 @@
 from PyQt5 import QtWidgets
 
 import pyjamas.dialogs as dialogs
-from .rcallback import RCallback
+from pyjamas.rcallbacks.rcallback import RCallback
 import pyjamas.rimage.rimclassifier.rimsvm as rimsvm
 
 

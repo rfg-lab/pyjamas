@@ -16,7 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from . import rimclassifier, rimlr, rimsvm, featurecalculator, featurecalculator_sog
+from . import rimclassifier, rimlr, rimsvm, rimnn, featurecalculator, featurecalculator_sog, \
+    featurecalculator_rowofpixels
 
-__all__ = [rimclassifier.rimclassifier, rimlr.lr, rimsvm.svm, featurecalculator.FeatureCalculator,
-           featurecalculator_sog.FeatureCalculatorSOG]
+__all__ = [rimclassifier.rimclassifier, rimlr.lr, rimsvm.svm, rimnn.nnmlp, featurecalculator.FeatureCalculator,
+           featurecalculator_sog.FeatureCalculatorSOG, featurecalculator_rowofpixels.FeatureCalculatorROP]

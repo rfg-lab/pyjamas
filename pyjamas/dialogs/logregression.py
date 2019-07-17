@@ -212,6 +212,8 @@ class LRDialog(object):
 
         self.positive_training_folder_edit.setText(folder)
 
+        return True
+
     def _open_negative_folder_dialog(self) -> bool:
         folder = rutils.RUtils.open_folder_dialog("Negative training folder", LRDialog.negative_training_folder)
 
@@ -220,6 +222,8 @@ class LRDialog(object):
 
         self.negative_training_folder_edit.setText(folder)
 
+        return True
+
     def _open_hard_folder_dialog(self) -> bool:
         folder = rutils.RUtils.open_folder_dialog("Negative training folder", LRDialog.hard_negative_training_folder)
 
@@ -227,4 +231,6 @@ class LRDialog(object):
             return False
 
         self.hard_negative_training_folder_edit.setText(folder)
+
+        return True
 
