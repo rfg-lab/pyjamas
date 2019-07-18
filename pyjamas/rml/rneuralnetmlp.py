@@ -36,9 +36,9 @@ class RNeuralNetMLP(object):
     """
     def __init__(self, n_hidden=30,
                  l2=0., epochs=100, eta=0.001,
-                 shuffle=True, minibatch_size=1, seed=None):
+                 shuffle=True, minibatch_size=1, random_state=1):
 
-        self.random = np.random.RandomState(seed)
+        self.random = np.random.RandomState(random_state)
         self.n_hidden = n_hidden
         self.l2 = l2
         self.epochs = epochs

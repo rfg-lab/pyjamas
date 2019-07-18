@@ -31,7 +31,6 @@ class svm(rimclassifier):
     # not. Large values (100) do not seem to change the result with respect to 1.0.
     DEFAULT_C: float = 1.0
 
-    # Should featurecalculator be a class attribute?
     def __init__(self, parameters: dict = None):
         super().__init__(parameters)
 
@@ -39,7 +38,9 @@ class svm(rimclassifier):
         self.misclass_penalty_C: float = parameters.get('C', svm.DEFAULT_C)
         self.kernel_type: int = parameters.get('kernel_type', svm.DEFAULT_KERNEL_TYPE)
         self.classifier = parameters.get('classifier', SVC(kernel=svm.KERNEL_TYPES[self.kernel_type],
-                                                           C=self.misclass_penalty_C, random_state=1, probability=True))
+                                                           C=self.misclass_penalty_C,
+                                                           random_state=rimclassifier.DEFAULT_SEED,
+                                                           probability=True))
 
     def save_classifier(self, filename: str) -> bool:
         theclassifier = {

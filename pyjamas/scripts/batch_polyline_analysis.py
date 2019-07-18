@@ -158,7 +158,7 @@ if analyze_flag:
             else:
                 continue
 
-            # Find indeces of first and last slice with polylines.
+            # Find indexes of first and last slice with polylines.
             first: int = 0
 
             for slice in pjs.polylines:

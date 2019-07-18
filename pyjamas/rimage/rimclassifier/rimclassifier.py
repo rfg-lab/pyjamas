@@ -41,6 +41,8 @@ class rimclassifier(ABC):
     DEFAULT_PROB_THRESHOLD: float = .95
     DEFAULT_MAX_NUM_OBJECTS: int = 200
 
+    DEFAULT_SEED: int = 1
+
     CLASSIFIER_EXTENSION: str = '.cfr'
 
     def __init__(self, parameters: dict = None):

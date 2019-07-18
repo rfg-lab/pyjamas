@@ -29,26 +29,21 @@ class nnmlp(rimclassifier):
     ETA: float = 0.001
     SHUFFLE: bool = True
     MINIBATCH_SIZE: int = 50
-    SEED: int = 1
 
-    # Should featurecalculator be a class attribute?
     def __init__(self, parameters: dict = None):
         super().__init__(parameters)
 
-        # Not stored as object properties, as they are object properties for the classifier.
-        #todo: use the same iea in rimlr and rimsvm? Are those values accessible from the classifier objects
-        # in scikit image?
-        n_hidden = parameters.get('n_hidden', nnmlp.N_HIDDEN)
-        l2: float = parameters.get('l2', nnmlp.L2)
-        epochs: int = parameters.get('epochs', nnmlp.EPOCHS)
-        eta: float = parameters.get('eta', nnmlp.ETA)
-        shuffle: bool = parameters.get('shuffle', nnmlp.SHUFFLE)
-        minibatch_size: int = parameters.get('minibatch_size', nnmlp.MINIBATCH_SIZE)
-        seed: int = parameters.get('seed', nnmlp.SEED)
+        self.n_hidden = parameters.get('n_hidden', nnmlp.N_HIDDEN)
+        self.l2: float = parameters.get('l2', nnmlp.L2)
+        self.epochs: int = parameters.get('epochs', nnmlp.EPOCHS)
+        self.eta: float = parameters.get('eta', nnmlp.ETA)
+        self.shuffle: bool = parameters.get('shuffle', nnmlp.SHUFFLE)
+        self.minibatch_size: int = parameters.get('minibatch_size', nnmlp.MINIBATCH_SIZE)
 
         # Neural network/multilayer perceptron-specific parameters.
-        self.classifier = parameters.get('classifier', RNeuralNetMLP(n_hidden, l2, epochs, eta, shuffle, minibatch_size,
-                                                                     seed))
+        self.classifier = parameters.get('classifier', RNeuralNetMLP(self.n_hidden, self.l2, self.epochs, self.eta,
+                                                                     self.shuffle, self.minibatch_size,
+                                                                     rimclassifier.DEFAULT_SEED))
 
     def save_classifier(self, filename: str) -> bool:
         theclassifier = {
