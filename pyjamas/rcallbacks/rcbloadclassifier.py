@@ -28,6 +28,9 @@ from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
 from pyjamas.rimage.rimclassifier.rimlr import lr
 from pyjamas.rimage.rimclassifier.rimsvm import svm
+from pyjamas.rimage.rimclassifier.rimnn import nnmlp
+from pyjamas.rml.rneuralnetmlp import RNeuralNetMLP
+
 
 
 
@@ -56,11 +59,14 @@ class RCBLoadClassifier(RCallback):
             print(ex)
             return False
 
+        theclassifier = theparameters.get('classifier', None)
 
-        if type(theparameters['classifier']) is SVC:
+        if type(theclassifier) is SVC:
             self.pjs.batch_classifier.image_classifier = svm(theparameters)
-        elif type(theparameters['classifier']) is LogisticRegression:
+        elif type(theclassifier) is LogisticRegression:
             self.pjs.batch_classifier.image_classifier = lr(theparameters)
+        elif type(theclassifier) is RNeuralNetMLP:
+            self.pjs.batch_classifier.image_classifier = nnmlp(theparameters)
         else:
             self.pjs.statusbar.showMessage(f"Wrong classifier type.")
             return False

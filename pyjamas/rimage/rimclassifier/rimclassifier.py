@@ -28,6 +28,7 @@ from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage import rimclassifier
 from pyjamas.rimage.rimclassifier.featurecalculator import FeatureCalculator
+from pyjamas.rimage.rimclassifier.featurecalculator_rowofpixels import FeatureCalculatorROP
 from pyjamas.rimage.rimclassifier.featurecalculator_sog import FeatureCalculatorSOG
 
 

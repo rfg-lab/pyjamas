@@ -30,9 +30,9 @@ class lr(rimclassifier):
     def __init__(self, parameters: dict = None):
         super().__init__(parameters)
 
-        # SVM-specific parameters.
-        self.misclass_penalty_C: float = parameters.get('C', lr.DEFAULT_C)
-        self.classifier = parameters.get('classifier', LogisticRegression(C=self.misclass_penalty_C,
+        # LR-specific parameters.
+        misclass_penalty_C: float = parameters.get('C', lr.DEFAULT_C)
+        self.classifier = parameters.get('classifier', LogisticRegression(C=misclass_penalty_C,
                                                                           solver='liblinear',
                                                                           random_state=rimclassifier.DEFAULT_SEED))
 
@@ -44,7 +44,6 @@ class lr(rimclassifier):
             'train_image_size': self.train_image_size,
             'fc': self.fc,
             'step_sz': self.step_sz,
-            'C': self.misclass_penalty_C,
             'iou_threshold': self.iou_threshold,
             'prob_threshold': self.prob_threshold,
             'max_num_objects_dial': self.max_num_objects,
