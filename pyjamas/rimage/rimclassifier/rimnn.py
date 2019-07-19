@@ -33,16 +33,16 @@ class nnmlp(rimclassifier):
     def __init__(self, parameters: dict = None):
         super().__init__(parameters)
 
-        self.n_hidden = parameters.get('n_hidden', nnmlp.N_HIDDEN)
-        self.l2: float = parameters.get('l2', nnmlp.L2)
-        self.epochs: int = parameters.get('epochs', nnmlp.EPOCHS)
-        self.eta: float = parameters.get('eta', nnmlp.ETA)
-        self.shuffle: bool = parameters.get('shuffle', nnmlp.SHUFFLE)
-        self.minibatch_size: int = parameters.get('minibatch_size', nnmlp.MINIBATCH_SIZE)
+        n_hidden = parameters.get('n_hidden', nnmlp.N_HIDDEN)
+        l2: float = parameters.get('l2', nnmlp.L2)
+        epochs: int = parameters.get('epochs', nnmlp.EPOCHS)
+        eta: float = parameters.get('eta', nnmlp.ETA)
+        shuffle: bool = parameters.get('shuffle', nnmlp.SHUFFLE)
+        minibatch_size: int = parameters.get('minibatch_size', nnmlp.MINIBATCH_SIZE)
 
         # Neural network/multilayer perceptron-specific parameters.
-        self.classifier = parameters.get('classifier', RNeuralNetMLP(self.n_hidden, self.l2, self.epochs, self.eta,
-                                                                     self.shuffle, self.minibatch_size,
+        self.classifier = parameters.get('classifier', RNeuralNetMLP(n_hidden, l2, epochs, eta,
+                                                                     shuffle, minibatch_size,
                                                                      rimclassifier.DEFAULT_SEED))
 
     def save_classifier(self, filename: str) -> bool:
@@ -53,7 +53,6 @@ class nnmlp(rimclassifier):
             'train_image_size': self.train_image_size,
             'fc': self.fc,
             'step_sz': self.step_sz,
-            'C': self.misclass_penalty_C,
             'iou_threshold': self.iou_threshold,
             'prob_threshold': self.prob_threshold,
             'max_num_objects_dial': self.max_num_objects,

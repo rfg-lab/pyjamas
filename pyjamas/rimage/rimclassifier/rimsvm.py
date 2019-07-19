@@ -35,10 +35,10 @@ class svm(rimclassifier):
         super().__init__(parameters)
 
         # SVM-specific parameters.
-        self.misclass_penalty_C: float = parameters.get('C', svm.DEFAULT_C)
-        self.kernel_type: int = parameters.get('kernel_type', svm.DEFAULT_KERNEL_TYPE)
-        self.classifier = parameters.get('classifier', SVC(kernel=svm.KERNEL_TYPES[self.kernel_type],
-                                                           C=self.misclass_penalty_C,
+        misclass_penalty_C: float = parameters.get('C', svm.DEFAULT_C)
+        kernel_type: int = parameters.get('kernel_type', svm.DEFAULT_KERNEL_TYPE)
+        self.classifier = parameters.get('classifier', SVC(kernel=svm.KERNEL_TYPES[kernel_type],
+                                                           C=misclass_penalty_C,
                                                            random_state=rimclassifier.DEFAULT_SEED,
                                                            probability=True))
 
@@ -50,8 +50,6 @@ class svm(rimclassifier):
             'train_image_size': self.train_image_size,
             'fc': self.fc,
             'step_sz': self.step_sz,
-            'C': self.misclass_penalty_C,
-            'kernel_type': self.kernel_type,
             'iou_threshold': self.iou_threshold,
             'prob_threshold': self.prob_threshold,
             'max_num_objects_dial': self.max_num_objects,
