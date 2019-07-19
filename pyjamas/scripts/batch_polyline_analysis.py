@@ -90,8 +90,9 @@ time_shifts = numpy.arange(-16, 17)
 
 compile_data_flag: bool = True  # Read all data and compile into DataFrames.
 plot_flag: bool = True  # Generate and display plots.
-measurement_list = ['area', 'area_norm', 'perimeter', 'circularity', 'pix_vals_interior', 'pix_vals_perimeter', 'image_mean', 'image_mode',
-                    'norm_pix_vals_interior', 'norm_pix_vals_perimeter']
+measurement_list = ['area', 'area_pctg', 'perimeter', 'perimeter_pctg', 'circularity', 'circularity_pctg',
+                    'pix_vals_interior','pix_vals_interior_pctg', 'pix_vals_perimeter', 'pix_vals_perimeter_pctg',
+                    'image_mean', 'image_mode', 'norm_pix_vals_interior', 'norm_pix_vals_perimeter']
 column_list = ['exp_group', 'exp_idx', 'time'] + measurement_list
 group_labels = ['control', 'treatment']
 ci_value = 'sd'
@@ -192,17 +193,6 @@ if analyze_flag:
 if compile_data_flag:
     n_files_to_analyze = len(dirs1) + len(dirs2)
 
-    """a_abs_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
-    p_abs_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
-    pixels_interior_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
-    pixels_perimeter_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t,
-                                                    index=numpy.arange(n_files_to_analyze))
-    image_mean_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
-    image_mode_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
-    norm_pixels_interior_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t, index=numpy.arange(n_files_to_analyze))
-    norm_pixels_perimeter_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze, ntp)), columns=t,
-                                                    index=numpy.arange(n_files_to_analyze))"""
-
     # all_data is the DataFrame in which all the data will be compiled.
     # It contains one row per folder (i.e. annotation file) and time point.
     # Each row contains multiple columns with the values for different metrics in different folders and time points.
@@ -235,12 +225,25 @@ if compile_data_flag:
             all_data['exp_idx'].iloc[min_ind:max_ind] = dirs2.index(annotations_file)
 
         all_data['time'].values[min_ind:max_ind] = t
+
         all_data['area'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['area_1'])
-        all_data['area_norm'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['area_1']) \
+        all_data['area_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['area_1']) \
                                                              / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:index_time_zero])
+
         all_data['perimeter'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['perimeter_1'])
+        all_data['perimeter_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['perimeter_1']) \
+                                                             / numpy.mean(numpy.asarray(msr_df.loc['perimeter_1'])[0:index_time_zero])
+
+        all_data['circularity_pctg'].values[min_ind+index_list] = ((index_time_zero + 1) * all_data['area'].values[min_ind+index_list] / all_data['perimeter'].values[min_ind+index_list]) / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:index_time_zero]/numpy.asarray(msr_df.loc['perimeter_1'])[0:index_time_zero])
+
         all_data['pix_vals_interior'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['pixel_values_interior_1'])
+        all_data['pix_vals_interior_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['pixel_values_interior_1']) \
+                                                             / numpy.mean(numpy.asarray(msr_df.loc['pixel_values_interior_1'])[0:index_time_zero])
+
         all_data['pix_vals_perimeter'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])
+        all_data['pix_vals_perimeter_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['pixel_values_perimeter_1']) \
+                                                             / numpy.mean(numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])[0:index_time_zero])
+
         all_data['image_mean'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mean'])
         all_data['image_mode'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mode'])
 
