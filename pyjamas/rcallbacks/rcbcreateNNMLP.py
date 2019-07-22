@@ -29,7 +29,7 @@ class RCBCreateNNMLP(RCallback):
 
         if parameters is None or parameters is False:
             dialog = QtWidgets.QDialog()
-            ui = dialogs.svm.SVMDialog()
+            ui = dialogs.nnmlp.NNMLPDialog()
             ui.setupUi(dialog)
 
             dialog.exec_()

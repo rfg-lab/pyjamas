@@ -329,6 +329,10 @@ class PyJAMAS(QtCore.QObject):
         self._cbCreateSVM = rcallbacks.rcbcreateSVM.RCBCreateSVM(self)
         self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None,
                          self._cbCreateSVM.cbCreateSVM)
+        self._cbCreateMLP = rcallbacks.rcbcreateNNMLP.RCBCreateNNMLP(self)
+        self.addMenuItem(self.menuClassifiers, 'Create and train multilayer perceptron (simple neural net) ...', None,
+                         self._cbCreateMLP.cbCreateNNMLP)
+
         # -- Decision Trees
 
         self.menuClassifiers.addSeparator()

@@ -166,9 +166,9 @@ class LRDialog(object):
         self.buttonBox.rejected.connect(LR.reject)
         QtCore.QMetaObject.connectSlotsByName(LR)
 
-    def retranslateUi(self, SVM):
+    def retranslateUi(self, LR):
         _translate = QtCore.QCoreApplication.translate
-        SVM.setWindowTitle(_translate("LR", "Train logistic regression model"))
+        LR.setWindowTitle(_translate("LR", "Train logistic regression model"))
         self.groupBox_2.setTitle(_translate("LR", "Project files"))
         self.label.setText(_translate("LR", "positive training folder"))
         self.btnSavePositive.setText(_translate("LR", "..."))
