@@ -16,21 +16,13 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Tuple
-
 from PyQt5 import QtCore, QtWidgets
 
+from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
 import pyjamas.rimage.rimclassifier.rimsvm as rimsvm
-import pyjamas.rutils as rutils
 
 
-class SVMDialog(object):
-    positive_training_folder: str = ''
-    negative_training_folder: str = ''
-    hard_negative_training_folder: str = ''
-    train_image_size: Tuple[int, int] = (0, 0)
-    step_sz: Tuple[int, int] = rimsvm.svm.DEFAULT_STEP_SZ
-    histogram_of_gradients: bool = True
+class SVMDialog(ClassifierDialogABC):
     misclass_penalty_C: float = rimsvm.svm.DEFAULT_C
     kernel_type: int = rimsvm.svm.DEFAULT_KERNEL_TYPE
 
@@ -222,34 +214,3 @@ class SVMDialog(object):
                          'kernel_type': SVMDialog.kernel_type}
 
         return theparameters
-
-    def _open_positive_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", SVMDialog.positive_training_folder)
-
-        if folder == '' or folder is False:
-            return False
-
-        self.positive_training_folder_edit.setText(folder)
-
-        return True
-
-    def _open_negative_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", SVMDialog.negative_training_folder)
-
-        if folder == '' or folder is False:
-            return False
-
-        self.negative_training_folder_edit.setText(folder)
-
-        return True
-
-    def _open_hard_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", SVMDialog.hard_negative_training_folder)
-
-        if folder == '' or folder is False:
-            return False
-
-        self.hard_negative_training_folder_edit.setText(folder)
-
-        return True
-

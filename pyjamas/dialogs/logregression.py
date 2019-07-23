@@ -16,22 +16,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Tuple
-
 from PyQt5 import QtCore, QtWidgets
 
+from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
 import pyjamas.rimage.rimclassifier.rimlr as rimlr
-import pyjamas.rutils as rutils
 
 
-class LRDialog(object):
-    positive_training_folder: str = ''
-    negative_training_folder: str = ''
-    hard_negative_training_folder: str = ''
-    train_image_size: Tuple[int, int] = (0, 0)
-    step_sz: Tuple[int, int] = rimlr.lr.DEFAULT_STEP_SZ
-    histogram_of_gradients: bool = True
-    misclass_penalty_C: float =rimlr.lr.DEFAULT_C
+class LRDialog(ClassifierDialogABC):
+    misclass_penalty_C: float = rimlr.lr.DEFAULT_C
 
     def __init__(self):
         super().__init__()
@@ -203,34 +195,3 @@ class LRDialog(object):
                          'misclass_penalty_C': LRDialog.misclass_penalty_C}
 
         return theparameters
-
-    def _open_positive_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", LRDialog.positive_training_folder)
-
-        if folder == '' or folder is False:
-            return False
-
-        self.positive_training_folder_edit.setText(folder)
-
-        return True
-
-    def _open_negative_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", LRDialog.negative_training_folder)
-
-        if folder == '' or folder is False:
-            return False
-
-        self.negative_training_folder_edit.setText(folder)
-
-        return True
-
-    def _open_hard_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", LRDialog.hard_negative_training_folder)
-
-        if folder == '' or folder is False:
-            return False
-
-        self.hard_negative_training_folder_edit.setText(folder)
-
-        return True
-

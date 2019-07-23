@@ -16,23 +16,13 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Tuple
-
 from PyQt5 import QtCore, QtWidgets
 
+from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
 import pyjamas.rimage.rimclassifier.rimnn as rimnn
-import pyjamas.rutils as rutils
 
 
-class NNMLPDialog(object):
-    positive_training_folder: str = ''
-    negative_training_folder: str = ''
-    hard_negative_training_folder: str = ''
-    train_image_size: Tuple[int, int] = (0, 0)
-    step_sz: Tuple[int, int] = rimnn.nnmlp.DEFAULT_STEP_SZ
-    histogram_of_gradients: bool = False
-    """misclass_penalty_C: float = rimsvm.svm.DEFAULT_C
-    kernel_type: int = rimsvm.svm.DEFAULT_KERNEL_TYPE"""
+class NNMLPDialog(ClassifierDialogABC):
     n_hidden: int = rimnn.nnmlp.N_HIDDEN
     l2: float = rimnn.nnmlp.L2
     epochs: int = rimnn.nnmlp.EPOCHS
@@ -51,8 +41,6 @@ class NNMLPDialog(object):
                 'histogram_of_gradients': NNMLPDialog.histogram_of_gradients,
                 'train_image_size': NNMLPDialog.train_image_size,
                 'step_sz': NNMLPDialog.step_sz,
-                """"'misclass_penalty_C': NNMLPDialog.misclass_penalty_C,
-                'kernel_type': NNMLPDialog.kernel_type,"""
                 'n_hidden': NNMLPDialog.n_hidden,
                 'l2': NNMLPDialog.l2,
                 'epochs': NNMLPDialog.epochs,
@@ -66,8 +54,6 @@ class NNMLPDialog(object):
         NNMLPDialog.histogram_of_gradients = parameters.get('histogram_of_gradients', NNMLPDialog.histogram_of_gradients)
         NNMLPDialog.train_image_size = parameters.get('train_image_size', NNMLPDialog.train_image_size)
         NNMLPDialog.step_sz = parameters.get('step_sz', NNMLPDialog.step_sz)
-        """NNMLPDialog.misclass_penalty_C = parameters.get('misclass_penalty_C', NNMLPDialog.misclass_penalty_C)
-        NNMLPDialog.kernel_type = parameters.get('kernel_type', NNMLPDialog.kernel_type)"""
         NNMLPDialog.n_hidden = parameters.get('n_hidden', NNMLPDialog.n_hidden)
         NNMLPDialog.l2 = parameters.get('l2', NNMLPDialog.l2)
         NNMLPDialog.epochs = parameters.get('epochs', NNMLPDialog.epochs)
@@ -236,34 +222,3 @@ class NNMLPDialog(object):
                          }
 
         return theparameters
-
-    def _open_positive_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", NNMLPDialog.positive_training_folder)
-
-        if folder == '' or folder is False:
-            return False
-
-        self.positive_training_folder_edit.setText(folder)
-
-        return True
-
-    def _open_negative_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", NNMLPDialog.negative_training_folder)
-
-        if folder == '' or folder is False:
-            return False
-
-        self.negative_training_folder_edit.setText(folder)
-
-        return True
-
-    def _open_hard_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", NNMLPDialog.hard_negative_training_folder)
-
-        if folder == '' or folder is False:
-            return False
-
-        self.hard_negative_training_folder_edit.setText(folder)
-
-        return True
-
