@@ -41,21 +41,3 @@ class svm(rimclassifier):
                                                            C=misclass_penalty_C,
                                                            random_state=rimclassifier.DEFAULT_SEED,
                                                            probability=True))
-
-    def save_classifier(self, filename: str) -> bool:
-        theclassifier = {
-            'positive_training_folder': self.positive_training_folder,
-            'negative_training_folder': self.negative_training_folder,
-            'hard_negative_training_folder': self.hard_negative_training_folder,
-            'train_image_size': self.train_image_size,
-            'fc': self.fc,
-            'step_sz': self.step_sz,
-            'iou_threshold': self.iou_threshold,
-            'prob_threshold': self.prob_threshold,
-            'max_num_objects_dial': self.max_num_objects,
-            'classifier': self.classifier,
-            'features_positive_array': self.features_positive_array,
-            'features_negative_array': self.features_negative_array,
-        }
-
-        return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, rimclassifier.CLASSIFIER_EXTENSION))

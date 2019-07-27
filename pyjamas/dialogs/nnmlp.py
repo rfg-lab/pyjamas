@@ -32,6 +32,8 @@ class NNMLPDialog(ClassifierDialogABC):
     def __init__(self):
         super().__init__()
 
+        self.histogram_of_gradients = False
+
     def setupUi(self, NNMLP, parameters: dict = None):
         if parameters is None or parameters is False:
             parameters = {

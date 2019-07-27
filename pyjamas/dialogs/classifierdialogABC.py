@@ -31,7 +31,7 @@ class ClassifierDialogABC(ABC):
     hard_negative_training_folder: str = ''
     train_image_size: Tuple[int, int] = (0, 0)
     step_sz: Tuple[int, int] = rimnn.nnmlp.DEFAULT_STEP_SZ
-    histogram_of_gradients: bool = False
+    histogram_of_gradients: bool = True
 
     def __init__(self):
         super().__init__()
