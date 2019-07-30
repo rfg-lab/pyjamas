@@ -24,8 +24,10 @@ class RNeuralNetMLP(object):
         Shuffles training data every epoch if True to prevent circles.
     minibatch_size : int (default: 1)
         Number of training samples per minibatch.
-    seed : int (default: None)
+    random_state : int (default: None)
         Random seed for initalizing weights and shuffling.
+    validation_fraction : float (default: VALIDATION_FRACTION)
+        Fraction of training samples to use for validation.
     Attributes
     -----------
     eval_ : dict
@@ -34,18 +36,22 @@ class RNeuralNetMLP(object):
 
     Shamelessly stolen from: https://github.com/rasbt/python-machine-learning-book-2nd-edition/blob/master/code/ch12/neuralnet.py
     """
-    def __init__(self, n_hidden=30,
-                 l2=0., epochs=100, eta=0.001,
-                 shuffle=True, minibatch_size=1, random_state=1):
 
-        self.random_state = random_state
+    VALIDATION_FRACTION: float = 1./6
+
+    def __init__(self, n_hidden:int = 30,
+                 l2: float = 0., epochs: int = 100, eta: float = 0.001,
+                 shuffle: bool = True, minibatch_size: int = 1, random_state: int = 1, validation_fraction: float = VALIDATION_FRACTION):
+
+        self.random_state: int = random_state
         self.random = np.random.RandomState(self.random_state)
-        self.n_hidden = n_hidden
-        self.l2 = l2
-        self.epochs = epochs
-        self.eta = eta
-        self.shuffle = shuffle
-        self.minibatch_size = minibatch_size
+        self.n_hidden: int = n_hidden
+        self.l2: float = l2
+        self.epochs: int = epochs
+        self.eta: float = eta
+        self.shuffle: bool = shuffle
+        self.minibatch_size: int = minibatch_size
+        self.validation_fraction: float = validation_fraction
 
 
     @classmethod
@@ -178,7 +184,7 @@ class RNeuralNetMLP(object):
         y_pred = np.argmax(z_out, axis=1)
         return y_pred
 
-    def fit(self, X_train, y_train, X_valid, y_valid):
+    def fit(self, X_train, y_train, X_valid=None, y_valid=None):
         """ Learn weights from training data.
         Parameters
         -----------
@@ -194,6 +200,12 @@ class RNeuralNetMLP(object):
         ----------
         self
         """
+
+        if X_valid is None or y_valid is None or X_valid is False or y_valid is False:
+            n_training_samples = int(round((1.-self.validation_fraction) * X_train.shape[0]))
+            X_train, X_valid = X_train[:n_training_samples], X_train[n_training_samples:]
+            y_train, y_valid = y_train[:n_training_samples], y_train[n_training_samples:]
+
         n_output = np.unique(y_train).shape[0]  # number of class labels
         n_features = X_train.shape[1]
 

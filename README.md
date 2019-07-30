@@ -66,7 +66,7 @@ the [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/)
 Shapely‑1.6.4.post1‑cp36‑cp36m‑win_amd64.whl for a 64-bit machine running 
 [Python 3.6]((https://www.python.org/downloads/release/python-368/)). Open a command prompt and change into
 the folder that contains the downloaded .whl file using the **cd** command. Complete the installation of 
-[Shapely](https://pypi.org/project/Shapely/) by typing
+[Shapely](https://pypi.org/project/Shapely/) by typing:
 
 ```python
 pip install Shapely‑1.6.4.post1‑cp36‑cp36m‑win_amd64.whl

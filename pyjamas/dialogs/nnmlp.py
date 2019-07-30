@@ -63,9 +63,9 @@ class NNMLPDialog(ClassifierDialogABC):
         NNMLPDialog.minibatch_size = parameters.get('minibatch_size', NNMLPDialog.minibatch_size)
 
         NNMLP.setObjectName("NNMLP")
-        NNMLP.resize(614, 432)
+        NNMLP.resize(614, 450)
         self.buttonBox = QtWidgets.QDialogButtonBox(NNMLP)
-        self.buttonBox.setGeometry(QtCore.QRect(240, 390, 341, 32))
+        self.buttonBox.setGeometry(QtCore.QRect(240, 410, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
         self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
