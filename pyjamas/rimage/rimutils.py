@@ -277,23 +277,9 @@ class rimutils:
     def _N8_(cls, row, col, imsize=(numpy.inf, numpy.inf)):
         return numpy.vstack((rimutils._N4_(row, col, imsize), rimutils._ND_(row, col, imsize)))
 
-    # # array_shape takes on the format [rows, cols]. Object methods slightly slowed (half a microsecond?) than static ones.
-    # def sub2ind(self, rows, cols):
-    #     array_shape = self.image_array.shape
-    #     ind = rows * array_shape[1] + cols
-    #
-    #     if type(ind) == numpy.int:
-    #         ind = numpy.array([ind])
-    #
-    #     bad_values = numpy.concatenate(((ind < 0).nonzero(), (ind >= numpy.prod(array_shape)).nonzero()))
-    #
-    #     ind[bad_values] = -1
-    #
-    #     return ind
-
     # array_shape takes on the format [rows, cols].
     @classmethod
-    def sub2ind(cls, array_shape, rows, cols):
+    def sub2ind(cls, array_shape: Tuple[int, int], rows: numpy.ndarray, cols: numpy.ndarray) -> numpy.ndarray:
         ind = rows * array_shape[1] + cols
 
         if type(ind) == numpy.int:
