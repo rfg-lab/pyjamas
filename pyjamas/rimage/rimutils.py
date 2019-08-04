@@ -226,7 +226,7 @@ class rimutils:
         all_pixels_ind = rimutils.sub2ind(im.shape, all_pixels[:, 0], all_pixels[:, 1])
 
         # Declaration of the matrix that contains pairs of neighbouring nodes and the cost associated with that edge.
-        weight_matrix = numpy.ones((all_pixels_ind.size, all_pixels_ind.size)) * numpy.inf
+        weight_matrix = numpy.full((all_pixels_ind.size, all_pixels_ind.size), numpy.inf)
 
         # Now build the matrix.
         # For each pixel.
@@ -250,13 +250,11 @@ class rimutils:
     def _N4_(cls, row, col, imsize=(numpy.inf, numpy.inf)):
         # asarray vs array: The main difference is that array (by default) will make a copy of the object, while asarray will not unless necessary.
         initial = numpy.array([[row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]], dtype=numpy.int16)
-        big_enough = numpy.intersect1d((initial[:, 0] >= 0).nonzero(), (initial[:, 1] >= 0).nonzero())
-        small_enough = numpy.intersect1d((initial[:, 0] < imsize[0]).nonzero(), (initial[:, 1] < imsize[1]).nonzero())
-        good_rows = numpy.intersect1d(big_enough, small_enough)
+        big_enough = numpy.logical_and(initial[:, 0] >= 0, initial[:, 1] >= 0)
+        small_enough = numpy.logical_and(initial[:, 0] < imsize[0], initial[:, 1] < imsize[1])
+        good_rows = numpy.logical_and(big_enough, small_enough)
 
-        final = initial[good_rows, :]
-
-        return final
+        return initial[good_rows, :]
 
     # Diagonal neighbours (removing pixels outside the image).
     @classmethod
@@ -264,18 +262,36 @@ class rimutils:
         # asarray vs array: The main difference is that array (by default) will make a copy of the object, while asarray will not unless necessary.
         initial = numpy.array([[row - 1, col - 1], [row + 1, col - 1], [row + 1, col + 1], [row - 1, col + 1]],
                               dtype=numpy.int16)
-        big_enough = numpy.intersect1d((initial[:, 0] >= 0).nonzero(), (initial[:, 1] >= 0).nonzero())
-        small_enough = numpy.intersect1d((initial[:, 0] < imsize[0]).nonzero(), (initial[:, 1] < imsize[1]).nonzero())
-        good_rows = numpy.intersect1d(big_enough, small_enough)
+        big_enough = numpy.logical_and(initial[:, 0] >= 0, initial[:, 1] >= 0)
+        small_enough = numpy.logical_and(initial[:, 0] < imsize[0], initial[:, 1] < imsize[1])
+        good_rows = numpy.logical_and(big_enough, small_enough)
 
-        final = initial[good_rows, :]
-
-        return final
+        return initial[good_rows, :]
 
     # 8 neighbours (removing pixels outside the image)
     @classmethod
-    def _N8_(cls, row, col, imsize=(numpy.inf, numpy.inf)):
-        return numpy.vstack((rimutils._N4_(row, col, imsize), rimutils._ND_(row, col, imsize)))
+    def _N8_(cls, row: int, col: int, imsize=(numpy.inf, numpy.inf)) -> numpy.ndarray:
+        """
+        Finds the 8 neighbours of a set of coordinates, including only neighbours that belong within a certain imsize.
+
+        Alternatively, could be implemented with two calls to _N4_ and _ND_, but that implementations is 4X slower than
+        this (presumably because calling functions is expensive):
+                return numpy.vstack((rimutils._N4_(row, col, imsize), rimutils._ND_(row, col, imsize)))
+
+
+        :param row:
+        :param col:
+        :param imsize:
+        :return:
+        """
+        initial = numpy.array([[row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1],
+                               [row - 1, col - 1], [row + 1, col - 1], [row + 1, col + 1], [row - 1, col + 1]],
+                              dtype=numpy.int16)
+        big_enough = numpy.logical_and(initial[:, 0] >= 0, initial[:, 1] >= 0)
+        small_enough = numpy.logical_and(initial[:, 0] < imsize[0], initial[:, 1] < imsize[1])
+        good_rows = numpy.logical_and(big_enough, small_enough)
+
+        return initial[good_rows, :]
 
     # array_shape takes on the format [rows, cols].
     @classmethod
