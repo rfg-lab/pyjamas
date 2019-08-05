@@ -222,23 +222,20 @@ class rimutils:
 
         all_pixels = numpy.array([(arow, acol) for arow, acol in zip(therows, thecols)])
 
-        # Find one index per pixel.
-        all_pixels_ind = rimutils.sub2ind(im.shape, all_pixels[:, 0], all_pixels[:, 1])
-
         # Declaration of the matrix that contains pairs of neighbouring nodes and the cost associated with that edge.
-        weight_matrix = numpy.full((all_pixels_ind.size, all_pixels_ind.size), numpy.inf)
+        # This is the fastest way to create a matrix full of infinity values.
+        weight_matrix = numpy.empty((all_pixels.shape[0], all_pixels.shape[0])) + numpy.inf
 
         # Now build the matrix.
         # For each pixel.
         for i, coords in enumerate(all_pixels):
+            isrc = rimutils.sub2ind(im.shape, numpy.array([coords[0]]), numpy.array([coords[1]]))
+
             # Calculate the neighbours and find their pixel ids and coordinates.
             theneighbours = rimutils._N8_(coords[0], coords[1], im.shape)
-            theneighbours_ind = rimutils.sub2ind(im.shape, theneighbours[:, 0],
-                                                 theneighbours[:, 1])  # Convert all vertices once and use dictionary?
-            isrc = rimutils.sub2ind(im.shape, numpy.array([coords[0]]), numpy.array([coords[1]]))
-            # For each neighbour ...
-            for j, idst in enumerate(theneighbours_ind):
-                weight_matrix[isrc, idst] = im[theneighbours[j, 0], theneighbours[j, 1]]
+            theneighbours_ind = rimutils.sub2ind(im.shape, theneighbours[:, 0], theneighbours[:, 1])  # Convert all vertices once and use dictionary?
+
+            weight_matrix[isrc, theneighbours_ind] = im[theneighbours[:, 0], theneighbours[:, 1]]
 
         # And use the matrix to build the graph.
         graph_sparse = csgraph_from_dense(weight_matrix, null_value=numpy.inf)
