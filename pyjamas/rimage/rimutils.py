@@ -26,10 +26,10 @@ from matplotlib.figure import Figure
 import matplotlib.path as mplpth
 import matplotlib.pyplot as plt
 import numpy
+from pyjamas.rimage.csgraph import csgraph_from_dense
 from scipy import ndimage
 import scipy.interpolate
 from scipy.misc import toimage
-from scipy.sparse.csgraph import csgraph_from_dense
 from skimage import io
 from skimage.filters import threshold_local
 from skimage.measure import find_contours, regionprops
@@ -238,7 +238,7 @@ class rimutils:
             weight_matrix[isrc, theneighbours_ind] = im[theneighbours[:, 0], theneighbours[:, 1]]
 
         # And use the matrix to build the graph.
-        graph_sparse = csgraph_from_dense(weight_matrix, null_value=numpy.inf)
+        graph_sparse = csgraph_from_dense(weight_matrix)
 
         return graph_sparse, weight_matrix
 
