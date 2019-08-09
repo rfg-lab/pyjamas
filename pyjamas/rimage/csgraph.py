@@ -75,7 +75,8 @@ def csgraph_from_dense(graph):
         raise ValueError("graph should be a square array")
 
     # flag all the null edges
-    graph = np.ma.masked_equal(graph, null_value, copy=False)
+    graph = np.ma.masked_invalid(graph, copy=False)
+    #graph = np.ma.masked_equal(graph, null_value, copy=False)
     #mask = np.isinf(graph)
 
 
