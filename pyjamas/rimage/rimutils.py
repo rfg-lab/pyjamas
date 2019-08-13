@@ -17,6 +17,7 @@
 """
 
 from enum import Enum, auto
+from itertools import tee
 import numbers
 from typing import Tuple
 
@@ -25,6 +26,8 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import matplotlib.path as mplpth
 import matplotlib.pyplot as plt
+from networkx import DiGraph
+from networkx.generators.classic import empty_graph
 import numpy
 from pyjamas.rimage.csgraph import csgraph_from_dense
 from scipy import ndimage
@@ -241,6 +244,56 @@ class rimutils:
         graph_sparse = csgraph_from_dense(weight_matrix)
 
         return graph_sparse, weight_matrix
+
+    @classmethod
+    def pairwise_noncyclic(cls, iterable):
+        "s -> (s0, s1), (s1, s2), (s2, s3), ..."
+        a, b = tee(iterable)
+        next(b, None)
+        return zip(a, b)
+
+    @classmethod
+    def makeGraphX(cls, im: numpy.ndarray) -> DiGraph:
+        """Returns the two-dimensional grid graph corresponding to image im.
+
+        The graph is non periodic and directed.
+
+        The grid graph has each node connected to its eight nearest neighbors.
+
+        Parameters
+        ----------
+        im: a numpy ndarray representing to convert into a graph.
+
+        Returns
+        -------
+        NetworkX graph
+            The directed grid graph of the specified dimensions.
+
+        """
+
+        G = empty_graph(0, DiGraph())
+        rows = range(im.shape[0])
+        cols = range(im.shape[1])
+        cols_minus1 = range(im.shape[1] - 1)
+        G.add_nodes_from((i, j) for i in rows for j in cols)
+        G.add_weighted_edges_from(((i, j), (pi, j), im[pi, j])
+                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols)
+        G.add_weighted_edges_from(((pi, j), (i, j), im[i, j])
+                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols)
+        G.add_weighted_edges_from(((i, j), (i, pj), im[i, pj])
+                                  for i in rows for pj, j in cls.pairwise_noncyclic(cols))
+        G.add_weighted_edges_from(((i, pj), (i, j), im[i, j])
+                                  for i in rows for pj, j in cls.pairwise_noncyclic(cols))
+        G.add_weighted_edges_from(((i, j), (pi, j + 1), im[pi, j + 1])
+                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols_minus1)
+        G.add_weighted_edges_from(((pi, j + 1), (i, j), im[i, j])
+                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols_minus1)
+        G.add_weighted_edges_from(((i, j + 1), (pi, j), im[pi, j])
+                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols_minus1)
+        G.add_weighted_edges_from(((pi, j), (i, j + 1), im[i, j + 1])
+                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols_minus1)
+
+        return G
 
     # 4 neighbours (removing pixels outside the image).
     @classmethod

@@ -21,8 +21,8 @@ from typing import Tuple
 import matplotlib
 matplotlib.use('Qt5Agg')  # https://stackoverflow.com/questions/21784641/installation-issue-with-matplotlib-python
 import matplotlib.pyplot as plt
+from networkx.algorithms.shortest_paths.weighted import dijkstra_path
 import numpy
-from scipy.sparse.csgraph import dijkstra
 from scipy.misc import toimage
 
 from pyjamas.rimage.rimutils import rimutils
@@ -44,31 +44,29 @@ class rimage:
     def __init__(self, image_in):
         self.image_array:numpy.array = image_in
 
-    # Return a tuple with all the points between thesrc and thedst. thesrc and thedst are in (col=x, row=y) format
-    def livewire(self, thesrc, thedst, margin):
+    # Return a tuple with all the points between thesrc and thedst. thesrc and thedst are in (r, c) format
+    def livewire(self, thesrc, thedst, margin, xy=False):
         # Copy parameters. This is critical. I had a headache, because the function was modifying the parameter values.
         src = thesrc.copy()
         dst = thedst.copy()
 
         # Crop image. Note that image_array.shape returns size in (rows, columns) format. But src and dst are in (col=x, row=y) format.
-        minx = max(0, min(src[0], dst[0]) - margin)
-        maxx = min(self.image_array.shape[1] - 1, max(src[0], dst[0]) + margin) + 1
-        miny = max(0, min(src[1], dst[1]) - margin)
-        maxy = min(self.image_array.shape[0] - 1, max(src[1], dst[1]) + margin) + 1
+        minr = max(0, min(src[0], dst[0]) - margin)
+        maxr = min(self.image_array.shape[0] - 1, max(src[0], dst[0]) + margin) + 1
+        minc = max(0, min(src[1], dst[1]) - margin)
+        maxc = min(self.image_array.shape[1] - 1, max(src[1], dst[1]) + margin) + 1
 
         # Crop image.
         if self.image_array.ndim == 3:
-            im = self.image_array[miny:maxy, minx:maxx, 0].copy()
+            im = self.image_array[0, minr:maxr, minc:maxc].copy()
         else:
-            im = self.image_array[miny:maxy, minx:maxx].copy()
+            im = self.image_array[minr:maxr, minc:maxc].copy()
 
         # Adjust source and destination coordinates.
-        src[0] -= minx
-        src[1] -= miny
-        dst[0] -= minx
-        dst[1] -= miny
-
-        src_ind, dst_ind = rimutils.sub2ind(im.shape, numpy.array([src[1], dst[1]]), numpy.array([src[0], dst[0]]))
+        src[0] -= minr
+        src[1] -= minc
+        dst[0] -= minr
+        dst[1] -= minc
 
         # Make sure the cropped image is a matrix and invert it so that high intensities become low ones, and we can
         # search for the minimal cost path.
@@ -77,24 +75,14 @@ class rimage:
         # Doing im = numpy.max(im) - im produces the same result, but reallocates the memory.
 
         # Create graph.
-        matrix_sparse, _ = rimutils.makeGraph(im)
-
-        distances, predecessors = dijkstra(matrix_sparse, directed=True, indices=src_ind, return_predecessors=True)
-
-        path = []
-
-        i = dst_ind
-        while i != src_ind:
-            path.append(i)
-            i = predecessors[i]
-
-        path.append(src_ind)
-        path = path[::-1]
-
-        path = rimutils.ind2sub(im.shape, numpy.array(path))
+        G = rimutils.makeGraphX(im)
+        path = dijkstra_path(G, tuple(src), tuple(dst))
 
         # Generate coordinates.
-        return [[x+minx, y+miny] for x, y in zip(path[:][1], path[:][0])]
+        if xy:
+            return [[c + minc, r + minr] for (r, c) in path]
+        else:
+            return [[r + minr, c + minc] for (r, c) in path]
 
     def stretch(self, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255) -> numpy.ndarray:
         """
