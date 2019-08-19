@@ -28,7 +28,10 @@ pip install -i https://test.pypi.org/simple/ pyjamas
 or
 
 pythonw -m twine upload dist/*
-pip install pyjamas-rfglab
+
+# To install, open a new terminal (not within pycharm) and do:
+pip3.6 uninstall pyjamas-rfglab
+pip3.6 install pyjamas-rfglab
 
 To fill in the install_requires field below, try pipreqs pyjamas from the src folder.
 NOTE: When installing a package from testPyPI, the dependencies are also installed from there.
@@ -55,7 +58,8 @@ sys.executable = os.path.join(bin_path, interpreter_name)
 
 setuptools.setup(
     name="pyjamas-rfglab",
-    version="2019.7.0",  # Calendar versioning: year.month.minor (+1 next time you upload, this is always the previous release number)
+    # Update __version__ in pjscore.py too!!
+    version="2019.8.1",  # Calendar versioning: year.month.minor (+1 next time you upload, this is always the previous release number)
     author="Rodrigo Fernandez-Gonzalez",
     author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
     description="PyJAMAS is Just A More Awesome SIESTA",
@@ -69,9 +73,10 @@ setuptools.setup(
         "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
         "Operating System :: OS Independent",
     ],
-    install_requires=["lxml>=4.2.5", "matplotlib>=3.0.0", "numpy>=1.14.0", "opencv_python>=3.4.5.20", "pandas>=0.23.4",
-                      "PyQt5>=5.11.0", "scikit_image>=0.13.0", "scikit_learn>=0.20.2", "scipy>=1.1.0,<1.3.0", "seaborn>=0.9.0",
-                      "setuptools>=39.1.0", "shapely>=1.6.0", "tables>=3.3.0", "tensorflow>=1.10.0", "typing>=3.6.6"],
+    install_requires=["lxml>=4.2.5", "matplotlib>=3.0.0", "networkx==2.1", "numpy>=1.14.0", "opencv_python>=3.4.5.20",
+                      "pandas>=0.23.4", "PyQt5>=5.11.0", "scikit_image>=0.13.0", "scikit_learn>=0.20.2",
+                      "scipy>=1.1.0,<1.3.0", "seaborn>=0.9.0", "setuptools>=39.1.0", "shapely>=1.6.0", "tables>=3.3.0",
+                      "tensorflow>=1.10.0", "typing>=3.6.6"],
     python_requires='>=3.6.6,<3.7',
     entry_points={
         'console_scripts': [

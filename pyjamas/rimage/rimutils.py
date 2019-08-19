@@ -72,11 +72,20 @@ class rimutils:
         it gets totally confused, thinks this is a single page colour image, and reads the shape as
         [row, cols, channels], messing everything up ...
 
+        For now, if a 3D stack is read, and the third dimension has a size of 4, we assume it is a 4-page tiff,
+        and dimensions are rolled. This means that 3D stacks with only 4 columns will not be properly read.
+
 
         :param filename:
         :return:
         """
-        return io.imread(filename)
+
+        im = io.imread(filename)
+
+        if im.ndim == 3 and im.shape[2] == 4:
+            im = numpy.rollaxis(im, 2)
+
+        return im
 
     @classmethod
     def write_stack(cls, filename: str = None, im: numpy.ndarray = None) -> bool:

@@ -83,7 +83,7 @@ class PyJAMAS(QtCore.QObject):
     livewire_margin: int = 5
 
     def __init__(self):
-        self.__version__: str = '2019.7.0'
+        self.__version__: str = '2019.8.1'
 
         self.initData()  # Initialize object variables.
         self.setupUI()  # Build the GUI.
