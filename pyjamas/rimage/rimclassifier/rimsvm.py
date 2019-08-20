@@ -19,13 +19,12 @@
 from sklearn.svm import SVC
 
 from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
-from pyjamas.rutils import RUtils
 
 
 class svm(rimclassifier):
-    KERNEL_TYPES = ('linear', )
+    KERNEL_TYPES = ('linear', 'rbf')
 
-    DEFAULT_KERNEL_TYPE: int = 0
+    DEFAULT_KERNEL_TYPE: int = 1
 
     # Missed class penalty: small values (0.05) result in some additional nuclei detected and others
     # not. Large values (100) do not seem to change the result with respect to 1.0.
@@ -38,6 +37,7 @@ class svm(rimclassifier):
         misclass_penalty_C: float = parameters.get('C', svm.DEFAULT_C)
         kernel_type: int = parameters.get('kernel_type', svm.DEFAULT_KERNEL_TYPE)
         self.classifier = parameters.get('classifier', SVC(kernel=svm.KERNEL_TYPES[kernel_type],
+                                                           gamma='scale',
                                                            C=misclass_penalty_C,
                                                            random_state=rimclassifier.DEFAULT_SEED,
                                                            probability=True))
