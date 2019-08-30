@@ -210,7 +210,7 @@ class NNMLPDialog(ClassifierDialogABC):
 
     def retranslateUi(self, NNMLP):
         _translate = QtCore.QCoreApplication.translate
-        NNMLP.setWindowTitle(_translate("NNMLP", "Train support vector machine"))
+        NNMLP.setWindowTitle(_translate("NNMLP", "Train multilayer perceptron"))
         self.groupBox_2.setTitle(_translate("NNMLP", "Project files"))
         self.label.setText(_translate("NNMLP", "positive training folder"))
         self.btnSavePositive.setText(_translate("NNMLP", "..."))

@@ -107,6 +107,10 @@ class RCBImage(RCallback):
 
     # Inspiration for multithreading from: # Shamelessly stolen from https://www.mfitzp.com/article/multithreading-pyqt-applications-with-qthreadpool/
     def cbPlay(self) -> bool: # oh_no
+        # If a thread is already running, jump to the end of the movie.
+        if self.pjs.threadpool.activeThreadCount() > 0:
+            self.pjs._cbTimeSlider.cbGoTo(self.pjs.n_frames-1)
+
         athread = Thread(self.play_movie)
         athread.kwargs['progress_callback'] = athread.signals.progress
         #athread.signals.result.connect(self.print_output)
