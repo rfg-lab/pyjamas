@@ -19,7 +19,7 @@
 from functools import partial
 import os
 import sys
-from typing import Tuple
+from typing import List, Tuple
 
 import numpy
 from PyQt5 import QtCore, QtGui, QtWidgets
@@ -69,6 +69,7 @@ class PyJAMAS(QtCore.QObject):
     data_extension: str = '.pjs'
     matlab_extension: str = '.mat'
     image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg')
+    plugin_extension: str = '.py'
 
     # Plotting constants.
     fiducial_color = QtCore.Qt.red
@@ -140,6 +141,8 @@ class PyJAMAS(QtCore.QObject):
         self.menuMeasurements.setObjectName('menuMeasurements')
         self.menuBatch = QtWidgets.QMenu(self.menubar)
         self.menuBatch.setObjectName('menuBatch')
+        self.menuPlugins = QtWidgets.QMenu(self.menubar)
+        self.menuPlugins.setObjectName('menuPlugins')
         self.menuHelp = QtWidgets.QMenu(self.menubar)
         self.menuHelp.setObjectName('menuHelp')
         self.MainWindow.setMenuBar(self.menubar)
@@ -450,6 +453,16 @@ class PyJAMAS(QtCore.QObject):
 
         self.menubar.addMenu(self.menuBatch)
 
+        # BATCH MENU ---------------------------------------------------------------------------
+        # Project and concatenate.
+        self._cbPlugins = rcallbacks.rcbplugins.RCBPlugins(self)
+        self.addMenuItem(self.menuPlugins, "Install plugin ...", None,
+                         self._cbPlugins.cbInstallPlugin)
+
+        self.menuPlugins.addSeparator()
+
+        self.menubar.addMenu(self.menuPlugins)
+
         # HELP MENU ---------------------------------------------------------------------------
         # Project and concatenate.
         self._cbAbout = rcallbacks.rcbabout.RCBAbout(self)
@@ -478,6 +491,7 @@ class PyJAMAS(QtCore.QObject):
         self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie.
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchClassifier = None
+        self.plugin_list: List = []
 
         self.cwd = os.getcwd()
 
@@ -529,6 +543,7 @@ class PyJAMAS(QtCore.QObject):
         self.menuAnnotations.setTitle(_translate('PyJAMAS', 'Annotations'))
         self.menuMeasurements.setTitle(_translate('PyJAMAS', 'Measurements'))
         self.menuBatch.setTitle(_translate('PyJAMAS', 'Batch'))
+        self.menuPlugins.setTitle(_translate('PyJAMAS', 'Plugins'))
         self.menuHelp.setTitle(_translate('PyJAMAS', 'Help'))
 
         return True
