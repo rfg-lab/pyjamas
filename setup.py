@@ -59,7 +59,7 @@ sys.executable = os.path.join(bin_path, interpreter_name)
 setuptools.setup(
     name="pyjamas-rfglab",
     # Update __version__ in pjscore.py too!!
-    version="2019.8.1",  # Calendar versioning: year.month.minor (+1 next time you upload, this is always the previous release number)
+    version="2019.9.0",  # Calendar versioning: year.month.minor (+1 next time you upload, this is always the previous release number)
     author="Rodrigo Fernandez-Gonzalez",
     author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
     description="PyJAMAS is Just A More Awesome SIESTA",

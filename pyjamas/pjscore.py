@@ -84,7 +84,7 @@ class PyJAMAS(QtCore.QObject):
     livewire_margin: int = 5
 
     def __init__(self):
-        self.__version__: str = '2019.8.1'
+        self.__version__: str = '2019.9.0'
 
         self.initData()  # Initialize object variables.
         self.setupUI()  # Build the GUI.
@@ -453,13 +453,15 @@ class PyJAMAS(QtCore.QObject):
 
         self.menubar.addMenu(self.menuBatch)
 
-        # BATCH MENU ---------------------------------------------------------------------------
-        # Project and concatenate.
+        # PLUGINS MENU ---------------------------------------------------------------------------
+        # Install plugin.
         self._cbPlugins = rcallbacks.rcbplugins.RCBPlugins(self)
         self.addMenuItem(self.menuPlugins, "Install plugin ...", None,
                          self._cbPlugins.cbInstallPlugin)
 
         self.menuPlugins.addSeparator()
+
+        self._cbPlugins.cbLoadPlugins()
 
         self.menubar.addMenu(self.menuPlugins)
 
@@ -491,9 +493,12 @@ class PyJAMAS(QtCore.QObject):
         self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie.
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchClassifier = None
-        self.plugin_list: List = []
 
         self.cwd = os.getcwd()
+
+        self.plugin_list: List = []
+        self.plugin_path: str = os.path.join(self.cwd, 'plugins')
+        sys.path.append(self.plugin_path)
 
         self._poly_ = []  # Stores polyline coordinates while they are being drawn. Dunder (__a__) is reserved for special methods (e.g. __len__()).
         self._copied_poly_ = None  # Stores copied polyline to be pasted.

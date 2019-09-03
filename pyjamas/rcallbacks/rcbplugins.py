@@ -18,6 +18,8 @@
 
 import importlib
 import os
+from pathlib import Path
+import shutil
 import sys
 
 from PyQt5 import QtWidgets
@@ -25,7 +27,17 @@ from PyQt5 import QtWidgets
 import pyjamas.pjscore as pjscore
 from pyjamas.rcallbacks.rcallback import RCallback
 
+
 class RCBPlugins(RCallback):
+    def cbLoadPlugins(self) -> True:
+        plugin_files = list(Path("/Users/rodrigo/src/pyjamas/pyjamas/plugins").rglob("*.py"))
+
+        for f in plugin_files:
+            self.install_plugin(str(f))
+
+        return True
+
+
     def cbInstallPlugin(self, filename: str = None):  # Handle IO errors
         # Get file name.
         if filename is None or filename is False or filename == '': # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
@@ -39,29 +51,32 @@ class RCBPlugins(RCallback):
 
         return True
 
-    def cbRemovePlugin(self, filename: str):
-        pass
-
-
     def install_plugin(self, plugin_path: str) -> bool:
+        if not os.path.exists(plugin_path):
+            return False
+
         path, name = os.path.split(plugin_path)
         modulename, ext = os.path.splitext(name)
-        os.chdir(path)
-        sys.path.append(path)
 
-        #from modulename import PJSPlugin # or some other class name that extends PJSPluginABC.
+        # Copy plugin to plugins folder (which should be in sys.path). Remove path from sys.path.
+        dest_folder: str = os.path.join(self.pjs.plugin_path, modulename)
+
+        if path != dest_folder:
+            os.makedirs(dest_folder, exist_ok=True)
+            shutil.copyfile(plugin_path, os.path.join(dest_folder, name))
+
+        sys.path.append(dest_folder)
+
         PJSPlugin = importlib.import_module(modulename)
+
+        # If plugin classes can only be called PJSPlugin:
         plugin = PJSPlugin.PJSPlugin(self.pjs)
+        # If arbitrary class names are OK, import the inspect module above and:
+        #thepluginclass = inspect.getmembers(sys.modules[PJSPlugin.__name__], inspect.isclass)[0][1]
+        #plugin = thepluginclass(self.pjs)
+
         self.pjs.plugin_list.append(plugin)
 
-        # How does one find the name of the class stored in a file?
-        # clsname = inspect.getmembers(sys.modules[__name__], inspect.isclass)
-
-        # Copy plugin to plugins folder (which should be in sys.path. Remove path from sys.path.
-        print("Copy plugin to plugins folder.")
-
         self.pjs.addMenuItem(self.pjs.menuPlugins, plugin.name(), None, plugin.run)
-
-        os.chdir(self.pjs.cwd)
 
         return True
