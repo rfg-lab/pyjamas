@@ -44,7 +44,7 @@ class ExpandSeedsDialog(object):
             ExpandSeedsDialog.lastSlice = 1
 
         if ExpandSeedsDialog.gaussianSigma < 0:
-            ExpandSeedsDialog.gaussianSigma = rcallbacks.rcbsegment.RCBSegment.DEFAULT_SMOOTHING_SIGMA
+            ExpandSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
         else:
             ExpandSeedsDialog.gaussianSigma = gaussian_sigma
 

@@ -42,12 +42,12 @@ class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
             ExpandNPropagateSeedsDialog.lastSlice = 1
 
         if ExpandNPropagateSeedsDialog.gaussianSigma < 0:
-            ExpandNPropagateSeedsDialog.gaussianSigma = rcallbacks.rcbsegment.RCBSegment.DEFAULT_SMOOTHING_SIGMA
+            ExpandNPropagateSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
         else:
             ExpandNPropagateSeedsDialog.gaussianSigma = gaussian_sigma
 
         if ExpandNPropagateSeedsDialog.window_size < 0:
-            ExpandNPropagateSeedsDialog.window_size = rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ
+            ExpandNPropagateSeedsDialog.window_size = rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ
         else:
             ExpandNPropagateSeedsDialog.window_size = xcorrwinsz
 

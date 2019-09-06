@@ -50,7 +50,7 @@ class PropagateSeedsDialog(object):
             PropagateSeedsDialog.lastSlice = 1
 
         if PropagateSeedsDialog.window_size < 0:
-            PropagateSeedsDialog.window_size = rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ
+            PropagateSeedsDialog.window_size = rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ
         else:
             PropagateSeedsDialog.window_size = xcorrwinsz
 

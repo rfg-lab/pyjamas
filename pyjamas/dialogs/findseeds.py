@@ -67,27 +67,27 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
             FindSeedsDialog.lastSlice = 1
 
         if FindSeedsDialog.gaussianSigma < 0:
-            FindSeedsDialog.gaussianSigma = rcallbacks.rcbsegment.RCBSegment.DEFAULT_SMOOTHING_SIGMA
+            FindSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
         else:
             FindSeedsDialog.gaussianSigma = gaussian_sigma
 
         if FindSeedsDialog.window_size < 0:
-            FindSeedsDialog.window_size = rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ
+            FindSeedsDialog.window_size = rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ
         else:
             FindSeedsDialog.window_size = winsz
 
         if FindSeedsDialog.binary_dilation_number == 0:
-            FindSeedsDialog.binary_dilation_number = rcallbacks.rcbsegment.RCBSegment.DEFAULT_BINARY_DILATIONS
+            FindSeedsDialog.binary_dilation_number = rcallbacks.rcbimage.RCBImage.DEFAULT_BINARY_DILATIONS
         else:
             FindSeedsDialog.binary_dilation_number = bindilation
 
         if FindSeedsDialog.min_distance_transform < 0:
-            FindSeedsDialog.min_distance_transform = rcallbacks.rcbsegment.RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM
+            FindSeedsDialog.min_distance_transform = rcallbacks.rcbimage.RCBImage.DEFAULT_MINIMUM_DISTANCE_TRANSFORM
         else:
             FindSeedsDialog.min_distance_transform = mindist
 
         if FindSeedsDialog.preview is None:
-            FindSeedsDialog.preview = rcallbacks.rcbsegment.RCBSegment.DEFAULT_PREVIEW
+            FindSeedsDialog.preview = rcallbacks.rcbimage.RCBImage.DEFAULT_PREVIEW
         else:
             FindSeedsDialog.preview = preview_flag
 
@@ -251,11 +251,11 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         parameters = self.parameters()
         theimage = skimage.filters.gaussian(self.image, parameters['sigma'], multichannel=False)
         _, intermediate_images = rimutils.find_seeds(theimage, parameters.get('window_size',
-                                                                              rcallbacks.rcbsegment.RCBSegment.DEFAULT_WINDOW_SZ),
+                                                                              rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ),
                                                      parameters.get('binary_dilation_number',
-                                                                    rcallbacks.rcbsegment.RCBSegment.DEFAULT_BINARY_DILATIONS),
+                                                                    rcallbacks.rcbimage.RCBImage.DEFAULT_BINARY_DILATIONS),
                                                      parameters.get('min_distance_transform',
-                                                                    rcallbacks.rcbsegment.RCBSegment.DEFAULT_MINIMUM_DISTANCE_TRANSFORM))
+                                                                    rcallbacks.rcbimage.RCBImage.DEFAULT_MINIMUM_DISTANCE_TRANSFORM))
         figure, ax = rimutils.figdisplay(
             ((theimage, intermediate_images[0].astype(int)), (intermediate_images[1], self.image)),
             image_titles=(('smooth', 'threshold'), ('distance', 'seeds')), display=False)
