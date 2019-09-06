@@ -17,15 +17,85 @@
 """
 
 import numpy
-from PyQt5 import QtWidgets
+from PyQt5 import QtCore, QtWidgets
 
-from pyjamas import dialogs
+import pyjamas.dialogs as dialogs
+import pyjamas.pjscore as pjscore
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rutils import RUtils
 
 
-class RCBTrackFiducials(RCallback):
+class RCBAnnotations(RCallback):
+    PIX_SHIFT: int = 2  # x, y shift to use when pasting polylines with a shift with respect to original position.
+
+    def cbNoAnn(self) -> bool:
+        self.pjs.annotation_mode = pjscore.PyJAMAS.no_annotations
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.ArrowCursor)
+
+        return True
+
+    def cbHideAnn(self) -> bool:
+        if self.pjs.show_annotations:
+            self.pjs.eraseAnnotations()
+        else:
+            self.pjs.paintAnnotations()
+
+        self.pjs.show_annotations = not self.pjs.show_annotations
+
+        return True
+
+    def cbFiducials(self) -> bool:
+        self.pjs.annotation_mode = pjscore.PyJAMAS.fiducials
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+
+        return True
+
+    def cbRectangles(self) -> bool:
+        self.pjs.annotation_mode = pjscore.PyJAMAS.rectangles
+        self.pjs._poly_ = []
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+
+        return True
+
+    def cbPolylines(self) -> bool:
+        self.pjs.annotation_mode = pjscore.PyJAMAS.polylines
+        self.pjs._poly_ = []
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+
+        return True
+
+    def cbLiveWire(self) -> bool:
+        self.pjs.annotation_mode = pjscore.PyJAMAS.livewire
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+
+        return True
+
+    def cbCopyPolyline(self) -> bool:
+        self.pjs.annotation_mode = pjscore.PyJAMAS.copy_polyline
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+
+        return True
+
+    def cbPastePolyline(self, paste_shifted: bool = False) -> object:
+        if self.pjs._copied_poly_ is None or self.pjs._copied_poly_ == []:
+            return False
+
+        if paste_shifted:
+            copied_poly = (RUtils.qpolygonf2ndarray(self.pjs._copied_poly_) + RCBAnnotations.PIX_SHIFT).tolist()
+        else:
+            copied_poly = RUtils.qpolygonf2list(self.pjs._copied_poly_)
+
+        self.pjs.addPolyline(copied_poly, self.pjs.curslice)
+
+        return True
+
+    def cbMovePolyline(self) -> bool:
+        self.pjs.annotation_mode = pjscore.PyJAMAS.move_polyline
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+
+        return True
+
     def cbTrackFiducials(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:
 
         # If not enough parameters, open a dialog.
@@ -144,3 +214,37 @@ class RCBTrackFiducials(RCallback):
                 progress_signal.emit(int((100*(i+1))/(num_slices-1)))
 
         return True
+
+    def cbDeleteAllAnn(self) -> bool:
+        self.pjs.fiducials = [[] for i in range(0, self.pjs.n_frames)]
+        self.pjs.polylines = [[] for i in range(0, self.pjs.n_frames)]
+
+        self.pjs.repaint()
+
+        return True
+
+    def cbDeleteCurrentAnn(self, index: int = None) -> bool:
+        if index is None or index is False:
+            index = self.pjs.curslice
+
+        self.pjs.fiducials[index] = []
+        self.pjs.polylines[index] = []
+
+        self.pjs.repaint()
+
+        return True
+
+    def cbDeleteFiducialsOutsidePoly(self) -> bool:
+        self.pjs.annotation_mode = pjscore.PyJAMAS.delete_fiducials_outside_polyline
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+
+        return True
+
+    def cbDeleteFiducialsInsidePoly(self) -> bool:
+        self.pjs.annotation_mode = pjscore.PyJAMAS.delete_fiducials_inside_polyline
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+
+        return True
+
+
+

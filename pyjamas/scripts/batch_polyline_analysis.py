@@ -12,7 +12,7 @@ from typing import List
 import matplotlib.pyplot as plt
 import numpy
 import pandas as pd
-import pylustrator
+#import pylustrator
 import seaborn as sns
 
 from pyjamas.pjscore import PyJAMAS
@@ -153,9 +153,9 @@ if analyze_flag:
 
             # Load annotation file (and image if intensity measurements are happening).
             if os.path.isfile(annotations_file) and ext == annotation_file_extensions.PYJAMAS.value:
-                pjs._cbLoadAnn.cbLoadAnnotations(annotations_file, image_file=image_file_path)
+                pjs.io.cbLoadAnnotations(annotations_file, image_file=image_file_path)
             elif os.path.isfile(annotations_file) and ext == annotation_file_extensions.SIESTA.value:
-                pjs._cbImportSIESTAAnn.cbImportSIESTAAnnotations(annotations_file, image_file=image_file_path)
+                pjs.io.cbImportSIESTAAnnotations(annotations_file, image_file=image_file_path)
             else:
                 continue
 
@@ -181,7 +181,7 @@ if analyze_flag:
             if cut_t < 0:
                 cut_t = 0
 
-            pjs._cbMeasurePoly.cbMeasurePoly(first+1, last+1, measurement_flags, full_analysis_file_name)
+            pjs.measurements.cbMeasurePoly(first+1, last+1, measurement_flags, full_analysis_file_name)
 
             if save_script:
                 shutil.copyfile(__file__, full_script_file_name)

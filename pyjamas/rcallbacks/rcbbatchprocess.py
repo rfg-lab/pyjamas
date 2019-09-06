@@ -29,7 +29,7 @@ import pyjamas.rutils as rutils
 from pyjamas.pjsthreads import ThreadSignals
 
 
-class RCBBatchProjectConcat(RCallback):
+class RCBBatchProcess(RCallback):
     DEFAULT_FILE_NAME: str = 'projected'
     VALID_EXTENSIONS: Tuple[str] = ('.tif', '.tiff')
     OUTPUT_EXTENSION: str = '.tif'
@@ -74,8 +74,8 @@ class RCBBatchProjectConcat(RCallback):
         folder_name: str = parameters.get('input_folder', None)
         slices: str = parameters.get('slice_list', None)
         file_name: str = parameters.get('file_name', None)
-        if file_name[-4:] != RCBBatchProjectConcat.OUTPUT_EXTENSION:
-            file_name = file_name + RCBBatchProjectConcat.OUTPUT_EXTENSION
+        if file_name[-4:] != RCBBatchProcess.OUTPUT_EXTENSION:
+            file_name = file_name + RCBBatchProcess.OUTPUT_EXTENSION
 
         if not os.path.exists(folder_name):
             if stop_signal is not None:
@@ -93,7 +93,7 @@ class RCBBatchProjectConcat(RCallback):
         for ind, thefile in enumerate(file_list):
             _, extension = os.path.splitext(thefile)
 
-            if extension.lower() in RCBBatchProjectConcat.VALID_EXTENSIONS:
+            if extension.lower() in RCBBatchProcess.VALID_EXTENSIONS:
                 theimage: numpy.ndarray = rimutils.read_stack(os.path.join(folder_name, thefile))
 
                 if slices == '' or not slices:

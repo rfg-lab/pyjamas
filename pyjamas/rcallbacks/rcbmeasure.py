@@ -27,7 +27,7 @@ import pyjamas.rannotations.rpolyline as rpolyline
 from pyjamas.rcallbacks.rcallback import RCallback
 
 
-class RCBMeasurePoly(RCallback):
+class RCBMeasure(RCallback):
     def cbMeasurePoly(self, firstSlice: int = None, lastSlice: int = None, measurements: dict = None, filename: str = None) -> dict:
         '''
                 Measures a set of polygons.

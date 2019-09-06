@@ -121,8 +121,6 @@ class PyJAMAS(QtCore.QObject):
         self.timeSlider.setGeometry(QtCore.QRect(0, 0, 1183, 22))
         self.timeSlider.setOrientation(QtCore.Qt.Horizontal)
         self.timeSlider.setObjectName("timeSlider")
-        self._cbTimeSlider = rcallbacks.rcbtimeslider.RCBTimeSlider(self)
-        self.timeSlider.valueChanged.connect(self._cbTimeSlider.cbTimeSlider)
 
         self.menubar = QtWidgets.QMenuBar(self.MainWindow)
         self.menubar.setGeometry(QtCore.QRect(0, 0, 1183, 22))
@@ -156,320 +154,282 @@ class PyJAMAS(QtCore.QObject):
 
         # IO MENU ----------------------------------------------------------------------
         # Load image action
-        self._cbLoadTS = rcallbacks.rcbloadtimeseries.RCBLoadTimeSeries(self)
+        self.io = rcallbacks.rcbio.RCBIO(self)
+
         self.addMenuItem(self.menuIO, 'Load grayscale image ...', QtCore.Qt.Key_T,
-                         self._cbLoadTS.cbLoadTimeSeries)
+                         self.io.cbLoadTimeSeries)
 
         # Save time-lapse.
-        self._cbSaveTS = rcallbacks.rcbsavetimeseries.RCBSaveTimeSeries(self)
         self.addMenuItem(self.menuIO, 'Save grayscale image ...', QtCore.Qt.Key_S,
-                         self._cbSaveTS.cbSaveTimeSeries)
+                         self.io.cbSaveTimeSeries)
 
         # Save time-lapse, but only ROI inside the polygon.
-        self._cbSaveSubim = rcallbacks.rcbsaveimage.RCBSaveImage(self)
         self.addMenuItem(self.menuIO, 'Save grayscale image in polygon ...', QtCore.Qt.Key_U,
-                         partial(self._cbSaveSubim.cbSaveImage, filename=''))
+                         partial(self.io.cbSaveImage, filename=''))
 
         self.menuIO.addSeparator()
 
         # Load annotations.
-        self._cbLoadAnn = rcallbacks.rcbloadannotations.RCBLoadAnnotations(self)
         self.addMenuItem(self.menuIO, 'Load annotations ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_L,
-                         self._cbLoadAnn.cbLoadAnnotations)
+                         self.io.cbLoadAnnotations)
 
         # Save annotations.
-        self._cbSaveAnn = rcallbacks.rcbsaveannotations.RCBSaveAnnotations(self)
         self.addMenuItem(self.menuIO, 'Save annotations ...', QtCore.Qt.Key_A,
-                         self._cbSaveAnn.cbSaveAnnotations)
+                         self.io.cbSaveAnnotations)
 
-        self._cbExportPolylineAnn = rcallbacks.rcbexportpolylineannotations.RCBExportPolylineAnnotations(self)
         self.addMenuItem(self.menuIO, 'Export individual fiducial-polyline annotations ...', None,
-                         self._cbExportPolylineAnn.cbExportPolylineAnnotations)
+                         self.io.cbExportPolylineAnnotations)
 
         self.menuIO.addSeparator()
 
-        self._cbLoadClassifier = rcallbacks.rcbloadclassifier.RCBLoadClassifier(self)
         self.addMenuItem(self.menuIO, 'Load classifier ...', None,
-                         self._cbLoadClassifier.cbLoadClassifier)
+                         self.io.cbLoadClassifier)
 
-        self._cbSaveClassifier = rcallbacks.rcbsaveclassifier.RCBSaveClassifier(self)
         self.addMenuItem(self.menuIO, 'Save current classifier ...', None,
-                         self._cbSaveClassifier.cbSaveClassifier)
+                         self.io.cbSaveClassifier)
 
         self.menuIO.addSeparator()
 
         # Save XML roi (for TensorFlow training).
-        self._cbSaveAnnXML = rcallbacks.rcbsaveannotationsXML.RCBSaveAnnotationsXML(self)
         self.addMenuItem(self.menuIO, 'Save XML ROI ...', QtCore.Qt.Key_X,
-                         self._cbSaveAnnXML.cbSaveAnnotationsXML)
+                         self.io.cbSaveAnnotationsXML)
 
         self.menuIO.addSeparator()
 
         # Import SIESTA annotations.
-        self._cbImportSIESTAAnn = rcallbacks.rcbimportsiestaannotations.RCBImportSIESTAAnnotations(self)
         self.addMenuItem(self.menuIO, 'Import SIESTA annotations ...', None,
-                         self._cbImportSIESTAAnn.cbImportSIESTAAnnotations)
+                         self.io.cbImportSIESTAAnnotations)
 
         # Export SIESTA annotations.
-        self._cbExportSIESTAAnn = rcallbacks.rcbexportsiestaannotations.RCBExportSIESTAAnnotations(self)
         self.addMenuItem(self.menuIO, 'Export SIESTA annotations ...', None,
-                         self._cbExportSIESTAAnn.cbExportSIESTAAnnotations)
+                         self.io.cbExportSIESTAAnnotations)
 
         self.menuIO.addSeparator()
 
         # Save display.
-        self._cbSaveDisplay = rcallbacks.rcbsavedisplay.RCBSaveDisplay(self)
-        self.addMenuItem(self.menuIO, 'Save display ...', None, self._cbSaveDisplay.cbSaveDisplay)
+        self.addMenuItem(self.menuIO, 'Save display ...', None, self.io.cbSaveDisplay)
 
-        self.menuIO.addSeparator()
-
-        self._cbQuit = rcallbacks.rcbquit.RCBQuit(self)
-        self.addMenuItem(self.menuIO, 'See ya\'!!', QtCore.Qt.ALT + QtCore.Qt.Key_Q, self._cbQuit.cbQuit)
         self.menubar.addMenu(self.menuIO)
 
         # OPTIONS MENU ----------------------------------------------------------------------
         # Set brush size.
-        self._cbBrushSize = rcallbacks.rcbsetbrushsize.RCBSetBrushSize(self)
+        self.options = rcallbacks.rcboptions.RCBOptions(self)
+
         self.addMenuItem(self.menuOptions, 'Set brush size ...', QtCore.Qt.Key_B,
-                         self._cbBrushSize.cbSetBrushSize)
+                         self.options.cbSetBrushSize)
 
-        self._cbFiducalIDs = rcallbacks.rcbdisplayfiducialids.RCBDisplayFiducialIDs(self)
         self.addMenuItem(self.menuOptions, 'Display fiducial and polyline ids', QtCore.Qt.Key_I,
-                         self._cbFiducalIDs.cbDisplayFiducialIDs)
+                         self.options.cbDisplayFiducialIDs)
 
-        self._cbFramesPerSec = rcallbacks.rcbframespersec.RCBFramesPerSec(self)
         self.addMenuItem(self.menuOptions, 'Set frames per sec ...', None,
-                         self._cbFramesPerSec.cbFramesPerSec)
+                         self.options.cbFramesPerSec)
 
-        self._cbCWD = rcallbacks.rcbsetcwd.RCBSetCWD(self)
-        self.addMenuItem(self.menuOptions, 'Set working folder ...', None, self._cbCWD.cbSetCWD)
+        self.addMenuItem(self.menuOptions, 'Set working folder ...', None, self.options.cbSetCWD)
 
         self.menubar.addMenu(self.menuOptions)
 
         # IMAGE MENU ----------------------------------------------------------------------
         # Rotate image CW.
-        self._cbImage = rcallbacks.rcbimage.RCBImage(self)
-        self.addMenuItem(self.menuImage, 'Play sequence', QtCore.Qt.Key_Backslash, self._cbImage.cbPlay)
+        self.image = rcallbacks.rcbimage.RCBImage(self)
+        self.addMenuItem(self.menuImage, 'Play sequence', QtCore.Qt.Key_Backslash, self.image.cbPlay)
 
         self.menuImage.addSeparator()
 
         self.addMenuItem(self.menuImage, 'Rotate 90 degree clockwise', QtCore.Qt.SHIFT + QtCore.Qt.Key_Right,
-                         partial(self._cbImage.cbRotateImage,
+                         partial(self.image.cbRotateImage,
                                  direction=rcallbacks.rcbimage.RCBImage.CW))
 
         # Rotate image CCW.
         self.addMenuItem(self.menuImage, 'Rotate 90 degree counter-clockwise', QtCore.Qt.SHIFT + QtCore.Qt.Key_Left,
-                         partial(self._cbImage.cbRotateImage,
+                         partial(self.image.cbRotateImage,
                                  direction=rcallbacks.rcbimage.RCBImage.CCW))
 
         # Flip left-right.
         self.addMenuItem(self.menuImage, 'Flip left-right', QtCore.Qt.AltModifier + QtCore.Qt.Key_Right,
-                         partial(self._cbImage.cbFlipImage,
+                         partial(self.image.cbFlipImage,
                                  direction=rcallbacks.rcbimage.RCBImage.LEFT_RIGHT))
 
         # Flip top-bottom.
         self.addMenuItem(self.menuImage, 'Flip up-down', QtCore.Qt.AltModifier + QtCore.Qt.Key_Up,
-                         partial(self._cbImage.cbFlipImage,
+                         partial(self.image.cbFlipImage,
                                  direction=rcallbacks.rcbimage.RCBImage.UP_DOWN))
 
         self.menuImage.addSeparator()
 
         # Invert image.
-        self.addMenuItem(self.menuImage, 'Invert image', None, self._cbImage.cbInvertImage)
+        self.addMenuItem(self.menuImage, 'Invert image', None, self.image.cbInvertImage)
 
         # Maximum intensity projection.
-        self.addMenuItem(self.menuImage, 'Maximum intensity projection', None, self._cbImage.cbMIPImage)
+        self.addMenuItem(self.menuImage, 'Maximum intensity projection', None, self.image.cbMIPImage)
 
         self.menuImage.addSeparator()
 
-        self.addMenuItem(self.menuImage, 'Register image', QtCore.Qt.SHIFT + QtCore.Qt.Key_R, self._cbImage.cbRegisterImage)
+        self.addMenuItem(self.menuImage, 'Register image', QtCore.Qt.SHIFT + QtCore.Qt.Key_R, self.image.cbRegisterImage)
 
         self.menuImage.addSeparator()
         # Zoom action.
-        self._cbZoom = rcallbacks.rcbzoom.RCBZoom(self)
-        self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self._cbZoom.cbZoom)
+        self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self.image.cbZoom)
 
         # Crop action.
-        self._cbCrop = rcallbacks.rcbcrop.RCBCrop(self)
-        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, self._cbCrop.cbCrop)
+        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, self.image.cbCrop)
 
-        ## Crop action.
-        #self._cbCropNewW = rcallbacks.rcbcrop.RCBCrop(self)
-        ## Here I use partial to pass parameters to the cbCrop function.
-        #self.addMenuItem(self.menuImage, 'Crop into a new window', None, partial(self._cbCropNewW.cbCrop,
-        #                                                                         new_window=True))
-
-        self._cbKymograph = rcallbacks.rcbkymograph.RCBKymograph(self)
-        self.addMenuItem(self.menuImage, 'Kymograph', None, self._cbKymograph.cbKymograph)
+        self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
 
         self.menuImage.addSeparator()
 
         # Find seeds.
-        self._cbSegmentation = rcallbacks.rcbsegment.RCBSegment(self)
         self.addMenuItem(self.menuImage, 'Find seeds ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_S,
-                         self._cbSegmentation.cbFindSeeds)
+                         self.image.cbFindSeeds)
 
         # Add fiducials in the centre of polylines.
         self.addMenuItem(self.menuImage, 'Add seeds in polyline centroids ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_C,
-                         self._cbSegmentation.cbCentroidSeeds)
+                         self.image.cbCentroidSeeds)
 
         # Propagate seeds.
         self.addMenuItem(self.menuImage, 'Propagate seeds ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_E,
-                         self._cbSegmentation.cbPropagateSeeds)
+                         self.image.cbPropagateSeeds)
 
         # Expand seeds.
         self.addMenuItem(self.menuImage, 'Expand seeds ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_X,
-                         self._cbSegmentation.cbExpandSeeds)
+                         self.image.cbExpandSeeds)
 
         # Expand and propagate seeds.
         self.addMenuItem(self.menuImage, 'Expand and propagate seeds ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_Z,
-                         self._cbSegmentation.cbExpandNPropagateSeeds)
+                         self.image.cbExpandNPropagateSeeds)
 
         # Classifiers.
         self.menuImage.addMenu(self.menuClassifiers)
         # -- Display Classifier: YellowBrick?
-        self._cbCreateLR = rcallbacks.rcbcreateLR.RCBCreateLR(self)
+        self.classifiers = rcallbacks.rcbclassifiers.RCBClassifiers(self)
         self.addMenuItem(self.menuClassifiers, 'Create and train logistic regression model ...', None,
-                         self._cbCreateLR.cbCreateLR)
-        self._cbCreateSVM = rcallbacks.rcbcreateSVM.RCBCreateSVM(self)
+                         self.classifiers.cbCreateLR)
         self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None,
-                         self._cbCreateSVM.cbCreateSVM)
-        self._cbCreateMLP = rcallbacks.rcbcreateNNMLP.RCBCreateNNMLP(self)
+                         self.classifiers.cbCreateSVM)
         self.addMenuItem(self.menuClassifiers, 'Create and train multilayer perceptron (simple neural net) ...', None,
-                         self._cbCreateMLP.cbCreateNNMLP)
+                         self.classifiers.cbCreateNNMLP)
 
         # -- Decision Trees
 
         self.menuClassifiers.addSeparator()
 
-        self._cbApplyClassifier = rcallbacks.rcbapplyclassifier.RCBApplyClassifier(self)
-        self.addMenuItem(self.menuClassifiers, 'Apply classifier ...', None, self._cbApplyClassifier.cbApplyClassifier)
+        self.addMenuItem(self.menuClassifiers, 'Apply classifier ...', None, self.classifiers.cbApplyClassifier)
 
         self.menuClassifiers.addSeparator()
 
-        self._cbNonMaxSuppression = rcallbacks.rcbnonmax.RCBNonMax(self)
         self.addMenuItem(self.menuClassifiers, 'Non-maximum suppression ...', None,
-                         self._cbNonMaxSuppression.cbNonMaxSuppression)
+                         self.classifiers.cbNonMaxSuppression)
 
-        self.addMenuItem(self.menuClassifiers, 'Segment detected objects ...', None, self._cbSegmentation.cbSegmentDetectedObjects)
+        self.addMenuItem(self.menuClassifiers, 'Segment detected objects ...', None, self.image.cbSegmentDetectedObjects)
 
         self.menuImage.addSeparator()
 
         # Next image action
-        self._cbNextFrame = rcallbacks.rcbnextframe.RCBNextFrame(self)
-        self.addMenuItem(self.menuImage, 'Next frame', QtCore.Qt.Key_Period, self._cbNextFrame.cbNextFrame)
+        self.addMenuItem(self.menuImage, 'Next frame', QtCore.Qt.Key_Period, self.image.cbNextFrame)
 
         # Previous image action
-        self._cbPrevFrame = rcallbacks.rcbprevframe.RCBPrevFrame(self)
-        self.addMenuItem(self.menuImage, 'Previous frame', QtCore.Qt.Key_Comma, self._cbPrevFrame.cbPrevFrame)
+        self.addMenuItem(self.menuImage, 'Previous frame', QtCore.Qt.Key_Comma, self.image.cbPrevFrame)
 
         # Beginning and end actions
-        self.addMenuItem(self.menuImage, 'Go to beginning', QtCore.Qt.Key_1, partial(self._cbTimeSlider.cbGoTo, slice_index=0))
-        self.addMenuItem(self.menuImage, 'Go to end', QtCore.Qt.Key_0, partial(self._cbTimeSlider.cbGoTo, slice_index=-1))
+        self.addMenuItem(self.menuImage, 'Go to beginning', QtCore.Qt.Key_1, partial(self.image.cbGoTo, slice_index=0))
+        self.addMenuItem(self.menuImage, 'Go to end', QtCore.Qt.Key_0, partial(self.image.cbGoTo, slice_index=-1))
 
         self.menubar.addMenu(self.menuImage)
 
+        # Time slider
+        self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
+
+
         # ANNOTATIONS MENU ----------------------------------------------------------------------
         # No annotations.
-        self._cbNoAnn = rcallbacks.rcbnoann.RCBNoAnn(self)
-        self.addMenuItem(self.menuAnnotations, 'No annotations', QtCore.Qt.Key_N, self._cbNoAnn.cbNoAnn)
+        self.annotations = rcallbacks.rcbannotations.RCBAnnotations(self)
 
-        self._cbHideAnn = rcallbacks.rcbhideann.RCBHideAnn(self)
-        self.addMenuItem(self.menuAnnotations, 'Hide/display annotations', QtCore.Qt.Key_H, self._cbHideAnn.cbHideAnn)
+        self.addMenuItem(self.menuAnnotations, 'No annotations', QtCore.Qt.Key_N, self.annotations.cbNoAnn)
+
+        self.addMenuItem(self.menuAnnotations, 'Hide/display annotations', QtCore.Qt.Key_H, self.annotations.cbHideAnn)
 
         # Fiducials
-        self._cbFidu = rcallbacks.rcbfiducials.RCBFiducials(self)
-        self.addMenuItem(self.menuAnnotations, 'Fiducials', QtCore.Qt.Key_F, self._cbFidu.cbFiducials)
+        self.addMenuItem(self.menuAnnotations, 'Fiducials', QtCore.Qt.Key_F, self.annotations.cbFiducials)
 
         # Rectangles
-        self._cbRect = rcallbacks.rcbrectangles.RCBRectangles(self)
-        self.addMenuItem(self.menuAnnotations, 'Rectangles', QtCore.Qt.Key_R, self._cbRect.cbRectangles)
+        self.addMenuItem(self.menuAnnotations, 'Rectangles', QtCore.Qt.Key_R, self.annotations.cbRectangles)
 
         # Polylines
-        self._cbPoly = rcallbacks.rcbpolylines.RCBPolylines(self)
-        self.addMenuItem(self.menuAnnotations, 'Polylines', QtCore.Qt.Key_Y, self._cbPoly.cbPolylines)
+        self.addMenuItem(self.menuAnnotations, 'Polylines', QtCore.Qt.Key_Y, self.annotations.cbPolylines)
 
         # Livewire
-        self._cbLW = rcallbacks.rcblivewire.RCBLiveWire(self)
-        self.addMenuItem(self.menuAnnotations, 'LiveWire', QtCore.Qt.Key_W, self._cbLW.cbLiveWire)
+        self.addMenuItem(self.menuAnnotations, 'LiveWire', QtCore.Qt.Key_W, self.annotations.cbLiveWire)
 
         self.menuAnnotations.addSeparator()
 
         # Copy and paste polyline
-        self._cbCopyPastePoly = rcallbacks.rcbcopypastepolyline.RCBCopyPastePolyline(self)
-        self.addMenuItem(self.menuAnnotations, 'Copy polyline', QtCore.Qt.Key_C, self._cbCopyPastePoly.cbCopyPolyline)
+        self.addMenuItem(self.menuAnnotations, 'Copy polyline', QtCore.Qt.Key_C, self.annotations.cbCopyPolyline)
 
-        self.addMenuItem(self.menuAnnotations, 'Paste polyline', QtCore.Qt.Key_V, self._cbCopyPastePoly.cbPastePolyline)
+        self.addMenuItem(self.menuAnnotations, 'Paste polyline', QtCore.Qt.Key_V, self.annotations.cbPastePolyline)
 
         # Move polyline.
-        self._cbMovePoly = rcallbacks.rcbmovepolyline.RCBMovePolyline(self)
-        self.addMenuItem(self.menuAnnotations, 'Move polyline', QtCore.Qt.Key_M, self._cbMovePoly.cbMovePolyline)
+        self.addMenuItem(self.menuAnnotations, 'Move polyline', QtCore.Qt.Key_M, self.annotations.cbMovePolyline)
 
         self.menuAnnotations.addSeparator()
 
-        self._cbTrackFidu = rcallbacks.rcbtrackfiducials.RCBTrackFiducials(self)
         self.addMenuItem(self.menuAnnotations, 'Track fiducials ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_T,
-                         self._cbTrackFidu.cbTrackFiducials)
+                         self.annotations.cbTrackFiducials)
 
         self.menuAnnotations.addSeparator()
 
         # Delete annotations on the current image.
-        self._cbDeleteCurrentAnn = rcallbacks.rcbdeletecurrentann.RCBDeleteCurrentAnn(self)
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', QtCore.Qt.Key_Minus,
-                         self._cbDeleteCurrentAnn.cbDeleteCurrentAnn)
+                         self.annotations.cbDeleteCurrentAnn)
 
         # Delete ALL annotations.
-        self._cbDeleteAllAnn = rcallbacks.rcbdeleteallann.RCBDeleteAllAnn(self)
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', QtCore.Qt.Key_Underscore,
-                         self._cbDeleteAllAnn.cbDeleteAllAnn)
+                         self.annotations.cbDeleteAllAnn)
 
         # Delete fiducials OUTSIDE polyline.
-        self._cbDeleteFiducialsOutsidePoly = rcallbacks.rcbdeletefiducialsinoutpoly.RCBDeleteFiducialsPoly(self)
         self.addMenuItem(self.menuAnnotations, 'Delete fiducials outside polyline',
                          QtCore.Qt.SHIFT + QtCore.Qt.Key_O,
-                         self._cbDeleteFiducialsOutsidePoly.cbDeleteFiducialsOutsidePoly)
+                         self.annotations.cbDeleteFiducialsOutsidePoly)
 
         self.menubar.addMenu(self.menuAnnotations)
 
         # Delete fiducials INSIDE polyline.
-        self._cbDeleteFiducialsInsidePoly = rcallbacks.rcbdeletefiducialsinoutpoly.RCBDeleteFiducialsPoly(self)
         self.addMenuItem(self.menuAnnotations, 'Delete fiducials inside polyline',
                          QtCore.Qt.SHIFT + QtCore.Qt.Key_I,
-                         self._cbDeleteFiducialsInsidePoly.cbDeleteFiducialsInsidePoly)
+                         self.annotations.cbDeleteFiducialsInsidePoly)
 
         self.menubar.addMenu(self.menuAnnotations)
 
         # MEASUREMENTS MENU --------------------------------------------------------------------
-        self._cbMeasurePoly = rcallbacks.rcbmeasurepoly.RCBMeasurePoly(self)
-        self.addMenuItem(self.menuMeasurements, 'Measure polylines ...', None, self._cbMeasurePoly.cbMeasurePoly)
+        self.measurements = rcallbacks.rcbmeasure.RCBMeasure(self)
+
+        self.addMenuItem(self.menuMeasurements, 'Measure polylines ...', None, self.measurements.cbMeasurePoly)
 
         self.menubar.addMenu(self.menuMeasurements)
 
         # BATCH MENU ---------------------------------------------------------------------------
         # Project and concatenate.
-        self._cbBatchProjectConcatenate = rcallbacks.rcbbatchprojectconcatenate.RCBBatchProjectConcat(self)
+        self.batch = rcallbacks.rcbbatchprocess.RCBBatchProcess(self)
         self.addMenuItem(self.menuBatch, "Project and concatenate ...", None,
-                         self._cbBatchProjectConcatenate.cbBatchProjectConcat)
+                         self.batch.cbBatchProjectConcat)
 
         self.menubar.addMenu(self.menuBatch)
 
         # PLUGINS MENU ---------------------------------------------------------------------------
         # Install plugin.
-        self._cbPlugins = rcallbacks.rcbplugins.RCBPlugins(self)
+        self.plugins = rcallbacks.rcbplugins.RCBPlugins(self)
         self.addMenuItem(self.menuPlugins, "Install plugin ...", None,
-                         self._cbPlugins.cbInstallPlugin)
+                         self.plugins.cbInstallPlugin)
 
         self.menuPlugins.addSeparator()
 
-        self._cbPlugins.cbLoadPlugins()
+        self.plugins.cbLoadPlugins()
 
         self.menubar.addMenu(self.menuPlugins)
 
         # HELP MENU ---------------------------------------------------------------------------
         # Project and concatenate.
-        self._cbAbout = rcallbacks.rcbabout.RCBAbout(self)
+        self.about = rcallbacks.rcbabout.RCBAbout(self)
         self.addMenuItem(self.menuHelp, "About", None,
-                         self._cbAbout.cbAbout)
+                         self.about.cbAbout)
 
         self.menubar.addMenu(self.menuHelp)
 
@@ -477,7 +437,7 @@ class PyJAMAS(QtCore.QObject):
         self.retranslateUi()
 
         # Init UI.
-        self._cbLoadTS.cbLoadTimeSeries(PyJAMAS.logo_path)
+        self.io.cbLoadTimeSeries(PyJAMAS.logo_path)
         QtCore.QMetaObject.connectSlotsByName(self.MainWindow)
 
         self.gView.show()
@@ -894,11 +854,11 @@ class PyJAMAS(QtCore.QObject):
                 _, extension = os.path.splitext(file_name_str)
 
                 if extension in rimcore.rimage.image_extensions:
-                    self._cbLoadTS.cbLoadTimeSeries(file_name_str)
+                    self.io.cbLoadTimeSeries(file_name_str)
                 elif extension == PyJAMAS.data_extension:
-                    self._cbLoadAnn.cbLoadAnnotations(file_name_str)
+                    self.io.cbLoadAnnotations(file_name_str)
                 elif extension == PyJAMAS.matlab_extension:
-                    self._cbImportSIESTAAnn.cbImportSIESTAAnnotations(file_name_str)
+                    self.io.cbImportSIESTAAnnotations(file_name_str)
 
             else:
                 return False
@@ -908,7 +868,7 @@ class PyJAMAS(QtCore.QObject):
     @classmethod
     def new_pjs(cls, theimage: numpy.ndarray):
         thenewpjs: PyJAMAS = PyJAMAS()
-        thenewpjs._cbLoadTS.cbLoadArray(theimage)
+        thenewpjs.io.cbLoadArray(theimage)
 
         return thenewpjs
 

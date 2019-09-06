@@ -406,5 +406,5 @@ class PJSEventFilter(QtCore.QObject):
                 fiducial_coords = [int(pos.x() + PyJAMAS.fiducial_radius / 2),
                                    int(pos.y() + PyJAMAS.fiducial_radius / 2)]
 
-                self.pjs._cbExportPolylineAnn.export_polyline_annotations(fiducial_coords[0], fiducial_coords[1])
+                self.pjs.io.export_polyline_annotations(fiducial_coords[0], fiducial_coords[1])
         return True
