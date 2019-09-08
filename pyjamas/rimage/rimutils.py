@@ -447,10 +447,10 @@ class rimutils:
 
         # First we calculate the flow field using window_sz as window size, and then we interpolate to achieve
         # desired_step_sz.
-        Xval: numpy.ndarray = numpy.nan * numpy.ones([int(firstslice.shape[0] / calculated_step_sz[0]), int(
-            firstslice.shape[1] / calculated_step_sz[1])])  # Flow field coordinates at window_sz resolution.
+        Xval: numpy.ndarray = numpy.nan * numpy.ones([int(numpy.floor(firstslice.shape[0] / calculated_step_sz[0]))+1, int(numpy.floor(
+            firstslice.shape[1] / calculated_step_sz[1]))+1])  # Flow field coordinates at window_sz resolution.
         Yval: numpy.ndarray = numpy.nan * numpy.ones(
-            [int(firstslice.shape[0] / calculated_step_sz[0]), int(firstslice.shape[1] / calculated_step_sz[1])])
+            [int(numpy.floor(firstslice.shape[0] / calculated_step_sz[0]))+1, int(numpy.floor(firstslice.shape[1] / calculated_step_sz[1]))+1])
         #Xval: numpy.ndarray = numpy.nan * numpy.ones(firstimage.shape)
         #Yval: numpy.ndarray = numpy.nan * numpy.ones(firstimage.shape)
 
@@ -542,7 +542,7 @@ class rimutils:
                     # to the search window) produced the maximum cross-correlation
                     # (mincols+max_loc[0], minrows+max_loc[1]).
                     Xval[int(numpy.floor(ii / calculated_step_sz[0])), int(
-                        numpy.floor(jj / calculated_step_sz[1]))] = mincols + max_loc[0] - mincoli
+                            numpy.floor(jj / calculated_step_sz[1]))] = mincols + max_loc[0] - mincoli
                     Yval[int(numpy.floor(ii / calculated_step_sz[0])), int(
                         numpy.floor(jj / calculated_step_sz[1]))] = minrows + max_loc[1] - minrowi
                     #Xval[ii, jj] = mincols + max_loc[0] - mincoli
