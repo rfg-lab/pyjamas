@@ -25,7 +25,6 @@ from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model.logistic import LogisticRegression
 from sklearn.svm.classes import SVC
-import sys
 
 from pyjamas.external import pascal_voc_io
 from pyjamas.pjscore import PyJAMAS
@@ -294,16 +293,24 @@ class RCBIO(RCallback):
         #pix_map: QtGui.QPixmap = self.pjs.gView.grab(self.pjs.gView.sceneRect().toRect())
         #pix_map: QtGui.QPixmap = self.pjs.gView.grab(QRect(0, 0, int(self.pjs.width * self.pjs.zoom_factors[self.pjs.zoom_index]), int(self.pjs.height * self.pjs.zoom_factors[self.pjs.zoom_index])))
         pix_map: QtGui.QPixmap = self.pjs.gView.grab()
-        pix_map = pix_map.scaled(pix_map.width(), pix_map.height())
+        #pix_map = pix_map.scaled(pix_map.width(), pix_map.height())
 
         if filename and filename is not None and filename != '':
             pix_map.save(filename)
 
         return pix_map
 
-    def export_movie(self, filename: str = None) -> bool:
+    def export_movie(self, filename: str = None) -> numpy.ndarray:
+        num_slices = self.pjs.n_frames
+        im = numpy.empty((self.pjs.slices.shape[0], self.pjs.slices.shape[1], self.pjs.slices.shape[2], 3), dtype=numpy.int)
 
-        pass
+        for i in range(num_slices):
+            self.pjs.image.cbGoTo(i)
+            pix_map: QtGui.QPixmap = self.pjs.gView.grab()
+            #pix_map = pix_map.scaled(pix_map.width(), pix_map.height())
+            im[i, :, :, :] = rimutils.qimage2ndarray(pix_map.toImage())
+
+        return im
 
     def cbSaveAnnotations(self, filename: str = '', polylines: list = None, fiducials: list = None):  # Handle IO errors.
         # Get file name.

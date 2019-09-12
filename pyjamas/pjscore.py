@@ -209,6 +209,9 @@ class PyJAMAS(QtCore.QObject):
         # Save display.
         self.addMenuItem(self.menuIO, 'Save display ...', None, self.io.cbSaveDisplay)
 
+        # Save annotations movie.
+        self.addMenuItem(self.menuIO, 'Export movie with annotations ...', None, self.io.cbExportMovie)
+
         self.menubar.addMenu(self.menuIO)
 
         # OPTIONS MENU ----------------------------------------------------------------------

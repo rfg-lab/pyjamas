@@ -29,7 +29,7 @@ import matplotlib.pyplot as plt
 from networkx import DiGraph
 from networkx.generators.classic import empty_graph
 import numpy
-from pyjamas.rimage.csgraph import csgraph_from_dense
+from PyQt5 import QtGui
 from scipy import ndimage
 import scipy.interpolate
 from scipy.misc import toimage
@@ -40,6 +40,8 @@ from skimage.morphology import binary_closing, binary_opening, dilation, disk, l
 from skimage.transform import warp, EuclideanTransform
 import skimage.util
 import warnings
+
+from pyjamas.rimage.csgraph import csgraph_from_dense
 
 
 class rimutils:
@@ -932,3 +934,18 @@ class rimutils:
     def mode(cls, image: numpy.ndarray) -> int:
         imhist:numpy.ndarray = numpy.histogram(image, numpy.arange(numpy.max(image) + 2))
         return imhist[1][numpy.argmax(imhist[0])]
+
+    @classmethod
+    def qimage2ndarray(cls, theqimage) -> numpy.ndarray:
+        # Convert the image to a known format.
+        theqimage = theqimage.convertToFormat(QtGui.QImage.Format_RGB32)
+
+        width = theqimage.width()
+        height = theqimage.height()
+
+        # Get a pointer to the beginning of the image and copy the data into a numpy array.
+        ptr = theqimage.constBits()
+        ptr.setsize(theqimage.byteCount())
+        thendarray: numpy.ndarray = numpy.array(ptr).reshape(height, width, 4)  # Copies the data
+
+        return thendarray

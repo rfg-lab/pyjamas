@@ -51,6 +51,7 @@ class PJSEventFilter(QtCore.QObject):
         # CAPTURE MOUSE EVENTS HERE!!! SEE BELOW (elif) FOR KEYBOARD EVENTS.
         if type(source) == QtWidgets.QWidget:
              # Event coordinates.
+            #if event.type() == QtCore.QEvent.MouseButtonPress:
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
                 thepoint = self.pjs.gView.mapToScene(event.x(), event.y())
 
