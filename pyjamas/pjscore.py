@@ -569,6 +569,7 @@ class PyJAMAS(QtCore.QObject):
 
         self._imageItem = QtWidgets.QGraphicsPixmapItem(pixmap)
         self.gScene.addItem(self._imageItem)
+        #self.gView.fitInView(self._imageItem, QtCore.Qt.KeepAspectRatio)
 
         if self.show_annotations:
             self.paintAnnotations()

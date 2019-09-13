@@ -300,17 +300,27 @@ class RCBIO(RCallback):
 
         return pix_map
 
-    def export_movie(self, filename: str = None) -> numpy.ndarray:
+    def export_movie(self, filename: str = None) -> QtGui.QImage:
         num_slices = self.pjs.n_frames
         im = numpy.empty((self.pjs.slices.shape[0], self.pjs.slices.shape[1], self.pjs.slices.shape[2], 3), dtype=numpy.int)
 
-        for i in range(num_slices):
-            self.pjs.image.cbGoTo(i)
-            pix_map: QtGui.QPixmap = self.pjs.gView.grab()
-            #pix_map = pix_map.scaled(pix_map.width(), pix_map.height())
-            im[i, :, :, :] = rimutils.qimage2ndarray(pix_map.toImage())
+        #for i in range(num_slices):
+        i=0
+        self.pjs.image.cbGoTo(i)
+        #RFGpix_map: QtGui.QPixmap = self.pjs.gView.grab()
+        #pix_map = pix_map.scaled(pix_map.width(), pix_map.height())
+        self.pjs.gScene.clearSelection()
+        self.pjs.gScene.setSceneRect(self.pjs.gScene.itemsBoundingRect())
+        image: QtGui.QImage = QtGui.QImage(self.pjs.gScene.sceneRect().size().toSize(), QtGui.QImage.Format_ARGB32)
+        image.fill(QtCore.Qt.transparent)
+        painter: QtGui.QPainter = QtGui.QPainter(image)
+        self.pjs.gScene.render(painter)
 
-        return im
+        image.save(filename)
+
+            #im[i, :, :, :] = rimutils.qimage2ndarray(pix_map.toImage())
+
+        return image
 
     def cbSaveAnnotations(self, filename: str = '', polylines: list = None, fiducials: list = None):  # Handle IO errors.
         # Get file name.
