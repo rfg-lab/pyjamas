@@ -30,7 +30,7 @@ from pyjamas.rcallbacks.rcallback import RCallback
 
 class RCBPlugins(RCallback):
     def cbLoadPlugins(self) -> True:
-        plugin_files = list(Path("/Users/rodrigo/src/pyjamas/pyjamas/plugins").rglob("*.py"))
+        plugin_files = list(Path(self.pjs.plugin_path).rglob("*.py"))
 
         for f in plugin_files:
             self.install_plugin(str(f))

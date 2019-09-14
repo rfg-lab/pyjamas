@@ -271,7 +271,7 @@ class RCBIO(RCallback):
 
         # Get file name.
         if filename is False or filename is None:
-            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
+            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Export movie with annotations ...', self.pjs.cwd,
                                                           filter='AVI (*.avi)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':

@@ -83,9 +83,10 @@ class PyJAMAS(QtCore.QObject):
 
     livewire_margin: int = 5
 
-    def __init__(self):
-        self.__version__: str = '2019.9.0'
+    # Calendar versioning: year.month.minor (+1 next time you upload, this is always the previous release number).
+    __version__: str = '2019.9.6'
 
+    def __init__(self):
         self.initData()  # Initialize object variables.
         self.setupUI()  # Build the GUI.
 
@@ -458,9 +459,10 @@ class PyJAMAS(QtCore.QObject):
         self.batch_classifier: BatchClassifier = None
 
         self.cwd = os.getcwd()
+        self.pjs_path, _ = os.path.split(os.path.realpath(__file__))
 
         self.plugin_list: List = []
-        self.plugin_path: str = os.path.join(self.cwd, 'plugins')
+        self.plugin_path: str = os.path.join(self.pjs_path, 'plugins')
         sys.path.append(self.plugin_path)
 
         self._poly_ = []  # Stores polyline coordinates while they are being drawn. Dunder (__a__) is reserved for special methods (e.g. __len__()).
