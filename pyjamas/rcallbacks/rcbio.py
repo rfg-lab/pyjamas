@@ -20,6 +20,7 @@ import gzip
 import os
 import pickle
 
+import cv2
 import numpy
 from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
@@ -243,7 +244,7 @@ class RCBIO(RCallback):
 
         # Get file name.
         if filename is False or filename is None:
-            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
+            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save display ...', self.pjs.cwd,
                                                           filter='TIFF files (*.tif *.tiff)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
@@ -253,7 +254,7 @@ class RCBIO(RCallback):
             filename = self.pjs.filename
 
         # Save image.
-        self.save_display(filename)
+        self.capture_display(filename)
 
         self.pjs.statusbar.showMessage('Display saved: ' + filename)
 
@@ -271,7 +272,7 @@ class RCBIO(RCallback):
         # Get file name.
         if filename is False or filename is None:
             fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
-                                                          filter='TIFF files (*.tif *.tiff)')  # fname[0] is the full filename, fname[1] is the filter used.
+                                                          filter='AVI (*.avi)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
                 return False
@@ -288,27 +289,13 @@ class RCBIO(RCallback):
 
         return True
 
-    def save_display(self, filename: str = None) -> QtGui.QPixmap:
+    def capture_display(self, filename: str = None) -> QtGui.QImage:
 
         #pix_map: QtGui.QPixmap = self.pjs.gView.grab(self.pjs.gView.sceneRect().toRect())
         #pix_map: QtGui.QPixmap = self.pjs.gView.grab(QRect(0, 0, int(self.pjs.width * self.pjs.zoom_factors[self.pjs.zoom_index]), int(self.pjs.height * self.pjs.zoom_factors[self.pjs.zoom_index])))
-        pix_map: QtGui.QPixmap = self.pjs.gView.grab()
+        #pix_map: QtGui.QPixmap = self.pjs.gView.grab()
         #pix_map = pix_map.scaled(pix_map.width(), pix_map.height())
 
-        if filename and filename is not None and filename != '':
-            pix_map.save(filename)
-
-        return pix_map
-
-    def export_movie(self, filename: str = None) -> QtGui.QImage:
-        num_slices = self.pjs.n_frames
-        im = numpy.empty((self.pjs.slices.shape[0], self.pjs.slices.shape[1], self.pjs.slices.shape[2], 3), dtype=numpy.int)
-
-        #for i in range(num_slices):
-        i=0
-        self.pjs.image.cbGoTo(i)
-        #RFGpix_map: QtGui.QPixmap = self.pjs.gView.grab()
-        #pix_map = pix_map.scaled(pix_map.width(), pix_map.height())
         self.pjs.gScene.clearSelection()
         self.pjs.gScene.setSceneRect(self.pjs.gScene.itemsBoundingRect())
         image: QtGui.QImage = QtGui.QImage(self.pjs.gScene.sceneRect().size().toSize(), QtGui.QImage.Format_ARGB32)
@@ -316,11 +303,35 @@ class RCBIO(RCallback):
         painter: QtGui.QPainter = QtGui.QPainter(image)
         self.pjs.gScene.render(painter)
 
-        image.save(filename)
-
-            #im[i, :, :, :] = rimutils.qimage2ndarray(pix_map.toImage())
+        if filename and filename is not None and filename != '':
+            image.save(filename)
 
         return image
+
+    def export_movie(self, filename: str = None) -> list:
+        curslice = self.pjs.curslice
+
+        qimage_list = []
+
+        for i in range(self.pjs.n_frames):
+            self.pjs.image.cbGoTo(i)
+            qimage_list.append(self.capture_display())
+
+
+        self.pjs.image.cbGoTo(curslice)
+
+        if filename and filename is not None and filename != '':
+            fourcc = cv2.VideoWriter_fourcc('M', 'J', 'P', 'G')
+            out = cv2.VideoWriter(filename, fourcc, self.pjs.fps, (self.pjs.width, self.pjs.height))
+
+            for i in range(self.pjs.n_frames):
+                a = rimutils.qimage2ndarray(qimage_list[i])
+                gray_3c = cv2.merge([a[:, :, 0], a[:, :, 1], a[:, :, 2]])
+                out.write(gray_3c)
+
+            out.release()
+
+        return qimage_list
 
     def cbSaveAnnotations(self, filename: str = '', polylines: list = None, fiducials: list = None):  # Handle IO errors.
         # Get file name.

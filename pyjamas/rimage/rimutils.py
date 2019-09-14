@@ -560,14 +560,12 @@ class rimutils:
                 #print(f"({int(numpy.floor(ii / calculated_step_sz[0]))}, {int(int(numpy.floor(jj / calculated_step_sz[1])))}) -> {Xval[int(numpy.floor(ii / calculated_step_sz[0])), int(numpy.floor(jj / calculated_step_sz[1]))]}")
                 #print("")
 
+        # Generate the coordinates of all the centers of the windows of size window_sz.
+        X0, Y0 = numpy.meshgrid(numpy.arange(Xval.shape[1]) * calculated_step_sz[1], numpy.arange(Xval.shape[0]) * calculated_step_sz[0])
+
         # Remove border measurements to avoid boundary effects.
         Xval = Xval[border_width:-border_width, border_width:-border_width]
         Yval = Yval[border_width:-border_width, border_width:-border_width]
-
-        # Generate the coordinates of all the centers of the windows of size window_sz.
-        X0, Y0 = numpy.meshgrid(numpy.arange(0, sz[1], calculated_step_sz[1]),
-                                numpy.arange(0, sz[0], calculated_step_sz[0]))
-        # Remove border measurements to avoid boundary effects.
         X0 = X0[border_width:-border_width, border_width:-border_width]
         Y0 = Y0[border_width:-border_width, border_width:-border_width]
 
@@ -655,9 +653,8 @@ class rimutils:
 
         # Linear interpolation here is marginally better than the default multiquadratic ...
         # based on limited testing!
-        from scipy.interpolate import Rbf
-        rbfi_x = Rbf(y0, x0, xval, function='linear')
-        rbfi_y = Rbf(y0, x0, yval, function='linear')
+        rbfi_x = scipy.interpolate.Rbf(y0, x0, xval, function='linear')
+        rbfi_y = scipy.interpolate.Rbf(y0, x0, yval, function='linear')
         interpXfield = rbfi_x(Xf, Yf)
         interpYfield = rbfi_y(Xf, Yf)
 
