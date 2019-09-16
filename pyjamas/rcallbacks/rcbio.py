@@ -139,10 +139,10 @@ class RCBIO(RCallback):
                         maxy = max(maxy, afiducial[1])
 
             virtual_image = numpy.zeros((maxz, int(maxy+1), int(maxx+1)), dtype=int)
-            self.pjs._cbLoadTS.cbLoadArray(virtual_image)
+            self.pjs.io.cbLoadArray(virtual_image)
 
         elif image_file is not False and image_file is not None:
-            self.pjs._cbLoadTS.cbLoadTimeSeries(image_file)
+            self.pjs.io.cbLoadTimeSeries(image_file)
 
         self.pjs.fiducials = fiducials
 
@@ -575,7 +575,7 @@ class RCBIO(RCallback):
 
         # Save new annotation file.
         filename: str = os.path.join(self.pjs.cwd, self.FILENAME_BASE + str(fiducial_index+1).zfill(self.FILENAME_FIDUCIAL_LENGTH))
-        self.pjs._cbSaveAnn.cbSaveAnnotations(filename, polyline_list, fiducial_list)
+        self.pjs.io.cbSaveAnnotations(filename, polyline_list, fiducial_list)
 
         return True
 
@@ -623,10 +623,10 @@ class RCBIO(RCallback):
                                 maxy = max(maxy, afiducial[1])
 
             virtual_image = numpy.zeros((maxz, int(maxy + 1), int(maxx + 1)), dtype=int)
-            self.pjs._cbLoadTS.cbLoadArray(virtual_image)
+            self.pjs.io.cbLoadArray(virtual_image)
 
         elif image_file is not False and image_file is not None:
-            self.pjs._cbLoadTS.cbLoadTimeSeries(image_file)
+            self.pjs.io.cbLoadTimeSeries(image_file)
 
         self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
 
