@@ -22,9 +22,9 @@ from PyQt5 import QtCore, QtWidgets
 import skimage.filters
 from skimage.morphology import dilation, square
 
-from .expandseeds import ExpandSeedsDialog
-from .matplotlibdialog import MatplotlibDialog
-from .propagateseeds import PropagateSeedsDialog
+from pyjamas.dialogs.expandseeds import ExpandSeedsDialog
+from pyjamas.dialogs.matplotlibdialog import MatplotlibDialog
+from pyjamas.dialogs.propagateseeds import PropagateSeedsDialog
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils
 

@@ -84,7 +84,7 @@ class PyJAMAS(QtCore.QObject):
     livewire_margin: int = 5
 
     # Calendar versioning: year.month.minor (+1 next time you upload, this is always the previous release number).
-    __version__: str = '2019.9.6'
+    __version__: str = '2019.9.8'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -233,8 +233,13 @@ class PyJAMAS(QtCore.QObject):
         self.menubar.addMenu(self.menuOptions)
 
         # IMAGE MENU ----------------------------------------------------------------------
-        # Rotate image CW.
         self.image = rcallbacks.rcbimage.RCBImage(self)
+        # Adjust contrast
+        self.addMenuItem(self.menuImage, 'Adjust contrast ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_C, self.image.cbAdjustContrast)
+
+        self.menuImage.addSeparator()
+
+        # Rotate image CW.
         self.addMenuItem(self.menuImage, 'Play sequence', QtCore.Qt.Key_Backslash, self.image.cbPlay)
 
         self.menuImage.addSeparator()
@@ -286,7 +291,7 @@ class PyJAMAS(QtCore.QObject):
                          self.image.cbFindSeeds)
 
         # Add fiducials in the centre of polylines.
-        self.addMenuItem(self.menuImage, 'Add seeds in polyline centroids ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_C,
+        self.addMenuItem(self.menuImage, 'Add seeds in polyline centroids ...', None,
                          self.image.cbCentroidSeeds)
 
         # Propagate seeds.
@@ -458,6 +463,9 @@ class PyJAMAS(QtCore.QObject):
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchClassifier = None
 
+        self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
+        self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
+
         self.cwd = os.getcwd()
         self.pjs_path, _ = os.path.split(os.path.realpath(__file__))
 
@@ -557,7 +565,7 @@ class PyJAMAS(QtCore.QObject):
         # (implemented  following the code in dipimage). stretch took 419 us, vs 484 us for rescale_intensity.
         # img_16bit_to_8bit = exposure.rescale_intensity(self.imagedata, in_range=(themin, themax), out_range=(0, 255))
 
-        img_16bit_to_8bit = rimutils.stretch(self.imagedata)
+        img_16bit_to_8bit = rimutils.stretch(self.imagedata, self.min_pix_percentile, self.max_pix_percentile)
         img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
 
         # Display image. The fourth parameter in the QImage constructor is 1*self.width for grayscale images,

@@ -55,6 +55,63 @@ class RCBImage(RCallback):
     _MAX_CELL_AREA: int = 10000
     CENTER_SEEDS_CLOSER_TO_THE_EDGE: float = 6.0
 
+    def cbAdjustContrast(self, min_percentile = None, max_percentile = None) -> bool:
+        continue_flag = True
+
+        if min_percentile is None or min_percentile is False:
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.adjustcontrast.AdjustContrastDialog(self.pjs)
+            ui.setupUi(dialog)
+            dialog.exec_()
+            dialog.show()
+
+            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+
+            if continue_flag:
+                parameters = ui.parameters()
+
+            dialog.close()
+
+        if continue_flag:
+            if (first_tp is None or first_tp is False) and (last_tp is None or last_tp is False):
+                dialog = QtWidgets.QDialog()
+                ui = dialogs.timepoints.TimePointsDialog()
+                ui.setupUi(dialog, dialogs.timepoints.TimePointsDialog.firstSlice,
+                           dialogs.timepoints.TimePointsDialog.lastSlice)
+
+                dialog.exec_()
+                dialog.show()
+
+                continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+
+                if continue_flag:
+                    first_tp, last_tp = ui.parameters()
+
+                dialog.close()
+
+            if first_tp <= last_tp:
+                theslicenumbers = numpy.arange(first_tp - 1, last_tp, dtype=int)
+            else:
+                theslicenumbers = numpy.arange(last_tp - 1, first_tp, dtype=int)
+
+            self.pjs.batch_classifier.non_max_suppression(
+                parameters.get('prob_threshold', rimclassifier.DEFAULT_PROB_THRESHOLD),
+                parameters.get('iou_threshold', rimclassifier.DEFAULT_IOU_THRESHOLD),
+                parameters.get('max_num_objects', rimclassifier.DEFAULT_MAX_NUM_OBJECTS),
+                theslicenumbers
+            )
+
+            for index in theslicenumbers:
+                self.pjs.annotations.cbDeleteCurrentAnn(index)
+                self.pjs.classifiers.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index][self.pjs.batch_classifier.good_box_indices[index]], index, True)
+
+            self.pjs.repaint()
+
+            return True
+
+        else:
+            return False
+
     def cbRotateImage(self, direction: int = CW) -> bool:
         if direction == self.CW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x, -1) for x in self.pjs.slices]) # An order of magnitude slower than below.
