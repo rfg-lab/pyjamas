@@ -25,8 +25,8 @@ from pyjamas.pjscore import PyJAMAS
 
 
 class AdjustContrastDialog(object):
-    min_percentile: int = 0
-    max_percentile: int = 100
+    min_pix_percentile: int = 0
+    max_pix_percentile: int = 100
 
     def __init__(self, pjs: PyJAMAS):
         super().__init__()
@@ -38,12 +38,12 @@ class AdjustContrastDialog(object):
     def setupUi(self, Dialog, min_percentile = None, max_percentile = None):
 
         if min_percentile:
-            AdjustContrastDialog.min_percentile = min_percentile
+            AdjustContrastDialog.min_pix_percentile = min_percentile
         else:
-            min_percentile = AdjustContrastDialog.min_percentile
+            min_percentile = AdjustContrastDialog.min_pix_percentile
 
         if max_percentile:
-            AdjustContrastDialog.max_percentile = max_percentile
+            AdjustContrastDialog.max_pix_percentile = max_percentile
         else:
             max_percentile = AdjustContrastDialog.max_pix_percentile
 
@@ -61,16 +61,16 @@ class AdjustContrastDialog(object):
         self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
         self.groupBox_3 = QtWidgets.QGroupBox(self.dialog)
-        self.groupBox_3.setGeometry(QtCore.QRect(20, 120, 181, 71))
+        self.groupBox_3.setGeometry(QtCore.QRect(20, 110, 181, 81))
         self.groupBox_3.setObjectName("groupBox_3")
         self.sbmin = QtWidgets.QSpinBox(self.groupBox_3)
-        self.sbmin.setGeometry(QtCore.QRect(5, 40, 48, 24))
+        self.sbmin.setGeometry(QtCore.QRect(5, 50, 48, 24))
         self.sbmin.setObjectName("sbmin")
         self.sbmax = QtWidgets.QSpinBox(self.groupBox_3)
-        self.sbmax.setGeometry(QtCore.QRect(130, 40, 48, 24))
+        self.sbmax.setGeometry(QtCore.QRect(130, 50, 48, 24))
         self.sbmax.setObjectName("sbmax")
         self.pushButton = QtWidgets.QPushButton(self.groupBox_3)
-        self.pushButton.setGeometry(QtCore.QRect(55, 37, 71, 32))
+        self.pushButton.setGeometry(QtCore.QRect(55, 47, 71, 32))
         self.pushButton.setObjectName("pushButton")
         self.horizontalSlider = QRangeSlider(self.groupBox_3)
         self.horizontalSlider.setGeometry(QtCore.QRect(4, 20, 171, 22))
@@ -96,10 +96,10 @@ class AdjustContrastDialog(object):
         self.pushButton.setText(_translate("Dialog", "Auto"))
 
     def parameters(self) -> dict:
-        AdjustContrastDialog.min_percentile = self.sbmin.value()
-        AdjustContrastDialog.max_percentile = self.sbmax.value()
+        AdjustContrastDialog.min_pix_percentile = self.sbmin.value()
+        AdjustContrastDialog.max_pix_percentile = self.sbmax.value()
 
-        theparameters = {'min_percentile': AdjustContrastDialog.min_percentile,
-                         'max_percentile': AdjustContrastDialog.max_percentile}
+        theparameters = {'min_percentile': AdjustContrastDialog.min_pix_percentile,
+                         'max_percentile': AdjustContrastDialog.max_pix_percentile}
 
         return theparameters
