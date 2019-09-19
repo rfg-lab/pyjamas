@@ -58,7 +58,7 @@ class RCBImage(RCallback):
     def cbAdjustContrast(self, min_percentile = None, max_percentile = None) -> bool:
         continue_flag = True
 
-        if min_percentile is None or min_percentile is False:
+        if not min_percentile or not max_percentile:
             dialog = QtWidgets.QDialog()
             ui = dialogs.adjustcontrast.AdjustContrastDialog(self.pjs)
             ui.setupUi(dialog)
@@ -69,43 +69,17 @@ class RCBImage(RCallback):
 
             if continue_flag:
                 parameters = ui.parameters()
+                min_percentile = parameters.get('min_percentile', 0)
+                max_percentile = parameters.get('max_percentile', 100)
 
             dialog.close()
 
         if continue_flag:
-            if (first_tp is None or first_tp is False) and (last_tp is None or last_tp is False):
-                dialog = QtWidgets.QDialog()
-                ui = dialogs.timepoints.TimePointsDialog()
-                ui.setupUi(dialog, dialogs.timepoints.TimePointsDialog.firstSlice,
-                           dialogs.timepoints.TimePointsDialog.lastSlice)
 
-                dialog.exec_()
-                dialog.show()
+            self.pjs.min_pix_percentile = min_percentile
+            self.pjs.max_pix_percentile = max_percentile
 
-                continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
-
-                if continue_flag:
-                    first_tp, last_tp = ui.parameters()
-
-                dialog.close()
-
-            if first_tp <= last_tp:
-                theslicenumbers = numpy.arange(first_tp - 1, last_tp, dtype=int)
-            else:
-                theslicenumbers = numpy.arange(last_tp - 1, first_tp, dtype=int)
-
-            self.pjs.batch_classifier.non_max_suppression(
-                parameters.get('prob_threshold', rimclassifier.DEFAULT_PROB_THRESHOLD),
-                parameters.get('iou_threshold', rimclassifier.DEFAULT_IOU_THRESHOLD),
-                parameters.get('max_num_objects', rimclassifier.DEFAULT_MAX_NUM_OBJECTS),
-                theslicenumbers
-            )
-
-            for index in theslicenumbers:
-                self.pjs.annotations.cbDeleteCurrentAnn(index)
-                self.pjs.classifiers.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index][self.pjs.batch_classifier.good_box_indices[index]], index, True)
-
-            self.pjs.repaint()
+            self.pjs.displayData()
 
             return True
 

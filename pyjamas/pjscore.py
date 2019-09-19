@@ -564,7 +564,6 @@ class PyJAMAS(QtCore.QObject):
         # Now we stretch the image for display. I tested skimage.exposure.rescale_intensity and my own stretch method
         # (implemented  following the code in dipimage). stretch took 419 us, vs 484 us for rescale_intensity.
         # img_16bit_to_8bit = exposure.rescale_intensity(self.imagedata, in_range=(themin, themax), out_range=(0, 255))
-
         img_16bit_to_8bit = rimutils.stretch(self.imagedata, self.min_pix_percentile, self.max_pix_percentile)
         img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
 

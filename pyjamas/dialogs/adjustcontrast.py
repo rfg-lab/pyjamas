@@ -79,6 +79,8 @@ class AdjustContrastDialog(object):
         self.retranslateUi()
         self.buttonBox.rejected.connect(self.reject)
         self.buttonBox.accepted.connect(self.accept)
+        self.sbmin.valueChanged.connect(self._update_minmax)
+        self.sbmax.valueChanged.connect(self._update_minmax)
         QtCore.QMetaObject.connectSlotsByName(self.dialog)
 
     def accept(self):
@@ -95,6 +97,13 @@ class AdjustContrastDialog(object):
         self.groupBox_3.setTitle(_translate("Dialog", "Min and max"))
         self.pushButton.setText(_translate("Dialog", "Auto"))
 
+    def _update_minmax(self) -> bool:
+        #self.label_numobj.setText(str(self.max_num_objects_dial.value()))
+        self.update_curslice()
+        self.dialog.raise_()
+        self.dialog.activateWindow()
+        return True
+
     def parameters(self) -> dict:
         AdjustContrastDialog.min_pix_percentile = self.sbmin.value()
         AdjustContrastDialog.max_pix_percentile = self.sbmax.value()
@@ -103,3 +112,17 @@ class AdjustContrastDialog(object):
                          'max_percentile': AdjustContrastDialog.max_pix_percentile}
 
         return theparameters
+
+    def update_curslice(self) -> bool:
+        curslice = self.pjs.curslice
+
+        if self.pjs.batch_classifier.box_arrays[curslice] == []:
+            return False
+
+        parameters = self.parameters()
+        self.pjs.min_pix_percentile = parameters.get('min_percentile', 0)
+        self.pjs.max_pix_percentile = parameters.get('max_percentile', 100)
+
+        self.pjs.displayData()
+
+        return True

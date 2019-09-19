@@ -53,7 +53,6 @@ class rimutils:
         CRUDE = auto()
         PIV = auto()
 
-
     # These are some simple functions, but used in different places in the codebase. To avoid having to change them
     # everywhere if, for instance, one day we decide to use a different method to read a stack, I created class methods
     # for them here.
@@ -102,11 +101,11 @@ class rimutils:
         return numpy.max(im, axis=0)
 
     @classmethod
-    def find_seeds(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0,
+    def find_seeds(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
+                   binary_dilation_radius: int = 0,
                    min_distance_edge: float = 0.0) -> (numpy.ndarray, numpy.ndarray):
-        if im is None or im is False :
+        if im is None or im is False:
             return numpy.empty((0))
-
 
         # Window size must be an odd number for the skimage local threshold function.
         if window_size % 2 == 0:
@@ -137,7 +136,8 @@ class rimutils:
         max_dist_im = label(dilation(max_dist_im, square(5)))
         properties_msr = regionprops(max_dist_im)
 
-        coords_maxima = numpy.asarray([[seed_props.centroid[0], seed_props.centroid[1]] for seed_props in properties_msr], dtype=numpy.int16)
+        coords_maxima = numpy.asarray(
+            [[seed_props.centroid[0], seed_props.centroid[1]] for seed_props in properties_msr], dtype=numpy.int16)
         seed_im_bool = numpy.zeros(max_dist_im.shape, dtype=bool)
 
         try:
@@ -147,7 +147,6 @@ class rimutils:
 
         seed_im = label(seed_im_bool)
 
-
         """if output_intermediate:
             #fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
             fig, ax = rimutils.figdisplay(((thresholded_im.astype(int), distance_im), (im, im)), image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
@@ -156,7 +155,8 @@ class rimutils:
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
     @classmethod
-    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str]=None, color_map: str = 'gray', display: bool = True, font_size: int = 8) -> (Figure, Axes):
+    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str] = None, color_map: str = 'gray',
+                   display: bool = True, font_size: int = 8) -> (Figure, Axes):
         """
 
         :param image_tuple:
@@ -193,7 +193,7 @@ class rimutils:
         else:
             return ()
 
-        fig, ax = plt.subplots(rows, columns, figsize=(columns*1.5, rows*1.5))
+        fig, ax = plt.subplots(rows, columns, figsize=(columns * 1.5, rows * 1.5))
 
         for ii in range(rows):
             image_row = numpy.asarray(images[ii])
@@ -224,7 +224,6 @@ class rimutils:
 
         return fig, ax
 
-
     @classmethod
     def makeGraph(cls, im: numpy.ndarray = None):
         rows = numpy.arange(im.shape[0])
@@ -247,7 +246,8 @@ class rimutils:
 
             # Calculate the neighbours and find their pixel ids and coordinates.
             theneighbours = rimutils._N8_(coords[0], coords[1], im.shape)
-            theneighbours_ind = rimutils.sub2ind(im.shape, theneighbours[:, 0], theneighbours[:, 1])  # Convert all vertices once and use dictionary?
+            theneighbours_ind = rimutils.sub2ind(im.shape, theneighbours[:, 0],
+                                                 theneighbours[:, 1])  # Convert all vertices once and use dictionary?
 
             weight_matrix[isrc, theneighbours_ind] = im[theneighbours[:, 0], theneighbours[:, 1]]
 
@@ -449,12 +449,14 @@ class rimutils:
 
         # First we calculate the flow field using window_sz as window size, and then we interpolate to achieve
         # desired_step_sz.
-        Xval: numpy.ndarray = numpy.nan * numpy.ones([int(numpy.floor(firstslice.shape[0] / calculated_step_sz[0]))+1, int(numpy.floor(
-            firstslice.shape[1] / calculated_step_sz[1]))+1])  # Flow field coordinates at window_sz resolution.
+        Xval: numpy.ndarray = numpy.nan * numpy.ones(
+            [int(numpy.floor(firstslice.shape[0] / calculated_step_sz[0])) + 1, int(numpy.floor(
+                firstslice.shape[1] / calculated_step_sz[1])) + 1])  # Flow field coordinates at window_sz resolution.
         Yval: numpy.ndarray = numpy.nan * numpy.ones(
-            [int(numpy.floor(firstslice.shape[0] / calculated_step_sz[0]))+1, int(numpy.floor(firstslice.shape[1] / calculated_step_sz[1]))+1])
-        #Xval: numpy.ndarray = numpy.nan * numpy.ones(firstimage.shape)
-        #Yval: numpy.ndarray = numpy.nan * numpy.ones(firstimage.shape)
+            [int(numpy.floor(firstslice.shape[0] / calculated_step_sz[0])) + 1,
+             int(numpy.floor(firstslice.shape[1] / calculated_step_sz[1])) + 1])
+        # Xval: numpy.ndarray = numpy.nan * numpy.ones(firstimage.shape)
+        # Yval: numpy.ndarray = numpy.nan * numpy.ones(firstimage.shape)
 
         for ii in range(0, sz[0], calculated_step_sz[0]):  # Rows
             for jj in range(0, sz[1], calculated_step_sz[1]):  # Columns
@@ -483,7 +485,7 @@ class rimutils:
                     maxrowi = int(min(sz[0] - 1, ii + numpy.floor(window_sz[0] / 2)))
                     mincoli = int(max(0, jj - numpy.floor(window_sz[1] / 2)))
                     maxcoli = int(min(sz[1] - 1, jj + numpy.floor(window_sz[1] / 2)))
-                    im1 = firstimage[minrowi:maxrowi+1, mincoli:maxcoli+1]
+                    im1 = firstimage[minrowi:maxrowi + 1, mincoli:maxcoli + 1]
 
                     # If the user wants to interpolate the vector field in specific points, and none of those points is
                     # in a given interrogation window, just skip the window by leaving the while loop.
@@ -514,7 +516,7 @@ class rimutils:
                     maxrows = int(min(sz[0] - 1, ii + numpy.floor(search_ws[0] / 2)))
                     mincols = int(max(0, jj - numpy.floor(search_ws[1] / 2)))
                     maxcols = int(min(sz[1] - 1, jj + numpy.floor(search_ws[1] / 2)))
-                    im2 = secondimage[minrows:maxrows+1, mincols:maxcols+1]
+                    im2 = secondimage[minrows:maxrows + 1, mincols:maxcols + 1]
 
                     # Calculate and save the crosscorrelation. Converting the images to float32 is a requirement
                     # of cv2.matchTemplate, which will only work with uint8 or float32 images. Even with that
@@ -544,24 +546,25 @@ class rimutils:
                     # to the search window) produced the maximum cross-correlation
                     # (mincols+max_loc[0], minrows+max_loc[1]).
                     Xval[int(numpy.floor(ii / calculated_step_sz[0])), int(
-                            numpy.floor(jj / calculated_step_sz[1]))] = mincols + max_loc[0] - mincoli
+                        numpy.floor(jj / calculated_step_sz[1]))] = mincols + max_loc[0] - mincoli
                     Yval[int(numpy.floor(ii / calculated_step_sz[0])), int(
                         numpy.floor(jj / calculated_step_sz[1]))] = minrows + max_loc[1] - minrowi
-                    #Xval[ii, jj] = mincols + max_loc[0] - mincoli
-                    #Yval[ii, jj] = minrows + max_loc[1] - minrowi
+                    # Xval[ii, jj] = mincols + max_loc[0] - mincoli
+                    # Yval[ii, jj] = minrows + max_loc[1] - minrowi
                 else:
                     Xval[int(numpy.floor(ii / calculated_step_sz[0])), int(
                         numpy.floor(jj / calculated_step_sz[1]))] = numpy.nan
                     Yval[int(numpy.floor(ii / calculated_step_sz[0])), int(
                         numpy.floor(jj / calculated_step_sz[1]))] = numpy.nan
-                    #Xval[ii, jj] = numpy.nan
-                    #Yval[ii, jj] = numpy.nan
+                    # Xval[ii, jj] = numpy.nan
+                    # Yval[ii, jj] = numpy.nan
 
-                #print(f"({int(numpy.floor(ii / calculated_step_sz[0]))}, {int(int(numpy.floor(jj / calculated_step_sz[1])))}) -> {Xval[int(numpy.floor(ii / calculated_step_sz[0])), int(numpy.floor(jj / calculated_step_sz[1]))]}")
-                #print("")
+                # print(f"({int(numpy.floor(ii / calculated_step_sz[0]))}, {int(int(numpy.floor(jj / calculated_step_sz[1])))}) -> {Xval[int(numpy.floor(ii / calculated_step_sz[0])), int(numpy.floor(jj / calculated_step_sz[1]))]}")
+                # print("")
 
         # Generate the coordinates of all the centers of the windows of size window_sz.
-        X0, Y0 = numpy.meshgrid(numpy.arange(Xval.shape[1]) * calculated_step_sz[1], numpy.arange(Xval.shape[0]) * calculated_step_sz[0])
+        X0, Y0 = numpy.meshgrid(numpy.arange(Xval.shape[1]) * calculated_step_sz[1],
+                                numpy.arange(Xval.shape[0]) * calculated_step_sz[0])
 
         # Remove border measurements to avoid boundary effects.
         Xval = Xval[border_width:-border_width, border_width:-border_width]
@@ -569,7 +572,7 @@ class rimutils:
         X0 = X0[border_width:-border_width, border_width:-border_width]
         Y0 = Y0[border_width:-border_width, border_width:-border_width]
 
-        if filter_output: # Needs checking - straight from Matlab rflow.
+        if filter_output:  # Needs checking - straight from Matlab rflow.
             # Filter the output data trying to remove outliers using a normalized median test (see Raffel et al., Chapter 6.1.5).
             mag = numpy.sqrt(Xval * Xval + Yval * Yval)  # Vector magnitude.
             sk = 1  # Filter radius.
@@ -608,7 +611,7 @@ class rimutils:
                     medianresidual = numpy.nanmedian(subw)
                     residuals[ii, jj] = tmp
                     normresiduals[ii, jj] = residuals[ii, jj] / (
-                                medianresidual + .15)  # Magic number from Raffel et al. Prevents divisions by 0 in static regions.
+                            medianresidual + .15)  # Magic number from Raffel et al. Prevents divisions by 0 in static regions.
 
             # Threshold for small normalized residuals is the value under which 95% of the normalized residuals
             # are included. "histogram" flattens the array.
@@ -665,7 +668,7 @@ class rimutils:
             # Calculate the end point of the flow field vector.
             fig, ax = plt.subplots(1, 1)
             plt.imshow(firstslice)
-            #ax.quiver(Y0[:, 0], X0[0, :], Xval, -Yval)
+            # ax.quiver(Y0[:, 0], X0[0, :], Xval, -Yval)
             ax.quiver(Yf, Xf, Xvaldesired, -Yvaldesired)
             # ax.set_ylim(ax.get_ylim()[::-1])
             # ax.set_ylim(ax[1].get_ylim()[::-1])
@@ -675,9 +678,11 @@ class rimutils:
         return Xvaldesired, Yvaldesired, Xf, Yf
 
     @classmethod
-    def stretch(cls, image_array: numpy.ndarray, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255)->numpy.ndarray:
+    def stretch(cls, image_array: numpy.ndarray, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255) \
+            -> numpy.ndarray:
         """
         Linear stretch of the contrast of an image.
+        :param image_array:
         :param low: lower percentile of the image to be mapped to the minimum value (0)
         :param high: higher percentile (100)
         :param minimum: minimum pixel value in the resulting image (0)
@@ -722,12 +727,12 @@ class rimutils:
         return image_out
 
     @classmethod
-    def invert(cls, image_array: numpy.ndarray, image_max: bool = True)->numpy.ndarray:
+    def invert(cls, image_array: numpy.ndarray, image_max: bool = True) -> numpy.ndarray:
         image_out: numpy.ndarray = None
 
         if image_max:
             theimmax = numpy.amax(image_array)
-            image_out = theimmax-image_array
+            image_out = theimmax - image_array
         else:
             image_out = skimage.util.invert(image_array)
 
@@ -751,7 +756,7 @@ class rimutils:
 
         try:
             for label, seed_xy in enumerate(seeds):
-                seed_image[seed_xy[1], seed_xy[0]] = label+1
+                seed_image[seed_xy[1], seed_xy[0]] = label + 1
         except:
             print('There seems to be an issue with the ' + str(
                 label) + 'th of your watershed seeds being too close to or outside the image limits.')
@@ -760,9 +765,9 @@ class rimutils:
         seed_image = dilation(seed_image, disk(3))
 
         # Run watershed.
-        #image_color = cv2.cvtColor(rimutils.stretch(image).astype(numpy.uint8), cv2.COLOR_GRAY2BGR)
-        #seed_image = seed_image.astype(numpy.int32)
-        #labels = cv2.watershed(image_color, seed_image)
+        # image_color = cv2.cvtColor(rimutils.stretch(image).astype(numpy.uint8), cv2.COLOR_GRAY2BGR)
+        # seed_image = seed_image.astype(numpy.int32)
+        # labels = cv2.watershed(image_color, seed_image)
 
         labels = watershed(image, seed_image, connectivity=2)  # , mask=image)
 
@@ -823,11 +828,13 @@ class rimutils:
 
         THIS METHOD IS ABOUT TWICE AS FAST AS interior_object BELOW.
         """
-        return any(coordinates[:, 0] == 0) or any(coordinates[:, 1] == 0) or any(coordinates[:, 0] == (width-1)) or any(coordinates[:, 1] == (height-1))
+        return any(coordinates[:, 0] == 0) or any(coordinates[:, 1] == 0) or any(
+            coordinates[:, 0] == (width - 1)) or any(coordinates[:, 1] == (height - 1))
 
     @classmethod
     def interior_object(cls, coordinates: numpy.ndarray, width: int, height: int) -> bool:
-        return numpy.all((coordinates[:, 0] > 0) & (coordinates[:, 0] < (width - 1)) & (coordinates[:, 1] > 0) & (coordinates[:, 1] < (height - 1)))
+        return numpy.all((coordinates[:, 0] > 0) & (coordinates[:, 0] < (width - 1)) & (coordinates[:, 1] > 0) & (
+                    coordinates[:, 1] < (height - 1)))
 
     @classmethod
     def shift_image(cls, image: numpy.ndarray, translation_vector: numpy.ndarray) -> numpy.ndarray:
@@ -835,14 +842,13 @@ class rimutils:
                 or len(translation_vector) != 2:
             return numpy.empty((1, 0), None, None)
 
-        translate_transform = EuclideanTransform(translation=-1*translation_vector)
+        translate_transform = EuclideanTransform(translation=-1 * translation_vector)
 
         return warp(image, inverse_map=translate_transform, order=0, preserve_range=True).astype(type(image[0, 0]))
 
-
-
     @classmethod
-    def findshift_crude(cls, image: numpy.ndarray, coordinates: numpy.ndarray, reference_slice_index: int = 0) -> numpy.ndarray:
+    def findshift_crude(cls, image: numpy.ndarray, coordinates: numpy.ndarray,
+                        reference_slice_index: int = 0) -> numpy.ndarray:
         """
         Returns the mean displacement of each image slice with respect to a reference slice. coordinates is a 3D array
         with one slice per image slice, and a 2D matrix per slice containing the X Y coordinates of the fiducials.
@@ -870,7 +876,10 @@ class rimutils:
 
             # If there are fiducials ...
             if target_fiducials[0, 0] > -1:
-                d[a_slice_index, :] = numpy.round(numpy.mean(reference_fiducials[0:n_fiducials_for_registration, :]-target_fiducials[0:n_fiducials_for_registration, :], axis=0)).astype(int)
+                d[a_slice_index, :] = numpy.round(numpy.mean(
+                    reference_fiducials[0:n_fiducials_for_registration, :] - target_fiducials[
+                                                                             0:n_fiducials_for_registration, :],
+                    axis=0)).astype(int)
 
         return d
 
@@ -909,9 +918,9 @@ class rimutils:
 
         return registered_image, d
 
-
     @classmethod
-    def register_piv(cls, image: numpy.ndarray, coordinates: numpy.ndarray, reference_slice_index: int = 0) -> numpy.ndarray:
+    def register_piv(cls, image: numpy.ndarray, coordinates: numpy.ndarray,
+                     reference_slice_index: int = 0) -> numpy.ndarray:
         pass
 
     @classmethod
@@ -929,7 +938,7 @@ class rimutils:
 
     @classmethod
     def mode(cls, image: numpy.ndarray) -> int:
-        imhist:numpy.ndarray = numpy.histogram(image, numpy.arange(numpy.max(image) + 2))
+        imhist: numpy.ndarray = numpy.histogram(image, numpy.arange(numpy.max(image) + 2))
         return imhist[1][numpy.argmax(imhist[0])]
 
     @classmethod
