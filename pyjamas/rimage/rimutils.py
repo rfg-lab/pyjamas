@@ -712,7 +712,7 @@ class rimutils:
             return image_array
 
         # Determine the scaling factor.
-        sc = (maximum - minimum) / (high - low)
+        sc = (high - low) / (maximum - minimum)
 
         # Linear stretch of image_in.
         if low != 0:
