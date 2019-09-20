@@ -119,6 +119,8 @@ class RCBIO(RCallback):
 
             print(ex)
 
+            return False
+
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
             maxz = len(fiducials)
@@ -333,20 +335,15 @@ class RCBIO(RCallback):
 
         return qimage_list
 
-    def cbSaveAnnotations(self, filename: str = '', polylines: list = None, fiducials: list = None):  # Handle IO errors.
+    def cbSaveAnnotations(self, filename: str = None, polylines: list = None, fiducials: list = None) -> bool:  # Handle IO errors.
         # Get file name.
-        if filename == '' or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            defaultname, _ = os.path.splitext(os.path.basename(self.pjs.filename))
-            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...', self.pjs.cwd + os.sep + defaultname,
+        if filename is False or filename is None: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...', self.pjs.cwd,
                                                           filter='PyJAMAS data (*' + PyJAMAS.data_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
-            # If cancel ...
-            if fname == '':
+            filename = fname[0]
+            if filename == '':
                 return False
-
-            # else ...
-            else:
-                filename = fname[0]
 
         self.pjs.cwd = os.path.dirname(filename)
 
@@ -383,28 +380,25 @@ class RCBIO(RCallback):
 
             print(ex)
 
+            return False
+
         self.pjs.statusbar.showMessage(f"Saved {filename}.")
 
         return True
 
-    def cbSaveAnnotationsXML(self, filename=''):  # Handle IO errors.
+    def cbSaveAnnotationsXML(self, filename: str =None) -> bool:  # Handle IO errors.
         # Get file name.
-        fname = ''
-
-        if filename == '' or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            defaultname, _ = os.path.splitext(os.path.basename(self.pjs.filename))
+        if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...',
-                                                          self.pjs.cwd + os.sep + defaultname,
+                                                          self.pjs.cwd,
                                                           filter='XML file (*' + pascal_voc_io.XML_EXT + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
-        # If cancel ...
-        if fname == '':
-            return False
-
-        # else ...
-        else:
             filename = fname[0]
-            self.pjs.cwd = os.path.dirname(filename)
+            # If cancel ...
+            if filename == '':
+                return False
+
+        self.pjs.cwd = os.path.dirname(filename)
 
         if filename[-4:] != pascal_voc_io.XML_EXT:
             filename = filename + pascal_voc_io.XML_EXT
