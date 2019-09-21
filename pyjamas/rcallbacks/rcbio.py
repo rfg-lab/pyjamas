@@ -43,7 +43,7 @@ class RCBIO(RCallback):
     FILENAME_BASE = "cell_"
     FILENAME_FIDUCIAL_LENGTH = 5
 
-    def cbLoadTimeSeries(self, filename: str = '') -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
+    def cbLoadTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
         """
         Loads a grayscale, multi-page TIFF.
         :param filename: file to open.
@@ -51,7 +51,7 @@ class RCBIO(RCallback):
         """
 
         # Get file name.
-        if filename == '' or filename is False:
+        if filename is None or filename is False:
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load grayscale image ...', self.pjs.cwd,
                                                           filter='All files (*)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
@@ -88,7 +88,7 @@ class RCBIO(RCallback):
 
         self.pjs.initImage()
 
-    def cbLoadAnnotations(self, filename: str = None, image_file: str = None):  # Handle IO errors
+    def cbLoadAnnotations(self, filename: str = None, image_file: str = None) -> bool:  # Handle IO errors
         """
 
         :param filename:
@@ -118,6 +118,7 @@ class RCBIO(RCallback):
                 fh.close()
 
             print(ex)
+            return False
 
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
@@ -184,7 +185,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveImage(self, filename: str = False, x_range: tuple = False, y_range: tuple = False, z_range: tuple = False) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
+    def cbSaveImage(self, filename: str = None, x_range: tuple = False, y_range: tuple = False, z_range: tuple = False) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
         """
 
         :param filename: '' for automated naming based on coordinates. If not provided, a dialog will open.
@@ -215,7 +216,7 @@ class RCBIO(RCallback):
                 return False
 
         # Get file name.
-        if filename is False:
+        if filename is None or filename is False:
             fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
                                                           filter='TIFF files (*.tif *.tiff)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
@@ -333,20 +334,16 @@ class RCBIO(RCallback):
 
         return qimage_list
 
-    def cbSaveAnnotations(self, filename: str = '', polylines: list = None, fiducials: list = None):  # Handle IO errors.
+    def cbSaveAnnotations(self, filename: str = None, polylines: list = None, fiducials: list = None) -> bool:  # Handle IO errors.
         # Get file name.
-        if filename == '' or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            defaultname, _ = os.path.splitext(os.path.basename(self.pjs.filename))
-            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...', self.pjs.cwd + os.sep + defaultname,
+        if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...', self.pjs.cwd,
                                                           filter='PyJAMAS data (*' + PyJAMAS.data_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
             # If cancel ...
-            if fname == '':
+            filename = fname[0]
+            if filename == '':
                 return False
-
-            # else ...
-            else:
-                filename = fname[0]
 
         self.pjs.cwd = os.path.dirname(filename)
 
@@ -382,29 +379,25 @@ class RCBIO(RCallback):
                 fh.close()
 
             print(ex)
+            return False
 
         self.pjs.statusbar.showMessage(f"Saved {filename}.")
 
         return True
 
-    def cbSaveAnnotationsXML(self, filename=''):  # Handle IO errors.
+    def cbSaveAnnotationsXML(self, filename: str = None) -> bool:  # Handle IO errors.
         # Get file name.
-        fname = ''
-
-        if filename == '' or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            defaultname, _ = os.path.splitext(os.path.basename(self.pjs.filename))
+        if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...',
-                                                          self.pjs.cwd + os.sep + defaultname,
+                                                          self.pjs.cwd,
                                                           filter='XML file (*' + pascal_voc_io.XML_EXT + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
-        # If cancel ...
-        if fname == '':
-            return False
-
-        # else ...
-        else:
+            # If cancel ...
             filename = fname[0]
-            self.pjs.cwd = os.path.dirname(filename)
+            if filename == '':
+                return False
+
+        self.pjs.cwd = os.path.dirname(filename)
 
         if filename[-4:] != pascal_voc_io.XML_EXT:
             filename = filename + pascal_voc_io.XML_EXT
@@ -471,17 +464,13 @@ class RCBIO(RCallback):
 
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            defaultname, _ = os.path.splitext(os.path.basename(self.pjs.filename))
-            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save classifier ...', self.pjs.cwd + os.sep + defaultname,
+            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save classifier ...', self.pjs.cwd,
                                                           filter='PyJAMAS classifier (*' + rimclassifier.CLASSIFIER_EXTENSION + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
             # If cancel ...
-            if fname == '':
+            filename = fname[0]
+            if filename == '':
                 return False
-
-            # else ...
-            else:
-                filename = fname[0]
 
         if filename[-4:] != rimclassifier.CLASSIFIER_EXTENSION:
             filename = filename + rimclassifier.CLASSIFIER_EXTENSION
@@ -494,9 +483,9 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbLoadClassifier(self, filename: str = '') -> bool:  # Handle IO errors
+    def cbLoadClassifier(self, filename: str = None) -> bool:  # Handle IO errors
         # Get file name.
-        if filename == '' or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+        if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load classifier ...', self.pjs.cwd,
                                                           filter='PyJAMAS classifier (*' + rimclassifier.CLASSIFIER_EXTENSION + ')')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
@@ -537,8 +526,8 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportPolylineAnnotations(self, folder_name: str = '') -> bool:
-        if folder_name != '' and folder_name is not False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+    def cbExportPolylineAnnotations(self, folder_name: str = None) -> bool:
+        if folder_name is not None and folder_name is not False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             self.pjs.cwd = folder_name
 
         self.pjs.annotation_mode = PyJAMAS.export_fiducial_polyline
@@ -579,9 +568,9 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbImportSIESTAAnnotations(self, filename='', image_file: str = None):
+    def cbImportSIESTAAnnotations(self, filename: str = None, image_file: str = None) -> bool:
         # Get file name.
-        if filename == '' or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+        if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Import SIESTA annotations ...', self.pjs.cwd,
                                                           filter='SIESTA annotations (*.mat)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
@@ -650,7 +639,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportSIESTAAnnotations(self, filename=''):
+    def cbExportSIESTAAnnotations(self, filename: str = None) -> bool:
         """
         See https://www.mathworks.com/help/matlab/matlab_external/handling-data-returned-from-python.html
         for details.
@@ -661,72 +650,66 @@ class RCBIO(RCallback):
         :param filename:
         :return:
         """
-        fname = ''
 
         # Get file name.
-        if filename == '' or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            defaultname, _ = os.path.splitext(os.path.basename(self.pjs.filename))
-
+        if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Export SIESTA annotations ...',
-                                                          self.pjs.cwd + os.sep + defaultname,
+                                                          self.pjs.cwd,
                                                           filter='SIESTA annotations (*.mat)')  # fname[0] is the full filename, fname[1] is the filter used.
             # If cancel ...
-            if fname == '':
+            filename = fname[0]
+            if filename == '':
                 return False
 
-            # else ...
-            else:
-                filename = fname[0]
+        # Find max number of fiducials and polygons in any frame.
+        rnfiducials = numpy.zeros(self.pjs.n_frames, dtype=numpy.float)
+        max_n_polylines = 0
+        for iSlice, thefiducials in enumerate(self.pjs.fiducials):
+            rnfiducials[iSlice] = len(thefiducials)
+            if len(self.pjs.polylines[iSlice]) > max_n_polylines:
+                max_n_polylines = len(self.pjs.polylines[iSlice])
 
-                # Find max number of fiducials and polygons in any frame.
-                rnfiducials = numpy.zeros(self.pjs.n_frames, dtype=numpy.float)
-                max_n_polylines = 0
-                for iSlice, thefiducials in enumerate(self.pjs.fiducials):
-                    rnfiducials[iSlice] = len(thefiducials)
-                    if len(self.pjs.polylines[iSlice]) > max_n_polylines:
-                        max_n_polylines = len(self.pjs.polylines[iSlice])
+        # Create the fiducial array to send to Matlab.
+        max_n_fiducials = numpy.amax(rnfiducials)
+        rfiducials = -1. * numpy.ones([numpy.int(max_n_fiducials), 3, self.pjs.n_frames], dtype=numpy.float)
 
-                # Create the fiducial array to send to Matlab.
-                max_n_fiducials = numpy.amax(rnfiducials)
-                rfiducials = -1. * numpy.ones([numpy.int(max_n_fiducials), 3, self.pjs.n_frames], dtype=numpy.float)
+        # rpolylines is a list, which in Matlab is a cell.
+        # The right dimensions are (max_n_fiducials, 1, self.pjs.n_frames)
+        # Need to add the singlet second dimensions. The order of the square brackets is critical here.
+        rpolylines = [[[[] for iSlice in range(self.pjs.n_frames)]] for iPol in range(max_n_polylines)]
 
-                # rpolylines is a list, which in Matlab is a cell.
-                # The right dimensions are (max_n_fiducials, 1, self.pjs.n_frames)
-                # Need to add the singlet second dimensions. The order of the square brackets is critical here.
-                rpolylines = [[[[] for iSlice in range(self.pjs.n_frames)]] for iPol in range(max_n_polylines)]
+        for iSlice, thefiducials in enumerate(self.pjs.fiducials):
+            if thefiducials:
+                thefiducials_array = numpy.asarray(thefiducials, dtype=numpy.float)
+                rfiducials[0:thefiducials_array.shape[0], 0:2, iSlice] = thefiducials_array
+                rfiducials[0:thefiducials_array.shape[0], 2, iSlice] = numpy.float(iSlice)
 
-                for iSlice, thefiducials in enumerate(self.pjs.fiducials):
-                    if thefiducials:
-                        thefiducials_array = numpy.asarray(thefiducials, dtype=numpy.float)
-                        rfiducials[0:thefiducials_array.shape[0], 0:2, iSlice] = thefiducials_array
-                        rfiducials[0:thefiducials_array.shape[0], 2, iSlice] = numpy.float(iSlice)
+            thepolylines = self.pjs.polylines[iSlice]
 
-                    thepolylines = self.pjs.polylines[iSlice]
+            if thepolylines:
+                for iPoly, thePoly in enumerate(thepolylines):
+                    theintpoly = [[numpy.float(pnt.x()), numpy.float(pnt.y())] for pnt in thePoly]
 
-                    if thepolylines:
-                        for iPoly, thePoly in enumerate(thepolylines):
-                            theintpoly = [[numpy.float(pnt.x()), numpy.float(pnt.y())] for pnt in thePoly]
+                    if theintpoly != []:
+                        theintpoly.append(theintpoly[0])
 
-                            if theintpoly != []:
-                                theintpoly.append(theintpoly[0])
+                    rpolylines[iPoly][0][iSlice] = theintpoly
 
-                            rpolylines[iPoly][0][iSlice] = theintpoly
+        imsize = [numpy.float(self.pjs.width), numpy.float(self.pjs.height), numpy.float(self.pjs.n_frames)]
 
-                imsize = [numpy.float(self.pjs.width), numpy.float(self.pjs.height), numpy.float(self.pjs.n_frames)]
+        # Build dictionary with the variables. Dictionaries are converted to structs
+        ud = {}
+        ud['rfiducials'] = rfiducials
+        ud['rpolygons'] = rpolylines
+        ud['rnfiducials'] = rnfiducials
+        ud['imsize'] = imsize
 
-                # Build dictionary with the variables. Dictionaries are converted to structs
-                ud = {}
-                ud['rfiducials'] = rfiducials
-                ud['rpolygons'] = rpolylines
-                ud['rnfiducials'] = rnfiducials
-                ud['imsize'] = imsize
-
-                # Open file name and save annotations.
-                try:
-                    scipy.io.savemat(filename, {'ud': ud}, appendmat=True)
-                except (IOError, OSError) as ex:
-                    print(ex)
-                    return False
+        # Open file name and save annotations.
+        try:
+            scipy.io.savemat(filename, {'ud': ud}, appendmat=True)
+        except (IOError, OSError) as ex:
+            print(ex)
+            return False
 
         # Modify current path.
         self.pjs.cwd = os.path.dirname(filename)
