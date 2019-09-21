@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import Tuple
+
 import numpy
 from PyQt5 import QtCore, QtWidgets
 
@@ -77,10 +79,15 @@ class AdjustContrastDialog(object):
         self.horizontalSlider.setObjectName("horizontalSlider")
 
         self.retranslateUi()
+        self.pushButton.pressed.connect(self._auto_adjust)
         self.buttonBox.rejected.connect(self.reject)
         self.buttonBox.accepted.connect(self.accept)
-        self.sbmin.valueChanged.connect(self._update_minmax)
-        self.sbmax.valueChanged.connect(self._update_minmax)
+        self.sbmin.valueChanged.connect(self._update_minmax_sb)
+        self.sbmax.valueChanged.connect(self._update_minmax_sb)
+        self.horizontalSlider.endValueChanged.connect(self._update_minmax_slider)
+        self.horizontalSlider.startValueChanged.connect(self._update_minmax_slider)
+        #self.horizontalSlider.minValueChanged.connect(self._update_minmax_slider)
+        #self.horizontalSlider.maxValueChanged.connect(self._update_minmax_slider)
         QtCore.QMetaObject.connectSlotsByName(self.dialog)
 
     def accept(self):
@@ -97,11 +104,31 @@ class AdjustContrastDialog(object):
         self.groupBox_3.setTitle(_translate("Dialog", "Min and max"))
         self.pushButton.setText(_translate("Dialog", "Auto"))
 
-    def _update_minmax(self) -> bool:
+    def _update_minmax_sb(self) -> bool:
         #self.label_numobj.setText(str(self.max_num_objects_dial.value()))
+        self.horizontalSlider.setStart(self.sbmin.value())
+        self.horizontalSlider.setEnd(self.sbmax.value())
+
         self.update_curslice()
         self.dialog.raise_()
         self.dialog.activateWindow()
+
+        return True
+
+    def _update_minmax_slider(self) -> bool:
+        #self.label_numobj.setText(str(self.max_num_objects_dial.value()))
+        self.sbmin.setValue(self.horizontalSlider.start())
+        self.sbmax.setValue(self.horizontalSlider.end())
+
+        self.update_curslice()
+        self.dialog.raise_()
+        self.dialog.activateWindow()
+        return True
+
+    def _auto_adjust(self) -> bool:
+        self.sbmin.setValue(50)
+        self.sbmax.setValue(100)
+
         return True
 
     def parameters(self) -> dict:
@@ -114,14 +141,12 @@ class AdjustContrastDialog(object):
         return theparameters
 
     def update_curslice(self) -> bool:
-        curslice = self.pjs.curslice
-
-        if self.pjs.batch_classifier.box_arrays[curslice] == []:
-            return False
-
         parameters = self.parameters()
+
         self.pjs.min_pix_percentile = parameters.get('min_percentile', 0)
         self.pjs.max_pix_percentile = parameters.get('max_percentile', 100)
+
+        print(f"{self.pjs.min_pix_percentile}, {self.pjs.max_pix_percentile}")
 
         self.pjs.displayData()
 
