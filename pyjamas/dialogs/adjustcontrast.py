@@ -16,8 +16,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Tuple
-
 import numpy
 from PyQt5 import QtCore, QtWidgets
 
@@ -37,7 +35,7 @@ class AdjustContrastDialog(object):
         self.image: numpy.ndarray = self.pjs.slices[self.pjs.curslice]
         self.preview_window: MatplotlibDialog = None
 
-    def setupUi(self, Dialog, min_percentile = None, max_percentile = None):
+    def setupUi(self, Dialog, min_percentile=None, max_percentile=None):
 
         if min_percentile:
             AdjustContrastDialog.min_pix_percentile = min_percentile
@@ -48,6 +46,7 @@ class AdjustContrastDialog(object):
             AdjustContrastDialog.max_pix_percentile = max_percentile
         else:
             max_percentile = AdjustContrastDialog.max_pix_percentile
+        print(f"setup min and max percentile: {min_percentile}, {max_percentile}")
 
         self.dialog = Dialog
         self.dialog.setObjectName("Dialog")
@@ -68,15 +67,19 @@ class AdjustContrastDialog(object):
         self.sbmin = QtWidgets.QSpinBox(self.groupBox_3)
         self.sbmin.setGeometry(QtCore.QRect(5, 50, 48, 24))
         self.sbmin.setObjectName("sbmin")
+        self.sbmin.setValue(min_percentile)
         self.sbmax = QtWidgets.QSpinBox(self.groupBox_3)
         self.sbmax.setGeometry(QtCore.QRect(130, 50, 48, 24))
         self.sbmax.setObjectName("sbmax")
+        self.sbmin.setValue(max_percentile)
         self.pushButton = QtWidgets.QPushButton(self.groupBox_3)
         self.pushButton.setGeometry(QtCore.QRect(55, 47, 71, 32))
         self.pushButton.setObjectName("pushButton")
         self.horizontalSlider = QRangeSlider(self.groupBox_3)
         self.horizontalSlider.setGeometry(QtCore.QRect(4, 20, 171, 22))
         self.horizontalSlider.setObjectName("horizontalSlider")
+        self.horizontalSlider.setStart(min_percentile)
+        self.horizontalSlider.setEnd(max_percentile)
 
         self.retranslateUi()
         self.pushButton.pressed.connect(self._auto_adjust)
@@ -92,6 +95,9 @@ class AdjustContrastDialog(object):
 
     def accept(self):
         #self.close_preview_window()
+        print(f"Self.pjs min and max percentile: {self.pjs.min_pix_percentile}, {self.pjs.max_pix_percentile}")
+        print(f"Self.pjs min and max percentile: {AdjustContrastDialog.min_pix_percentile}, {AdjustContrastDialog.max_pix_percentile}")
+
         self.dialog.accept()
 
     def reject(self):
@@ -116,7 +122,6 @@ class AdjustContrastDialog(object):
         return True
 
     def _update_minmax_slider(self) -> bool:
-        #self.label_numobj.setText(str(self.max_num_objects_dial.value()))
         self.sbmin.setValue(self.horizontalSlider.start())
         self.sbmax.setValue(self.horizontalSlider.end())
 
@@ -146,7 +151,7 @@ class AdjustContrastDialog(object):
         self.pjs.min_pix_percentile = parameters.get('min_percentile', 0)
         self.pjs.max_pix_percentile = parameters.get('max_percentile', 100)
 
-        print(f"{self.pjs.min_pix_percentile}, {self.pjs.max_pix_percentile}")
+        print(f"update_curslice self.pjs min and max: {self.pjs.min_pix_percentile}, {self.pjs.max_pix_percentile}")
 
         self.pjs.displayData()
 

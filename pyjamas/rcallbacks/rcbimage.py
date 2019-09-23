@@ -55,13 +55,13 @@ class RCBImage(RCallback):
     _MAX_CELL_AREA: int = 10000
     CENTER_SEEDS_CLOSER_TO_THE_EDGE: float = 6.0
 
-    def cbAdjustContrast(self, min_percentile = None, max_percentile = None) -> bool:
+    def cbAdjustContrast(self, min_percentile=None, max_percentile=None) -> bool:
         continue_flag = True
 
         if not min_percentile or not max_percentile:
             dialog = QtWidgets.QDialog()
             ui = dialogs.adjustcontrast.AdjustContrastDialog(self.pjs)
-            ui.setupUi(dialog)
+            ui.setupUi(dialog, self.pjs.min_pix_percentile, self.pjs.max_pix_percentile)
             dialog.exec_()
             dialog.show()
 
