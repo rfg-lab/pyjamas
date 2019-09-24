@@ -270,6 +270,7 @@ if compile_data_flag:
         # Mean plots comparing two groups.
         # todo: outward pointing ticks, axes units, exponential fits of the data as violin plots or box plots.
         for a_measurement in measurement_list:
+            plt.figure()
             ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, ci=ci_value, err_style=err_style_value, lw=line_width, legend=None)
             ax.set_ylim([min(ax.dataLim.ymin-.05*ax.dataLim.ymin, 0), ax.dataLim.ymax+.05*ax.dataLim.ymax])
 
@@ -279,6 +280,7 @@ if compile_data_flag:
         # Plot individual curves for each of the folders.
         # use data=all_data.query("exp_group=='treatment'") to plot only the treatment group (for example).
         for a_measurement in measurement_list:
+            plt.figure()
             ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, estimator=None, units='exp_idx', lw=line_width, legend=None)
             ax.set_ylim([min(ax.dataLim.ymin-.05*ax.dataLim.ymin, 0), ax.dataLim.ymax+.05*ax.dataLim.ymax])
 
