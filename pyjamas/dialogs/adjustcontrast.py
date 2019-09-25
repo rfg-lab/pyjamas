@@ -71,13 +71,14 @@ class AdjustContrastDialog(object):
         self.sbmax = QtWidgets.QSpinBox(self.groupBox_3)
         self.sbmax.setGeometry(QtCore.QRect(130, 50, 48, 24))
         self.sbmax.setObjectName("sbmax")
-        self.sbmin.setValue(max_percentile)
+        self.sbmax.setValue(max_percentile)
         self.pushButton = QtWidgets.QPushButton(self.groupBox_3)
         self.pushButton.setGeometry(QtCore.QRect(55, 47, 71, 32))
         self.pushButton.setObjectName("pushButton")
         self.horizontalSlider = QRangeSlider(self.groupBox_3)
         self.horizontalSlider.setGeometry(QtCore.QRect(4, 20, 171, 22))
         self.horizontalSlider.setObjectName("horizontalSlider")
+        self.horizontalSlider.setRange(0, 100)
         self.horizontalSlider.setStart(min_percentile)
         self.horizontalSlider.setEnd(max_percentile)
 
@@ -107,7 +108,7 @@ class AdjustContrastDialog(object):
     def retranslateUi(self):
         _translate = QtCore.QCoreApplication.translate
         self.dialog.setWindowTitle(_translate("Dialog", "Adjust contrast"))
-        self.groupBox_3.setTitle(_translate("Dialog", "Min and max"))
+        self.groupBox_3.setTitle(_translate("Dialog", "Min and max percentile"))
         self.pushButton.setText(_translate("Dialog", "Auto"))
 
     def _update_minmax_sb(self) -> bool:

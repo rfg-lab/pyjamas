@@ -695,7 +695,15 @@ class rimutils:
             high, low = low, high
 
         # Define output variable.
-        image_out: numpy.ndarray = image_array
+        image_out: numpy.ndarray = image_array.copy()
+
+        if maximum == minimum:
+            image_out[:] = minimum
+            return image_out
+
+        if high == low:
+            image_out[:] = (minimum+maximum)/2
+            return image_out
 
         # Find the appropriate pixel values for the low and high thresholds.
         if low == 0:
@@ -708,11 +716,8 @@ class rimutils:
         else:
             high = numpy.percentile(image_array, high)
 
-        if high == low:
-            return image_array
-
         # Determine the scaling factor.
-        sc = (high - low) / (maximum - minimum)
+        sc = (maximum - minimum)/(high - low)
 
         # Linear stretch of image_in.
         if low != 0:
@@ -723,6 +728,9 @@ class rimutils:
 
         if minimum != 0:
             image_out = image_out + minimum
+
+        if low != 0 or high != 100:
+            image_out = numpy.clip(image_out, minimum, maximum)
 
         return image_out
 
