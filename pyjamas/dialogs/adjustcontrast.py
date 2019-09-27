@@ -35,16 +35,15 @@ class AdjustContrastDialog(object):
         self.image: numpy.ndarray = self.pjs.slices[self.pjs.curslice]
         self.preview_window: MatplotlibDialog = None
 
+        self.prev_min_pix_percentile: int = self.pjs.min_pix_percentile
+        self.prev_max_pix_percentile: int = self.pjs.max_pix_percentile
+
     def setupUi(self, Dialog, min_percentile=None, max_percentile=None):
 
-        if min_percentile:
-            AdjustContrastDialog.min_pix_percentile = min_percentile
-        else:
+        if not min_percentile:
             min_percentile = AdjustContrastDialog.min_pix_percentile
 
-        if max_percentile:
-            AdjustContrastDialog.max_pix_percentile = max_percentile
-        else:
+        if not max_percentile:
             max_percentile = AdjustContrastDialog.max_pix_percentile
 
         self.dialog = Dialog
@@ -98,10 +97,18 @@ class AdjustContrastDialog(object):
 
     def accept(self):
         #self.close_preview_window()
+        AdjustContrastDialog.min_pix_percentile = self.sbmin.value()
+        AdjustContrastDialog.max_pix_percentile = self.sbmax.value()
+
         self.dialog.accept()
 
     def reject(self):
         #self.close_preview_window()
+        self.pjs.min_pix_percentile = self.prev_min_pix_percentile
+        self.pjs.max_pix_percentile = self.prev_max_pix_percentile
+
+        self.pjs.displayData()
+
         self.dialog.reject()
 
     def retranslateUi(self):
@@ -137,11 +144,11 @@ class AdjustContrastDialog(object):
         return True
 
     def parameters(self) -> dict:
-        AdjustContrastDialog.min_pix_percentile = self.sbmin.value()
-        AdjustContrastDialog.max_pix_percentile = self.sbmax.value()
+        #AdjustContrastDialog.min_pix_percentile = self.sbmin.value()
+        #AdjustContrastDialog.max_pix_percentile = self.sbmax.value()
 
-        theparameters = {'min_percentile': AdjustContrastDialog.min_pix_percentile,
-                         'max_percentile': AdjustContrastDialog.max_pix_percentile}
+        theparameters = {'min_percentile': self.sbmin.value(),
+                         'max_percentile': self.sbmax.value()}
 
         return theparameters
 
