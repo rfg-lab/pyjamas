@@ -84,54 +84,6 @@ class rimage:
         else:
             return [[r + minr, c + minc] for (r, c) in path]
 
-    def stretch(self, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255) -> numpy.ndarray:
-        """
-        Linear stretch of the contrast of an image.
-        :param low: lower percentile of the image to be mapped to the minimum value (0)
-        :param high: higher percentile (100)
-        :param minimum: minimum pixel value in the resulting image (0)
-        :param maximum: maximum pixel value (255)
-        :return: image_out, an image array.
-
-        Has a sister method in rimutils.
-        """
-
-        image_out: numpy.array = []
-
-        if high == low:
-            return self.image_array
-
-        if low > high:
-            high, low = low, high
-
-        # Define output variable.
-        image_out = self.image_array
-
-        # Find the appropriate pixel values for the low and high thresholds.
-        if low == 0:
-            low = numpy.min(self.image_array)
-        else:
-            low = numpy.percentile(self.image_array, low)
-
-        if high == 100:
-            high = numpy.max(self.image_array)
-        else:
-            high = numpy.percentile(self.image_array, high)
-
-        # Determine the scaling factor.
-        sc = (maximum - minimum) / (high - low)
-
-        # Linear stretch of image_in.
-        if low != 0:
-            image_out = image_out - low
-
-        if sc != 1:
-            image_out = image_out * sc
-
-        if minimum != 0:
-            image_out = image_out + minimum
-
-        return image_out
 
     def show(self):
         plt.imshow(toimage(self.image_array))

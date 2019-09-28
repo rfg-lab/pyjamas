@@ -488,6 +488,8 @@ class PyJAMAS(QtCore.QObject):
         self.n_frames: int = self.slices.shape[0]
         self.height: int = self.slices.shape[1]  # number of rows.
         self.width: int = self.slices.shape[2]  # number of columns.
+        self.min_pix_percentile = 0
+        self.max_pix_percentile = 100
 
     def initImage(self):
         self.prepare_image()
@@ -501,16 +503,20 @@ class PyJAMAS(QtCore.QObject):
         else:
             self.batch_classifier = BatchClassifier(self.n_frames)
 
-        self.displayData()
-
         # Resizing the window.
         self.gScene.setSceneRect(0, 0, self.width, self.height)
         self.MainWindow.resize(self.width * self.zoom_factors[self.zoom_index],
                                self.height * self.zoom_factors[self.zoom_index] + 60)
         self.timeSlider.setGeometry(QtCore.QRect(0, self.height + 18, self.MainWindow.width(), 22))
+
+        self.timeSlider.valueChanged.disconnect()
         self.timeSlider.setMinimum(1)
         self.timeSlider.setMaximum(self.n_frames)
         self.timeSlider.setValue(1)
+        self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
+
+        self.displayData()
+
 
     def retranslateUi(self):
         _translate = QtCore.QCoreApplication.translate

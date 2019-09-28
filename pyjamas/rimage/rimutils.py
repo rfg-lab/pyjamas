@@ -691,6 +691,10 @@ class rimutils:
 
         Has a sister method in rimcore.
         """
+
+        sc: float = 0.
+        to_clip: bool = False
+
         if low > high:
             high, low = low, high
 
@@ -700,10 +704,8 @@ class rimutils:
         if maximum == minimum:
             image_out[:] = minimum
             return image_out
-
-        if high == low:
-            image_out[:] = (minimum+maximum)/2
-            return image_out
+        else:
+            to_clip = low != 0 or high != 100
 
         # Find the appropriate pixel values for the low and high thresholds.
         if low == 0:
@@ -715,6 +717,10 @@ class rimutils:
             high = numpy.max(image_array)
         else:
             high = numpy.percentile(image_array, high)
+
+        if high == low:
+            image_out[:] = (minimum+maximum)/2
+            return image_out
 
         # Determine the scaling factor.
         sc = (maximum - minimum)/(high - low)
@@ -729,7 +735,7 @@ class rimutils:
         if minimum != 0:
             image_out = image_out + minimum
 
-        if low != 0 or high != 100:
+        if to_clip:
             image_out = numpy.clip(image_out, minimum, maximum)
 
         return image_out

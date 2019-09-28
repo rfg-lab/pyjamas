@@ -58,7 +58,7 @@ class RCBImage(RCallback):
     def cbAdjustContrast(self, min_percentile=None, max_percentile=None) -> bool:
         continue_flag = True
 
-        if not min_percentile or not max_percentile:
+        if min_percentile is None or min_percentile is False or max_percentile is None or max_percentile is False:
             dialog = QtWidgets.QDialog()
             ui = dialogs.adjustcontrast.AdjustContrastDialog(self.pjs)
             ui.setupUi(dialog, self.pjs.min_pix_percentile, self.pjs.max_pix_percentile)
