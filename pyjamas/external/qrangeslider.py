@@ -189,6 +189,7 @@ class QRangeSlider(QtWidgets.QWidget, Ui_Form):
         self.setEnd(100)
         self.setDrawValues(True)
 
+
     def min(self):
         return getattr(self, '__min', None)
 
@@ -215,6 +216,7 @@ class QRangeSlider(QtWidgets.QWidget, Ui_Form):
 
     def setStart(self, value):
         v = self._valueToPos(value)
+        print(f"value={value}, min={self.min()}, max={self.max()}, width={self.width()}, v={scale(value, (self.min(), self.max()), (0, self.width()))}, range1: {self._splitter.getRange(1)}, range 2: {self._splitter.getRange(2)}")
         self._splitter.splitterMoved.disconnect()
         self._splitter.moveSplitter(v, self._SPLIT_START)
         self._splitter.splitterMoved.connect(self._handleMoveSplitter)
@@ -268,6 +270,7 @@ class QRangeSlider(QtWidgets.QWidget, Ui_Form):
 
     def _valueToPos(self, value):
         return scale(value, (self.min(), self.max()), (0, self.width()))
+        #return scale(value, (self.min(), self.max()), (0, self._splitter.getRange(1)[1]))
 
     def _posToValue(self, xpos):
         return scale(xpos, (0, self.width()), (self.min(), self.max()))

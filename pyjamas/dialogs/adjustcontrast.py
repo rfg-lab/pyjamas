@@ -79,7 +79,6 @@ class AdjustContrastDialog(object):
         self.horizontalSlider.setGeometry(QtCore.QRect(4, 20, 171, 22))
         self.horizontalSlider.setObjectName("horizontalSlider")
         self.horizontalSlider.setRange(min_percentile, max_percentile)
-
         self.retranslateUi()
         self.pushButton.pressed.connect(self._auto_adjust)
         self.buttonBox.rejected.connect(self.reject)
