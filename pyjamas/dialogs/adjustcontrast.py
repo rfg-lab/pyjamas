@@ -16,8 +16,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from functools import partial
-
 import numpy
 from PyQt5 import QtCore, QtWidgets
 
@@ -95,10 +93,10 @@ class AdjustContrastDialog(object):
         self.pushButton.pressed.connect(self._auto_adjust)
         self.buttonBox.rejected.connect(self.reject)
         self.buttonBox.accepted.connect(self.accept)
-        self.sbmin.valueChanged.connect(partial(self._update_minmax_sb, self.sbmin))
-        self.sbmax.valueChanged.connect(partial(self._update_minmax_sb, self.sbmax))
-        self.minSlider.valueChanged.connect(self._update_minmax_slider)
-        self.maxSlider.valueChanged.connect(self._update_minmax_slider)
+        self.sbmin.valueChanged.connect(self._update_min_sb)
+        self.sbmax.valueChanged.connect(self._update_max_sb)
+        self.minSlider.valueChanged.connect(self._update_min_slider)
+        self.maxSlider.valueChanged.connect(self._update_max_slider)
         QtCore.QMetaObject.connectSlotsByName(self.dialog)
 
     def accept(self):
@@ -121,26 +119,26 @@ class AdjustContrastDialog(object):
         self.groupBox_3.setTitle(_translate("Dialog", "Min and max percentile"))
         self.pushButton.setText(_translate("Dialog", "Auto"))
 
-    def _update_minmax_sb(self, src: QtWidgets.QSpinBox) -> bool:
+    def _update_min_sb(self) -> bool:
         self.minSlider.valueChanged.disconnect()
         self.maxSlider.valueChanged.disconnect()
+        self.sbmin.valueChanged.disconnect()
+        self.sbmax.valueChanged.disconnect()
 
-        print(src)
-        print(self.sbmin)
-        print(self.sbmax)
+        v = self.sbmin.value()
 
-        if self.sbmin.value() <= self.sbmax.value():
-            self.minSlider.setValue(self.sbmin.value())
-            self.maxSlider.setValue(self.sbmax.value())
+        if self.sbmax.value() >= v:
+            self.minSlider.setValue(v)
 
-        elif src is self.sbmin:
-            self.sbmax.setValue(self.sbmin.value())
+        else:
+            self.sbmax.setValue(v)
+            self.maxSlider.setValue(v)
+            self.minSlider.setValue(v)
 
-        elif src is self.sbmax:
-            self.sbmin.setValue(self.sbmax.value()-1)
-
-        self.minSlider.valueChanged.connect(self._update_minmax_slider)
-        self.maxSlider.valueChanged.connect(self._update_minmax_slider)
+        self.minSlider.valueChanged.connect(self._update_min_slider)
+        self.maxSlider.valueChanged.connect(self._update_max_slider)
+        self.sbmin.valueChanged.connect(self._update_min_sb)
+        self.sbmax.valueChanged.connect(self._update_max_sb)
 
         self.update_curslice()
         self.dialog.raise_()
@@ -148,17 +146,85 @@ class AdjustContrastDialog(object):
 
         return True
 
-    def _update_minmax_slider(self) -> bool:
+    def _update_max_sb(self) -> bool:
+        self.minSlider.valueChanged.disconnect()
+        self.maxSlider.valueChanged.disconnect()
         self.sbmin.valueChanged.disconnect()
         self.sbmax.valueChanged.disconnect()
-        self.sbmin.setValue(self.minSlider.value())
-        self.sbmax.setValue(self.maxSlider.value())
-        self.sbmin.valueChanged.connect(self._update_minmax_sb)
-        self.sbmax.valueChanged.connect(self._update_minmax_sb)
+
+        v = self.sbmax.value()
+
+        if self.sbmin.value() <= v:
+            self.maxSlider.setValue(v)
+
+        else:
+            self.sbmin.setValue(v)
+            self.minSlider.setValue(v)
+            self.maxSlider.setValue(v)
+
+        self.minSlider.valueChanged.connect(self._update_max_slider)
+        self.maxSlider.valueChanged.connect(self._update_max_slider)
+        self.sbmin.valueChanged.connect(self._update_min_sb)
+        self.sbmax.valueChanged.connect(self._update_max_sb)
 
         self.update_curslice()
         self.dialog.raise_()
         self.dialog.activateWindow()
+
+        return True
+
+    def _update_min_slider(self) -> bool:
+        self.minSlider.valueChanged.disconnect()
+        self.maxSlider.valueChanged.disconnect()
+        self.sbmin.valueChanged.disconnect()
+        self.sbmax.valueChanged.disconnect()
+
+        v = self.minSlider.value()
+
+        if self.maxSlider.value() >= v:
+            self.sbmin.setValue(v)
+
+        else:
+            self.maxSlider.setValue(v)
+            self.sbmin.setValue(v)
+            self.sbmax.setValue(v)
+
+        self.minSlider.valueChanged.connect(self._update_min_slider)
+        self.maxSlider.valueChanged.connect(self._update_max_slider)
+        self.sbmin.valueChanged.connect(self._update_min_sb)
+        self.sbmax.valueChanged.connect(self._update_max_sb)
+
+        self.update_curslice()
+        self.dialog.raise_()
+        self.dialog.activateWindow()
+
+        return True
+
+    def _update_max_slider(self) -> bool:
+        self.minSlider.valueChanged.disconnect()
+        self.maxSlider.valueChanged.disconnect()
+        self.sbmin.valueChanged.disconnect()
+        self.sbmax.valueChanged.disconnect()
+
+        v = self.maxSlider.value()
+
+        if self.minSlider.value() <= v:
+            self.sbmax.setValue(v)
+
+        else:
+            self.minSlider.setValue(v)
+            self.sbmax.setValue(v)
+            self.sbmin.setValue(v)
+
+        self.minSlider.valueChanged.connect(self._update_min_slider)
+        self.maxSlider.valueChanged.connect(self._update_max_slider)
+        self.sbmin.valueChanged.connect(self._update_min_sb)
+        self.sbmax.valueChanged.connect(self._update_max_sb)
+
+        self.update_curslice()
+        self.dialog.raise_()
+        self.dialog.activateWindow()
+
         return True
 
     def _auto_adjust(self) -> bool:
