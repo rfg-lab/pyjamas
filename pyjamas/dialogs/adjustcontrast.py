@@ -16,11 +16,17 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from matplotlib.figure import Figure
 import numpy
 from PyQt5 import QtCore, QtWidgets
+import skimage.filters
+from skimage.morphology import dilation, square
+
 
 from pyjamas.dialogs.matplotlibdialog import MatplotlibDialog
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.rimage.rimutils import rimutils
+
 
 
 class AdjustContrastDialog(object):
@@ -31,8 +37,7 @@ class AdjustContrastDialog(object):
         super().__init__()
 
         self.pjs = pjs
-        self.image: numpy.ndarray = self.pjs.slices[self.pjs.curslice]
-        self.preview_window: MatplotlibDialog = None
+        self.histogram_window: MatplotlibDialog = None
 
         self.prev_min_pix_percentile: int = self.pjs.min_pix_percentile
         self.prev_max_pix_percentile: int = self.pjs.max_pix_percentile
@@ -56,7 +61,7 @@ class AdjustContrastDialog(object):
         self.buttonBox = QtWidgets.QDialogButtonBox(self.dialog)
         self.buttonBox.setGeometry(QtCore.QRect(-150, 200, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
+        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel | QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
         self.groupBox_3 = QtWidgets.QGroupBox(self.dialog)
         self.groupBox_3.setGeometry(QtCore.QRect(20, 110, 181, 91))
@@ -82,12 +87,133 @@ class AdjustContrastDialog(object):
         self.minSlider.setObjectName("minSlider")
         self.minSlider.setRange(0, 100)
         self.minSlider.setValue(min_percentile)
+        self.minSlider.setStyleSheet("""
+                                        QSlider::groove:horizontal {
+                                        border: 1px solid #bbb;
+                                        background: white;
+                                        height: 10px;
+                                        border-radius: 4px;
+                                        }
+
+                                        QSlider::sub-page:horizontal {
+                                        background: qlineargradient(x1: 0, y1: 0,    x2: 0, y2: 1,
+                                            stop: 0 #66e, stop: 1 #bbf);
+                                        background: qlineargradient(x1: 0, y1: 0.2, x2: 1, y2: 1,
+                                            stop: 0 #bbf, stop: 1 #55f);
+                                        border: 1px solid #777;
+                                        height: 10px;
+                                        border-radius: 4px;
+                                        }
+
+                                        QSlider::add-page:horizontal {
+                                        background: #fff;
+                                        border: 1px solid #777;
+                                        height: 10px;
+                                        border-radius: 4px;
+                                        }
+
+                                        QSlider::handle:horizontal {
+                                        background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                            stop:0 #eee, stop:1 #ccc);
+                                        border: 1px solid #777;
+                                        width: 13px;
+                                        margin-top: -2px;
+                                        margin-bottom: -2px;
+                                        border-radius: 4px;
+                                        }
+
+                                        QSlider::handle:horizontal:hover {
+                                        background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                            stop:0 #fff, stop:1 #ddd);
+                                        border: 1px solid #444;
+                                        border-radius: 4px;
+                                        }
+
+                                        QSlider::sub-page:horizontal:disabled {
+                                        background: #bbb;
+                                        border-color: #999;
+                                        }
+
+                                        QSlider::add-page:horizontal:disabled {
+                                        background: #eee;
+                                        border-color: #999;
+                                        }
+
+                                        QSlider::handle:horizontal:disabled {
+                                        background: #eee;
+                                        border: 1px solid #aaa;
+                                        border-radius: 4px;
+                                        }
+                                    """)
+
         self.maxSlider = QtWidgets.QSlider(self.groupBox_3)
         self.maxSlider.setOrientation(QtCore.Qt.Horizontal)
         self.maxSlider.setGeometry(QtCore.QRect(4, 40, 171, 22))
         self.maxSlider.setObjectName("maxSlider")
         self.maxSlider.setRange(0, 100)
         self.maxSlider.setValue(max_percentile)
+        self.maxSlider.setStyleSheet("""
+                                        QSlider::groove:horizontal {
+                                        border: 1px solid #bbb;
+                                        background: white;
+                                        height: 10px;
+                                        border-radius: 4px;
+                                        }
+                                        
+                                        QSlider::sub-page:horizontal {
+                                        background: qlineargradient(x1: 0, y1: 0,    x2: 0, y2: 1,
+                                            stop: 0 #e66, stop: 1 #fbb);
+                                        background: qlineargradient(x1: 0, y1: 0.2, x2: 1, y2: 1,
+                                            stop: 0 #fbb, stop: 1 #f55);
+                                        border: 1px solid #777;
+                                        height: 10px;
+                                        border-radius: 4px;
+                                        }
+                                        
+                                        QSlider::add-page:horizontal {
+                                        background: #fff;
+                                        border: 1px solid #777;
+                                        height: 10px;
+                                        border-radius: 4px;
+                                        }
+                                        
+                                        QSlider::handle:horizontal {
+                                        background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                            stop:0 #eee, stop:1 #ccc);
+                                        border: 1px solid #777;
+                                        width: 13px;
+                                        margin-top: -2px;
+                                        margin-bottom: -2px;
+                                        border-radius: 4px;
+                                        }
+                                        
+                                        QSlider::handle:horizontal:hover {
+                                        background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                            stop:0 #fff, stop:1 #ddd);
+                                        border: 1px solid #444;
+                                        border-radius: 4px;
+                                        }
+                                        
+                                        QSlider::sub-page:horizontal:disabled {
+                                        background: #bbb;
+                                        border-color: #999;
+                                        }
+                                        
+                                        QSlider::add-page:horizontal:disabled {
+                                        background: #eee;
+                                        border-color: #999;
+                                        }
+                                        
+                                        QSlider::handle:horizontal:disabled {
+                                        background: #eee;
+                                        border: 1px solid #aaa;
+                                        border-radius: 4px;
+                                        }
+                                    """)
+
+        self.histogram_window = MatplotlibDialog(self.dialog, self.generate_figure())
+        self.histogram_window.setGeometry(QtCore.QRect(20, 10, 181, 91))
+        self.histogram_window.setObjectName("histogram")
 
         self.retranslateUi()
         self.pushButton.pressed.connect(self._auto_adjust)
@@ -234,8 +360,8 @@ class AdjustContrastDialog(object):
         return True
 
     def parameters(self) -> dict:
-        #AdjustContrastDialog.min_pix_percentile = self.sbmin.value()
-        #AdjustContrastDialog.max_pix_percentile = self.sbmax.value()
+        # AdjustContrastDialog.min_pix_percentile = self.sbmin.value()
+        # AdjustContrastDialog.max_pix_percentile = self.sbmax.value()
 
         theparameters = {'min_percentile': self.sbmin.value(),
                          'max_percentile': self.sbmax.value()}
@@ -251,3 +377,9 @@ class AdjustContrastDialog(object):
         self.pjs.displayData()
 
         return True
+
+    def generate_figure(self) -> Figure:
+        theimage = self.pjs.imagedata.copy()
+        figure, ax = rimutils.figdisplay((theimage, theimage))
+
+        return figure
