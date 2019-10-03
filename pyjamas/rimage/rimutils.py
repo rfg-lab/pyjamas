@@ -969,3 +969,16 @@ class rimutils:
         thendarray: numpy.ndarray = numpy.array(ptr).reshape(height, width, 4)  # Copies the data
 
         return thendarray
+
+    @classmethod
+    def histogram_figure(cls, image: numpy.ndarray, display: bool = True) -> (Figure, Axes):
+        f = plt.figure()
+        plt.hist(image, bins='auto')  # arguments are passed to numpy.histogram
+        plt.title("Histogram with 'auto' bins")
+
+        if display:
+            plt.show()
+            plt.draw()
+
+        return f, plt.gca()
+

@@ -16,17 +16,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import matplotlib as mpl
+mpl.rcParams['toolbar'] = 'None'
 from matplotlib.figure import Figure
-import numpy
 from PyQt5 import QtCore, QtWidgets
-import skimage.filters
-from skimage.morphology import dilation, square
-
 
 from pyjamas.dialogs.matplotlibdialog import MatplotlibDialog
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils
-
 
 
 class AdjustContrastDialog(object):
@@ -379,7 +376,6 @@ class AdjustContrastDialog(object):
         return True
 
     def generate_figure(self) -> Figure:
-        theimage = self.pjs.imagedata.copy()
-        figure, ax = rimutils.figdisplay((theimage, theimage))
+        figure, _ = rimutils.histogram_figure(self.pjs.imagedata, False)
 
         return figure
