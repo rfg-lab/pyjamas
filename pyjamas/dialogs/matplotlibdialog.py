@@ -49,7 +49,10 @@ class MatplotlibDialog(QDialog):
 
         # set the layout
         self.layout = QVBoxLayout()
-        self.layout.addWidget(self.toolbar)
+
+        if toolbar_flag:
+            self.layout.addWidget(self.toolbar)
+
         self.layout.addWidget(self.canvas)
         self.setLayout(self.layout)
 

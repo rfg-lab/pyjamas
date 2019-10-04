@@ -971,15 +971,12 @@ class rimutils:
         return thendarray
 
     @classmethod
-    def histogram_figure(cls, image: numpy.ndarray, display: bool = True) -> (Figure, Axes):
+    def histogram_figure(cls, image: numpy.ndarray, display: bool = True) -> Figure:
         f = plt.figure()
-        plt.hist(image, bins='auto')  # arguments are passed to numpy.histogram
-        #plt.title("Histogram with 'auto' bins")
-        plt.xlim((0, image.max()))
+        plt.hist(image.flatten(), bins='auto', range=(0, image.max()), density=True, facecolor='green')  # arguments are passed to numpy.histogram
 
         if display:
             plt.show()
-            plt.draw()
 
-        return f, plt.gca()
+        return f
 

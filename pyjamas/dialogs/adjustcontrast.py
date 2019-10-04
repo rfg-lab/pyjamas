@@ -16,9 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-import matplotlib as mpl
-mpl.rcParams['toolbar'] = 'None'
 from matplotlib.figure import Figure
+import numpy
 from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.dialogs.matplotlibdialog import MatplotlibDialog
@@ -264,6 +263,7 @@ class AdjustContrastDialog(object):
         self.sbmax.valueChanged.connect(self._update_max_sb)
 
         self.update_curslice()
+        self._update_histogram()
         self.dialog.raise_()
         self.dialog.activateWindow()
 
@@ -291,6 +291,7 @@ class AdjustContrastDialog(object):
         self.sbmax.valueChanged.connect(self._update_max_sb)
 
         self.update_curslice()
+        self._update_histogram()
         self.dialog.raise_()
         self.dialog.activateWindow()
 
@@ -318,6 +319,7 @@ class AdjustContrastDialog(object):
         self.sbmax.valueChanged.connect(self._update_max_sb)
 
         self.update_curslice()
+        self._update_histogram()
         self.dialog.raise_()
         self.dialog.activateWindow()
 
@@ -345,6 +347,7 @@ class AdjustContrastDialog(object):
         self.sbmax.valueChanged.connect(self._update_max_sb)
 
         self.update_curslice()
+        self._update_histogram()
         self.dialog.raise_()
         self.dialog.activateWindow()
 
@@ -375,7 +378,40 @@ class AdjustContrastDialog(object):
 
         return True
 
+    def _update_histogram(self) -> bool:
+        if self.line_min is not None and self.line_max is not None:
+            self.line_min.pop(0).remove()
+            self.line_max.pop(0).remove()
+
+            ax = self.histogram_window.figure.gca()
+
+            min_val = numpy.percentile(self.pjs.imagedata, self.pjs.min_pix_percentile)
+            max_val = numpy.percentile(self.pjs.imagedata, self.pjs.max_pix_percentile)
+
+            self.line_min = ax.plot((min_val, min_val), (0, 1), 'b')
+            self.line_max = ax.plot((max_val, max_val), (0, 1), 'r')
+
+            self.histogram_window.canvas.draw()
+
+        return True
+
     def generate_figure(self) -> Figure:
-        figure, _ = rimutils.histogram_figure(self.pjs.imagedata, False)
+        figure = rimutils.histogram_figure(self.pjs.imagedata, False)
+        ax = figure.gca()
+
+        ylimits = ax.get_ylim()
+
+        min_val = numpy.percentile(self.pjs.imagedata, self.pjs.min_pix_percentile)
+        max_val = numpy.percentile(self.pjs.imagedata, self.pjs.max_pix_percentile)
+
+        self.line_min = ax.plot((min_val, min_val), (0, 1), 'b')
+        self.line_max = ax.plot((max_val, max_val), (0, 1), 'r')
+
+        #ax.set_xlim((0, self.pjs.imagedata.max()))
+
+        ax.set_ylim(ylimits)
+
+        ax.get_xaxis().set_visible(False)
+        ax.get_yaxis().set_visible(False)
 
         return figure
