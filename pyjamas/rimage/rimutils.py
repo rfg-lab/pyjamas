@@ -974,7 +974,8 @@ class rimutils:
     def histogram_figure(cls, image: numpy.ndarray, display: bool = True) -> (Figure, Axes):
         f = plt.figure()
         plt.hist(image, bins='auto')  # arguments are passed to numpy.histogram
-        plt.title("Histogram with 'auto' bins")
+        #plt.title("Histogram with 'auto' bins")
+        plt.xlim((0, image.max()))
 
         if display:
             plt.show()

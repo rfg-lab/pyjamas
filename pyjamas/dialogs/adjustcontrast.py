@@ -208,7 +208,7 @@ class AdjustContrastDialog(object):
                                         }
                                     """)
 
-        self.histogram_window = MatplotlibDialog(self.dialog, self.generate_figure())
+        self.histogram_window = MatplotlibDialog(self.dialog, self.generate_figure(), '', False)
         self.histogram_window.setGeometry(QtCore.QRect(20, 10, 181, 91))
         self.histogram_window.setObjectName("histogram")
 

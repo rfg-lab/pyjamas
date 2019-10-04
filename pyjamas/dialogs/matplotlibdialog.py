@@ -30,7 +30,7 @@ from PyQt5.QtWidgets import QDialog, QApplication, QVBoxLayout
 class MatplotlibDialog(QDialog):
     _ZOOM_ACTION_INDEX_ = 5  # Index of the Zoom action in the NavigationToolbar (self.toolbar.actions()).
 
-    def __init__(self, parent=None, figure: Figure = None, title: str = ''):
+    def __init__(self, parent=None, figure: Figure = None, title: str = '', toolbar_flag: bool = True):
         super(MatplotlibDialog, self).__init__(parent)
 
         # a figure instance to plot on
@@ -40,19 +40,17 @@ class MatplotlibDialog(QDialog):
         # it takes the `figure` instance as a parameter to __init__
         self.canvas: FigureCanvas = FigureCanvas(self.figure)
 
-        # this is the Navigation widget
-        # it takes the Canvas widget and a parent
-        self.toolbar: NavigationToolbar = NavigationToolbar(self.canvas, self)
+        self.toolbar: NavigationToolbar  = None
 
-        # Just some button connected to `plot` method
-        #self.button = QPushButton('Plot')
-        #self.button.clicked.connect(self.plot)
+        if toolbar_flag:
+            self.toolbar = NavigationToolbar(self.canvas, self)
+        else:
+            plt.rcParams['toolbar'] = 'None'
 
         # set the layout
         self.layout = QVBoxLayout()
         self.layout.addWidget(self.toolbar)
         self.layout.addWidget(self.canvas)
-        #layout.addWidget(self.button)
         self.setLayout(self.layout)
 
         # Add title.
