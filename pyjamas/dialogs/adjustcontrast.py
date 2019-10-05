@@ -17,6 +17,7 @@
 """
 
 from matplotlib.figure import Figure
+from matplotlib.axes import Axes
 import numpy
 from PyQt5 import QtCore, QtWidgets
 
@@ -208,7 +209,7 @@ class AdjustContrastDialog(object):
                                     """)
 
         self.histogram_window = MatplotlibDialog(self.dialog, self.generate_figure(), '', False)
-        self.histogram_window.setGeometry(QtCore.QRect(20, 10, 181, 91))
+        self.histogram_window.setGeometry(QtCore.QRect(10, 10, 201, 91))
         self.histogram_window.setObjectName("histogram")
 
         self.retranslateUi()
@@ -355,7 +356,7 @@ class AdjustContrastDialog(object):
 
     def _auto_adjust(self) -> bool:
         self.sbmin.setValue(50)
-        self.sbmax.setValue(100)
+        self.sbmax.setValue(99)
 
         return True
 
@@ -385,11 +386,7 @@ class AdjustContrastDialog(object):
 
             ax = self.histogram_window.figure.gca()
 
-            min_val = numpy.percentile(self.pjs.imagedata, self.pjs.min_pix_percentile)
-            max_val = numpy.percentile(self.pjs.imagedata, self.pjs.max_pix_percentile)
-
-            self.line_min = ax.plot((min_val, min_val), (0, 1), 'b')
-            self.line_max = ax.plot((max_val, max_val), (0, 1), 'r')
+            self._paint_lines(ax)
 
             self.histogram_window.canvas.draw()
 
@@ -401,11 +398,7 @@ class AdjustContrastDialog(object):
 
         ylimits = ax.get_ylim()
 
-        min_val = numpy.percentile(self.pjs.imagedata, self.pjs.min_pix_percentile)
-        max_val = numpy.percentile(self.pjs.imagedata, self.pjs.max_pix_percentile)
-
-        self.line_min = ax.plot((min_val, min_val), (0, 1), 'b')
-        self.line_max = ax.plot((max_val, max_val), (0, 1), 'r')
+        self._paint_lines(ax)
 
         #ax.set_xlim((0, self.pjs.imagedata.max()))
 
@@ -414,4 +407,16 @@ class AdjustContrastDialog(object):
         ax.get_xaxis().set_visible(False)
         ax.get_yaxis().set_visible(False)
 
+        ax.spines['right'].set_visible(False)
+        ax.spines['top'].set_visible(False)
+
         return figure
+
+    def _paint_lines(self, ax: Axes) -> bool:
+        min_val = numpy.percentile(self.pjs.imagedata, self.pjs.min_pix_percentile)
+        max_val = numpy.percentile(self.pjs.imagedata, self.pjs.max_pix_percentile)
+
+        self.line_min = ax.plot((min_val, min_val), (0, 1), 'b')
+        self.line_max = ax.plot((max_val, max_val), (0, 1), 'r')
+
+        return True
