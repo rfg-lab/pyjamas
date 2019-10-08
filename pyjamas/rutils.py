@@ -344,3 +344,9 @@ class RUtils:
                 coordinates[a_slice, 0:n_fiducials_per_slice[a_slice], :] = fiducials[a_slice]
 
         return coordinates
+
+    @classmethod
+    def func_exp(cls, x: numpy.ndarray, a: float, b: float, c: float) -> numpy.ndarray:
+        return a * numpy.exp(-b * x) + c
+
+

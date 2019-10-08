@@ -8,14 +8,17 @@ from enum import Enum, auto
 import os.path
 import shutil
 from typing import List
+import warnings
 
 import matplotlib.pyplot as plt
 import numpy
 import pandas as pd
 #import pylustrator
 import seaborn as sns
+from scipy.optimize import curve_fit
 
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.rutils import RUtils
 
 
 # Folder lists.
@@ -56,10 +59,32 @@ dirs_wounds2: List[str] = [
     '/Users/rodrigo/data/Images/WOUND_HEALING/H2OvsY27632/20130709/n6/annotations_healing.mat',
 ]
 
+dirs_test1: List[str] = [
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00028.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00029.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00052.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00053.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00059.pjs'
+]
+
+dirs_test2: List[str] = [
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00060.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00061.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00065.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00068.pjs',
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00071.pjs'
+]
+
+dirs_test1_short: List[str] = [
+    '/Users/rodrigo/Documents/WORK/20100803n2_488/cell_00028.pjs',
+]
+
+dirs_test2_short: List[str] = [
+]
 
 # Analysis parameters.
-dirs1 = dirs_wounds1
-dirs2 = dirs_wounds2
+dirs1 = dirs_test1_short
+dirs2 = dirs_test2_short
 
 analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
@@ -92,7 +117,8 @@ compile_data_flag: bool = True  # Read all data and compile into DataFrames.
 plot_flag: bool = True  # Generate and display plots.
 measurement_list = ['area', 'area_pctg', 'perimeter', 'perimeter_pctg', 'circularity', 'circularity_pctg',
                     'pix_vals_interior','pix_vals_interior_pctg', 'pix_vals_perimeter', 'pix_vals_perimeter_pctg',
-                    'image_mean', 'image_mode', 'norm_pix_vals_interior', 'norm_pix_vals_perimeter']
+                    'image_mean', 'image_mode', 'norm_pix_vals_interior', 'norm_pix_vals_perimeter',
+                    'area_exp_rate_constant']
 column_list = ['exp_group', 'exp_idx', 'time'] + measurement_list
 group_labels = ['control', 'treatment']
 ci_value = 'sd'
@@ -110,6 +136,7 @@ class annotation_file_extensions(Enum):
 #    t = t - t[index_reg]  # Time is now with respect to the time point in which all movies are registered (index_reg).
 
 brush_sz = 3  # Width of brush used to quantify polyline annotations.
+
 
 if analyze_flag:
     pjs: PyJAMAS = PyJAMAS()
@@ -210,6 +237,7 @@ if compile_data_flag:
 
         msr_df = pd.read_csv(full_analysis_file_name, index_col=0)
 
+        # Obtain the array of time points with measurements available.
         index_list = numpy.asarray(msr_df.values[0], dtype=int)
 
         # min_ind and max_ind delimit the rows in all_data that correspond to the time points for the current folder.
@@ -226,7 +254,25 @@ if compile_data_flag:
 
         all_data['time'].values[min_ind:max_ind] = t
 
+        # REMEMBER: index_list is an ndarray with the relative indeces to use.
         all_data['area'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['area_1'])
+
+        areas = all_data['area'].values[min_ind+index_list]
+        times = all_data['time'].values[min_ind+index_list]
+        max_area_ind = numpy.argmax(areas)
+
+        with warnings.catch_warnings():
+            warnings.filterwarnings('error')
+
+            try:
+                popt, pcov = curve_fit(RUtils.func_exp, times[max_area_ind:], areas[max_area_ind:],
+                               p0=(areas[0], 1.0, areas[-1]))
+            # If there is a Warning, do nothing.
+            except Warning:
+                pass
+            else:
+                all_data['area_exp_rate_constant'].values[min_ind + index_list] = popt[1]
+
         all_data['area_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['area_1']) \
                                                              / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:index_time_zero])
 
@@ -248,6 +294,7 @@ if compile_data_flag:
         all_data['image_mode'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mode'])
 
     all_data['circularity'] = 4 * numpy.pi * all_data['area'].values / numpy.square(all_data['perimeter'].values)
+
     #todo: normalized measurements, wound area rate exponential fitting + rate calculation.
 
     if normalize_intensity_flag == normalization_modes.RAW_INTENSITIES:
@@ -286,3 +333,6 @@ if compile_data_flag:
 
             sns.despine()
             plt.show()
+
+def func_exp(x: numpy.ndarray, a: float, b: float, c: float) -> numpy.ndarray:
+    return a * numpy.exp(-b * x) + c
