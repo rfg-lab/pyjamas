@@ -82,11 +82,16 @@ dirs_test1_short: List[str] = [
 dirs_test2_short: List[str] = [
 ]
 
-# Analysis parameters.
-dirs1 = dirs_test1_short
-dirs2 = dirs_test2_short
+dirs_wh: List[str] = [
+    '/Users/rodrigo/Documents/WORK/wound_healing/n2/annotations_healing.mat',
+    '/Users/rodrigo/Documents/WORK/wound_healing/n3/annotations_healing.mat',
+]
 
-analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
+# Analysis parameters.
+dirs1 = dirs_wh
+dirs2 = dirs_wh
+
+analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
 analysis_extension = '.csv'
 save_script: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
@@ -119,6 +124,7 @@ measurement_list = ['area', 'area_pctg', 'perimeter', 'perimeter_pctg', 'circula
                     'pix_vals_interior','pix_vals_interior_pctg', 'pix_vals_perimeter', 'pix_vals_perimeter_pctg',
                     'image_mean', 'image_mode', 'norm_pix_vals_interior', 'norm_pix_vals_perimeter',
                     'area_exp_rate_constant']
+box_plots_measurements = ['area_exp_rate_constant']
 column_list = ['exp_group', 'exp_idx', 'time'] + measurement_list
 group_labels = ['control', 'treatment']
 ci_value = 'sd'
@@ -333,6 +339,12 @@ if compile_data_flag:
 
             sns.despine()
             plt.show()
+
+        # Box plots for metrics that summarize experiments with a number each (eg. area rate constant).
+        for a_measurement in boxplot_measurements:
+        ax = sns.boxplot(x="day", y="total_bill", data=tips)
+        ax = sns.swarmplot(x="day", y="total_bill", data=tips, color=".25")
+
 
 def func_exp(x: numpy.ndarray, a: float, b: float, c: float) -> numpy.ndarray:
     return a * numpy.exp(-b * x) + c
