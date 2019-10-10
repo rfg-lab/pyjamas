@@ -82,19 +82,35 @@ dirs_test1_short: List[str] = [
 dirs_test2_short: List[str] = [
 ]
 
-dirs_wh_1: List[str] = [
+dirs_wh_1_short: List[str] = [
     '/Users/rodrigo/Documents/WORK/wound_healing/n2/annotations_healing.mat',
 ]
 
-dirs_wh_2: List[str] = [
+dirs_wh_2_short: List[str] = [
     '/Users/rodrigo/Documents/WORK/wound_healing/n3/annotations_healing.mat',
 ]
 
-# Analysis parameters.
-dirs1 = dirs_wh_1
-dirs2 = dirs_wh_2
+dirs_wh_gbex: List[str] = [
+    '/Users/rodrigo/data/Images/WOUND_HEALING/20100722/n1/annotations_healing.mat',  # Good myo.
+    '/Users/rodrigo/data/Images/WOUND_HEALING/20100723/n1/annotations_healing.mat',  # Magnificent medial meshworks! OK myo.
+    '/Users/rodrigo/data/Images/WOUND_HEALING/20100723/n2/annotations_healing.mat',  # Good myo.
+    '/Users/rodrigo/data/Images/WOUND_HEALING/20100727/n2/annotations_healing.mat',  # Nice medial meshwork and cable.  % Good myo.
+    '/Users/rodrigo/data/Images/WOUND_HEALING/20100803/n2/annotations_healing.mat',  # OK myo.
+]
 
-analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
+dirs_wh_late: List[str] = [
+    '/Users/rodrigo/data/Images/WOUND_HEALING/20100722/n2/annotations_healing.mat',  # OK myo (heals fast!).
+    '/Users/rodrigo/data/Images/WOUND_HEALING/20100723/n4/annotations_healing.mat',  # Nice myo, lots of macrophages underneath.
+    '/Users/rodrigo/data/Images/WOUND_HEALING/20100728/n1/annotations_healing.mat',  # Good myo, macrophages underneath.
+    '/Users/rodrigo/data/Images/WOUND_HEALING/20100810/n2/annotations_healing.mat',  # Good myo.
+    '/Users/rodrigo/data/Images/WOUND_HEALING/20100730/n1/annotations_healing.mat',  # OK myo, macrophages underneath.
+]
+
+# Analysis parameters.
+dirs1 = dirs_wh_gbex
+dirs2 = dirs_wh_late
+
+analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
 analysis_extension = '.csv'
 save_script: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
@@ -262,7 +278,7 @@ if compile_data_flag:
 
         all_data['time'].values[min_ind:max_ind] = t
 
-        # REMEMBER: index_list is an ndarray with the relative indeces to use.
+        # REMEMBER: index_list is an ndarray with the relative indices to use.
         all_data['area'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['area_1'])
 
         areas = all_data['area'].values[min_ind+index_list]
@@ -277,9 +293,9 @@ if compile_data_flag:
                                p0=(areas[0], 1.0, areas[-1]))
             # If there is a Warning, do nothing.
             except Warning:
-                pass
+                print(f'WARNING: curve fitting error calculating rate of wound closure for {annotations_file}.')
             else:
-                all_data['area_exp_rate_constant'].values[min_ind + index_list] = popt[1]
+                all_data['area_exp_rate_constant'].values[min_ind + index_list[0]] = popt[1]
 
         all_data['area_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['area_1']) \
                                                              / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:index_time_zero])
@@ -346,7 +362,7 @@ if compile_data_flag:
         for a_measurement in box_plot_measurements:
             plt.figure()
             sns.boxplot(x='exp_group', y=a_measurement, data=all_data)
-            sns.swarmplot(x='exp_group', y=a_measurement, data=all_data, color=".5")
+            sns.swarmplot(x='exp_group', y=a_measurement, data=all_data, color="black")
 
             sns.despine()
             plt.show()
