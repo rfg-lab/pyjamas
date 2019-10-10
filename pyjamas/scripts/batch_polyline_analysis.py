@@ -82,14 +82,17 @@ dirs_test1_short: List[str] = [
 dirs_test2_short: List[str] = [
 ]
 
-dirs_wh: List[str] = [
+dirs_wh_1: List[str] = [
     '/Users/rodrigo/Documents/WORK/wound_healing/n2/annotations_healing.mat',
+]
+
+dirs_wh_2: List[str] = [
     '/Users/rodrigo/Documents/WORK/wound_healing/n3/annotations_healing.mat',
 ]
 
 # Analysis parameters.
-dirs1 = dirs_wh
-dirs2 = dirs_wh
+dirs1 = dirs_wh_1
+dirs2 = dirs_wh_2
 
 analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
@@ -122,10 +125,9 @@ compile_data_flag: bool = True  # Read all data and compile into DataFrames.
 plot_flag: bool = True  # Generate and display plots.
 measurement_list = ['area', 'area_pctg', 'perimeter', 'perimeter_pctg', 'circularity', 'circularity_pctg',
                     'pix_vals_interior','pix_vals_interior_pctg', 'pix_vals_perimeter', 'pix_vals_perimeter_pctg',
-                    'image_mean', 'image_mode', 'norm_pix_vals_interior', 'norm_pix_vals_perimeter',
-                    'area_exp_rate_constant']
-box_plots_measurements = ['area_exp_rate_constant']
-column_list = ['exp_group', 'exp_idx', 'time'] + measurement_list
+                    'image_mean', 'image_mode', 'norm_pix_vals_interior', 'norm_pix_vals_perimeter',]
+box_plot_measurements = ['area_exp_rate_constant']
+column_list = ['exp_group', 'exp_idx', 'time'] + measurement_list + box_plot_measurements
 group_labels = ['control', 'treatment']
 ci_value = 'sd'
 err_style_value = 'band'
@@ -341,10 +343,13 @@ if compile_data_flag:
             plt.show()
 
         # Box plots for metrics that summarize experiments with a number each (eg. area rate constant).
-        for a_measurement in boxplot_measurements:
-        ax = sns.boxplot(x="day", y="total_bill", data=tips)
-        ax = sns.swarmplot(x="day", y="total_bill", data=tips, color=".25")
+        for a_measurement in box_plot_measurements:
+            plt.figure()
+            sns.boxplot(x='exp_group', y=a_measurement, data=all_data)
+            sns.swarmplot(x='exp_group', y=a_measurement, data=all_data, color=".5")
 
+            sns.despine()
+            plt.show()
 
 def func_exp(x: numpy.ndarray, a: float, b: float, c: float) -> numpy.ndarray:
     return a * numpy.exp(-b * x) + c
