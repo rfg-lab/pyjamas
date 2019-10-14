@@ -84,6 +84,7 @@ dirs_test2_short: List[str] = [
 
 dirs_wh_1: List[str] = [
     '/Users/rodrigo/Documents/WORK/wound_healing/n2/annotations_healing.mat',
+    '/Users/rodrigo/Documents/WORK/wound_healing/n3/annotations_healing.mat',
 ]
 
 dirs_wh_2: List[str] = [
@@ -92,9 +93,9 @@ dirs_wh_2: List[str] = [
 
 # Analysis parameters.
 dirs1 = dirs_wh_1
-dirs2 = dirs_wh_2
+dirs2 = []
 
-analyze_flag: bool = True  # Run analysis (results will be saved in a data file).
+analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
 analysis_extension = '.csv'
 save_script: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
@@ -275,9 +276,9 @@ if compile_data_flag:
             try:
                 popt, pcov = curve_fit(RUtils.func_exp, times[max_area_ind:], areas[max_area_ind:],
                                p0=(areas[0], 1.0, areas[-1]))
-            # If there is a Warning, do nothing.
-            except Warning:
-                pass
+            # If there is a Warning, spit out an error message.
+            except Warning as w:
+                print(f'WARNING!! Curve fitting error calculating rate of wound closure for {annotations_file}: {w}')
             else:
                 all_data['area_exp_rate_constant'].values[min_ind + index_list] = popt[1]
 
@@ -303,8 +304,6 @@ if compile_data_flag:
 
     all_data['circularity'] = 4 * numpy.pi * all_data['area'].values / numpy.square(all_data['perimeter'].values)
 
-    #todo: normalized measurements, wound area rate exponential fitting + rate calculation.
-
     if normalize_intensity_flag == normalization_modes.RAW_INTENSITIES:
         all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values
         all_data['norm_pix_vals_perimeter'] = all_data['pix_vals_perimeter'].values
@@ -323,7 +322,7 @@ if compile_data_flag:
         sns.set_style("white")
 
         # Mean plots comparing two groups.
-        # todo: outward pointing ticks, axes units, exponential fits of the data as violin plots or box plots.
+        # todo: outward pointing ticks, axes units.
         for a_measurement in measurement_list:
             plt.figure()
             ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, ci=ci_value, err_style=err_style_value, lw=line_width, legend=None)
@@ -333,7 +332,7 @@ if compile_data_flag:
             plt.show()
 
         # Plot individual curves for each of the folders.
-        # use data=all_data.query("exp_group=='treatment'") to plot only the treatment group (for example).
+        # All in the same plot.
         for a_measurement in measurement_list:
             plt.figure()
             ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, estimator=None, units='exp_idx', lw=line_width, legend=None)
@@ -342,14 +341,26 @@ if compile_data_flag:
             sns.despine()
             plt.show()
 
+            # Each group independently, color-coding based on experiment index.
+            for a_group in group_labels:
+                thedata = all_data.query("exp_group==@a_group")
+
+                if numpy.array(thedata).size == 0:
+                    continue
+
+                plt.figure()
+                ax = sns.lineplot(x='time', y=a_measurement, hue='exp_idx', data=thedata,
+                                  estimator=None, units='exp_idx', lw=line_width)
+                ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0), ax.dataLim.ymax + .05 * ax.dataLim.ymax])
+
+                sns.despine()
+                plt.show()
+
         # Box plots for metrics that summarize experiments with a number each (eg. area rate constant).
         for a_measurement in box_plot_measurements:
             plt.figure()
-            sns.boxplot(x='exp_group', y=a_measurement, data=all_data)
-            sns.swarmplot(x='exp_group', y=a_measurement, data=all_data, color=".5")
+            sns.boxplot(x='exp_group', y=a_measurement, data=all_data, hue='exp_group')
+            sns.swarmplot(x='exp_group', y=a_measurement, data=all_data, color='.5', size=6)
 
             sns.despine()
             plt.show()
-
-def func_exp(x: numpy.ndarray, a: float, b: float, c: float) -> numpy.ndarray:
-    return a * numpy.exp(-b * x) + c
