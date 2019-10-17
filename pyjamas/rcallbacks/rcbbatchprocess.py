@@ -51,6 +51,7 @@ class RCBBatchProcess(RCallback):
     DEFAULT_FILE_NAME: str = 'projected'
     VALID_EXTENSIONS: Tuple[str] = ('.tif', '.tiff')
     OUTPUT_EXTENSION: str = '.tif'
+    BATCH_MEASURE_SCRIPT: str = """from pyjamas.pjscore import PyJAMAS\na = PyJAMAS()\na.batch.cbMeasureBatch(parameters)"""
 
     def cbBatchProjectConcat(self, input_folder_name: str = None, slice_str: str = None, output_file_name: str = None,
                              wait_for_thread: bool = False) -> bool:
@@ -275,8 +276,10 @@ class RCBBatchProcess(RCallback):
 
                     self.pjs.measurements.cbMeasurePoly(first + 1, last + 1, measurement_flags, full_analysis_file_name)
 
-                    # RFG: NEEDS FIXING. Maybe just write the parameters dictionary as a text file?
                     if save_script:
+                        with open(full_script_file_name, "w") as f:
+                            print(f"parameters = {str(parameters)}\n{RCBBatchProcess.BATCH_MEASURE_SCRIPT}", file=f)
+
                         shutil.copyfile(__file__, full_script_file_name)
 
                     print("done!")
