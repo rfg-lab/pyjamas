@@ -38,20 +38,19 @@ from pyjamas.rimage.rimutils import rimutils as rimutils
 from pyjamas.rutils import RUtils
 
 
-class normalization_modes(Enum):
-    """
-      # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
-    """
-    RAW_INTENSITIES: int = auto()
-    PHOTOBLEACHING: int = auto()
-    BACKGROUND_PHOTOBLEACHING_MEAN: int = auto()
-
-
 class RCBBatchProcess(RCallback):
     DEFAULT_FILE_NAME: str = 'projected'
     VALID_EXTENSIONS: Tuple[str] = ('.tif', '.tiff')
     OUTPUT_EXTENSION: str = '.tif'
     BATCH_MEASURE_SCRIPT: str = """from pyjamas.pjscore import PyJAMAS\na = PyJAMAS()\na.batch.cbMeasureBatch(parameters)"""
+
+    class normalization_modes(Enum):
+        """
+          # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
+        """
+        RAW_INTENSITIES: int = auto()
+        PHOTOBLEACHING: int = auto()
+        BACKGROUND_PHOTOBLEACHING_MEAN: int = auto()
 
     def cbBatchProjectConcat(self, input_folder_name: str = None, slice_str: str = None, output_file_name: str = None,
                              wait_for_thread: bool = False) -> bool:
@@ -107,11 +106,7 @@ class RCBBatchProcess(RCallback):
             dialog.close()
 
         if continue_flag:
-            self.pjs.batch_classifier.image_classifier = rimsvm.svm(parameters)
-            self.launch_thread(self.batch_measure, {'stop': True}, finished_fn=self.finished_fn,
-                               stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
-
-            return True
+            return self.batch_measure(parameters)
 
         else:
             return False
@@ -163,6 +158,7 @@ class RCBBatchProcess(RCallback):
 
         return True
 
+    #todo: break into subfunctions.
     def batch_measure(self, parameters: dict, progress_signal: ThreadSignals, stop_signal: ThreadSignals) -> bool:
         # INTRODUCE BATCH_POLYLINE_ANALYSIS in here.
         dirs1: str = parameters.get('folder1', [])
@@ -176,8 +172,8 @@ class RCBBatchProcess(RCallback):
         script_extension = parameters.get('script_extension', '.py')
         intensity_flag: bool = parameters.get('intensity_flag', True)  # Run intensity section of the analysis/plots?
         image_extension: str = parameters.get('image_extension', '.tif')
-        normalize_intensity_flag: normalization_modes = parameters.get('normalize_intensity_flag',
-                                                                       normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN)
+        normalize_intensity_flag: RCBBatchProcess.normalization_modes = parameters.get('normalize_intensity_flag',
+                                                                       RCBBatchProcess.normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN)
         t_res: float = parameters.get('t_res', 30)  # Time resolution in seconds.
         xy_res: float = parameters.get('xy_res', 16 / (60 * 1.5))  # Spatial resolution in microns.
         index_time_zero: int = parameters.get('index_time_zero',
@@ -210,7 +206,7 @@ class RCBBatchProcess(RCallback):
             self.pjs.options.cbSetBrushSize(brush_sz)
 
             if intensity_flag:
-                measure_flags = None
+                measurement_flags = None
                 image_file_path = None
             else:
                 measurement_flags = {'area': True, 'perimeter': True, 'pixels': False, 'image': False}
@@ -283,6 +279,11 @@ class RCBBatchProcess(RCallback):
                         shutil.copyfile(__file__, full_script_file_name)
 
                     print("done!")
+
+            # Restore GUI to its state before beginning batch analysis.
+            self.pjs.io.cbLoadArray(prev_image)
+            self.pjs.options.cbSetCWD(prev_wd)
+            self.pjs.options.cbSetBrushSize(prev_brush_sz)
 
         if compile_data_flag:
             n_files_to_analyze = len(dirs1) + len(dirs2)
@@ -361,15 +362,15 @@ class RCBBatchProcess(RCallback):
 
             all_data['circularity'] = 4 * numpy.pi * all_data['area'].values / numpy.square(all_data['perimeter'].values)
 
-            if normalize_intensity_flag == normalization_modes.RAW_INTENSITIES:
+            if normalize_intensity_flag == RCBBatchProcess.normalization_modes.RAW_INTENSITIES:
                 all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values
                 all_data['norm_pix_vals_perimeter'] = all_data['pix_vals_perimeter'].values
 
-            elif normalize_intensity_flag == normalization_modes.PHOTOBLEACHING:
+            elif normalize_intensity_flag == RCBBatchProcess.normalization_modes.PHOTOBLEACHING:
                 all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values / all_data['image_mean'].values
                 all_data['norm_pix_vals_perimeter'] = all_data['pix_vals_perimeter'] / all_data['image_mean'].values
 
-            elif normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN:
+            elif normalize_intensity_flag == RCBBatchProcess.normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN:
                 all_data['norm_pix_vals_interior'] = (all_data['pix_vals_interior'].values - all_data['image_mode'].values) / all_data['image_mean'].values
                 all_data['norm_pix_vals_perimeter'] = (all_data['pix_vals_perimeter'] - all_data['image_mode'].values) / all_data['image_mean'].values
 
