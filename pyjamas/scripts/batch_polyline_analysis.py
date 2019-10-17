@@ -97,7 +97,7 @@ dirs2 = []
 
 analyze_flag: bool = False  # Run analysis (results will be saved in a data file).
 analysis_filename_appendix: str = '_analysis'
-analysis_extension = '.csv'
+analysis_extension: str = '.csv'
 save_script: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
 script_filename_appendix: str = '_analysis_script'
 script_extension = '.py'
@@ -360,7 +360,9 @@ if compile_data_flag:
         for a_measurement in box_plot_measurements:
             plt.figure()
             sns.boxplot(x='exp_group', y=a_measurement, data=all_data, hue='exp_group')
-            sns.swarmplot(x='exp_group', y=a_measurement, data=all_data, color='.5', size=6)
+            ax = sns.swarmplot(x='exp_group', y=a_measurement, data=all_data, color='.5', size=6)
+
+            ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0), ax.dataLim.ymax + .05 * ax.dataLim.ymax])
 
             sns.despine()
             plt.show()
