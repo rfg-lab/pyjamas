@@ -420,6 +420,10 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuBatch, "Project and concatenate ...", None,
                          self.batch.cbBatchProjectConcat)
 
+        # Measure.
+        self.addMenuItem(self.menuBatch, "Measure ...", None,
+                         self.batch.cbMeasureBatch)
+
         self.menubar.addMenu(self.menuBatch)
 
         # PLUGINS MENU ---------------------------------------------------------------------------

@@ -30,7 +30,8 @@ from PyQt5 import QtWidgets
 import seaborn as sns
 from scipy.optimize import curve_fit
 
-import pyjamas.dialogs as dialogs
+from pyjamas.dialogs.batchanalysis import BatchMeasureDialog
+from pyjamas.dialogs.batchprojectconcat import BatchProjectConcatenateDialog
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rcallbacks.rcallback import RCallback
@@ -38,19 +39,53 @@ from pyjamas.rimage.rimutils import rimutils as rimutils
 from pyjamas.rutils import RUtils
 
 
+class normalization_modes(Enum):
+    """
+      # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
+    """
+    RAW_INTENSITIES: int = 0
+    PHOTOBLEACHING: int = 1
+    BACKGROUND_PHOTOBLEACHING_MEAN: int = 2
+
+
 class RCBBatchProcess(RCallback):
     DEFAULT_FILE_NAME: str = 'projected'
     VALID_EXTENSIONS: Tuple[str] = ('.tif', '.tiff')
     OUTPUT_EXTENSION: str = '.tif'
-    BATCH_MEASURE_SCRIPT: str = """from pyjamas.pjscore import PyJAMAS\na = PyJAMAS()\na.batch.cbMeasureBatch(parameters)"""
 
-    class normalization_modes(Enum):
-        """
-          # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
-        """
-        RAW_INTENSITIES: int = auto()
-        PHOTOBLEACHING: int = auto()
-        BACKGROUND_PHOTOBLEACHING_MEAN: int = auto()
+    BATCH_MEASURE_SCRIPT: str = "from pyjamas.pjscore import PyJAMAS\na = PyJAMAS()\na.batch.cbMeasureBatch(parameters)"
+
+    DIRS1_BM: str = '.'
+    DIRS2_BM: str = '.'
+    ANALYZE_FLAG_BM: bool = True
+    ANALYSIS_FILENAME_APPENDIX_BM: str = '_analysis'
+    ANALYSIS_EXTENSION_BM: str = '.csv'
+    SAVE_SCRIPT_BM: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
+    SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script'
+    SCRIPT_EXTENSION_BM = '.py'
+    INTENSITY_FLAG_BM: bool = True  # Run intensity section of the analysis/plots?
+    IMAGE_EXTENSION_BM: str = '.tif'
+    NORMALIZE_INTENSITY_FLAG_BM: normalization_modes = normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN
+    T_RES_BM: float = 30  # Time resolution in seconds.
+    XY_RES_BM: float = 16 / (60 * 1.5)  # Spatial resolution in microns.
+    INDEX_TIME_ZERO_BM: int = 4  # Number of time points before treatment (e.g. number of images before wounding).
+    PLOT_FLAG_BM: bool = True  # Generate and display plots.
+    GROUP_LABELS_BM: List[str] = ['group 1', 'group 2']
+    ERR_STYLE_VALUE_BM: str = 'band'
+    PLOT_STYLE_VALUE_BM: str = 'box'
+    BRUSH_SZ_BM: int = 3
+
+    COMPILE_DATA_FLAG_BM: bool = True  # Read all data and compile into DataFrames.
+    NTP_BM: int = 308
+    TIME_SHIFTS_BM = numpy.arange(-16, 17)
+    MEASUREMENT_LIST_BM = ['area', 'area_pctg', 'perimeter', 'perimeter_pctg', 'circularity', 'circularity_pctg',
+                           'pix_vals_interior', 'pix_vals_interior_pctg', 'pix_vals_perimeter',
+                           'pix_vals_perimeter_pctg',
+                           'image_mean', 'image_mode', 'norm_pix_vals_interior', 'norm_pix_vals_perimeter', ]
+    BOX_PLOT_MEASUREMENTS_BM = ['area_exp_rate_constant']
+    COLUMN_LIST_BM: List[str] = ['exp_group', 'exp_idx', 'time'] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
+    CI_VALUE_BM: str = 'sd'
+    LINE_WIDTH_BM: int = 3
 
     def cbBatchProjectConcat(self, input_folder_name: str = None, slice_str: str = None, output_file_name: str = None,
                              wait_for_thread: bool = False) -> bool:
@@ -58,7 +93,7 @@ class RCBBatchProcess(RCallback):
         if input_folder_name == '' or input_folder_name is False or not os.path.exists(
                 input_folder_name):  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             dialog = QtWidgets.QDialog()
-            ui = dialogs.batchprojectconcat.BatchProjectConcatenateDialog()
+            ui = BatchProjectConcatenateDialog()
             ui.setupUi(dialog)
             dialog.exec_()
             dialog.show()
@@ -89,19 +124,21 @@ class RCBBatchProcess(RCallback):
         else:
             return False
 
-    def cbMeasureBatch(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+    def cbMeasureBatch(self, parameters: dict = None) -> bool:  # Handle IO errors.
         continue_flag = True
 
         if parameters is None or parameters is False:
             dialog = QtWidgets.QDialog()
-            ui = dialogs.svm.SVMDialog()  # Replace with ui = dialogs.batchmeasure.BatchMeasureDialog()
-            ui.setupUi(dialog)
+            ui = BatchMeasureDialog()  # Replace with ui = dialogs.batchmeasure.BatchMeasureDialog()
+            ui.setupUi(dialog, self._default_batchmeasure_parameters())
 
             dialog.exec_()
             dialog.show()
 
             continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
-            parameters = ui.parameters()
+
+            if continue_flag:
+                parameters = ui.parameters()
 
             dialog.close()
 
@@ -158,44 +195,44 @@ class RCBBatchProcess(RCallback):
 
         return True
 
-    #todo: break into subfunctions.
-    def batch_measure(self, parameters: dict, progress_signal: ThreadSignals, stop_signal: ThreadSignals) -> bool:
+    # todo: break into subfunctions.
+    def batch_measure(self, parameters: dict) -> bool:
         # INTRODUCE BATCH_POLYLINE_ANALYSIS in here.
-        dirs1: str = parameters.get('folder1', [])
-        dirs2: str = parameters.get('folder1', [])
-        analyze_flag: bool = parameters.get('analyze_flag', True)
-        analysis_filename_appendix: str = parameters.get('analysis_filename_appendix', '_analysis')
-        analysis_extension: str = parameters.get('analysis_extension', '.csv')
+        dirs1: str = parameters.get('folder1', RCBBatchProcess.DIRS1_BM)
+        dirs2: str = parameters.get('folder2', RCBBatchProcess.DIRS2_BM)
+        analyze_flag: bool = parameters.get('analyze_flag', RCBBatchProcess.ANALYZE_FLAG_BM)
+        analysis_filename_appendix: str = parameters.get('analysis_filename_appendix',
+                                                         RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM)
+        analysis_extension: str = parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM)
         save_script: bool = parameters.get('save_script',
-                                           True)  # Save the analysis script in each folder in which an analysis flag is saved.
-        script_filename_appendix: str = parameters.get('script_filename_appendix', '_analysis_script')
-        script_extension = parameters.get('script_extension', '.py')
-        intensity_flag: bool = parameters.get('intensity_flag', True)  # Run intensity section of the analysis/plots?
-        image_extension: str = parameters.get('image_extension', '.tif')
-        normalize_intensity_flag: RCBBatchProcess.normalization_modes = parameters.get('normalize_intensity_flag',
-                                                                       RCBBatchProcess.normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN)
-        t_res: float = parameters.get('t_res', 30)  # Time resolution in seconds.
-        xy_res: float = parameters.get('xy_res', 16 / (60 * 1.5))  # Spatial resolution in microns.
+                                           RCBBatchProcess.SAVE_SCRIPT_BM)  # Save the analysis script in each folder in which an analysis flag is saved.
+        script_filename_appendix: str = parameters.get('script_filename_appendix',
+                                                       RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM)
+        script_extension = parameters.get('script_extension', RCBBatchProcess.SCRIPT_EXTENSION_BM)
+        intensity_flag: bool = parameters.get('intensity_flag',
+                                              RCBBatchProcess.INTENSITY_FLAG_BM)  # Run intensity section of the analysis/plots?
+        image_extension: str = parameters.get('image_extension', RCBBatchProcess.IMAGE_EXTENSION_BM)
+        normalize_intensity_flag: normalization_modes = parameters.get('normalize_intensity_flag',
+                                                                                       RCBBatchProcess.NORMALIZE_INTENSITY_FLAG_BM)
+        t_res: float = parameters.get('t_res', RCBBatchProcess.T_RES_BM)  # Time resolution in seconds.
+        xy_res: float = parameters.get('xy_res', RCBBatchProcess.XY_RES_BM)  # Spatial resolution in microns.
         index_time_zero: int = parameters.get('index_time_zero',
-                                              4)  # Number of time points before treatment (e.g. number of images before wounding).
-        plot_flag: bool = parameters.get('plot_flag', True)  # Generate and display plots.
+                                              RCBBatchProcess.INDEX_TIME_ZERO_BM)  # Number of time points before treatment (e.g. number of images before wounding).
+        plot_flag: bool = parameters.get('plot_flag', RCBBatchProcess.PLOT_FLAG_BM)  # Generate and display plots.
         group_labels: List[str] = [parameters.get('name1', None), parameters.get('name2', None)]
-        err_style_value: str = parameters.get('err_style_value', 'band')
-        plot_style_value: str = parameters.get('plot_style_value', 'box')
-        brush_sz: int = parameters.get('brush_sz', 3)
+        err_style_value: str = parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)
+        plot_style_value: str = parameters.get('plot_style_value', RCBBatchProcess.PLOT_STYLE_VALUE_BM)
+        brush_sz: int = parameters.get('brush_sz', RCBBatchProcess.BRUSH_SZ_BM)
 
-        compile_data_flag: bool = True  # Read all data and compile into DataFrames.
-        ntp: int = 308
+        compile_data_flag: bool = RCBBatchProcess.COMPILE_DATA_FLAG_BM  # Read all data and compile into DataFrames.
+        ntp: int = RCBBatchProcess.NTP_BM
         t = (numpy.arange(1, ntp + 1) - index_time_zero) * t_res / 60.  # Time in minutes.
-        time_shifts = numpy.arange(-16, 17)
-        measurement_list = ['area', 'area_pctg', 'perimeter', 'perimeter_pctg', 'circularity', 'circularity_pctg',
-                            'pix_vals_interior', 'pix_vals_interior_pctg', 'pix_vals_perimeter',
-                            'pix_vals_perimeter_pctg',
-                            'image_mean', 'image_mode', 'norm_pix_vals_interior', 'norm_pix_vals_perimeter', ]
-        box_plot_measurements = ['area_exp_rate_constant']
-        column_list: List[str] = ['exp_group', 'exp_idx', 'time'] + measurement_list + box_plot_measurements
-        ci_value: str = 'sd'
-        line_width: int = 3
+        time_shifts = RCBBatchProcess.TIME_SHIFTS_BM
+        measurement_list = RCBBatchProcess.MEASUREMENT_LIST_BM
+        box_plot_measurements = RCBBatchProcess.BOX_PLOT_MEASUREMENTS_BM
+        column_list: List[str] = RCBBatchProcess.COLUMN_LIST_BM
+        ci_value: str = parameters.get('ci_value', RCBBatchProcess.CI_VALUE_BM)
+        line_width: int = RCBBatchProcess.LINE_WIDTH_BM
 
         if analyze_flag:
             # Store current image and brush size, and use self.pjs to batch process images.
@@ -344,35 +381,53 @@ class RCBBatchProcess(RCallback):
                     else:
                         all_data['area_exp_rate_constant'].values[min_ind + index_list] = popt[1]
 
-                all_data['area_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['area_1']) / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:index_time_zero])
+                all_data['area_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
+                    msr_df.loc['area_1']) / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:index_time_zero])
 
                 all_data['perimeter'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['perimeter_1'])
-                all_data['perimeter_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['perimeter_1']) / numpy.mean(numpy.asarray(msr_df.loc['perimeter_1'])[0:index_time_zero])
+                all_data['perimeter_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
+                    msr_df.loc['perimeter_1']) / numpy.mean(numpy.asarray(msr_df.loc['perimeter_1'])[0:index_time_zero])
 
-                all_data['circularity_pctg'].values[min_ind + index_list] = ((index_time_zero + 1) * all_data['area'].values[min_ind + index_list] / all_data['perimeter'].values[min_ind + index_list]) / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:index_time_zero] / numpy.asarray(msr_df.loc['perimeter_1'])[0:index_time_zero])
+                all_data['circularity_pctg'].values[min_ind + index_list] = ((index_time_zero + 1) *
+                                                                             all_data['area'].values[
+                                                                                 min_ind + index_list] /
+                                                                             all_data['perimeter'].values[
+                                                                                 min_ind + index_list]) / numpy.mean(
+                    numpy.asarray(msr_df.loc['area_1'])[0:index_time_zero] / numpy.asarray(msr_df.loc['perimeter_1'])[
+                                                                             0:index_time_zero])
 
-                all_data['pix_vals_interior'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['pixel_values_interior_1'])
-                all_data['pix_vals_interior_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['pixel_values_interior_1']) / numpy.mean(numpy.asarray(msr_df.loc['pixel_values_interior_1'])[0:index_time_zero])
+                all_data['pix_vals_interior'].values[min_ind + index_list] = numpy.asarray(
+                    msr_df.loc['pixel_values_interior_1'])
+                all_data['pix_vals_interior_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
+                    msr_df.loc['pixel_values_interior_1']) / numpy.mean(
+                    numpy.asarray(msr_df.loc['pixel_values_interior_1'])[0:index_time_zero])
 
-                all_data['pix_vals_perimeter'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])
-                all_data['pix_vals_perimeter_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['pixel_values_perimeter_1']) / numpy.mean(numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])[0:index_time_zero])
+                all_data['pix_vals_perimeter'].values[min_ind + index_list] = numpy.asarray(
+                    msr_df.loc['pixel_values_perimeter_1'])
+                all_data['pix_vals_perimeter_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
+                    msr_df.loc['pixel_values_perimeter_1']) / numpy.mean(
+                    numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])[0:index_time_zero])
 
                 all_data['image_mean'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mean'])
                 all_data['image_mode'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mode'])
 
-            all_data['circularity'] = 4 * numpy.pi * all_data['area'].values / numpy.square(all_data['perimeter'].values)
+            all_data['circularity'] = 4 * numpy.pi * all_data['area'].values / numpy.square(
+                all_data['perimeter'].values)
 
             if normalize_intensity_flag == RCBBatchProcess.normalization_modes.RAW_INTENSITIES:
                 all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values
                 all_data['norm_pix_vals_perimeter'] = all_data['pix_vals_perimeter'].values
 
             elif normalize_intensity_flag == RCBBatchProcess.normalization_modes.PHOTOBLEACHING:
-                all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values / all_data['image_mean'].values
+                all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values / all_data[
+                    'image_mean'].values
                 all_data['norm_pix_vals_perimeter'] = all_data['pix_vals_perimeter'] / all_data['image_mean'].values
 
             elif normalize_intensity_flag == RCBBatchProcess.normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN:
-                all_data['norm_pix_vals_interior'] = (all_data['pix_vals_interior'].values - all_data['image_mode'].values) / all_data['image_mean'].values
-                all_data['norm_pix_vals_perimeter'] = (all_data['pix_vals_perimeter'] - all_data['image_mode'].values) / all_data['image_mean'].values
+                all_data['norm_pix_vals_interior'] = (all_data['pix_vals_interior'].values - all_data[
+                    'image_mode'].values) / all_data['image_mean'].values
+                all_data['norm_pix_vals_perimeter'] = (all_data['pix_vals_perimeter'] - all_data['image_mode'].values) / \
+                                                      all_data['image_mean'].values
 
             if plot_flag:
                 sns.set()
@@ -431,3 +486,28 @@ class RCBBatchProcess(RCallback):
                     plt.show()
 
         return True
+
+    def _default_batchmeasure_parameters(self) -> dict:
+        theparameters = {'folder1': RCBBatchProcess.DIRS1_BM,
+                         'folder2': RCBBatchProcess.DIRS2_BM,
+                         'analyze_flag': RCBBatchProcess.ANALYZE_FLAG_BM,
+                         'analysis_filename_appendix': RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM,
+                         'analysis_extension': RCBBatchProcess.ANALYSIS_EXTENSION_BM,
+                         'save_script': RCBBatchProcess.SAVE_SCRIPT_BM,
+                         'script_filename_appendix': RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM,
+                         'script_extension': RCBBatchProcess.SCRIPT_EXTENSION_BM,
+                         'intensity_flag': RCBBatchProcess.INTENSITY_FLAG_BM,
+                         'image_extension': RCBBatchProcess.IMAGE_EXTENSION_BM,
+                         'normalize_intensity_flag': RCBBatchProcess.NORMALIZE_INTENSITY_FLAG_BM,
+                         't_res': RCBBatchProcess.T_RES_BM,
+                         'xy_res': RCBBatchProcess.XY_RES_BM,
+                         'index_time_zero': RCBBatchProcess.INDEX_TIME_ZERO_BM,
+                         'plot_flag': RCBBatchProcess.PLOT_FLAG_BM,
+                         'name1': RCBBatchProcess.GROUP_LABELS_BM[0],
+                         'name2': RCBBatchProcess.GROUP_LABELS_BM[1],
+                         'err_style_value': RCBBatchProcess.ERR_STYLE_VALUE_BM,
+                         'plot_style_vale': RCBBatchProcess.PLOT_STYLE_VALUE_BM,
+                         'brush_sz': RCBBatchProcess.BRUSH_SZ_BM
+                         }
+
+        return theparameters

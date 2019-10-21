@@ -20,5 +20,6 @@ from . import rcallback, rcbabout, rcbio, rcboptions, rcbimage, rcbclassifiers, 
     rcbbatchprocess, rcbplugins
 
 __all__ = [rcallback.RCallback, rcbabout.RCBAbout, rcbio.RCBIO, rcbimage.RCBImage, rcbclassifiers.RCBClassifiers,
-           rcboptions.RCBOptions, rcbannotations.RCBAnnotations, rcbmeasure.RCBMeasure, rcbbatchprocess.RCBBatchProcess,
+           rcboptions.RCBOptions, rcbannotations.RCBAnnotations, rcbmeasure.RCBMeasure,
+           rcbbatchprocess.normalization_modes, rcbbatchprocess.RCBBatchProcess,
            rcbplugins.RCBPlugins]
