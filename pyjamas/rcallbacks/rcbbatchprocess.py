@@ -67,7 +67,9 @@ class RCBBatchProcess(RCallback):
     NORMALIZE_INTENSITY_FLAG_BM: int = normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN
     T_RES_BM: float = 30  # Time resolution in seconds.
     XY_RES_BM: float = 16 / (60 * 1.5)  # Spatial resolution in microns.
-    INDEX_TIME_ZERO_BM: int = 4  # Number of time points before treatment (e.g. number of images before wounding).
+    # INDEX_TIME_ZERO_BM: Number of time points before treatment (e.g. number of images before wounding) if time zero is the time AFTER TREATMENT.
+    # INDEX_TIME_ZERO_BM: Number of time points before treatment - 1 if time zero is the time BEFORE applying the treatment.
+    INDEX_TIME_ZERO_BM: int = 4
     PLOT_FLAG_BM: bool = True  # Generate and display plots.
     GROUP_LABELS_BM: List[str] = ['group 1', 'group 2']
     ERR_STYLE_VALUE_BM: str = 'band'
@@ -399,7 +401,8 @@ class RCBBatchProcess(RCallback):
             msr_df = pd.read_csv(full_analysis_file_name, index_col=0)
 
             # Obtain the array of time points with measurements available.
-            index_list = numpy.asarray(msr_df.values[0], dtype=int)
+            # The -1 here converts from slice numbers (starting at 1), into indeces (starting at zero).
+            index_list = numpy.asarray(msr_df.values[0]-1, dtype=int)
 
             # min_ind and max_ind delimit the rows in all_data that correspond to the time points for the current folder.
             min_ind = max_ind
@@ -413,7 +416,7 @@ class RCBBatchProcess(RCallback):
                 all_data['exp_group'].iloc[min_ind:max_ind] = self.group_labels[1]
                 all_data['exp_idx'].iloc[min_ind:max_ind] = self.dirs2.index(annotations_file)
 
-            all_data['time'].values[min_ind:max_ind] = self.t  # self.t -
+            all_data['time'].values[min_ind+index_list] = self.t[0:index_list.size]
 
             # REMEMBER: index_list is an ndarray with the relative indeces to use.
             all_data['area'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1'])
@@ -486,6 +489,9 @@ class RCBBatchProcess(RCallback):
         return all_data
 
     def _plot_data(self, all_data: pd.DataFrame) -> bool:
+        # We are going to plot A LOT. So we silence the warning that too many plots were opened.
+        warnings.filterwarnings("ignore", message="More than 20 figures have been opened.")
+
         sns.set()
         sns.set_style("white")
 
