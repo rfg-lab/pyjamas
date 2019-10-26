@@ -349,4 +349,26 @@ class RUtils:
     def func_exp(cls, x: numpy.ndarray, a: float, b: float, c: float) -> numpy.ndarray:
         return a * numpy.exp(-b * x) + c
 
+    @classmethod
+    def extract_file_paths(cls, folder_name: str, extensions: List[str]) -> List[str]:
+        """
+        Returns a list with the complete path of all the files within folder_name with an extension in extensions.
+        :param folder_name: str
+        :param extensions: List[str]
+        :return: List[str]
+        """
+        file_list: List[str] = []
 
+        if folder_name == '' or folder_name is False or folder_name == []:
+            return file_list
+
+        if extensions == [] or extensions is False:
+            return file_list
+
+        for root, dirs, files in os.walk(folder_name):
+            for a_file in files:
+                filename, file_ext = os.path.splitext(a_file)
+                if file_ext in extensions:
+                    file_list.append(os.path.join(root, a_file))
+
+        return file_list

@@ -18,8 +18,8 @@
 
 from PyQt5 import QtCore, QtWidgets
 
-from .expandseeds import ExpandSeedsDialog
-from .propagateseeds import PropagateSeedsDialog
+from pyjamas.dialogs.expandseeds import ExpandSeedsDialog
+from pyjamas.dialogs.propagateseeds import PropagateSeedsDialog
 
 
 class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):

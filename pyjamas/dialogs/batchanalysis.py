@@ -1,47 +1,69 @@
-# -*- coding: utf-8 -*-
+"""
+    PyJAMAS is Just A More Awesome Siesta
+    Copyright (C) 2018  Rodrigo Fernandez-Gonzalez (rodrigo.fernandez.gonzalez@utoronto.ca)
 
-# Form implementation generated from reading ui file 'batch_analysis.ui'
-#
-# Created by: PyQt5 UI code generator 5.12.2
-#
-# WARNING! All changes made in this file will be lost!
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
 
-from PyQt5 import QtCore, QtGui, QtWidgets
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
 
-#RODRIGO
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+"""
+
+from PyQt5 import QtCore, QtWidgets
+
 from typing import List
+
+from pyjamas.rutils import RUtils
 
 
 class BatchMeasureDialog(object):
-    dirs1: str = '.'
-    dirs2: str = '.'
-    analyze_flag: bool = False
-    analysis_filename_appendix: str = ''
-    analysis_extension: str = ''
-    save_script: bool = False  # Save the analysis script in each folder in which an analysis flag is saved.
-    script_filename_appendix: str = ''
-    script_extension = ''
-    intensity_flag: bool = False  # Run intensity section of the analysis/plots?
-    image_extension: str = ''
-    normalize_intensity_flag = None
-    t_res: float = -1.  # Time resolution in seconds.
-    xy_res: float = -1.  # Spatial resolution in microns.
-    index_time_zero: int = -1  # Number of time points before treatment (e.g. number of images before wounding).
-    plot_flag: bool = False  # Generate and display plots.
-    group_labels: List[str] = []
-    err_style_value: str = ''
-    plot_style_value: str = ''
-    brush_sz: int = -1
-    compile_data_flag: bool = False  # Read all data and compile into DataFrames.
-    ci_value: str = ''
-    line_width: int = -1
+    dirs1: str = None
+    dirs2: str = None
+    analyze_flag: bool = None
+    analysis_filename_appendix: str = None
+    analysis_extension: str = None
+    save_script: bool = None  # Save the analysis script in each folder in which an analysis flag is saved.
+    script_filename_appendix: str = None
+    script_extension = None
+    intensity_flag: bool = None  # Run intensity section of the analysis/plots?
+    image_extension: str = None
+    normalize_intensity_flag: int = None
+    normalization_modes: List[str] = ['none', 'photobleaching (divide by image mean)', 'background and photobleacing (subtract mode and divide by the image mean)']
+    t_res: float = None  # Time resolution in seconds.
+    xy_res: float = None  # Spatial resolution in microns.
+    index_time_zero: int = None  # Number of time points before treatment (e.g. number of images before wounding).
+    max_index_time_zero = 30
+    plot_flag: bool = None  # Generate and display plots.
+    group_labels: List[str] = None
+    err_styles: List[str] = ['band', 'bars']
+    err_style_value: str = None
+    plot_style_value: str = None
+    plot_styles: List[str] = ['box', 'violin']
+    brush_sz: int = None
+    max_brush_sz: int = 15
+    compile_data_flag: bool = None  # Read all data and compile into DataFrames.
+    ci_value: str = None
+    line_width: int = None
+    max_line_width: int = 15
 
     def __init__(self):
         super().__init__()
     #RODRIGO
 
     def setupUi(self, Dialog, parameters: dict = None):
-        if parameters is not None or parameters is not False:
+        from pyjamas.rcallbacks.rcbbatchprocess import RCBBatchProcess
+
+        if (parameters is None or parameters is False) and BatchMeasureDialog.dirs1 is None:
+            parameters = RCBBatchProcess._default_batchmeasure_parameters()
+
+        if parameters is not None and parameters is not False:
             BatchMeasureDialog.dirs1 = parameters.get('folder1')
             BatchMeasureDialog.dirs2 = parameters.get('folder2')
             BatchMeasureDialog.analyze_flag = parameters.get('analyze_flag')
@@ -84,9 +106,11 @@ class BatchMeasureDialog(object):
         self.pbFolderControl = QtWidgets.QPushButton(Dialog)
         self.pbFolderControl.setGeometry(QtCore.QRect(430, 31, 51, 32))
         self.pbFolderControl.setObjectName("pbFolderControl")
+        self.pbFolderControl.clicked.connect(self._open_control_folder_dialog)
         self.pbFolderTreatment = QtWidgets.QPushButton(Dialog)
         self.pbFolderTreatment.setGeometry(QtCore.QRect(432, 61, 51, 32))
         self.pbFolderTreatment.setObjectName("pbFolderTreatment")
+        self.pbFolderTreatment.clicked.connect(self._open_treatment_folder_dialog)
         self.leControlName = QtWidgets.QLineEdit(Dialog)
         self.leControlName.setGeometry(QtCore.QRect(550, 35, 101, 21))
         self.leControlName.setObjectName("leControlName")
@@ -107,11 +131,9 @@ class BatchMeasureDialog(object):
         self.groupBox_2.setObjectName("groupBox_2")
         self.cbRunAnalysis = QtWidgets.QCheckBox(self.groupBox_2)
         self.cbRunAnalysis.setGeometry(QtCore.QRect(10, 20, 101, 20))
-        self.cbRunAnalysis.setChecked(True)
         self.cbRunAnalysis.setObjectName("cbRunAnalysis")
         self.cbAnalyzeIntensities = QtWidgets.QCheckBox(self.groupBox_2)
         self.cbAnalyzeIntensities.setGeometry(QtCore.QRect(30, 94, 181, 20))
-        self.cbAnalyzeIntensities.setChecked(True)
         self.cbAnalyzeIntensities.setObjectName("cbAnalyzeIntensities")
         self.label_5 = QtWidgets.QLabel(self.groupBox_2)
         self.label_5.setGeometry(QtCore.QRect(30, 167, 171, 31))
@@ -133,7 +155,6 @@ class BatchMeasureDialog(object):
         self.label_7.setObjectName("label_7")
         self.cbSaveScript = QtWidgets.QCheckBox(self.groupBox_2)
         self.cbSaveScript.setGeometry(QtCore.QRect(30, 227, 181, 20))
-        self.cbSaveScript.setChecked(True)
         self.cbSaveScript.setObjectName("cbSaveScript")
         self.label_8 = QtWidgets.QLabel(self.groupBox_2)
         self.label_8.setGeometry(QtCore.QRect(50, 242, 171, 31))
@@ -151,70 +172,38 @@ class BatchMeasureDialog(object):
         self.label_14.setGeometry(QtCore.QRect(30, 142, 171, 31))
         self.label_14.setObjectName("label_14")
         self.cbNormalization = QtWidgets.QComboBox(self.groupBox_2)
-        self.cbNormalization.setGeometry(QtCore.QRect(180, 147, 104, 26))
+        self.cbNormalization.setGeometry(QtCore.QRect(180, 147, 315, 26))
         self.cbNormalization.setObjectName("cbNormalization")
-        self.cbNormalization.addItem("")
-        self.cbNormalization.addItem("")
-        self.cbNormalization.addItem("")
+        for a_mode in BatchMeasureDialog.normalization_modes:
+            self.cbNormalization.addItem(a_mode)
         self.label_15 = QtWidgets.QLabel(self.groupBox_2)
         self.label_15.setGeometry(QtCore.QRect(30, 35, 171, 31))
         self.label_15.setObjectName("label_15")
         self.leTimeResolution = QtWidgets.QLineEdit(self.groupBox_2)
         self.leTimeResolution.setGeometry(QtCore.QRect(190, 40, 51, 21))
-        self.leTimeResolution.setText(str(BatchMeasureDialog.t_res))
         self.leTimeResolution.setObjectName("leTimeResolution")
         self.leXYResolution = QtWidgets.QLineEdit(self.groupBox_2)
         self.leXYResolution.setGeometry(QtCore.QRect(180, 67, 51, 21))
-        self.leXYResolution.setText(str(BatchMeasureDialog.xy_res))
         self.leXYResolution.setObjectName("leXYResolution")
         self.label_16 = QtWidgets.QLabel(self.groupBox_2)
         self.label_16.setGeometry(QtCore.QRect(30, 62, 141, 31))
         self.label_16.setObjectName("label_16")
         self.cbPlotResults = QtWidgets.QCheckBox(self.groupBox_2)
         self.cbPlotResults.setGeometry(QtCore.QRect(10, 302, 181, 20))
-        self.cbPlotResults.setChecked(True)
         self.cbPlotResults.setObjectName("cbPlotResults")
         self.label_17 = QtWidgets.QLabel(self.groupBox_2)
         self.label_17.setGeometry(QtCore.QRect(280, 60, 121, 31))
         self.label_17.setObjectName("label_17")
-        self.cbLineWidth = QtWidgets.QComboBox(self.groupBox_2)
-        self.cbLineWidth.setGeometry(QtCore.QRect(400, 65, 104, 26))
-        self.cbLineWidth.setObjectName("cbLineWidth")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
-        self.cbLineWidth.addItem("")
+        self.cbBrushSz = QtWidgets.QComboBox(self.groupBox_2)
+        self.cbBrushSz.setGeometry(QtCore.QRect(400, 65, 104, 26))
+        self.cbBrushSz.setObjectName("cbBrushSz")
+        for i in range(BatchMeasureDialog.max_brush_sz):
+            self.cbBrushSz.addItem(str(i+1))
         self.cbErrorStyle = QtWidgets.QComboBox(self.groupBox_2)
         self.cbErrorStyle.setGeometry(QtCore.QRect(120, 320, 104, 26))
         self.cbErrorStyle.setObjectName("cbErrorStyle")
-        self.cbErrorStyle.addItem("")
-        self.cbErrorStyle.addItem("")
+        for a_style in BatchMeasureDialog.err_styles:
+            self.cbErrorStyle.addItem(a_style)
         self.label_18 = QtWidgets.QLabel(self.groupBox_2)
         self.label_18.setGeometry(QtCore.QRect(55, 315, 71, 31))
         self.label_18.setObjectName("label_18")
@@ -224,11 +213,13 @@ class BatchMeasureDialog(object):
         self.cbIndexZero = QtWidgets.QComboBox(self.groupBox_2)
         self.cbIndexZero.setGeometry(QtCore.QRect(380, 39, 104, 26))
         self.cbIndexZero.setObjectName("cbIndexZero")
+        for i in range(self.max_index_time_zero+1):
+            self.cbIndexZero.addItem(str(i))
         self.cbPlotStyle = QtWidgets.QComboBox(self.groupBox_2)
         self.cbPlotStyle.setGeometry(QtCore.QRect(315, 320, 104, 26))
         self.cbPlotStyle.setObjectName("cbPlotStyle")
-        self.cbPlotStyle.addItem("")
-        self.cbPlotStyle.addItem("")
+        for a_style in BatchMeasureDialog.plot_styles:
+            self.cbPlotStyle.addItem(a_style)
         self.label_41 = QtWidgets.QLabel(self.groupBox_2)
         self.label_41.setGeometry(QtCore.QRect(250, 315, 71, 31))
         self.label_41.setObjectName("label_41")
@@ -253,7 +244,7 @@ class BatchMeasureDialog(object):
         self.label_16.raise_()
         self.cbPlotResults.raise_()
         self.label_17.raise_()
-        self.cbLineWidth.raise_()
+        self.cbBrushSz.raise_()
         self.cbErrorStyle.raise_()
         self.label_18.raise_()
         self.label_40.raise_()
@@ -350,76 +341,49 @@ class BatchMeasureDialog(object):
         _translate = QtCore.QCoreApplication.translate
         Dialog.setWindowTitle(_translate("Dialog", "Dialog"))
         self.label.setText(_translate("Dialog", "experiment folder 1"))
+        self.leFolderControl.setText(BatchMeasureDialog.dirs1)
         self.label_2.setText(_translate("Dialog", "experiment folder 2"))
+        self.leFolderTreatment.setText(BatchMeasureDialog.dirs2)
         self.pbFolderControl.setText(_translate("Dialog", "..."))
         self.pbFolderTreatment.setText(_translate("Dialog", "..."))
-        self.leControlName.setText(_translate("Dialog", "control"))
         self.label_3.setText(_translate("Dialog", "name"))
+        self.leControlName.setText(_translate("Dialog", BatchMeasureDialog.group_labels[0]))
         self.label_4.setText(_translate("Dialog", "name"))
-        self.leTreatmentName.setText(_translate("Dialog", "treatment"))
+        self.leTreatmentName.setText(_translate("Dialog", BatchMeasureDialog.group_labels[1]))
         self.groupBox.setTitle(_translate("Dialog", "Groups to analyze"))
         self.groupBox_2.setTitle(_translate("Dialog", "Parameters"))
         self.cbRunAnalysis.setText(_translate("Dialog", "run analysis"))
+        self.cbRunAnalysis.setChecked(BatchMeasureDialog.analyze_flag)
         self.cbAnalyzeIntensities.setText(_translate("Dialog", "analyze image intensities"))
+        self.cbAnalyzeIntensities.setChecked(BatchMeasureDialog.intensity_flag)
         self.label_5.setText(_translate("Dialog", "analysis file name suffix"))
-        self.leAnalysisFileSuffix.setText(_translate("Dialog", "_analysis"))
-        self.leAnalysisFileExtension.setText(_translate("Dialog", ".csv"))
+        self.leAnalysisFileSuffix.setText(_translate("Dialog", BatchMeasureDialog.analysis_filename_appendix))
         self.label_6.setText(_translate("Dialog", "analysis file name extension"))
-        self.leScriptFileSuffix.setText(_translate("Dialog", "_analysis_script"))
+        self.leAnalysisFileExtension.setText(_translate("Dialog", BatchMeasureDialog.analysis_extension))
         self.label_7.setText(_translate("Dialog", "script file name extension"))
+        self.leScriptFileExtension.setText(_translate("Dialog", BatchMeasureDialog.script_extension))
         self.cbSaveScript.setText(_translate("Dialog", "save analysis script"))
+        self.cbSaveScript.setChecked(BatchMeasureDialog.save_script)
         self.label_8.setText(_translate("Dialog", "script file name suffix"))
-        self.leScriptFileExtension.setText(_translate("Dialog", ".py"))
-        self.leImageExtension.setText(_translate("Dialog", ".tif"))
+        self.leScriptFileSuffix.setText(_translate("Dialog", BatchMeasureDialog.script_filename_appendix))
         self.label_13.setText(_translate("Dialog", "image extension"))
+        self.leImageExtension.setText(_translate("Dialog", BatchMeasureDialog.image_extension))
         self.label_14.setText(_translate("Dialog", "intensity normalization"))
-        self.cbNormalization.setItemText(0, _translate("Dialog", "none"))
-        self.cbNormalization.setItemText(1, _translate("Dialog", "photobleaching (divide by image mean)"))
-        self.cbNormalization.setItemText(2, _translate("Dialog", "background and photobleacing (subtract mode and divide by the image mean)"))
+        self.cbNormalization.setCurrentIndex(int(BatchMeasureDialog.normalize_intensity_flag))
         self.label_15.setText(_translate("Dialog", "time resolution (seconds)"))
+        self.leTimeResolution.setText(str(BatchMeasureDialog.t_res))
         self.label_16.setText(_translate("Dialog", "xy resolution (microns)"))
+        self.leXYResolution.setText(str(round(BatchMeasureDialog.xy_res*1000)/1000.))
         self.cbPlotResults.setText(_translate("Dialog", "plot results"))
+        self.cbPlotResults.setChecked(BatchMeasureDialog.plot_flag)
         self.label_17.setText(_translate("Dialog", "brush  size (pixels)"))
-        self.cbLineWidth.setCurrentText(_translate("Dialog", "3"))
-        self.cbLineWidth.setItemText(0, _translate("Dialog", "1"))
-        self.cbLineWidth.setItemText(1, _translate("Dialog", "2"))
-        self.cbLineWidth.setItemText(2, _translate("Dialog", "3"))
-        self.cbLineWidth.setItemText(3, _translate("Dialog", "4"))
-        self.cbLineWidth.setItemText(4, _translate("Dialog", "5"))
-        self.cbLineWidth.setItemText(5, _translate("Dialog", "6"))
-        self.cbLineWidth.setItemText(6, _translate("Dialog", "7"))
-        self.cbLineWidth.setItemText(7, _translate("Dialog", "8"))
-        self.cbLineWidth.setItemText(8, _translate("Dialog", "9"))
-        self.cbLineWidth.setItemText(9, _translate("Dialog", "10"))
-        self.cbLineWidth.setItemText(10, _translate("Dialog", "11"))
-        self.cbLineWidth.setItemText(11, _translate("Dialog", "12"))
-        self.cbLineWidth.setItemText(12, _translate("Dialog", "13"))
-        self.cbLineWidth.setItemText(13, _translate("Dialog", "14"))
-        self.cbLineWidth.setItemText(14, _translate("Dialog", "15"))
-        self.cbLineWidth.setItemText(15, _translate("Dialog", "16"))
-        self.cbLineWidth.setItemText(16, _translate("Dialog", "17"))
-        self.cbLineWidth.setItemText(17, _translate("Dialog", "18"))
-        self.cbLineWidth.setItemText(18, _translate("Dialog", "19"))
-        self.cbLineWidth.setItemText(19, _translate("Dialog", "20"))
-        self.cbLineWidth.setItemText(20, _translate("Dialog", "21"))
-        self.cbLineWidth.setItemText(21, _translate("Dialog", "22"))
-        self.cbLineWidth.setItemText(22, _translate("Dialog", "23"))
-        self.cbLineWidth.setItemText(23, _translate("Dialog", "24"))
-        self.cbLineWidth.setItemText(24, _translate("Dialog", "25"))
-        self.cbLineWidth.setItemText(25, _translate("Dialog", "26"))
-        self.cbLineWidth.setItemText(26, _translate("Dialog", "27"))
-        self.cbLineWidth.setItemText(27, _translate("Dialog", "28"))
-        self.cbLineWidth.setItemText(28, _translate("Dialog", "29"))
-        self.cbLineWidth.setItemText(29, _translate("Dialog", "30"))
-        self.cbErrorStyle.setCurrentText(_translate("Dialog", "band"))
-        self.cbErrorStyle.setItemText(0, _translate("Dialog", "band"))
-        self.cbErrorStyle.setItemText(1, _translate("Dialog", "bars"))
+        self.cbBrushSz.setCurrentIndex(BatchMeasureDialog.brush_sz-1)
         self.label_18.setText(_translate("Dialog", "error style"))
+        self.cbErrorStyle.setCurrentIndex(BatchMeasureDialog.err_styles.index(BatchMeasureDialog.err_style_value))
         self.label_40.setText(_translate("Dialog", "index time zero"))
-        self.cbPlotStyle.setCurrentText(_translate("Dialog", "box"))
-        self.cbPlotStyle.setItemText(0, _translate("Dialog", "box"))
-        self.cbPlotStyle.setItemText(1, _translate("Dialog", "violin"))
+        self.cbIndexZero.setCurrentIndex(BatchMeasureDialog.index_time_zero)
         self.label_41.setText(_translate("Dialog", "plot style"))
+        self.cbPlotStyle.setCurrentIndex(BatchMeasureDialog.plot_styles.index(BatchMeasureDialog.plot_style_value))
         self.groupBox_3.setTitle(_translate("Dialog", "Sample folder"))
         self.label_19.setText(_translate("Dialog", "control"))
         self.label_20.setText(_translate("Dialog", "|-n1"))
@@ -463,7 +427,7 @@ class BatchMeasureDialog(object):
         BatchMeasureDialog.group_labels: List[str] = [self.leControlName.text(), self.leTreatmentName.text()]
         BatchMeasureDialog.err_style_value: str = self.cbErrorStyle.currentText()
         BatchMeasureDialog.plot_style_value: str = self.cbPlotStyle.currentText()
-        BatchMeasureDialog.brush_sz: int = int(self.cbLineWidth.currentText())
+        BatchMeasureDialog.brush_sz: int = int(self.cbBrushSz.currentText())
 
         theparameters = {'folder1': BatchMeasureDialog.dirs1,
                          'folder2': BatchMeasureDialog.dirs2,
@@ -488,5 +452,25 @@ class BatchMeasureDialog(object):
                          }
 
         return theparameters
+
+    def _open_control_folder_dialog(self) -> bool:
+        folder = RUtils.open_folder_dialog(f"{BatchMeasureDialog.group_labels[0]} folder", BatchMeasureDialog.dirs1)
+
+        if folder == '' or folder is False:
+            return False
+
+        self.leFolderControl.setText(folder)
+
+        return True
+
+    def _open_treatment_folder_dialog(self) -> bool:
+        folder = RUtils.open_folder_dialog(f"{BatchMeasureDialog.group_labels[1]} folder", BatchMeasureDialog.dirs2)
+
+        if folder == '' or folder is False:
+            return False
+
+        self.leFolderTreatment.setText(folder)
+
+        return True
     #RODRIGO
 
