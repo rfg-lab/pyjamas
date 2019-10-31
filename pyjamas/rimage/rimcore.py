@@ -23,8 +23,7 @@ matplotlib.use('Qt5Agg')  # https://stackoverflow.com/questions/21784641/install
 import matplotlib.pyplot as plt
 from networkx.algorithms.shortest_paths.weighted import dijkstra_path
 import numpy
-from scipy.misc import toimage
-
+from PIL import Image
 from pyjamas.rimage.rimutils import rimutils
 
 
@@ -86,7 +85,7 @@ class rimage:
 
 
     def show(self):
-        plt.imshow(toimage(self.image_array))
+        plt.imshow(Image.fromarray(self.image_array))
         plt.show()
 
         return

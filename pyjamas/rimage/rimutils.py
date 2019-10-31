@@ -32,7 +32,7 @@ import numpy
 from PyQt5 import QtGui
 from scipy import ndimage
 import scipy.interpolate
-from scipy.misc import toimage
+from PIL import Image
 from skimage import io
 from skimage.filters import threshold_local
 from skimage.measure import find_contours, regionprops
@@ -219,7 +219,7 @@ class rimutils:
     @classmethod
     def show(cls, im: numpy.ndarray) -> (Figure, Axes):
         fig, ax = plt.subplots()
-        plt.imshow(toimage(im))
+        plt.imshow(Image.fromarray(im))
         fig.show()
 
         return fig, ax
