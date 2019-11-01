@@ -40,12 +40,12 @@ class PJSEventFilter(QtCore.QObject):
         self.y: int = -1
 
     def eventFilter(self, source, event: QtCore.QEvent):
-        #print(source.__class__.__name__)
-
-        #if source.__class__.__name__ == 'QGraphicsView':
-        #    if event.type() == QtCore.QEvent.KeyPress:
-
-        #    return QtCore.QObject.eventFilter(self.pjs, source, event)
+        """
+        Returns False for events that should not be processed, and the event itself otherwise.
+        :param source:
+        :param event:
+        :return:
+        """
 
         # IMPORTANT!!!!! ------------
         # CAPTURE MOUSE EVENTS HERE!!! SEE BELOW (elif) FOR KEYBOARD EVENTS.
@@ -143,7 +143,7 @@ class PJSEventFilter(QtCore.QObject):
                         self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
 
                     # Delete last point if middle click
-                    elif event.buttons() == QtCore.Qt.MiddleButton and self.pjs._poly_ is not []:
+                    elif event.buttons() == QtCore.Qt.MiddleButton and self.pjs._poly_ != []:
                         self.pjs._poly_ = self.pjs._poly_[0:-1]
                         if self.pjs._agraphicsitem_:
                             self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
@@ -182,7 +182,7 @@ class PJSEventFilter(QtCore.QObject):
                         # Delete every annotation outside.
                         self.pjs.removeFiducialsPolyline(self.pjs._poly_, False)
                     else:
-                        return None
+                        return False
 
             # Delete fiducials inside polyline.
             elif self.pjs.annotation_mode == PyJAMAS.delete_fiducials_inside_polyline:
@@ -192,7 +192,7 @@ class PJSEventFilter(QtCore.QObject):
                         # Delete every annotation outside.
                         self.pjs.removeFiducialsPolyline(self.pjs._poly_, True)
                     else:
-                        return None
+                        return False
 
             # Copy polyline.
             elif self.pjs.annotation_mode == PyJAMAS.copy_polyline:
@@ -203,7 +203,7 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs._copied_poly_ = self.pjs.polylines[self.pjs.curslice][index]
 
                     if index < 0:
-                        return None
+                        return False
 
             # LiveWire.
             elif self.pjs.annotation_mode == PyJAMAS.livewire:
@@ -230,7 +230,7 @@ class PJSEventFilter(QtCore.QObject):
 
                             self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
                     # Delete last point if middle click # NOT DONE YET.
-                    elif event.buttons() == QtCore.Qt.MiddleButton and self.pjs._poly_ is not []:
+                    elif event.buttons() == QtCore.Qt.MiddleButton and self.pjs._poly_ != []:
                         self.pjs._poly_ = self.pjs._poly_[0:-1]
                         if self.pjs._agraphicsitem_:
                             self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
@@ -244,7 +244,7 @@ class PJSEventFilter(QtCore.QObject):
                         self.pjs.removePolyline(self.x, self.y, self.pjs.curslice)
 
                 # Redraw polyline as the user moves the cursor.
-                elif event.type() == QtCore.QEvent.MouseMove and self.pjs._poly_ != []:
+                elif event.type() == QtCore.QEvent.MouseMove and type(self.pjs._poly_) == list and self.pjs._poly_ != []:
                     if self.pjs._agraphicsitem_:
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
@@ -280,7 +280,7 @@ class PJSEventFilter(QtCore.QObject):
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
 
                     if index < 0:
-                        return None
+                        return False
 
                 # Move with the mouse.
                 # Redraw polyline as the user moves the cursor.
@@ -355,7 +355,7 @@ class PJSEventFilter(QtCore.QObject):
                     elif event.key() == QtCore.Qt.Key_Up:
                         theshift = QtCore.QPointF(0, - PJSEventFilter.POLYLINE_MOVE_STEP)
                     else:
-                        return None
+                        return False
 
                     for i in range(self.pjs._poly_.size()):
                         self.pjs._poly_[i] += theshift
