@@ -323,12 +323,18 @@ class RCBIO(RCallback):
 
         if filename and filename is not None and filename != '':
             fourcc = cv2.VideoWriter_fourcc('M', 'J', 'P', 'G')
-            out = cv2.VideoWriter(filename, fourcc, self.pjs.fps, (self.pjs.width, self.pjs.height))
+
+            out = cv2.VideoWriter(filename, fourcc, self.pjs.fps, (self.pjs.width, self.pjs.height), True)
 
             for i in range(self.pjs.n_frames):
                 a = rimutils.qimage2ndarray(qimage_list[i])
-                gray_3c = cv2.merge([a[:, :, 0], a[:, :, 1], a[:, :, 2]])
-                out.write(gray_3c)
+
+                # In some cases, particularly colour images with annotations, qimage2ndarray adds 2-3 rows of black
+                # pixels at the top and left sides of the image. Here we remove them.
+                h0: int = a.shape[0]-self.pjs.height
+                w0: int = a.shape[1]-self.pjs.width
+                gray_3c = cv2.merge([a[h0:, w0:, 0], a[h0:, w0:,  1], a[h0:, w0:, 2]])
+                out.write(gray_3c.astype('uint8'))
 
             out.release()
 
