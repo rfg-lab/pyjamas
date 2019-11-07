@@ -27,7 +27,7 @@ import pandas as pd
 # import pylustrator
 from PyQt5 import QtWidgets
 import seaborn as sns
-from scipy.optimize import curve_fit
+from scipy.optimize import leastsq
 
 from pyjamas.dialogs.batchanalysis import BatchMeasureDialog
 from pyjamas.dialogs.batchprojectconcat import BatchProjectConcatenateDialog
@@ -248,7 +248,7 @@ class RCBBatchProcess(RCallback):
 
         # This enables analysis of a single set of folders.
         if self.folder2 != '' and os.path.isdir(self.folder2):
-            dirs2 = RUtils.extract_file_paths(self.folder2, [PyJAMAS.data_extension, PyJAMAS.matlab_extension])
+            self.dirs2 = RUtils.extract_file_paths(self.folder2, [PyJAMAS.data_extension, PyJAMAS.matlab_extension])
 
         self.analyze_flag: bool = parameters.get('analyze_flag', RCBBatchProcess.ANALYZE_FLAG_BM)
         self.analysis_filename_appendix: str = parameters.get('analysis_filename_appendix',
@@ -425,18 +425,20 @@ class RCBBatchProcess(RCallback):
             times = all_data['time'].values[min_ind + index_list]
             max_area_ind = numpy.argmax(areas)
 
-            with warnings.catch_warnings():
-                warnings.filterwarnings('error')
+            x, flag = leastsq(RUtils.residuals, (areas[max_area_ind], 1.0, areas[-1]), args=(RUtils.func_exp, areas[max_area_ind:], times[max_area_ind:]))
+            all_data['area_exp_rate_constant'].values[min_ind + index_list] = x[1]
+            #with warnings.catch_warnings():
+            #    warnings.filterwarnings('error')
 
-                try:
-                    popt, pcov = curve_fit(RUtils.func_exp, times[max_area_ind:], areas[max_area_ind:],
-                                           p0=(areas[0], 1.0, areas[-1]))
+                #try:
+                #    popt, pcov = curve_fit(RUtils.func_exp, times[max_area_ind:], areas[max_area_ind:],
+                #                           p0=(areas[0], 1.0, areas[-1]))
                 # If there is a Warning, spit out an error message.
-                except Warning as w:
-                    print(
-                        f'WARNING!! Curve fitting error calculating rate of wound closure for {annotations_file}: {w}')
-                else:
-                    all_data['area_exp_rate_constant'].values[min_ind + index_list] = popt[1]
+                #except Warning as w:
+                #    print(
+                #        f'WARNING!! Curve fitting error calculating rate of wound closure for {annotations_file}: {w}')
+                #else:
+                    #all_data['area_exp_rate_constant'].values[min_ind + index_list] = popt[1]
 
             all_data['area_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
                 msr_df.loc['area_1']) / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
