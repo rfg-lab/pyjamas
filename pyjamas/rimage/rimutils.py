@@ -930,7 +930,7 @@ class rimutils:
             print("PIV-based registration not implemented yet.")
             registered_image = image.copy()
 
-        return registered_image, d
+        return registered_image.astype(image.dtype), d
 
     @classmethod
     def register_piv(cls, image: numpy.ndarray, coordinates: numpy.ndarray,
