@@ -201,7 +201,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.groupBox_3.setTitle(_translate("Dialog", "Parameters"))
         self.label_3.setText(_translate("Dialog", "smoothing σ"))
         self.label_4.setText(_translate("Dialog", "local window size"))
-        self.label_5.setText(_translate("Dialog", "binary dilations"))
+        self.label_5.setText(_translate("Dialog", "binary closings"))
         self.label_6.setText(_translate("Dialog", "minimum distance\n"
                                                   "to background"))
         self.previewCB.setText(_translate("Dialog", "preview"))

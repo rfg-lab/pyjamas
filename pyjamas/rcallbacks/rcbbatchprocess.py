@@ -502,7 +502,8 @@ class RCBBatchProcess(RCallback):
         for a_measurement in self.measurement_list:
             plt.figure()
             ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, ci=self.ci_value,
-                              err_style=self.err_style_value, lw=self.line_width, legend=None)
+                              err_style=self.err_style_value, lw=self.line_width, legend=False)
+            ax.legend(labels=self.group_labels)
             ax.set_ylim(
                 [min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0), ax.dataLim.ymax + .05 * ax.dataLim.ymax])
 
@@ -514,40 +515,46 @@ class RCBBatchProcess(RCallback):
         for a_measurement in self.measurement_list:
             plt.figure()
             ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, estimator=None,
-                              units='exp_idx', lw=self.line_width, legend=None)
+                              units='exp_idx', lw=self.line_width, legend='full')
             ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                          ax.dataLim.ymax + .05 * ax.dataLim.ymax])
 
             sns.despine()
             plt.show()
 
-            # Each group independently, color-coding based on experiment index.
+            # Each group independently, color-coding based on experiment index within the group.
             for a_group in self.group_labels:
                 thedata = all_data.query("exp_group==@a_group")
 
                 if numpy.array(thedata).size == 0:
                     continue
 
+                n_exp: int = len(numpy.unique(thedata['exp_idx']).astype(int))
+
                 plt.figure()
                 ax = sns.lineplot(x='time', y=a_measurement, hue='exp_idx', data=thedata,
-                                  estimator=None, units='exp_idx', lw=self.line_width)
+                                  estimator=None, units='exp_idx', legend=False, lw=self.line_width,
+                                  palette=sns.color_palette('husl', n_exp))
                 ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                              ax.dataLim.ymax + .05 * ax.dataLim.ymax])
-
+                ax.legend([str(x) for x in range(n_exp)])
                 sns.despine()
                 plt.show()
 
         # Box plots for metrics that summarize experiments with a number each (eg. area rate constant).
         for a_measurement in self.box_plot_measurements:
+            # The rate constant is the same for all the time points of a given image, so we only take the first
+            # value per image.
+            thedata = all_data.groupby(['exp_group', 'exp_idx'], as_index=False).first()
+
             plt.figure()
 
             if self.plot_style_value == 'box':
-                sns.boxplot(x='exp_group', y=a_measurement, data=all_data, hue='exp_group')
+                ax = sns.boxplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group', dodge=False, showfliers=False)
             elif self.plot_style_value == 'violin':
-                sns.violinplot(x='exp_group', y=a_measurement, data=all_data, hue='exp_group')
+                ax = sns.violinplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group')
 
-            ax = sns.swarmplot(x='exp_group', y=a_measurement, data=all_data, color='.5', size=6)
-
+            ax = sns.swarmplot(x='exp_group', y=a_measurement, data=thedata, color='k', size=6, dodge=False)
             ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                          ax.dataLim.ymax + .05 * ax.dataLim.ymax])
 
