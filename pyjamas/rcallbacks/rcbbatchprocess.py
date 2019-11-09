@@ -498,12 +498,15 @@ class RCBBatchProcess(RCallback):
         sns.set_style("white")
 
         # Mean plots comparing two groups.
+        n_groups: int = len(numpy.unique(all_data['exp_group']))
+        a_palette = sns.color_palette('husl', n_groups)
+
         # todo: outward pointing ticks, axes units.
         for a_measurement in self.measurement_list:
             plt.figure()
             ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, ci=self.ci_value,
-                              err_style=self.err_style_value, lw=self.line_width, legend=False)
-            ax.legend(labels=self.group_labels)
+                              err_style=self.err_style_value, lw=self.line_width, legend=False, palette=a_palette)
+            ax.legend(labels=self.group_labels, frameon=False)
             ax.set_ylim(
                 [min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0), ax.dataLim.ymax + .05 * ax.dataLim.ymax])
 
@@ -515,9 +518,11 @@ class RCBBatchProcess(RCallback):
         for a_measurement in self.measurement_list:
             plt.figure()
             ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, estimator=None,
-                              units='exp_idx', lw=self.line_width, legend='full')
+                              units='exp_idx', lw=self.line_width, legend='full', palette=a_palette)
             ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                          ax.dataLim.ymax + .05 * ax.dataLim.ymax])
+            handles, labels = ax.get_legend_handles_labels()
+            ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)
 
             sns.despine()
             plt.show()
@@ -537,7 +542,7 @@ class RCBBatchProcess(RCallback):
                                   palette=sns.color_palette('husl', n_exp))
                 ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                              ax.dataLim.ymax + .05 * ax.dataLim.ymax])
-                ax.legend([str(x) for x in range(n_exp)])
+                ax.legend([str(x) for x in range(n_exp)], frameon=False, title=a_group)
                 sns.despine()
                 plt.show()
 
@@ -550,11 +555,15 @@ class RCBBatchProcess(RCallback):
             plt.figure()
 
             if self.plot_style_value == 'box':
-                ax = sns.boxplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group', dodge=False, showfliers=False)
+                # whis is the proportion of the IQR past the low and high quartiles to extend the plot whiskers.
+                # Points outside this range will be identified as outliers (and error bars will ignore them).
+                ax = sns.boxplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group', dodge=False, whis=100000, palette=a_palette, order=self.group_labels)
             elif self.plot_style_value == 'violin':
                 ax = sns.violinplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group')
 
-            ax = sns.swarmplot(x='exp_group', y=a_measurement, data=thedata, color='k', size=6, dodge=False)
+            ax.legend(frameon=False)
+
+            ax = sns.stripplot(x='exp_group', y=a_measurement, data=thedata, color='k', alpha=0.75, size=6, dodge=False, jitter=0.05)
             ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                          ax.dataLim.ymax + .05 * ax.dataLim.ymax])
 

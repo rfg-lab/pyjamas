@@ -104,7 +104,7 @@ class BatchMeasureDialog(object):
         self.leFolderTreatment.setGeometry(QtCore.QRect(160, 66, 271, 21))
         self.leFolderTreatment.setObjectName("leFolderTreatment")
         self.pbFolderControl = QtWidgets.QPushButton(Dialog)
-        self.pbFolderControl.setGeometry(QtCore.QRect(430, 31, 51, 32))
+        self.pbFolderControl.setGeometry(QtCore.QRect(432, 31, 51, 32))
         self.pbFolderControl.setObjectName("pbFolderControl")
         self.pbFolderControl.clicked.connect(self._open_control_folder_dialog)
         self.pbFolderTreatment = QtWidgets.QPushButton(Dialog)
