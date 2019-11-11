@@ -122,14 +122,19 @@ class rimutils:
         if binary_dilation_radius > 0:
             selem_separation = disk(binary_dilation_radius)
             thresholded_im = binary_closing(thresholded_im, selem_separation)
-            thresholded_im = ~ thresholded_im
+
+            # Create a new variable so that we can return the non-inverted binary image as an intermediate representation.
+            thresholded_im_final = ~ thresholded_im
         # -4 seems to be a good value for nuclei images.
         elif binary_dilation_radius < 0:
             selem_separation = disk(-binary_dilation_radius)
             thresholded_im = binary_opening(thresholded_im, selem_separation)
 
+            # Create a new variable for consistency with the option with a closing.
+            thresholded_im_final = thresholded_im
+
         # Calculate distance transform.
-        distance_im = ndimage.distance_transform_edt(thresholded_im)
+        distance_im = ndimage.distance_transform_edt(thresholded_im_final)
 
         # Extract the local maxima from the distance transform.
         max_dist_im = distance_im >= min_distance_edge
