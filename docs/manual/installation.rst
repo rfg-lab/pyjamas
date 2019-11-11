@@ -1,8 +1,11 @@
-===============
+==================
 Installing PyJAMAS
-===============
+==================
 
-1.  Install Anaconda. If you install an Anaconda distribution with a Python version greater than  3.6.8, you will need to downgrade your Python. PyJAMAS uses some tools from TensorFlow, a machine learning package, and TensorFlow does not work well with Python >= 3.7. To downgrade your Python version in a virtual environment (isolated from the rest of your machine such your Ananconda install is safe), first complete the Anaconda installation. Open a terminal/command prompt window and use the cd command to change to a folder where you can save the virtual environment. For example, type:
+.. _Anaconda: https://www.anaconda.com/distribution/#download-section
+
+1.  Install Anaconda_. Anaconda_ is a scientific Python distribution. If you install an Anaconda_ distribution with a Python version greater than  3.6.8, you will need to downgrade your Python. PyJAMAS uses some tools from TensorFlow, a machine learning package, and TensorFlow does not work well with Python >= 3.7. To downgrade your Python version in a virtual environment (isolated from the rest of your machine such your Ananconda install is safe), first complete the Anaconda installation. Open a terminal/command prompt window and use the cd command to change to a folder where you can save the virtual environment. For example, type:
+
 
     .. code-block:: shell
 
