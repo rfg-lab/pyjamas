@@ -1,38 +1,38 @@
 ===============
-Getting Started
+Installing PyJAMAS
 ===============
 
-1.	Install Anaconda. If you install an Anaconda distribution with a Python version greater than  3.6.8, you will need to downgrade your Python. PyJAMAS uses some tools from TensorFlow, a machine learning package, and TensorFlow does not work well with Python >= 3.7. To downgrade your Python version in a virtual environment (isolated from the rest of your machine such your Ananconda install is safe), first complete the Anaconda installation. Open a terminal/command prompt window and use the cd command to change to a folder where you can save the virtual environment. For example, type:
+1.  Install Anaconda. If you install an Anaconda distribution with a Python version greater than  3.6.8, you will need to downgrade your Python. PyJAMAS uses some tools from TensorFlow, a machine learning package, and TensorFlow does not work well with Python >= 3.7. To downgrade your Python version in a virtual environment (isolated from the rest of your machine such your Ananconda install is safe), first complete the Anaconda installation. Open a terminal/command prompt window and use the cd command to change to a folder where you can save the virtual environment. For example, type:
 
-.. code-block:: shell
+    .. code-block:: shell
 
-    $ cd /Users/adalovelace/code/
+        $ cd /Users/adalovelace/code/
 
-In the same terminal, type:
+    In the same terminal, type:
 
-.. code-block:: shell
+    .. code-block:: shell
 
-    $ conda create –name py368 python=3.6.8
+        $ conda create –name py368 python=3.6.8
 
-Activate the new Python environment by typing:
+    Activate the new Python environment by typing:
 
-.. code-block:: shell
+    .. code-block:: shell
 
-    $ conda activate py368
+        $ conda activate py368
 
-The new environment will need to be activated each time a new terminal window is opened to run PyJAMAS.
-
-
-2.	Download and install PyJAMAS by opening a terminal and typing:
+    The new environment will need to be activated each time a new terminal window is opened to run PyJAMAS.
 
 
-.. code-block:: shell
-
-    $ pip install pyjamas-rfglab
+2.  Download and install PyJAMAS by opening a terminal and typing:
 
 
-pip is the package installer for Python. If the pip command causes an error message, you may need to install it. You can install pip directly from the terminal, using the following command:
+    .. code-block:: shell
 
-.. code-block:: shell
+        $ pip install pyjamas-rfglab
 
-    $ sudo easy_install pip
+
+    pip is the package installer for Python. If the pip command causes an error message, you may need to install it. You can install pip directly from the terminal, using the following command:
+
+    .. code-block:: shell
+
+        $ sudo easy_install pip
