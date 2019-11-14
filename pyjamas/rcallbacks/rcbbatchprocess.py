@@ -416,10 +416,10 @@ class RCBBatchProcess(RCallback):
                 all_data['exp_group'].iloc[min_ind:max_ind] = self.group_labels[1]
                 all_data['exp_idx'].iloc[min_ind:max_ind] = self.dirs2.index(annotations_file)
 
-            all_data['time'].values[min_ind+index_list] = self.t[0:index_list.size]
+            all_data['time'].values[min_ind+index_list] = self.t[0:index_list.size] * self.t_res / 60.
 
             # REMEMBER: index_list is an ndarray with the relative indeces to use.
-            all_data['area'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1'])
+            all_data['area'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1']) * (self.xy_res ** 2)
 
             areas = all_data['area'].values[min_ind + index_list]
             times = all_data['time'].values[min_ind + index_list]
@@ -443,7 +443,7 @@ class RCBBatchProcess(RCallback):
             all_data['area_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
                 msr_df.loc['area_1']) / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
 
-            all_data['perimeter'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['perimeter_1'])
+            all_data['perimeter'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['perimeter_1']) * self.xy_res
             all_data['perimeter_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
                 msr_df.loc['perimeter_1']) / numpy.mean(numpy.asarray(msr_df.loc['perimeter_1'])[0:self.index_time_zero])
 
@@ -547,19 +547,22 @@ class RCBBatchProcess(RCallback):
                 plt.show()
 
         # Box plots for metrics that summarize experiments with a number each (eg. area rate constant).
+        # The rate constant is the same for all the time points of a given image, so we only take the first
+        # value per image.
+        # sort=False is important to preserve the order of the experimental groups, so that labels in the
+        # plots below are correct.
+        thedata = all_data.groupby(['exp_group', 'exp_idx'], as_index=False, sort=False).first()
+
         for a_measurement in self.box_plot_measurements:
-            # The rate constant is the same for all the time points of a given image, so we only take the first
-            # value per image.
-            thedata = all_data.groupby(['exp_group', 'exp_idx'], as_index=False).first()
 
             plt.figure()
 
             if self.plot_style_value == 'box':
                 # whis is the proportion of the IQR past the low and high quartiles to extend the plot whiskers.
                 # Points outside this range will be identified as outliers (and error bars will ignore them).
-                ax = sns.boxplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group', dodge=False, whis=100000, palette=a_palette, order=self.group_labels)
+                ax = sns.boxplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group', dodge=False, whis=100000, palette=a_palette)
             elif self.plot_style_value == 'violin':
-                ax = sns.violinplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group')
+                ax = sns.violinplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group', dodge=False)
 
             ax.legend(frameon=False)
 
