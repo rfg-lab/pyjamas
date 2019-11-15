@@ -79,12 +79,14 @@ class RCBBatchProcess(RCallback):
     COMPILE_DATA_FLAG_BM: bool = True  # Read all data and compile into DataFrames.
     NTP_BM: int = 308
     TIME_SHIFTS_BM = numpy.arange(-16, 17)
-    MEASUREMENT_LIST_BM = ['area', 'area_pctg', 'perimeter', 'perimeter_pctg', 'circularity', 'circularity_pctg',
-                           'pix_vals_interior', 'pix_vals_interior_pctg', 'pix_vals_perimeter',
-                           'pix_vals_perimeter_pctg',
-                           'image_mean', 'image_mode', 'norm_pix_vals_interior', 'norm_pix_vals_perimeter', ]
-    BOX_PLOT_MEASUREMENTS_BM = ['area_exp_rate_constant']
-    COLUMN_LIST_BM: List[str] = ['exp_group', 'exp_idx', 'time'] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
+
+    # Keep time as the first measurements here.
+    MEASUREMENTS_ABS = ['area (\u03BCm\u00B2)', 'perimeter (\u03BCm)', 'circularity (dimensionless)', 'raw pixel values interior', 'raw pixel values perimeter', 'image mean', 'image mode', 'normalized pixel values interior', 'normalized pixel values perimeter', ]
+    MEASUREMENTS_PCTG = ['area (%)', 'perimeter (%)', 'circularity (%)', 'raw pixel values interior (%)',
+                         'raw pixel values perimeter (%)', ]
+    MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
+    BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)']
+    COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'time (min)', ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
     CI_VALUE_BM: str = 'sd'
     LINE_WIDTH_BM: int = 3
 
@@ -243,7 +245,8 @@ class RCBBatchProcess(RCallback):
         if self.folder1 == '' or not os.path.isdir(self.folder1):
             return False
 
-        self.dirs1: List[str] = RUtils.extract_file_paths(self.folder1, [PyJAMAS.data_extension, PyJAMAS.matlab_extension])
+        self.dirs1: List[str] = RUtils.extract_file_paths(self.folder1,
+                                                          [PyJAMAS.data_extension, PyJAMAS.matlab_extension])
         self.dirs2: List[str] = []
 
         # This enables analysis of a single set of folders.
@@ -252,32 +255,32 @@ class RCBBatchProcess(RCallback):
 
         self.analyze_flag: bool = parameters.get('analyze_flag', RCBBatchProcess.ANALYZE_FLAG_BM)
         self.analysis_filename_appendix: str = parameters.get('analysis_filename_appendix',
-                                                         RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM)
+                                                              RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM)
         self.analysis_extension: str = parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM)
         self.save_script: bool = parameters.get('save_script',
-                                           RCBBatchProcess.SAVE_SCRIPT_BM)  # Save the analysis script in each folder in which an analysis flag is saved.
+                                                RCBBatchProcess.SAVE_SCRIPT_BM)  # Save the analysis script in each folder in which an analysis flag is saved.
         self.script_filename_appendix: str = parameters.get('script_filename_appendix',
-                                                       RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM)
+                                                            RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM)
         self.script_extension = parameters.get('script_extension', RCBBatchProcess.SCRIPT_EXTENSION_BM)
         self.intensity_flag: bool = parameters.get('intensity_flag',
-                                              RCBBatchProcess.INTENSITY_FLAG_BM)  # Run intensity section of the analysis/plots?
+                                                   RCBBatchProcess.INTENSITY_FLAG_BM)  # Run intensity section of the analysis/plots?
         self.image_extension: str = parameters.get('image_extension', RCBBatchProcess.IMAGE_EXTENSION_BM)
         self.normalize_intensity_flag: int = parameters.get('normalize_intensity_flag',
-                                                                                       RCBBatchProcess.NORMALIZE_INTENSITY_FLAG_BM)
+                                                            RCBBatchProcess.NORMALIZE_INTENSITY_FLAG_BM)
         self.t_res: float = parameters.get('t_res', RCBBatchProcess.T_RES_BM)  # Time resolution in seconds.
         self.xy_res: float = parameters.get('xy_res', RCBBatchProcess.XY_RES_BM)  # Spatial resolution in microns.
         self.index_time_zero: int = parameters.get('index_time_zero',
-                                              RCBBatchProcess.INDEX_TIME_ZERO_BM)  # Number of time points before treatment (e.g. number of images before wounding).
+                                                   RCBBatchProcess.INDEX_TIME_ZERO_BM)  # Number of time points before treatment (e.g. number of images before wounding).
         if self.index_time_zero == 0:
-            RCBBatchProcess.MEASUREMENT_LIST_BM = ['area', 'perimeter', 'circularity','pix_vals_interior',
-                                                   'pix_vals_perimeter', 'image_mean', 'image_mode',
-                                                   'norm_pix_vals_interior', 'norm_pix_vals_perimeter']
+            RCBBatchProcess.MEASUREMENT_LIST_BM = RCBBatchProcess.MEASUREMENTS_ABS
+        else:
+            RCBBatchProcess.MEASUREMENT_LIST_BM = RCBBatchProcess.MEASUREMENTS_ABS + RCBBatchProcess.MEASUREMENTS_PCTG
 
         self.plot_flag: bool = parameters.get('plot_flag', RCBBatchProcess.PLOT_FLAG_BM)  # Generate and display plots.
         self.group_labels: List[str] = [parameters.get('name1', None), parameters.get('name2', None)]
         self.err_style_value: str = parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)
         self.plot_style_value: str = parameters.get('plot_style_value', RCBBatchProcess.PLOT_STYLE_VALUE_BM)
-        self. brush_sz: int = parameters.get('brush_sz', RCBBatchProcess.BRUSH_SZ_BM)
+        self.brush_sz: int = parameters.get('brush_sz', RCBBatchProcess.BRUSH_SZ_BM)
 
         self.compile_data_flag: bool = RCBBatchProcess.COMPILE_DATA_FLAG_BM  # Read all data and compile into DataFrames.
         self.ntp: int = RCBBatchProcess.NTP_BM
@@ -384,8 +387,9 @@ class RCBBatchProcess(RCallback):
         # all_data is the DataFrame in which all the data will be compiled.
         # It contains one row per folder (i.e. annotation file) and time point.
         # Each row contains multiple columns with the values for different metrics in different folders and time points.
-        all_data: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((n_files_to_analyze * self.ntp, len(self.column_list))),
-                                              columns=self.column_list)
+        all_data: pd.DataFrame = pd.DataFrame(
+            numpy.nan * numpy.zeros((n_files_to_analyze * self.ntp, len(self.column_list))),
+            columns=self.column_list)
 
         min_ind: int = 0
         max_ind: int = 0
@@ -402,7 +406,7 @@ class RCBBatchProcess(RCallback):
 
             # Obtain the array of time points with measurements available.
             # The -1 here converts from slice numbers (starting at 1), into indeces (starting at zero).
-            index_list = numpy.asarray(msr_df.values[0]-1, dtype=int)
+            index_list = numpy.asarray(msr_df.values[0] - 1, dtype=int)
 
             # min_ind and max_ind delimit the rows in all_data that correspond to the time points for the current folder.
             min_ind = max_ind
@@ -410,83 +414,73 @@ class RCBBatchProcess(RCallback):
 
             # Determine both the experimental group and the experiment index within that group.
             if annotations_file in self.dirs1:
-                all_data['exp_group'].iloc[min_ind:max_ind] = self.group_labels[0]
-                all_data['exp_idx'].iloc[min_ind:max_ind] = self.dirs1.index(annotations_file)
+                all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[0]
+                all_data['experiment index'].iloc[min_ind:max_ind] = self.dirs1.index(annotations_file)
             else:
-                all_data['exp_group'].iloc[min_ind:max_ind] = self.group_labels[1]
-                all_data['exp_idx'].iloc[min_ind:max_ind] = self.dirs2.index(annotations_file)
+                all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[1]
+                all_data['experiment index'].iloc[min_ind:max_ind] = self.dirs2.index(annotations_file)
 
-            all_data['time'].values[min_ind+index_list] = self.t[0:index_list.size] * self.t_res / 60.
+            all_data['time (min)'].values[min_ind + index_list] = self.t[0:index_list.size] * self.t_res / 60.
 
             # REMEMBER: index_list is an ndarray with the relative indeces to use.
-            all_data['area'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1']) * (self.xy_res ** 2)
+            all_data['area (\u03BCm\u00B2)'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1']) * (self.xy_res ** 2)
 
-            areas = all_data['area'].values[min_ind + index_list]
-            times = all_data['time'].values[min_ind + index_list]
+            areas = all_data['area (\u03BCm\u00B2)'].values[min_ind + index_list]
+            times = all_data['time (min)'].values[min_ind + index_list]
             max_area_ind = numpy.argmax(areas)
 
-            x, flag = leastsq(RUtils.residuals, (areas[max_area_ind], 1.0, areas[-1]), args=(RUtils.func_exp, areas[max_area_ind:], times[max_area_ind:]))
-            all_data['area_exp_rate_constant'].values[min_ind + index_list] = x[1]
-            #with warnings.catch_warnings():
-            #    warnings.filterwarnings('error')
+            x, flag = leastsq(RUtils.residuals, (areas[max_area_ind], 1.0, areas[-1]),
+                              args=(RUtils.func_exp, areas[max_area_ind:], times[max_area_ind:]))
+            all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
 
-                #try:
-                #    popt, pcov = curve_fit(RUtils.func_exp, times[max_area_ind:], areas[max_area_ind:],
-                #                           p0=(areas[0], 1.0, areas[-1]))
-                # If there is a Warning, spit out an error message.
-                #except Warning as w:
-                #    print(
-                #        f'WARNING!! Curve fitting error calculating rate of wound closure for {annotations_file}: {w}')
-                #else:
-                    #all_data['area_exp_rate_constant'].values[min_ind + index_list] = popt[1]
-
-            all_data['area_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
+            all_data['area (%)'].values[min_ind + index_list] = 100. * numpy.asarray(
                 msr_df.loc['area_1']) / numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
 
-            all_data['perimeter'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['perimeter_1']) * self.xy_res
-            all_data['perimeter_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
-                msr_df.loc['perimeter_1']) / numpy.mean(numpy.asarray(msr_df.loc['perimeter_1'])[0:self.index_time_zero])
+            all_data['perimeter (\u03BCm)'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['perimeter_1']) * self.xy_res
+            all_data['perimeter (%)'].values[min_ind + index_list] = 100. * numpy.asarray(
+                msr_df.loc['perimeter_1']) / numpy.mean(
+                numpy.asarray(msr_df.loc['perimeter_1'])[0:self.index_time_zero])
 
-            all_data['circularity_pctg'].values[min_ind + index_list] = 100. * (
-                    all_data['area'].values[
+            all_data['circularity (%)'].values[min_ind + index_list] = 100. * (
+                    all_data['area (\u03BCm\u00B2)'].values[
                         min_ind + index_list] /
-                    all_data['perimeter'].values[
+                    all_data['perimeter (\u03BCm)'].values[
                         min_ind + index_list]) / numpy.mean(
                 numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero] / numpy.asarray(msr_df.loc['perimeter_1'])[
-                                                                         0:self.index_time_zero])
+                                                                              0:self.index_time_zero])
 
-            all_data['pix_vals_interior'].values[min_ind + index_list] = numpy.asarray(
+            all_data['raw pixel values interior'].values[min_ind + index_list] = numpy.asarray(
                 msr_df.loc['pixel_values_interior_1'])
-            all_data['pix_vals_interior_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
+            all_data['raw pixel values interior (%)'].values[min_ind + index_list] = 100. * numpy.asarray(
                 msr_df.loc['pixel_values_interior_1']) / numpy.mean(
                 numpy.asarray(msr_df.loc['pixel_values_interior_1'])[0:self.index_time_zero])
 
-            all_data['pix_vals_perimeter'].values[min_ind + index_list] = numpy.asarray(
+            all_data['raw pixel values perimeter'].values[min_ind + index_list] = numpy.asarray(
                 msr_df.loc['pixel_values_perimeter_1'])
-            all_data['pix_vals_perimeter_pctg'].values[min_ind + index_list] = 100. * numpy.asarray(
+            all_data['raw pixel values perimeter (%)'].values[min_ind + index_list] = 100. * numpy.asarray(
                 msr_df.loc['pixel_values_perimeter_1']) / numpy.mean(
                 numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])[0:self.index_time_zero])
 
-            all_data['image_mean'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mean'])
-            all_data['image_mode'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mode'])
+            all_data['image mean'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mean'])
+            all_data['image mode'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mode'])
 
-        all_data['circularity'] = 4 * numpy.pi * all_data['area'].values / numpy.square(
-            all_data['perimeter'].values)
+        all_data['circularity (dimensionless)'] = 4 * numpy.pi * all_data['area (\u03BCm\u00B2)'].values / numpy.square(
+            all_data['perimeter (\u03BCm)'].values)
 
         if self.normalize_intensity_flag == normalization_modes.RAW_INTENSITIES:
-            all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values
-            all_data['norm_pix_vals_perimeter'] = all_data['pix_vals_perimeter'].values
+            all_data['normalized pixel values interior'] = all_data['raw pixel values interior'].values
+            all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'].values
 
         elif self.normalize_intensity_flag == normalization_modes.PHOTOBLEACHING:
-            all_data['norm_pix_vals_interior'] = all_data['pix_vals_interior'].values / all_data[
-                'image_mean'].values
-            all_data['norm_pix_vals_perimeter'] = all_data['pix_vals_perimeter'] / all_data['image_mean'].values
+            all_data['normalized pixel values interior'] = all_data['raw pixel values interior'].values / all_data[
+                'image mean'].values
+            all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'] / all_data['image mean'].values
 
         elif self.normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN:
-            all_data['norm_pix_vals_interior'] = (all_data['pix_vals_interior'].values - all_data[
-                'image_mode'].values) / all_data['image_mean'].values
-            all_data['norm_pix_vals_perimeter'] = (all_data['pix_vals_perimeter'] - all_data['image_mode'].values) / \
-                                                  all_data['image_mean'].values
+            all_data['normalized pixel values interior'] = (all_data['raw pixel values interior'].values - all_data[
+                'image mode'].values) / all_data['image mean'].values
+            all_data['normalized pixel values perimeter'] = (all_data['raw pixel values perimeter'] - all_data['image mode'].values) / \
+                                                  all_data['image mean'].values
 
         return all_data
 
@@ -498,13 +492,13 @@ class RCBBatchProcess(RCallback):
         sns.set_style("white")
 
         # Mean plots comparing two groups.
-        n_groups: int = len(numpy.unique(all_data['exp_group']))
+        n_groups: int = len(numpy.unique(all_data['experimental group']))
         a_palette = sns.color_palette('husl', n_groups)
 
         # todo: outward pointing ticks, axes units.
         for a_measurement in self.measurement_list:
             plt.figure()
-            ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, ci=self.ci_value,
+            ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experimental group', data=all_data, ci=self.ci_value,
                               err_style=self.err_style_value, lw=self.line_width, legend=False, palette=a_palette)
             ax.legend(labels=self.group_labels, frameon=False)
             ax.set_ylim(
@@ -517,8 +511,8 @@ class RCBBatchProcess(RCallback):
         # All in the same plot.
         for a_measurement in self.measurement_list:
             plt.figure()
-            ax = sns.lineplot(x='time', y=a_measurement, hue='exp_group', data=all_data, estimator=None,
-                              units='exp_idx', lw=self.line_width, legend='full', palette=a_palette)
+            ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experimental group', data=all_data, estimator=None,
+                              units='experiment index', lw=self.line_width, legend='full', palette=a_palette)
             ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                          ax.dataLim.ymax + .05 * ax.dataLim.ymax])
             handles, labels = ax.get_legend_handles_labels()
@@ -529,16 +523,16 @@ class RCBBatchProcess(RCallback):
 
             # Each group independently, color-coding based on experiment index within the group.
             for a_group in self.group_labels:
-                thedata = all_data.query("exp_group==@a_group")
+                thedata = all_data[all_data['experimental group'] == a_group]
 
                 if numpy.array(thedata).size == 0:
                     continue
 
-                n_exp: int = len(numpy.unique(thedata['exp_idx']).astype(int))
+                n_exp: int = len(numpy.unique(thedata['experiment index']).astype(int))
 
                 plt.figure()
-                ax = sns.lineplot(x='time', y=a_measurement, hue='exp_idx', data=thedata,
-                                  estimator=None, units='exp_idx', legend=False, lw=self.line_width,
+                ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experiment index', data=thedata,
+                                  estimator=None, units='experiment index', legend=False, lw=self.line_width,
                                   palette=sns.color_palette('husl', n_exp))
                 ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                              ax.dataLim.ymax + .05 * ax.dataLim.ymax])
@@ -551,7 +545,7 @@ class RCBBatchProcess(RCallback):
         # value per image.
         # sort=False is important to preserve the order of the experimental groups, so that labels in the
         # plots below are correct.
-        thedata = all_data.groupby(['exp_group', 'exp_idx'], as_index=False, sort=False).first()
+        thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()
 
         for a_measurement in self.box_plot_measurements:
 
@@ -560,13 +554,15 @@ class RCBBatchProcess(RCallback):
             if self.plot_style_value == 'box':
                 # whis is the proportion of the IQR past the low and high quartiles to extend the plot whiskers.
                 # Points outside this range will be identified as outliers (and error bars will ignore them).
-                ax = sns.boxplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group', dodge=False, whis=100000, palette=a_palette)
+                ax = sns.boxplot(x='experimental group', y=a_measurement, data=thedata, hue='experimental group', dodge=False,
+                                 whis=100000, palette=a_palette)
             elif self.plot_style_value == 'violin':
-                ax = sns.violinplot(x='exp_group', y=a_measurement, data=thedata, hue='exp_group', dodge=False)
+                ax = sns.violinplot(x='experimental group', y=a_measurement, data=thedata, hue='experimental group', dodge=False)
 
             ax.legend(frameon=False)
 
-            ax = sns.stripplot(x='exp_group', y=a_measurement, data=thedata, color='k', alpha=0.75, size=6, dodge=False, jitter=0.05)
+            ax = sns.stripplot(x='experimental group', y=a_measurement, data=thedata, color='k', alpha=0.75, size=6, dodge=False,
+                               jitter=0.05)
             ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                          ax.dataLim.ymax + .05 * ax.dataLim.ymax])
 
