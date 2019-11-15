@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import sys
+
 import numpy
 import pandas as pd
 from PyQt5 import QtWidgets
@@ -101,10 +103,11 @@ class RCBMeasure(RCallback):
             if themeasurements["path"] != '':
                 #RUtils.write_dict_csv(filename, theresults)
                 #results_df = pd.DataFrame(theresults)
-                theresults.to_csv(filename)
+                theresults.to_csv(themeasurements['path'])
 
             else:
-                print(theresults)
+                with pd.option_context('display.max_columns', sys.maxsize):
+                    print(theresults)
 
         return theresults
 
