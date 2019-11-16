@@ -290,10 +290,14 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbZoom(self):
+    def cbZoom(self, zoom_index: int = -1):
         self.pjs.gView.scale(1./PyJAMAS.zoom_factors[self.pjs.zoom_index],
                              1./PyJAMAS.zoom_factors[self.pjs.zoom_index])
-        self.pjs.zoom_index = (self.pjs.zoom_index+1) % len(PyJAMAS.zoom_factors)
+
+        if 0 <= zoom_index < len(PyJAMAS.zoom_factors):
+            self.pjs.zoom_index = zoom_index
+        else:
+            self.pjs.zoom_index = (self.pjs.zoom_index+1) % len(PyJAMAS.zoom_factors)
 
         self.pjs.gView.scale(PyJAMAS.zoom_factors[self.pjs.zoom_index], PyJAMAS.zoom_factors[self.pjs.zoom_index])
         self.pjs.MainWindow.resize(self.pjs.width * self.pjs.zoom_factors[self.pjs.zoom_index],

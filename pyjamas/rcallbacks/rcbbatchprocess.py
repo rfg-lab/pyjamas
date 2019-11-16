@@ -243,6 +243,7 @@ class RCBBatchProcess(RCallback):
         self.folder2: str = parameters.get('folder2', RCBBatchProcess.DIRS2_BM)
 
         if self.folder1 == '' or not os.path.isdir(self.folder1):
+            self.pjs.statusbar.showMessage(f'{self.folder1} is not a folder.')
             return False
 
         self.dirs1: List[str] = RUtils.extract_file_paths(self.folder1,
@@ -446,8 +447,8 @@ class RCBBatchProcess(RCallback):
                         min_ind + index_list] /
                     all_data['perimeter (\u03BCm)'].values[
                         min_ind + index_list]) / numpy.mean(
-                numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero] / numpy.asarray(msr_df.loc['perimeter_1'])[
-                                                                              0:self.index_time_zero])
+                numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero] * (self.xy_res ** 2) / (numpy.asarray(msr_df.loc['perimeter_1'])[
+                                                                              0:self.index_time_zero] * self.xy_res))
 
             all_data['raw pixel values interior'].values[min_ind + index_list] = numpy.asarray(
                 msr_df.loc['pixel_values_interior_1'])

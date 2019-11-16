@@ -495,6 +495,8 @@ class PyJAMAS(QtCore.QObject):
         self.min_pix_percentile = 0
         self.max_pix_percentile = 100
 
+        self.image.cbZoom(0)
+
     def initImage(self):
         self.prepare_image()
 
