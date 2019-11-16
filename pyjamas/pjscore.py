@@ -84,7 +84,7 @@ class PyJAMAS(QtCore.QObject):
     livewire_margin: int = 5
 
     # Calendar versioning: year.month.minor (+1 after you upload, this is always the current version under development).
-    __version__: str = '2019.11.3'
+    __version__: str = '2019.11.4'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
