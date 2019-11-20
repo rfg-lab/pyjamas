@@ -53,7 +53,7 @@ class ClassifierDialogABC(ABC):
         pass
 
     def _open_positive_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", ClassifierDialogABC.positive_training_folder)
+        folder = rutils.RUtils.open_folder_dialog("Positive training folder", ClassifierDialogABC.positive_training_folder)
 
         if folder == '' or folder is False or self.positive_training_folder_edit is None:
             return False
@@ -73,7 +73,7 @@ class ClassifierDialogABC(ABC):
         return True
 
     def _open_hard_folder_dialog(self) -> bool:
-        folder = rutils.RUtils.open_folder_dialog("Negative training folder", ClassifierDialogABC.hard_negative_training_folder)
+        folder = rutils.RUtils.open_folder_dialog("Hard negative training folder", ClassifierDialogABC.hard_negative_training_folder)
 
         if folder == '' or folder is False or self.hard_negative_training_folder_edit is None:
             return False
