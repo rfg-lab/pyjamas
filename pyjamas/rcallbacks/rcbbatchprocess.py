@@ -421,7 +421,7 @@ class RCBBatchProcess(RCallback):
                 all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[1]
                 all_data['experiment index'].iloc[min_ind:max_ind] = self.dirs2.index(annotations_file)
 
-            all_data['time (min)'].values[min_ind + index_list] = self.t[0:index_list.size] * self.t_res / 60.
+            all_data['time (min)'].values[min_ind + index_list] = self.t[0:index_list.size]
 
             # REMEMBER: index_list is an ndarray with the relative indeces to use.
             all_data['area (\u03BCm\u00B2)'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1']) * (self.xy_res ** 2)
