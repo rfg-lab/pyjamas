@@ -758,6 +758,10 @@ class rimutils:
         return image_out
 
     @classmethod
+    def gradient(cls, image_array: numpy.ndarray) -> numpy.ndarray:
+        return ndimage.gaussian_gradient_magnitude(image_array, sigma=10.)
+
+    @classmethod
     def waterseed(cls, image: numpy.ndarray, seeds: numpy.ndarray) -> list:
         """
         Marker-based segmentation of the image. Uses the watershed, region growing algorithm as implemented in

@@ -268,6 +268,9 @@ class PyJAMAS(QtCore.QObject):
         # Invert image.
         self.addMenuItem(self.menuImage, 'Invert image', None, self.image.cbInvertImage)
 
+        # Gradient.
+        self.addMenuItem(self.menuImage, 'Gradient', None, self.image.cbGradientImage)
+
         # Maximum intensity projection.
         self.addMenuItem(self.menuImage, 'Maximum intensity projection', None, self.image.cbMIPImage)
 

@@ -371,8 +371,10 @@ class RUtils:
 
         for root, dirs, files in os.walk(folder_name):
             for a_file in files:
-                filename, file_ext = os.path.splitext(a_file)
-                if file_ext in extensions:
+                file_name, file_ext = os.path.splitext(a_file)
+
+                # Take only non-hidden files with the correct extension.
+                if file_name[0] != '.' and file_ext in extensions:
                     file_list.append(os.path.join(root, a_file))
 
         return file_list

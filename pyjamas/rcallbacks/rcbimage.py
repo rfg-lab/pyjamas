@@ -146,6 +146,13 @@ class RCBImage(RCallback):
 
         return True
 
+    def cbGradientImage(self) -> bool:
+        self.pjs.slices = rimutils.gradient(self.pjs.slices)
+        self.pjs.prepare_image()
+
+        self.pjs.displayData()
+
+        return True
     def cbRegisterImage(self) -> bool:
         working_slice = self.pjs.curslice
         self.pjs.slices, distances = rimutils.register(self.pjs.slices, RUtils.pjsfiducials_to_array(self.pjs.fiducials), self.pjs.curslice)
