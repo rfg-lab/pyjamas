@@ -87,7 +87,7 @@ class RCBBatchProcess(RCallback):
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
     BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)']
     COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'time (min)', ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
-    CI_VALUE_BM: str = 'sd'
+    CI_VALUE_BM = 68  # 68% confidence interval can be used to show standard error of the mean: https://github.com/mwaskom/seaborn/issues/1427
     LINE_WIDTH_BM: int = 3
 
     def cbBatchProjectConcat(self, input_folder_name: str = None, slice_str: str = None, output_file_name: str = None,
@@ -494,7 +494,7 @@ class RCBBatchProcess(RCallback):
 
         # Mean plots comparing two groups.
         n_groups: int = len(numpy.unique(all_data['experimental group']))
-        a_palette = sns.color_palette('husl', n_groups)
+        a_palette = sns.color_palette('muted', n_groups)
 
         # todo: outward pointing ticks, axes units.
         for a_measurement in self.measurement_list:
@@ -534,7 +534,7 @@ class RCBBatchProcess(RCallback):
                 plt.figure()
                 ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experiment index', data=thedata,
                                   estimator=None, units='experiment index', legend=False, lw=self.line_width,
-                                  palette=sns.color_palette('husl', n_exp))
+                                  palette=sns.color_palette("muted", n_exp))
                 ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                              ax.dataLim.ymax + .05 * ax.dataLim.ymax])
                 ax.legend([str(x) for x in range(n_exp)], frameon=False, title=a_group)

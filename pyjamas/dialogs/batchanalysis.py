@@ -49,7 +49,7 @@ class BatchMeasureDialog(object):
     brush_sz: int = None
     max_brush_sz: int = 15
     compile_data_flag: bool = None  # Read all data and compile into DataFrames.
-    ci_value: str = None
+    ci_value = None
     line_width: int = None
     max_line_width: int = 15
 
