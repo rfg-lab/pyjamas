@@ -494,7 +494,7 @@ class RCBBatchProcess(RCallback):
 
         # Mean plots comparing two groups.
         n_groups: int = len(numpy.unique(all_data['experimental group']))
-        a_palette = sns.color_palette('muted', n_groups)
+        a_palette = sns.color_palette('bright', n_groups)
 
         # todo: outward pointing ticks, axes units.
         for a_measurement in self.measurement_list:
@@ -534,7 +534,7 @@ class RCBBatchProcess(RCallback):
                 plt.figure()
                 ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experiment index', data=thedata,
                                   estimator=None, units='experiment index', legend=False, lw=self.line_width,
-                                  palette=sns.color_palette("muted", n_exp))
+                                  palette=sns.color_palette("bright", n_exp))
                 ax.set_ylim([min(ax.dataLim.ymin - .05 * ax.dataLim.ymin, 0),
                              ax.dataLim.ymax + .05 * ax.dataLim.ymax])
                 ax.legend([str(x) for x in range(n_exp)], frameon=False, title=a_group)
