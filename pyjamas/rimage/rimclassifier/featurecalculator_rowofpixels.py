@@ -16,12 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from collections import namedtuple
-
 import numpy
-from skimage.feature import hog
-
-from .featurecalculator import FeatureCalculator
+from pyjamas.rimage.rimclassifier.featurecalculator import FeatureCalculator
 
 
 class FeatureCalculatorROP(FeatureCalculator):

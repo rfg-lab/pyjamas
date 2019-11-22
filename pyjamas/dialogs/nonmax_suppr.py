@@ -108,7 +108,7 @@ class NonMaxDialog(object):
         self.Dialog.setWindowTitle(_translate("Dialog", "Non-maximum suppression"))
         self.label_8.setText(_translate("Dialog", "maximum number of objects"))
         self.label_9.setText(_translate("Dialog", "minimum object probability"))
-        self.label_10.setText(_translate("Dialog", "minimum intersection/union"))
+        self.label_10.setText(_translate("Dialog", "maximum intersection/union"))
 
     def _update_numobj(self) -> bool:
         self.label_numobj.setText(str(self.max_num_objects_dial.value()))
