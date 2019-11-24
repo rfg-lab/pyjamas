@@ -59,9 +59,9 @@ class RCBBatchProcess(RCallback):
     ANALYZE_FLAG_BM: bool = True
     ANALYSIS_FILENAME_APPENDIX_BM: str = '_analysis'
     ANALYSIS_EXTENSION_BM: str = '.csv'
-    SAVE_SCRIPT_BM: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
-    SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script'
+    SAVE_RESULTS: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
     SCRIPT_EXTENSION_BM = '.py'
+    SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + SCRIPT_EXTENSION_BM
     INTENSITY_FLAG_BM: bool = True  # Run intensity section of the analysis/plots?
     IMAGE_EXTENSION_BM: str = '.tif'
     NORMALIZE_INTENSITY_FLAG_BM: int = normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN
@@ -219,7 +219,7 @@ class RCBBatchProcess(RCallback):
                          'analyze_flag': RCBBatchProcess.ANALYZE_FLAG_BM,
                          'analysis_filename_appendix': RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM,
                          'analysis_extension': RCBBatchProcess.ANALYSIS_EXTENSION_BM,
-                         'save_script': RCBBatchProcess.SAVE_SCRIPT_BM,
+                         'save_results': RCBBatchProcess.SAVE_RESULTS,
                          'script_filename_appendix': RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM,
                          'script_extension': RCBBatchProcess.SCRIPT_EXTENSION_BM,
                          'intensity_flag': RCBBatchProcess.INTENSITY_FLAG_BM,
@@ -258,8 +258,8 @@ class RCBBatchProcess(RCallback):
         self.analysis_filename_appendix: str = parameters.get('analysis_filename_appendix',
                                                               RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM)
         self.analysis_extension: str = parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM)
-        self.save_script: bool = parameters.get('save_script',
-                                                RCBBatchProcess.SAVE_SCRIPT_BM)  # Save the analysis script in each folder in which an analysis flag is saved.
+        self.save_results: bool = parameters.get('save_results',
+                                                 RCBBatchProcess.SAVE_RESULTS)  # Save the analysis script in each folder in which an analysis flag is saved.
         self.script_filename_appendix: str = parameters.get('script_filename_appendix',
                                                             RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM)
         self.script_extension = parameters.get('script_extension', RCBBatchProcess.SCRIPT_EXTENSION_BM)
@@ -369,7 +369,7 @@ class RCBBatchProcess(RCallback):
 
                 self.pjs.measurements.cbMeasurePoly(first + 1, last + 1, measurement_flags, full_analysis_file_name)
 
-                if self.save_script:
+                if self.save_results:
                     with open(full_script_file_name, "w") as f:
                         print(f"parameters = {str(parameters)}\n{RCBBatchProcess.BATCH_MEASURE_SCRIPT}", file=f)
 

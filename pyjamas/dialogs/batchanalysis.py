@@ -29,9 +29,9 @@ class BatchMeasureDialog(object):
     analyze_flag: bool = None
     analysis_filename_appendix: str = None
     analysis_extension: str = None
-    save_script: bool = None  # Save the analysis script in each folder in which an analysis flag is saved.
+    save_results: bool = None  # Save the analysis script in each folder in which an analysis flag is saved.
     script_filename_appendix: str = None
-    script_extension = None
+    results_folder: str = None
     intensity_flag: bool = None  # Run intensity section of the analysis/plots?
     image_extension: str = None
     normalize_intensity_flag: int = None
@@ -69,9 +69,9 @@ class BatchMeasureDialog(object):
             BatchMeasureDialog.analyze_flag = parameters.get('analyze_flag')
             BatchMeasureDialog.analysis_filename_appendix = parameters.get('analysis_filename_appendix')
             BatchMeasureDialog.analysis_extension = parameters.get('analysis_extension')
-            BatchMeasureDialog.save_script = parameters.get('save_script')  # Save the analysis script in each folder in which an analysis flag is saved.
+            BatchMeasureDialog.save_results = parameters.get('save_results')  # Save the analysis script in each folder in which an analysis flag is saved.
             BatchMeasureDialog.script_filename_appendix = parameters.get('script_filename_appendix')
-            BatchMeasureDialog.script_extension = parameters.get('script_extension')
+            BatchMeasureDialog.results_folder = parameters.get('results_folder')
             BatchMeasureDialog.intensity_flag = parameters.get('intensity_flag')  # Run intensity section of the analysis/plots?
             BatchMeasureDialog.image_extension = parameters.get('image_extension')
             BatchMeasureDialog.normalize_intensity_flag = parameters.get('normalize_intensity_flag')
@@ -139,7 +139,7 @@ class BatchMeasureDialog(object):
         self.label_5.setGeometry(QtCore.QRect(30, 167, 171, 31))
         self.label_5.setObjectName("label_5")
         self.leAnalysisFileSuffix = QtWidgets.QLineEdit(self.groupBox_2)
-        self.leAnalysisFileSuffix.setGeometry(QtCore.QRect(190, 172, 271, 21))
+        self.leAnalysisFileSuffix.setGeometry(QtCore.QRect(210, 172, 271, 21))
         self.leAnalysisFileSuffix.setObjectName("leAnalysisFileSuffix")
         self.leAnalysisFileExtension = QtWidgets.QLineEdit(self.groupBox_2)
         self.leAnalysisFileExtension.setGeometry(QtCore.QRect(210, 197, 271, 21))
@@ -148,20 +148,24 @@ class BatchMeasureDialog(object):
         self.label_6.setGeometry(QtCore.QRect(30, 192, 171, 31))
         self.label_6.setObjectName("label_6")
         self.leScriptFileSuffix = QtWidgets.QLineEdit(self.groupBox_2)
-        self.leScriptFileSuffix.setGeometry(QtCore.QRect(200, 247, 271, 21))
+        self.leScriptFileSuffix.setGeometry(QtCore.QRect(200, 272, 271, 21))
         self.leScriptFileSuffix.setObjectName("leScriptFileSuffix")
         self.label_7 = QtWidgets.QLabel(self.groupBox_2)
-        self.label_7.setGeometry(QtCore.QRect(50, 267, 171, 31))
+        self.label_7.setGeometry(QtCore.QRect(50, 242, 171, 31))
         self.label_7.setObjectName("label_7")
-        self.cbSaveScript = QtWidgets.QCheckBox(self.groupBox_2)
-        self.cbSaveScript.setGeometry(QtCore.QRect(30, 227, 181, 20))
-        self.cbSaveScript.setObjectName("cbSaveScript")
+        self.cbSaveResults = QtWidgets.QCheckBox(self.groupBox_2)
+        self.cbSaveResults.setGeometry(QtCore.QRect(30, 227, 181, 20))
+        self.cbSaveResults.setObjectName("cbSaveResults")
         self.label_8 = QtWidgets.QLabel(self.groupBox_2)
-        self.label_8.setGeometry(QtCore.QRect(50, 242, 171, 31))
+        self.label_8.setGeometry(QtCore.QRect(50, 267, 171, 31))
         self.label_8.setObjectName("label_8")
-        self.leScriptFileExtension = QtWidgets.QLineEdit(self.groupBox_2)
-        self.leScriptFileExtension.setGeometry(QtCore.QRect(220, 272, 271, 21))
-        self.leScriptFileExtension.setObjectName("leScriptFileExtension")
+        self.leFolderResults = QtWidgets.QLineEdit(self.groupBox_2)
+        self.leFolderResults.setGeometry(QtCore.QRect(200, 247, 271, 21))
+        self.leFolderResults.setObjectName("leFolderResults")
+        self.pbFolderResults = QtWidgets.QPushButton(Dialog)
+        self.pbFolderResults.setGeometry(QtCore.QRect(492, 353, 51, 32))
+        self.pbFolderResults.setObjectName("pbFolderResults")
+        self.pbFolderResults.clicked.connect(self._open_results_folder_dialog)
         self.leImageExtension = QtWidgets.QLineEdit(self.groupBox_2)
         self.leImageExtension.setGeometry(QtCore.QRect(170, 119, 31, 21))
         self.leImageExtension.setObjectName("leImageExtension")
@@ -172,7 +176,7 @@ class BatchMeasureDialog(object):
         self.label_14.setGeometry(QtCore.QRect(30, 142, 171, 31))
         self.label_14.setObjectName("label_14")
         self.cbNormalization = QtWidgets.QComboBox(self.groupBox_2)
-        self.cbNormalization.setGeometry(QtCore.QRect(180, 147, 315, 26))
+        self.cbNormalization.setGeometry(QtCore.QRect(205, 147, 281, 26))
         self.cbNormalization.setObjectName("cbNormalization")
         for a_mode in BatchMeasureDialog.normalization_modes:
             self.cbNormalization.addItem(a_mode)
@@ -183,7 +187,7 @@ class BatchMeasureDialog(object):
         self.leTimeResolution.setGeometry(QtCore.QRect(190, 40, 51, 21))
         self.leTimeResolution.setObjectName("leTimeResolution")
         self.leXYResolution = QtWidgets.QLineEdit(self.groupBox_2)
-        self.leXYResolution.setGeometry(QtCore.QRect(180, 67, 51, 21))
+        self.leXYResolution.setGeometry(QtCore.QRect(190, 67, 51, 21))
         self.leXYResolution.setObjectName("leXYResolution")
         self.label_16 = QtWidgets.QLabel(self.groupBox_2)
         self.label_16.setGeometry(QtCore.QRect(30, 62, 141, 31))
@@ -211,7 +215,7 @@ class BatchMeasureDialog(object):
         self.label_40.setGeometry(QtCore.QRect(280, 35, 171, 31))
         self.label_40.setObjectName("label_40")
         self.cbIndexZero = QtWidgets.QComboBox(self.groupBox_2)
-        self.cbIndexZero.setGeometry(QtCore.QRect(380, 39, 104, 26))
+        self.cbIndexZero.setGeometry(QtCore.QRect(400, 39, 104, 26))
         self.cbIndexZero.setObjectName("cbIndexZero")
         for i in range(self.max_index_time_zero+1):
             self.cbIndexZero.addItem(str(i))
@@ -232,9 +236,9 @@ class BatchMeasureDialog(object):
         self.label_6.raise_()
         self.leScriptFileSuffix.raise_()
         self.label_7.raise_()
-        self.cbSaveScript.raise_()
+        self.cbSaveResults.raise_()
         self.label_8.raise_()
-        self.leScriptFileExtension.raise_()
+        self.leFolderResults.raise_()
         self.leImageExtension.raise_()
         self.label_14.raise_()
         self.cbNormalization.raise_()
@@ -331,6 +335,7 @@ class BatchMeasureDialog(object):
         self.groupBox_3.raise_()
         self.leControlName.raise_()
         self.leTreatmentName.raise_()
+        self.pbFolderResults.raise_()
 
         self.retranslateUi(Dialog)
         self.buttonsOkCancel.accepted.connect(Dialog.accept)
@@ -360,10 +365,11 @@ class BatchMeasureDialog(object):
         self.leAnalysisFileSuffix.setText(_translate("Dialog", BatchMeasureDialog.analysis_filename_appendix))
         self.label_6.setText(_translate("Dialog", "analysis file name extension"))
         self.leAnalysisFileExtension.setText(_translate("Dialog", BatchMeasureDialog.analysis_extension))
-        self.label_7.setText(_translate("Dialog", "script file name extension"))
-        self.leScriptFileExtension.setText(_translate("Dialog", BatchMeasureDialog.script_extension))
-        self.cbSaveScript.setText(_translate("Dialog", "save analysis script"))
-        self.cbSaveScript.setChecked(BatchMeasureDialog.save_script)
+        self.label_7.setText(_translate("Dialog", "results folder"))
+        self.leFolderResults.setText(_translate("Dialog", BatchMeasureDialog.results_folder))
+        self.pbFolderResults.setText(_translate("Dialog", "..."))
+        self.cbSaveResults.setText(_translate("Dialog", "save results"))
+        self.cbSaveResults.setChecked(BatchMeasureDialog.save_results)
         self.label_8.setText(_translate("Dialog", "script file name suffix"))
         self.leScriptFileSuffix.setText(_translate("Dialog", BatchMeasureDialog.script_filename_appendix))
         self.label_13.setText(_translate("Dialog", "image extension"))
@@ -414,9 +420,9 @@ class BatchMeasureDialog(object):
         BatchMeasureDialog.analyze_flag: bool = self.cbRunAnalysis.isChecked()
         BatchMeasureDialog.analysis_filename_appendix: str = self.leAnalysisFileSuffix.text()
         BatchMeasureDialog.analysis_extension: str = self.leAnalysisFileExtension.text()
-        BatchMeasureDialog.save_script: bool = self.cbSaveScript.isChecked()  # Save the analysis script in each folder in which an analysis flag is saved.
+        BatchMeasureDialog.results_folder: str = self.leFolderResults.text()
+        BatchMeasureDialog.save_results: bool = self.cbSaveResults.isChecked()  # Save the analysis script in each folder in which an analysis flag is saved.
         BatchMeasureDialog.script_filename_appendix: str = self.leScriptFileSuffix.text()
-        BatchMeasureDialog.script_extension = self.leScriptFileExtension.text()
         BatchMeasureDialog.intensity_flag: bool = self.cbAnalyzeIntensities.isChecked()  # Run intensity section of the analysis/plots?
         BatchMeasureDialog.image_extension: str = self.leImageExtension.text()
         BatchMeasureDialog.normalize_intensity_flag = self.cbNormalization.currentIndex()
@@ -434,9 +440,9 @@ class BatchMeasureDialog(object):
                          'analyze_flag': BatchMeasureDialog.analyze_flag,
                          'analysis_filename_appendix': BatchMeasureDialog.analysis_filename_appendix,
                          'analysis_extension': BatchMeasureDialog.analysis_extension,
-                         'save_script': BatchMeasureDialog.save_script,
+                         'save_results': BatchMeasureDialog.save_results,
                          'script_filename_appendix': BatchMeasureDialog.script_filename_appendix,
-                         'script_extension': BatchMeasureDialog.script_extension,
+                         'results_folder': BatchMeasureDialog.results_folder,
                          'intensity_flag': BatchMeasureDialog.intensity_flag,
                          'image_extension': BatchMeasureDialog.image_extension,
                          'normalize_intensity_flag': BatchMeasureDialog.normalize_intensity_flag,
@@ -472,5 +478,14 @@ class BatchMeasureDialog(object):
         self.leFolderTreatment.setText(folder)
 
         return True
-    #RODRIGO
+
+    def _open_results_folder_dialog(self) -> bool:
+        folder = RUtils.open_folder_dialog(f"Results folder", BatchMeasureDialog.results_folder)
+
+        if folder == '' or folder is False:
+            return False
+
+        self.leFolderResults.setText(folder)
+
+        return True
 
