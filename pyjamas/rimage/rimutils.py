@@ -759,7 +759,22 @@ class rimutils:
 
     @classmethod
     def gradient(cls, image_array: numpy.ndarray) -> numpy.ndarray:
-        return ndimage.gaussian_gradient_magnitude(image_array, sigma=10.)
+        """
+
+        :param image_array: input image.
+        :return: gradient magnitude.
+
+        This implementation is consistent in its result with the "Find edges" option in ImageJ.
+        """
+
+        # Sobel kernels.
+        kx: numpy.ndarray = numpy.array([[1, 0, -1], [2, 0, -2], [1, 0, -1]])
+        ky: numpy.ndarray = numpy.array([[1, 2, 1], [0, 0, 0], [-1, -2, -1]])
+
+        x: numpy.ndarray = numpy.asarray([ndimage.convolve(a_slice.astype(float), kx) for a_slice in image_array])
+        y: numpy.ndarray = numpy.asarray([ndimage.convolve(a_slice.astype(float), ky) for a_slice in image_array])
+
+        return numpy.hypot(x, y).astype(numpy.uint16)
 
     @classmethod
     def waterseed(cls, image: numpy.ndarray, seeds: numpy.ndarray) -> list:
