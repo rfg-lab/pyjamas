@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from datetime import datetime
 from enum import IntEnum
 import os
 from typing import List, Tuple
@@ -48,7 +49,6 @@ class normalization_modes(IntEnum):
 
 
 class RCBBatchProcess(RCallback):
-    DEFAULT_FILE_NAME: str = 'projected'
     VALID_EXTENSIONS: Tuple[str] = ('.tif', '.tiff')
     OUTPUT_EXTENSION: str = '.tif'
 
@@ -60,6 +60,7 @@ class RCBBatchProcess(RCallback):
     ANALYSIS_FILENAME_APPENDIX_BM: str = '_analysis'
     ANALYSIS_EXTENSION_BM: str = '.csv'
     SAVE_RESULTS: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
+    RESULTS_FOLDER: str = '.'
     SCRIPT_EXTENSION_BM = '.py'
     SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + SCRIPT_EXTENSION_BM
     INTENSITY_FLAG_BM: bool = True  # Run intensity section of the analysis/plots?
@@ -210,6 +211,9 @@ class RCBBatchProcess(RCallback):
             if self.plot_flag:
                 self._plot_data(all_data)
 
+            if self.save_results:
+                self._save_data(all_data, parameters)
+
         return True
 
     @classmethod
@@ -220,8 +224,8 @@ class RCBBatchProcess(RCallback):
                          'analysis_filename_appendix': RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM,
                          'analysis_extension': RCBBatchProcess.ANALYSIS_EXTENSION_BM,
                          'save_results': RCBBatchProcess.SAVE_RESULTS,
+                         'results_folder': RCBBatchProcess.RESULTS_FOLDER,
                          'script_filename_appendix': RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM,
-                         'script_extension': RCBBatchProcess.SCRIPT_EXTENSION_BM,
                          'intensity_flag': RCBBatchProcess.INTENSITY_FLAG_BM,
                          'image_extension': RCBBatchProcess.IMAGE_EXTENSION_BM,
                          'normalize_intensity_flag': RCBBatchProcess.NORMALIZE_INTENSITY_FLAG_BM,
@@ -260,9 +264,10 @@ class RCBBatchProcess(RCallback):
         self.analysis_extension: str = parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM)
         self.save_results: bool = parameters.get('save_results',
                                                  RCBBatchProcess.SAVE_RESULTS)  # Save the analysis script in each folder in which an analysis flag is saved.
+        self.results_folder: str = parameters.get('results_folder',
+                                                 RCBBatchProcess.RESULTS_FOLDER)  # Save the analysis script in each folder in which an analysis flag is saved.
         self.script_filename_appendix: str = parameters.get('script_filename_appendix',
                                                             RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM)
-        self.script_extension = parameters.get('script_extension', RCBBatchProcess.SCRIPT_EXTENSION_BM)
         self.intensity_flag: bool = parameters.get('intensity_flag',
                                                    RCBBatchProcess.INTENSITY_FLAG_BM)  # Run intensity section of the analysis/plots?
         self.image_extension: str = parameters.get('image_extension', RCBBatchProcess.IMAGE_EXTENSION_BM)
@@ -320,7 +325,7 @@ class RCBBatchProcess(RCallback):
                 full_analysis_file_name = os.path.join(file_path,
                                                        file_name + self.analysis_filename_appendix + self.analysis_extension)
                 full_script_file_name = os.path.join(file_path,
-                                                     file_name + self.script_filename_appendix + self.script_extension)
+                                                     file_name + self.script_filename_appendix)
 
                 # Figure out image file name.
                 if self.intensity_flag:
@@ -571,3 +576,24 @@ class RCBBatchProcess(RCallback):
             plt.show()
 
         return True
+
+    def _save_data(self, all_data: pd.DataFrame, parameters: dict) -> bool:
+        # Create folder self.results_folder if it does not exist.
+        if not os.path.isdir(self.results_folder):
+            os.mkdir(self.results_folder)
+
+        # Create filename.
+        thenow = datetime.now()
+        filename = thenow.strftime(f"{thenow.year:04}{thenow.month:02}{thenow.day:02}_{thenow.hour:02}{thenow.minute:02}{thenow.second:02}")
+        filepath = os.path.join(self.results_folder, filename)
+
+        # Save DataFrame to folder.
+        all_data.to_csv(RUtils.set_extension(filepath, self.analysis_extension))
+
+        # Save Python script to folder.
+        with open(RUtils.set_extension(filepath, RCBBatchProcess.SCRIPT_EXTENSION_BM), "w") as f:
+            print(f"parameters = {str(parameters)}\n{RCBBatchProcess.BATCH_MEASURE_SCRIPT}", file=f)
+
+        # Save all open figures.
+
+        pass
