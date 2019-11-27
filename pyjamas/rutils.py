@@ -357,6 +357,7 @@ class RUtils:
     def extract_file_paths(cls, folder_name: str, extensions: List[str]) -> List[str]:
         """
         Returns a list with the complete path of all the files within folder_name with an extension in extensions.
+        The list is sorted in ascending order using sorted.
         :param folder_name: str
         :param extensions: List[str]
         :return: List[str]
@@ -377,4 +378,4 @@ class RUtils:
                 if file_name[0] != '.' and file_ext in extensions:
                     file_list.append(os.path.join(root, a_file))
 
-        return file_list
+        return sorted(file_list)
