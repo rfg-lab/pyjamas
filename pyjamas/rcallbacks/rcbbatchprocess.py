@@ -588,12 +588,16 @@ class RCBBatchProcess(RCallback):
         filepath = os.path.join(self.results_folder, filename)
 
         # Save DataFrame to folder.
-        all_data.to_csv(RUtils.set_extension(filepath, self.analysis_extension))
+        all_data.to_csv(RUtils.set_extension(filepath+self.analysis_filename_appendix, self.analysis_extension))
 
         # Save Python script to folder.
-        with open(RUtils.set_extension(filepath, RCBBatchProcess.SCRIPT_EXTENSION_BM), "w") as f:
+        with open(RUtils.set_extension(filepath+self.script_filename_appendix, RCBBatchProcess.SCRIPT_EXTENSION_BM), "w") as f:
             print(f"parameters = {str(parameters)}\n{RCBBatchProcess.BATCH_MEASURE_SCRIPT}", file=f)
 
         # Save all open figures.
+        for index in plt.get_fignums():
+            plt.figure(index)
+            plt.savefig(filepath+f"_{index:03}.svg")
+            plt.savefig(filepath+f"_{index:03}.png")
 
-        pass
+        return True
