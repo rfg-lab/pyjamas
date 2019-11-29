@@ -411,7 +411,7 @@ class RCBBatchProcess(RCallback):
             msr_df = pd.read_csv(full_analysis_file_name, index_col=0)
 
             # Obtain the array of time points with measurements available.
-            # The -1 here converts from slice numbers (starting at 1), into indeces (starting at zero).
+            # The -1 here converts from slice numbers (starting at 1), into indices (starting at zero).
             index_list = numpy.asarray(msr_df.values[0] - 1, dtype=int)
 
             # min_ind and max_ind delimit the rows in all_data that correspond to the time points for the current folder.
