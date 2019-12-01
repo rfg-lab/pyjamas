@@ -438,6 +438,12 @@ class RCBBatchProcess(RCallback):
 
             x, flag = leastsq(RUtils.residuals, (areas[max_area_ind], 1.0, areas[-1]),
                               args=(RUtils.func_exp, areas[max_area_ind:], times[max_area_ind:]))
+
+            # Verify fits.
+            #plt.figure()
+            #ax = sns.lineplot(x=times, y=areas)
+            #ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp(times[max_area_ind:], x), marker="o")
+            print(x)
             all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
 
             mean_area_beg: float = numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
@@ -533,8 +539,7 @@ class RCBBatchProcess(RCallback):
         # We are going to plot A LOT. So we silence the warning that too many plots were opened.
         warnings.filterwarnings("ignore", message="More than 20 figures have been opened.")
 
-        sns.set()
-        sns.set_style("white")
+        self._setup_plots()
 
         # Mean plots comparing two groups.
         n_groups: int = len(numpy.unique(all_data['experimental group']))
@@ -612,6 +617,21 @@ class RCBBatchProcess(RCallback):
 
             sns.despine()
             plt.show()
+
+        return True
+
+    def _setup_plots(self) -> bool:
+        sns.set()
+        sns.set_style("white")
+
+        plt.rcParams['font.size'] = 14
+        plt.rcParams['font.weight'] = 'bold'
+        plt.rcParams['xtick.labelsize'] = 16
+        plt.rcParams['ytick.labelsize'] = 16
+        plt.rcParams['axes.labelsize'] = 18
+        plt.rcParams['axes.labelweight'] = 'bold'
+        plt.rcParams['legend.fontsize'] = 14
+        plt.rcParams['figure.figsize'] = [8, 6]
 
         return True
 
