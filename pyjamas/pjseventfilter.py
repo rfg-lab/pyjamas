@@ -143,7 +143,7 @@ class PJSEventFilter(QtCore.QObject):
                         self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
 
                     # Delete last point if middle click
-                    elif event.buttons() == QtCore.Qt.MiddleButton and self.pjs._poly_ != []:
+                    elif event.buttons() == QtCore.Qt.MiddleButton and self.pjs._poly_ != [] and len(self.pjs._poly_) >= 2:
                         self.pjs._poly_ = self.pjs._poly_[0:-1]
                         if self.pjs._agraphicsitem_:
                             self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
@@ -170,6 +170,11 @@ class PJSEventFilter(QtCore.QObject):
                 elif event.type() == QtCore.QEvent.MouseButtonDblClick and self.pjs._poly_ != []:
                     if self.pjs._agraphicsitem_:
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
+
+                    # Polylines need to have at least three points.
+                    if len(self.pjs._poly_) <= 2:
+                        self.pjs._poly_ = []
+                        return False
 
                     self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice)
                     self.pjs._poly_ = []
@@ -231,7 +236,7 @@ class PJSEventFilter(QtCore.QObject):
 
                                 self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
                         # Delete last point if middle click # NOT DONE YET.
-                        elif event.buttons() == QtCore.Qt.MiddleButton and self.pjs._poly_ != []:
+                        elif event.buttons() == QtCore.Qt.MiddleButton and self.pjs._poly_ != [] and len(self.pjs._poly_) >= 2:
                             self.pjs._poly_ = self.pjs._poly_[0:-1]
                             if self.pjs._agraphicsitem_:
                                 self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
@@ -265,6 +270,10 @@ class PJSEventFilter(QtCore.QObject):
                     elif event.type() == QtCore.QEvent.MouseButtonDblClick and self.pjs._poly_ != []:
                         if self.pjs._agraphicsitem_:
                             self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
+
+                        if len(self.pjs._poly_) <= 2:
+                            self.pjs._poly_ = []
+                            return False
 
                         thesource = self.pjs._poly_[-1][::-1]
                         thedest = self.pjs._poly_[0][::-1]
