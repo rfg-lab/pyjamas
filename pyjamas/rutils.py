@@ -346,8 +346,8 @@ class RUtils:
         return coordinates
 
     @classmethod
-    def func_exp(cls, x: numpy.ndarray, coeffs: Tuple[float, float, float]) -> numpy.ndarray:
-        return coeffs[0] * numpy.exp(-coeffs[1] * x) + coeffs[2]
+    def func_exp(cls, x: numpy.ndarray, coeffs: Tuple[float, float]) -> numpy.ndarray:
+        return coeffs[0] * numpy.exp(-coeffs[1] * x)
 
     @classmethod
     def residuals(cls, coeffs, model, y, t):
