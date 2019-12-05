@@ -379,3 +379,22 @@ class RUtils:
                     file_list.append(os.path.join(root, a_file))
 
         return sorted(file_list)
+
+
+class SizedStack(object):
+
+    def __init__(self, max_length: int):
+        self.max_length: int = max_length
+        self.ls = []
+
+    def push(self, st: object):
+        if len(self.ls) == self.max_length:
+            self.ls.pop(0)
+
+        self.ls.append(st)
+
+    def get_list(self):
+        return self.ls
+
+    def pop(self):
+        return self.ls.pop()
