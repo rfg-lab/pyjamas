@@ -398,3 +398,6 @@ class SizedStack(object):
 
     def pop(self):
         return self.ls.pop()
+
+    def __repr__(self):
+        print(self.ls)

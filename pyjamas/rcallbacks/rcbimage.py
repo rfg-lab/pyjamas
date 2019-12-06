@@ -287,6 +287,9 @@ class RCBImage(RCallback):
         # Make kymograph.
         thekymo = rimutils.kymograph(self.pjs.slices, coordinates)
 
+        # Save current image.
+        self.pjs.undo_stack.push(self.pjs.slices.copy())
+
         # Open in current window or new window?
         if not new_window:
             self.pjs.io.cbLoadArray(thekymo)
@@ -294,6 +297,11 @@ class RCBImage(RCallback):
             # Create a new window containing the cropped image.
             new_pjs: PyJAMAS = PyJAMAS()
             new_pjs.io.cbLoadArray(thekymo)
+            #import matplotlib.pyplot as plt
+            #plt.figure()
+            #imgplot = plt.imshow(thekymo, cmap="gray")
+            #plt.axis("off")
+            #plt.show()
 
         return True
 

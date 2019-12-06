@@ -29,7 +29,7 @@ from pyjamas.dragdropmainwindow import DragDropMainWindow
 from pyjamas.rimage.rimclassifier.batchclassifier import BatchClassifier
 import pyjamas.rimage.rimcore as rimcore
 from pyjamas.rimage.rimutils import rimutils
-from pyjamas.rutils import RUtils
+from pyjamas.rutils import RUtils, SizedStack
 
 
 class PyJAMAS(QtCore.QObject):
@@ -83,8 +83,10 @@ class PyJAMAS(QtCore.QObject):
 
     livewire_margin: int = 5
 
+    undo_stack_size: int = 5
+
     # Calendar versioning: year.month.minor (+1 after you upload, this is always the current version under development).
-    __version__: str = '2019.11.6'
+    __version__: str = '2019.12.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -505,6 +507,8 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
+
+        self.pjs.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)
 
         # Make sure to continue to store the classifier in memory.
         if self.batch_classifier is not None:

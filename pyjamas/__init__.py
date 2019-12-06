@@ -22,4 +22,4 @@ name = "pyjamas"
 __version__ = '2019.06'
 
 __all__ = [pjscore.PyJAMAS, pjseventfilter.PJSEventFilter, pjsthreads.ThreadSignals, pjsthreads.Thread, rutils.RUtils,
-           dragdropmainwindow.DragDropMainWindow]
+           rutils.SizedStack, dragdropmainwindow.DragDropMainWindow]
