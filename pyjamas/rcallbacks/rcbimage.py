@@ -55,6 +55,15 @@ class RCBImage(RCallback):
     _MAX_CELL_AREA: int = 10000
     CENTER_SEEDS_CLOSER_TO_THE_EDGE: float = 6.0
 
+    def cbUndo(self) -> bool:
+        prev_image: numpy.ndarray = self.pjs.undo_stack.pop()
+
+        if prev_image:
+            self.pjs.io.cbLoadArray(prev_image)
+            return True
+        else:
+            return False
+
     def cbAdjustContrast(self, min_percentile=None, max_percentile=None) -> bool:
         continue_flag = True
 
@@ -132,6 +141,8 @@ class RCBImage(RCallback):
             image_out = image_out * sc"""
         self.pjs.image.cbGoTo(0)
 
+        self.pjs.undo_stack.push(self.pjs.slices.copy())
+
         self.pjs.slices = rimutils.mip(self.pjs.slices[slice_list])
 
         self.pjs.initImage()
@@ -147,13 +158,18 @@ class RCBImage(RCallback):
         return True
 
     def cbGradientImage(self) -> bool:
+        self.pjs.undo_stack.push(self.pjs.slices)
+
         self.pjs.slices = rimutils.gradient(self.pjs.slices)
         self.pjs.prepare_image()
 
         self.pjs.displayData()
 
         return True
+
     def cbRegisterImage(self) -> bool:
+        self.pjs.undo_stack.push(self.pjs.slices)
+
         working_slice = self.pjs.curslice
         self.pjs.slices, distances = rimutils.register(self.pjs.slices, RUtils.pjsfiducials_to_array(self.pjs.fiducials), self.pjs.curslice)
         self.shift_annotations(distances)
@@ -246,19 +262,19 @@ class RCBImage(RCallback):
 
         # Open in current window or new window?
         if not new_window:
+            self.pjs.undo_stack.push(self.pjs.slices)
+
             # Crop.
             self.pjs.io.cbLoadArray(cropped_image)
 
         else:
-            self.launch_thread(PyJAMAS.new_pjs, {'theimage': cropped_image})
-
             # Create new pyjamas and crop.
-            #new_pjs: pjscore.PyJAMAS = pjscore.PyJAMAS()
-            #new_pjs.io.cbLoadArray(cropped_image)
+            new_pjs: PyJAMAS = PyJAMAS()
+            new_pjs.io.cbLoadArray(cropped_image)
 
         return True
 
-    def cbKymograph(self, coordinates: numpy.ndarray = None, new_window: bool = True) -> bool:
+    def cbKymograph(self, coordinates: numpy.ndarray = None, new_window: bool = False) -> bool:
         """
 
         :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop.
@@ -287,21 +303,16 @@ class RCBImage(RCallback):
         # Make kymograph.
         thekymo = rimutils.kymograph(self.pjs.slices, coordinates)
 
-        # Save current image.
-        self.pjs.undo_stack.push(self.pjs.slices.copy())
-
         # Open in current window or new window?
         if not new_window:
+            # Save current image.
+            self.pjs.undo_stack.push(self.pjs.slices)
+
             self.pjs.io.cbLoadArray(thekymo)
         else:
-            # Create a new window containing the cropped image.
+            # Create new pyjamas and crop.
             new_pjs: PyJAMAS = PyJAMAS()
             new_pjs.io.cbLoadArray(thekymo)
-            #import matplotlib.pyplot as plt
-            #plt.figure()
-            #imgplot = plt.imshow(thekymo, cmap="gray")
-            #plt.axis("off")
-            #plt.show()
 
         return True
 

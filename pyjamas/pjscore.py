@@ -236,6 +236,12 @@ class PyJAMAS(QtCore.QObject):
 
         # IMAGE MENU ----------------------------------------------------------------------
         self.image = rcallbacks.rcbimage.RCBImage(self)
+
+        # Undo
+        self.addMenuItem(self.menuImage, 'Undo image operation ...', QtCore.Qt.Key_Control + QtCore.Qt.Key_Z, self.image.cbUndo)
+
+        self.menuImage.addSeparator()
+
         # Adjust contrast
         self.addMenuItem(self.menuImage, 'Adjust contrast ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_C, self.image.cbAdjustContrast)
 
@@ -508,7 +514,7 @@ class PyJAMAS(QtCore.QObject):
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
 
-        self.pjs.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)
+        self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)
 
         # Make sure to continue to store the classifier in memory.
         if self.batch_classifier is not None:
