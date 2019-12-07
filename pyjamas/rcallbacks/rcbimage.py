@@ -56,9 +56,9 @@ class RCBImage(RCallback):
     CENTER_SEEDS_CLOSER_TO_THE_EDGE: float = 6.0
 
     def cbUndo(self) -> bool:
-        prev_image: numpy.ndarray = self.pjs.undo_stack.pop()
+        prev_image = self.pjs.undo_stack.pop()
 
-        if prev_image:
+        if prev_image is not None:
             self.pjs.io.cbLoadArray(prev_image)
             return True
         else:
@@ -141,7 +141,7 @@ class RCBImage(RCallback):
             image_out = image_out * sc"""
         self.pjs.image.cbGoTo(0)
 
-        self.pjs.undo_stack.push(self.pjs.slices.copy())
+        self.pjs.undo_stack.push(self.pjs.slices)
 
         self.pjs.slices = rimutils.mip(self.pjs.slices[slice_list])
 

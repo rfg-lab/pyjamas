@@ -400,7 +400,7 @@ class SizedStack(object):
         if len(self.ls) > 0:
             return self.ls.pop()
         else:
-            return False
+            return None
 
-    def __repr__(self):
-        print(self.ls)
+    def __repr__(self) -> str:
+        return self.ls.__repr__()

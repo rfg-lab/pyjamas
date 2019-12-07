@@ -492,6 +492,9 @@ class PyJAMAS(QtCore.QObject):
         self._copied_poly_ = None  # Stores copied polyline to be pasted.
         self._agraphicsitem_ = None  # Stores a graphicsitem transiently (e.g. a rectangle as it is being dragged).
 
+        self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)  # Stores images modified by "irreversible" operations (MIP, kymograph, registration, etc.).
+
+
         return True
 
     def prepare_image(self):
@@ -513,8 +516,6 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
-
-        self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)
 
         # Make sure to continue to store the classifier in memory.
         if self.batch_classifier is not None:
