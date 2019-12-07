@@ -238,7 +238,7 @@ class PyJAMAS(QtCore.QObject):
         self.image = rcallbacks.rcbimage.RCBImage(self)
 
         # Undo
-        self.addMenuItem(self.menuImage, 'Undo image operation ...', QtCore.Qt.Key_Control + QtCore.Qt.Key_Z, self.image.cbUndo)
+        self.addMenuItem(self.menuImage, 'Undo image operation ...', QtCore.Qt.ControlModifier + QtCore.Qt.Key_Z, self.image.cbUndo)
 
         self.menuImage.addSeparator()
 
