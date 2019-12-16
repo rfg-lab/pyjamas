@@ -274,7 +274,7 @@ if compile_data_flag:
             warnings.filterwarnings('error')
 
             try:
-                popt, pcov = curve_fit(RUtils.func_exp, times[max_area_ind:], areas[max_area_ind:],
+                popt, pcov = curve_fit(RUtils.func_exp_2params, times[max_area_ind:], areas[max_area_ind:],
                                p0=(areas[0], 1.0, areas[-1]))
             # If there is a Warning, spit out an error message.
             except Warning as w:

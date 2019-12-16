@@ -33,6 +33,22 @@ import shapely.geometry
 
 
 class RUtils:
+    """
+    def qpolygonf2polygon(cls, aqpolygonf: QtGui.QPolygonF) -> shapely.geometry.Polygon
+    def qpolygonf2list(cls, aqpolygonf: QtGui.QPolygonF) -> list
+    def qpolygonf2ndarray(cls, aqpolygonf: QtGui.QPolygonF) -> numpy.ndarray
+    def isperipheralpoint(cls, point_array: numpy.ndarray, index: int, concave_hull: bool = False,
+                          alpha: float = -1.) -> bool
+    def circumcircle(cls, points: numpy.ndarray, simplex: numpy.ndarray) -> ((numpy.float, numpy.float), numpy.float)
+    def circumcircle_radius(cls, points: numpy.ndarray, simplex: numpy.ndarray) -> float
+    def squared_norm(cls, v)
+    def concave_hull(cls, point_array: numpy.ndarray, alpha: float) -> numpy.ndarray
+    def pjsfiducials_to_array(cls, fiducials: List) -> numpy.ndarray
+    def func_exp_2params(cls, x: numpy.ndarray, coeffs: Tuple[float, float]) -> numpy.ndarray
+    def func_exp_3params(cls, x: numpy.ndarray, coeffs: Tuple[float, float, float]) -> numpy.ndarray
+    def residuals(cls, coeffs, model, y, t)
+    def extract_file_paths(cls, folder_name: str, extensions: List[str]) -> List[str]
+    """
     @classmethod
     def qpolygonf2polygon(cls, aqpolygonf: QtGui.QPolygonF) -> shapely.geometry.Polygon:
         if aqpolygonf is False or type(aqpolygonf) != QtGui.QPolygonF:
@@ -346,8 +362,12 @@ class RUtils:
         return coordinates
 
     @classmethod
-    def func_exp(cls, x: numpy.ndarray, coeffs: Tuple[float, float]) -> numpy.ndarray:
+    def func_exp_2params(cls, x: numpy.ndarray, coeffs: Tuple[float, float]) -> numpy.ndarray:
         return coeffs[0] * numpy.exp(-coeffs[1] * x)
+
+    @classmethod
+    def func_exp_3params(cls, x: numpy.ndarray, coeffs: Tuple[float, float, float]) -> numpy.ndarray:
+        return coeffs[0] * numpy.exp(-coeffs[1] * x) + coeffs[2]
 
     @classmethod
     def residuals(cls, coeffs, model, y, t):

@@ -436,16 +436,35 @@ class RCBBatchProcess(RCallback):
             times = all_data['time (min)'].values[min_ind + index_list]
             max_area_ind = numpy.argmax(areas)
 
-            x, flag = leastsq(RUtils.residuals, (areas[max_area_ind], 1.0),
-                              args=(RUtils.func_exp, areas[max_area_ind:], times[max_area_ind:]))
+            # Fits exponential from maximum (if there are at least 3 time points).
+            if areas.size >= 3:
+                x, flag = leastsq(RUtils.residuals, (areas[max_area_ind], 1.0),
+                                  args=(RUtils.func_exp_2params, areas[max_area_ind:], times[max_area_ind:]))
 
-            # Verify fits.
+                # Verify fits.
+                #plt.figure()
+                #ax = sns.lineplot(x=times, y=areas)
+                #ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
+                #r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
+                print(x)
+                all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
+
+            else:
+                self.measurement_list = []
+                self.box_plot_measurements = RCBBatchProcess.MEASUREMENTS_ABS
+            # Fits exponential from time after 50% of time points in which area increased have gone by.
+            #diff_areas = numpy.diff(areas)
+            #ind_area_increase = numpy.where(diff_areas>0)[0]
+            #ntp_area_increase = int(numpy.round(ind_area_increase.size * .5))
+            #begin_fit = numpy.max((ind_area_increase[ntp_area_increase-1]+1, max_area_ind))
+            #x, flag = leastsq(RUtils.residuals, (areas[begin_fit], 1.0),
+            #                  args=(RUtils.func_exp_2params, areas[begin_fit:], times[begin_fit:]))
             #plt.figure()
             #ax = sns.lineplot(x=times, y=areas)
-            #ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp(times[max_area_ind:], x), marker="o")
-            #r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp(times[max_area_ind:], x))
-            print(x)
-            all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
+            #ax = sns.lineplot(x=times[begin_fit:], y=RUtils.func_exp_2params(times[begin_fit:], x), marker="o")
+            #r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
+            #print(x)
+            #all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
 
             mean_area_beg: float = numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
             mean_area_end: float = numpy.mean(numpy.asarray(msr_df.loc['area_1'][-self.index_time_zero:]))
