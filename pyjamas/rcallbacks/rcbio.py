@@ -387,6 +387,8 @@ class RCBIO(RCallback):
             print(ex)
             return False
 
+        self.pjs.cwd = os.path.dirname(filename)
+
         self.pjs.statusbar.showMessage(f"Saved {filename}.")
 
         return True
@@ -426,6 +428,10 @@ class RCBIO(RCallback):
             writer.addBndBox(bndbox[0], bndbox[1], bndbox[2], bndbox[3], label, difficult)
 
         writer.save(targetFile=filename)
+
+        self.pjs.cwd = os.path.dirname(filename)
+
+        self.pjs.statusbar.showMessage(f"Saved {filename}.")
 
         return True
 
@@ -485,7 +491,7 @@ class RCBIO(RCallback):
 
         theclassifier.save_classifier(filename)
 
-        self.pjs.statusbar.showMessage(f'Saved {filename}.')
+        self.pjs.statusbar.showMessage(f'Saved classifier {filename}.')
 
         return True
 
@@ -643,6 +649,8 @@ class RCBIO(RCallback):
         # Modify current path.
         self.pjs.cwd = filename[0:filename.rfind(os.sep)]
 
+        self.pjs.statusbar.showMessage(f'Imported annotations in {filename}.')
+
         return True
 
     def cbExportSIESTAAnnotations(self, filename: str = None) -> bool:
@@ -719,6 +727,8 @@ class RCBIO(RCallback):
 
         # Modify current path.
         self.pjs.cwd = os.path.dirname(filename)
+
+        self.pjs.statusbar.showMessage(f'Exported annotations to {filename}.')
 
         return True
 
