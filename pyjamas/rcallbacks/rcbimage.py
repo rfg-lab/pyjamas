@@ -899,7 +899,8 @@ class RCBImage(RCallback):
                 roi_grad: numpy.ndarray = ndimage.gaussian_gradient_magnitude(roi_im, parameters['sigma'])
                 ind: int = numpy.argmin(roi_grad[corner_coords[:, 0], corner_coords[:, 1]])
 
-                theseeds: numpy.ndarray = numpy.vstack((corner_coords[ind, [1, 0]], seed_coordinates[:, [1, 0]]))
+                dimmest_pnt = numpy.unravel_index(numpy.argmin(roi_im), roi_im.shape)
+                theseeds: numpy.ndarray = numpy.vstack((dimmest_pnt[::-1], seed_coordinates[:, [1, 0]]))  #numpy.vstack((corner_coords[ind, [1, 0]], seed_coordinates[:, [1, 0]]))
 
                 # Expand the seeds on the gradient of the roi.
                 # NOTE: the goal here is to have one background and one object seed. TYPICALLY, the binary masks

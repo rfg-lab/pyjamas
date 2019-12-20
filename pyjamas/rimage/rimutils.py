@@ -796,8 +796,8 @@ class rimutils:
             for label, seed_xy in enumerate(seeds):
                 seed_image[seed_xy[1], seed_xy[0]] = label + 1
         except:
-            print('There seems to be an issue with the ' + str(
-                label) + 'th of your watershed seeds being too close to or outside the image limits.')
+            print(f'There seems to be an issue with the {str(label)}th of your watershed seeds being too close to or '
+                  f'outside the image limits: (row={seed_xy[1]}, col={seed_xy[0]}, image size={image.shape}).')
             return contour_list
 
         seed_image = dilation(seed_image, disk(3))
