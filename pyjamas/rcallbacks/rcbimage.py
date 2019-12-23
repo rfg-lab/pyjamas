@@ -122,7 +122,9 @@ class RCBImage(RCallback):
 
     def cbMIPImage(self, slice_list: List[int]) -> bool:
         if slice_list is False:
-            slice_list_str, ok_pressed = QtWidgets.QInputDialog.getText(None, "Maximum intenstiy projection", "Enter a range of slices (e.g. 0, 1, 4-8, 15): ", QtWidgets.QLineEdit.Normal, "")
+            slice_list_str, ok_pressed = QtWidgets.QInputDialog.getText(None, "Maximum intenstiy projection",
+                                                                        "Enter a range of slices (e.g. 0, 1, 4-8, 15): ",
+                                                                        QtWidgets.QLineEdit.Normal, "")
 
             if not ok_pressed:
                 return False
@@ -171,7 +173,9 @@ class RCBImage(RCallback):
         self.pjs.undo_stack.push(self.pjs.slices)
 
         working_slice = self.pjs.curslice
-        self.pjs.slices, distances = rimutils.register(self.pjs.slices, RUtils.pjsfiducials_to_array(self.pjs.fiducials), self.pjs.curslice)
+        self.pjs.slices, distances = rimutils.register(self.pjs.slices,
+                                                       RUtils.pjsfiducials_to_array(self.pjs.fiducials),
+                                                       self.pjs.curslice)
         self.shift_annotations(distances)
         self.pjs.prepare_image()
         self.pjs.image.cbGoTo(working_slice)
@@ -181,14 +185,14 @@ class RCBImage(RCallback):
         return True
 
     # Inspiration for multithreading from: # Shamelessly stolen from https://www.mfitzp.com/article/multithreading-pyqt-applications-with-qthreadpool/
-    def cbPlay(self) -> bool: # oh_no
+    def cbPlay(self) -> bool:  # oh_no
         # If a thread is already running, jump to the end of the movie.
         if self.pjs.threadpool.activeThreadCount() > 0:
-            self.pjs.image.cbGoTo(self.pjs.n_frames-1)
+            self.pjs.image.cbGoTo(self.pjs.n_frames - 1)
 
         athread = Thread(self.play_movie)
         athread.kwargs['progress_callback'] = athread.signals.progress
-        #athread.signals.result.connect(self.print_output)
+        # athread.signals.result.connect(self.print_output)
         athread.signals.finished.connect(self.thread_complete)
         athread.signals.progress.connect(self.progress_fn)
 
@@ -196,7 +200,7 @@ class RCBImage(RCallback):
 
         return True
 
-    def play_movie(self, progress_callback) -> bool: #execute_this_fn
+    def play_movie(self, progress_callback) -> bool:  # execute_this_fn
         start = time.time()
         period = 1.0 / self.pjs.fps
 
@@ -226,7 +230,7 @@ class RCBImage(RCallback):
             theshift = translation_vector[slice_index].astype(int)
 
             for fiducial_index, _ in enumerate(self.pjs.fiducials[slice_index]):
-                 self.pjs.fiducials[slice_index][fiducial_index] += theshift
+                self.pjs.fiducials[slice_index][fiducial_index] += theshift
 
             for a_polyline in self.pjs.polylines[slice_index]:
                 a_polyline.translate(QtCore.QPointF(theshift[0], theshift[1]))
@@ -258,7 +262,7 @@ class RCBImage(RCallback):
 
         # Make sure you are working with integers to prevent errors when slicing the original image.
         minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
-        cropped_image = self.pjs.slices[:, miny:(maxy+1), minx:(maxx+1)]
+        cropped_image = self.pjs.slices[:, miny:(maxy + 1), minx:(maxx + 1)]
 
         # Open in current window or new window?
         if not new_window:
@@ -317,13 +321,13 @@ class RCBImage(RCallback):
         return True
 
     def cbZoom(self, zoom_index: int = -1):
-        self.pjs.gView.scale(1./PyJAMAS.zoom_factors[self.pjs.zoom_index],
-                             1./PyJAMAS.zoom_factors[self.pjs.zoom_index])
+        self.pjs.gView.scale(1. / PyJAMAS.zoom_factors[self.pjs.zoom_index],
+                             1. / PyJAMAS.zoom_factors[self.pjs.zoom_index])
 
         if 0 <= zoom_index < len(PyJAMAS.zoom_factors):
             self.pjs.zoom_index = zoom_index
         else:
-            self.pjs.zoom_index = (self.pjs.zoom_index+1) % len(PyJAMAS.zoom_factors)
+            self.pjs.zoom_index = (self.pjs.zoom_index + 1) % len(PyJAMAS.zoom_factors)
 
         self.pjs.gView.scale(PyJAMAS.zoom_factors[self.pjs.zoom_index], PyJAMAS.zoom_factors[self.pjs.zoom_index])
         self.pjs.MainWindow.resize(self.pjs.width * self.pjs.zoom_factors[self.pjs.zoom_index],
@@ -340,7 +344,7 @@ class RCBImage(RCallback):
             self.pjs.curslice = 0
 
         self.pjs.imagedata = self.pjs.slices[self.pjs.curslice]
-        self.pjs.timeSlider.setValue(self.pjs.curslice+1)
+        self.pjs.timeSlider.setValue(self.pjs.curslice + 1)
 
         self.pjs.displayData()
 
@@ -360,7 +364,7 @@ class RCBImage(RCallback):
         return True
 
     def cbTimeSlider(self) -> bool:
-        self.pjs.curslice = self.pjs.timeSlider.value()-1
+        self.pjs.curslice = self.pjs.timeSlider.value() - 1
         self.pjs.imagedata = self.pjs.slices[self.pjs.curslice]
 
         self.pjs.displayData()
@@ -377,13 +381,13 @@ class RCBImage(RCallback):
             return False
 
         if slice_index < 0:
-            slice_index = self.pjs.n_frames+slice_index
+            slice_index = self.pjs.n_frames + slice_index
             if slice_index < 0:
                 return False
 
         self.pjs.curslice = slice_index
         self.pjs.imagedata = self.pjs.slices[self.pjs.curslice]
-        self.pjs.timeSlider.setValue(slice_index+1)
+        self.pjs.timeSlider.setValue(slice_index + 1)
 
         self.pjs.displayData()
 
@@ -391,7 +395,8 @@ class RCBImage(RCallback):
 
     # Smallest possible value for firstSlice is 1.
     def cbFindSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, window_size: int = None,
-                    bindilation: int = None, mindist: float = None, preview: bool = None, wait_for_thread: bool = False) -> bool:
+                    bindilation: int = None, mindist: float = None, preview: bool = None,
+                    wait_for_thread: bool = False) -> bool:
 
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or
@@ -451,11 +456,13 @@ class RCBImage(RCallback):
 
             self.launch_thread(self.findSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
-                               finished_fn=self.finished_fn, progress_fn=self.progress_fn, wait_for_thread=wait_for_thread)
+                               finished_fn=self.finished_fn, progress_fn=self.progress_fn,
+                               wait_for_thread=wait_for_thread)
 
         return continue_flag
 
-    def cbSegmentDetectedObjects(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, wait_for_thread: bool = False) -> bool:
+    def cbSegmentDetectedObjects(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
+                                 wait_for_thread: bool = False) -> bool:
 
         continue_flag: bool = False
 
@@ -502,8 +509,8 @@ class RCBImage(RCallback):
             """if run_in_thread:
                 self.launch_thread(self.segmentROIs, {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn)
             else:
-                self.segmentROIs(theparameters, theslicenumbers)
-                self.pjs.repaint()
+            self.segmentROIs(theparameters, theslicenumbers)
+            self.pjs.repaint()
             """
             self.launch_thread(self.segmentROIs,
                                {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
@@ -513,10 +520,12 @@ class RCBImage(RCallback):
         return continue_flag
 
     # Smallest possible value for firstSlice is 1.
-    def cbPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, xcorrWindowSize: int = None, wait_for_thread: bool = False) -> bool:
+    def cbPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, xcorrWindowSize: int = None,
+                         wait_for_thread: bool = False) -> bool:
 
         # If not enough parameters, open a dialog.
-        if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
+        if (
+                firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.propagateseeds.PropagateSeedsDialog()
             if self.pjs.n_frames == 1:
@@ -619,7 +628,8 @@ class RCBImage(RCallback):
 
         return continue_flag
 
-    def cbExpandSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, wait_for_thread: bool = False) -> bool:
+    def cbExpandSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
+                      wait_for_thread: bool = False) -> bool:
 
         # If not enough parameters, open a dialog.
         if (
@@ -733,7 +743,8 @@ class RCBImage(RCallback):
 
         return continue_flag
 
-    def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray, progress_signal: ThreadSignals = None, stop_signal: ThreadSignals = None) -> bool:
+    def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray, progress_signal: ThreadSignals = None,
+                       stop_signal: ThreadSignals = None) -> bool:
 
         # Output parameters.
         Xflow: numpy.ndarray = numpy.empty(0)
@@ -781,7 +792,7 @@ class RCBImage(RCallback):
 
             # Only emit progress signal if doing more than one slice.
             if num_slices > 1 and progress_signal is not None:
-                progress_signal.emit(int((100*(i+1))/(num_slices-1)))
+                progress_signal.emit(int((100 * (i + 1)) / (num_slices - 1)))
 
         return True
 
@@ -856,7 +867,8 @@ class RCBImage(RCallback):
 
             theimage = skimage.filters.gaussian(theimage, parameters.get('sigma', 0), multichannel=False)
 
-            therois = self.pjs.polylines[theslices[i]].copy()  # without this copy instruction, the loop below will also go through newly added (within the loop) polygons
+            therois = self.pjs.polylines[theslices[
+                i]].copy()  # without this copy instruction, the loop below will also go through newly added (within the loop) polygons
 
             theindex = -1
 
@@ -871,14 +883,15 @@ class RCBImage(RCallback):
                 else:
                     continue
 
-                roi_im: numpy.ndarray = theimage[miny:(maxy+one), minx:(maxx+one)]
+                roi_im: numpy.ndarray = theimage[miny:(maxy + one), minx:(maxx + one)]
                 rows, columns = roi_im.shape
                 corner_coords = numpy.asarray([[0, 0], [0, columns - 1], [rows - 1, columns - 1], [rows - 1, 0]],
                                               dtype=numpy.int16)  # in row, col
 
                 # Find seeds only within the roi.
                 if centre_seeds:
-                    seed_coordinates = numpy.asarray([[(miny+maxy)/2 - miny, (minx+maxx)/2 - minx]], dtype=numpy.int16)
+                    seed_coordinates = numpy.asarray([[(miny + maxy) / 2 - miny, (minx + maxx) / 2 - minx]],
+                                                     dtype=numpy.int16)
                 else:
                     seed_coordinates, _ = rimutils.find_seeds(roi_im,
                                                               parameters.get('window_size', RCBImage.DEFAULT_WINDOW_SZ),
@@ -892,15 +905,15 @@ class RCBImage(RCallback):
 
                 # Add the coordinates to the list of fiducials.
                 for aSeed in seed_coordinates:
-                    self.pjs.addFiducial(minx+aSeed[1], miny+aSeed[0], theslices[i], paint=False)
-
+                    self.pjs.addFiducial(minx + aSeed[1], miny + aSeed[0], theslices[i], paint=False)
 
                 # Find the dimmest corner of the image gradient to be used as background seed.
                 roi_grad: numpy.ndarray = ndimage.gaussian_gradient_magnitude(roi_im, parameters['sigma'])
-                ind: int = numpy.argmin(roi_grad[corner_coords[:, 0], corner_coords[:, 1]])
+                ind: int = numpy.argmin(roi_im[corner_coords[:, 0], corner_coords[:, 1]])
+                theseeds: numpy.ndarray = numpy.vstack((corner_coords[ind, [1, 0]], seed_coordinates[:, [1, 0]]))
 
-                dimmest_pnt = numpy.unravel_index(numpy.argmin(roi_im), roi_im.shape)
-                theseeds: numpy.ndarray = numpy.vstack((dimmest_pnt[::-1], seed_coordinates[:, [1, 0]]))  #numpy.vstack((corner_coords[ind, [1, 0]], seed_coordinates[:, [1, 0]]))
+                # dimmest_pnt = numpy.unravel_index(numpy.argmin(roi_im), roi_im.shape)
+                # theseeds: numpy.ndarray = numpy.vstack((dimmest_pnt[::-1], seed_coordinates[:, [1, 0]]))
 
                 # Expand the seeds on the gradient of the roi.
                 # NOTE: the goal here is to have one background and one object seed. TYPICALLY, the binary masks
@@ -910,8 +923,12 @@ class RCBImage(RCallback):
                 # corresponding to the background seed).
                 contour_list = rimutils.waterseed(roi_grad, theseeds)
 
+                # If watershed did not work, just try a local threshold.
+                if contour_list == []:
+                   contour_list = rimutils.local_threshold_segm(roi_im, window_size=self.DEFAULT_WINDOW_SZ/2, binary_dilation_radius=self.DEFAULT_BINARY_DILATIONS/2, border_objects=False)
+
                 # Add the contours to the list of annotations.
-                for aContour in contour_list[1:]:
+                for aContour in contour_list:
                     for aPoint in aContour:
                         aPoint[0], aPoint[1] = aPoint[0] + minx, aPoint[1] + miny
 
@@ -999,7 +1016,8 @@ class RCBImage(RCallback):
 
         return
 
-    def expandNPropagateSeeds(self, parameters, theslices, progress_signal: ThreadSignals = None, stop_signal: ThreadSignals = None) -> bool:
+    def expandNPropagateSeeds(self, parameters, theslices, progress_signal: ThreadSignals = None,
+                              stop_signal: ThreadSignals = None) -> bool:
 
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
@@ -1029,5 +1047,3 @@ class RCBImage(RCallback):
             progress_signal.emit(int(100))
 
         return True
-
-

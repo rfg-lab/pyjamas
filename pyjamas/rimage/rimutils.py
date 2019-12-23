@@ -52,6 +52,7 @@ class rimutils:
     class RegistrationMethod(Enum):
         CRUDE = auto()
         PIV = auto()
+        FLOW = auto()
 
     # These are some simple functions, but used in different places in the codebase. To avoid having to change them
     # everywhere if, for instance, one day we decide to use a different method to read a stack, I created class methods
@@ -107,31 +108,7 @@ class rimutils:
         if im is None or im is False:
             return numpy.empty((0))
 
-        # Window size must be an odd number for the skimage local threshold function.
-        if window_size % 2 == 0:
-            window_size += 1
-
-        # Binarize image using a local threshold.
-        threshold_im = threshold_local(im, window_size, method='mean')
-        thresholded_im = im > threshold_im
-
-        # This next step tries to separate objects. If the object is dark (e.g. cell outline labels, with a dark
-        # cytoplasm), dilate the signal to merge borders. If the object is bright (e.g. nuclei labels), erode
-        # the signal.
-        # binary_dilation_radius set to a negative value indicates to erode the data.
-        if binary_dilation_radius > 0:
-            selem_separation = disk(binary_dilation_radius)
-            thresholded_im = binary_closing(thresholded_im, selem_separation)
-
-            # Create a new variable so that we can return the non-inverted binary image as an intermediate representation.
-            thresholded_im_final = ~ thresholded_im
-        # -4 seems to be a good value for nuclei images.
-        elif binary_dilation_radius < 0:
-            selem_separation = disk(-binary_dilation_radius)
-            thresholded_im = binary_opening(thresholded_im, selem_separation)
-
-            # Create a new variable for consistency with the option with a closing.
-            thresholded_im_final = thresholded_im
+        _, thresholded_im, thresholded_im_final = cls.local_threshold(im, window_size, binary_dilation_radius)
 
         # Calculate distance transform.
         distance_im = ndimage.distance_transform_edt(thresholded_im_final)
@@ -777,7 +754,58 @@ class rimutils:
         return numpy.hypot(x, y).astype(numpy.uint16)
 
     @classmethod
-    def waterseed(cls, image: numpy.ndarray, seeds: numpy.ndarray) -> list:
+    def local_threshold_segm(cls, im: numpy.ndarray = None, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0, border_objects: bool = False) -> list:
+        """
+        Threshold-based segmentation of the image. Uses an adaptive threshold as implemented in
+        skimage.filters.threshold_local.
+
+        :param image: image to segment (numpy.ndarray).
+        :param window_size: size of the image to calculate the threshold for each pixel (mean value in the window).
+        :param border_objects: return objects touching the edge of the image (bool).
+        :return: list of contours determined by the adaptive threshold (list).
+        """
+        if im is None or im is False:
+            return numpy.empty((0))
+
+        _, _, thresholded_im_final = cls.local_threshold(im, window_size, binary_dilation_radius)
+        labels = label(thresholded_im_final, connectivity=2)
+
+        # Extract contours.
+        return cls.extract_contours(labels, border_objects)
+
+    @classmethod
+    def local_threshold(cls, im: numpy.ndarray = None, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0) -> (numpy.ndarray, numpy.ndarray, numpy.ndarray):
+
+        if im is None or im is False:
+            return numpy.empty((0))
+
+        # Window size must be an odd number for the skimage local threshold function.
+        if window_size % 2 == 0:
+            window_size += 1
+
+        # Binarize image using a local threshold.
+        threshold_im = threshold_local(im, int(window_size), method='mean')
+        thresholded_im = im > threshold_im
+
+        if binary_dilation_radius > 0:
+            selem_separation = disk(binary_dilation_radius)
+            thresholded_im_morph = binary_closing(thresholded_im, selem_separation)
+
+            # Create a new variable so that we can return the non-inverted binary image as an intermediate representation.
+            thresholded_im_final = ~ thresholded_im_morph
+
+        # -4 seems to be a good value for nuclei images.
+        elif binary_dilation_radius < 0:
+            selem_separation = disk(-binary_dilation_radius)
+            thresholded_im_morph = binary_opening(thresholded_im, selem_separation)
+
+            # Create a new variable for consistency with the option with a closing.
+            thresholded_im_final = thresholded_im_morph
+
+        return (thresholded_im, thresholded_im_morph, thresholded_im_final)
+
+    @classmethod
+    def waterseed(cls, image: numpy.ndarray = None, seeds: numpy.ndarray = None, border_objects: bool = False) -> list:
         """
         Marker-based segmentation of the image. Uses the watershed, region growing algorithm as implemented in
         skimage.morphology.
@@ -810,19 +838,32 @@ class rimutils:
         labels = watershed(image, seed_image, connectivity=2)  # , mask=image)
 
         # Extract contours.
-        thelabels = numpy.unique(labels)
+        return cls.extract_contours(labels, border_objects)
+
+    @classmethod
+    def extract_contours(cls, labeled_image: numpy.ndarray = None, border_objects: bool = False) -> list:
+        """
+
+        :param labeled_image:
+        :param border_objects:
+        :return:
+        """
+        contour_list = list([])
+        thelabels = numpy.unique(labeled_image)
+
         for aLabel in thelabels:
-            bin_mask = numpy.asarray(labels == aLabel,
+            bin_mask = numpy.asarray(labeled_image == aLabel,
                                      dtype=int)  # skimage.segmentation.find_boundaries can also be used for this.
             aContour = find_contours(bin_mask, 0)
             aContour = aContour[0]
 
             # Add polygon only if not touching edge.
-            if not rimutils.border_object(aContour, seed_image.shape[0], seed_image.shape[1]):
+            if border_objects or (not border_objects and not rimutils.border_object(aContour, labeled_image.shape[0], labeled_image.shape[1])):
                 aContour = (numpy.asarray(aContour)[:, ::-1]).tolist()
                 contour_list.append(aContour)
 
         return contour_list
+
 
     @classmethod
     def generate_subimages(cls, image: numpy.ndarray, subimage_sz: Tuple[int, int], step_sz: Tuple[int, int]) \
@@ -950,14 +991,19 @@ class rimutils:
             for slice_index, a_slice in enumerate(image):
                 registered_image[slice_index] = cls.shift_image(a_slice, d[slice_index])
 
-        elif method == cls.RegistrationMethod.PIV:
-            print("PIV-based registration not implemented yet.")
+        elif method == cls.RegistrationMethod.PIV or method == cls.RegistrationMethod.FLOW:
+            print("Registration method not implemented yet.")
             registered_image = image.copy()
 
         return registered_image.astype(image.dtype), d
 
     @classmethod
     def register_piv(cls, image: numpy.ndarray, coordinates: numpy.ndarray,
+                     reference_slice_index: int = 0) -> numpy.ndarray:
+        pass
+
+    @classmethod
+    def register_flow(cls, image: numpy.ndarray, coordinates: numpy.ndarray,
                      reference_slice_index: int = 0) -> numpy.ndarray:
         pass
 

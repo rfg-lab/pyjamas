@@ -86,7 +86,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 5
 
     # Calendar versioning: year.month.minor (+1 after you upload, this is always the current version under development).
-    __version__: str = '2019.12.0'
+    __version__: str = '2019.12.1'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -167,7 +167,7 @@ class PyJAMAS(QtCore.QObject):
                          self.io.cbSaveTimeSeries)
 
         # Save time-lapse, but only ROI inside the polygon.
-        self.addMenuItem(self.menuIO, 'Save grayscale image in polygon ...', QtCore.Qt.Key_U,
+        self.addMenuItem(self.menuIO, 'Save grayscale image in polygon to working folder', QtCore.Qt.Key_U,
                          partial(self.io.cbSaveImage, filename=''))
 
         self.menuIO.addSeparator()
@@ -180,7 +180,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuIO, 'Save annotations ...', QtCore.Qt.Key_A,
                          self.io.cbSaveAnnotations)
 
-        self.addMenuItem(self.menuIO, 'Export individual fiducial-polyline annotations ...', None,
+        self.addMenuItem(self.menuIO, 'Export individual fiducial-polyline annotations', None,
                          self.io.cbExportPolylineAnnotations)
 
         self.menuIO.addSeparator()

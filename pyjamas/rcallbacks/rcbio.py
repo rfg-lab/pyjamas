@@ -224,8 +224,9 @@ class RCBIO(RCallback):
                 return False
 
         elif filename == '':
-            filename = self.pjs.filename + '_X' + str(x_range[0]) + '_' + str(x_range[1]-1) + '_Y' + str(y_range[0]) + \
-                       '_' + str(y_range[1]-1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]-1) + '.tif'
+            _, fname = os.path.split(self.pjs.filename)
+            filename = os.path.join(self.pjs.cwd, fname + '_X' + str(x_range[0]) + '_' + str(x_range[1]-1) + '_Y' + str(y_range[0]) + \
+                       '_' + str(y_range[1]-1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]-1) + '.tif')
 
         # Save image.
         rimutils.write_stack(filename,
@@ -252,7 +253,8 @@ class RCBIO(RCallback):
                 return False
 
         elif filename == '':
-            filename = self.pjs.filename
+            _, fname = os.path.split(self.pjs.filename)
+            filename = os.path.join(self.pjs.cwd, fname)
 
         # Save image.
         self.capture_display(filename)
@@ -279,7 +281,8 @@ class RCBIO(RCallback):
                 return False
 
         elif filename == '':
-            filename = self.pjs.filename
+            _, fname = os.path.split(self.pjs.filename)
+            filename = os.path.join(self.pjs.cwd, fname)
 
         # Save image.
         self.export_movie(filename)

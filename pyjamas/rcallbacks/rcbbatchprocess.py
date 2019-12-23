@@ -446,7 +446,6 @@ class RCBBatchProcess(RCallback):
                 #ax = sns.lineplot(x=times, y=areas)
                 #ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
                 #r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-                print(x)
                 all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
 
             else:
