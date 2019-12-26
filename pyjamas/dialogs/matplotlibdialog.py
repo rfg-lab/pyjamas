@@ -40,7 +40,7 @@ class MatplotlibDialog(QDialog):
         # it takes the `figure` instance as a parameter to __init__
         self.canvas: FigureCanvas = FigureCanvas(self.figure)
 
-        self.toolbar: NavigationToolbar  = None
+        self.toolbar: NavigationToolbar = None
 
         if toolbar_flag:
             self.toolbar = NavigationToolbar(self.canvas, self)
