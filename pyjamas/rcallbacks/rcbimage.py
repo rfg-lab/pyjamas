@@ -33,6 +33,7 @@ import pyjamas.dialogs as dialogs
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjsthreads import Thread
 from pyjamas.pjsthreads import ThreadSignals
+from pyjamas.rannotations.rpolyline import RPolyline
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
@@ -885,6 +886,7 @@ class RCBImage(RCallback):
 
                 roi_im: numpy.ndarray = theimage[miny:(maxy + one), minx:(maxx + one)]
                 rows, columns = roi_im.shape
+                roi_area = rows*columns
                 corner_coords = numpy.asarray([[0, 0], [0, columns - 1], [rows - 1, columns - 1], [rows - 1, 0]],
                                               dtype=numpy.int16)  # in row, col
 
@@ -916,23 +918,34 @@ class RCBImage(RCallback):
                 # theseeds: numpy.ndarray = numpy.vstack((dimmest_pnt[::-1], seed_coordinates[:, [1, 0]]))
 
                 # Expand the seeds on the gradient of the roi.
+                contour_list = rimutils.waterseed(roi_grad, theseeds)
+
                 # NOTE: the goal here is to have one background and one object seed. TYPICALLY, the binary masks
                 # for each of the two labels will be the opposite of each other. But find_contours, used
                 # in rimutils.waterseed to extract contours from binary images, will detect zero crossings, and thus
                 # will return the same contour for both. So below, we will discard the first contour (the one
                 # corresponding to the background seed).
-                contour_list = rimutils.waterseed(roi_grad, theseeds)
-
+                if contour_list != []:
+                    contour_list = contour_list[1:]
                 # If watershed did not work, just try a local threshold.
-                if contour_list == []:
+                else:
                    contour_list = rimutils.local_threshold_segm(roi_im, window_size=self.DEFAULT_WINDOW_SZ/2, binary_dilation_radius=self.DEFAULT_BINARY_DILATIONS/2, border_objects=False)
 
                 # Add the contours to the list of annotations.
-                for aContour in contour_list:
-                    for aPoint in aContour:
-                        aPoint[0], aPoint[1] = aPoint[0] + minx, aPoint[1] + miny
+                # Take only 1 contour in each case, and only if the contour covers at least 5% of the ROI area.
+                if contour_list != []:
+                    contour_areas = []
+                    for aContour in contour_list:
+                        contour_areas.append(RPolyline(aContour).area())
 
-                    self.pjs.replacePolyline(theindex, aContour, theslices[i], paint=False)
+                    ind_max = numpy.argmax(numpy.asarray(contour_areas))
+
+                    aContour = contour_list[ind_max]
+                    if contour_areas[ind_max] >= .05 * roi_area:
+                        for aPoint in aContour:
+                            aPoint[0], aPoint[1] = aPoint[0] + minx, aPoint[1] + miny
+
+                        self.pjs.replacePolyline(theindex, aContour, theslices[i], paint=False)
 
                 # Only emit progress signal if doing more than one slice.
                 if num_slices > 1 and progress_signal is not None:
