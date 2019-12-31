@@ -77,7 +77,7 @@ setuptools.setup(
                       "pandas>=0.23.4", "PyQt5>=5.13.1", "scikit-image>=0.14", "scikit-learn>=0.21.2",
                       "scipy>=1.1.0,<1.3.0", "seaborn>=0.9.0", "setuptools>=39.1.0", "shapely>=1.6.0",
                       "tensorflow>=1.10.0", "typing>=3.6.6"],
-    python_requires='>=3.6.6,<3.7',
+    python_requires='>=3.6.6',
     entry_points={
         'console_scripts': [
             'pyjamas=pyjamas.pjscore:main'

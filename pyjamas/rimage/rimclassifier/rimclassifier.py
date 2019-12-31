@@ -21,6 +21,7 @@ import os
 from typing import List, Tuple
 
 import numpy
+import tensorflow as tf
 from tensorflow.python.client.session import InteractiveSession as tf_InteractiveSession
 from tensorflow import image as tf_image
 
@@ -28,7 +29,6 @@ from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage import rimclassifier
 from pyjamas.rimage.rimclassifier.featurecalculator import FeatureCalculator
-from pyjamas.rimage.rimclassifier.featurecalculator_rowofpixels import FeatureCalculatorROP
 from pyjamas.rimage.rimclassifier.featurecalculator_sog import FeatureCalculatorSOG
 from pyjamas.rutils import RUtils
 
@@ -290,11 +290,12 @@ class rimclassifier(ABC):
         if not self.tf_session:
             self.tf_session = tf_InteractiveSession()
 
-        good_box_indices_tensor = tf_image.non_max_suppression(box_array, prob_array,
+        good_box_indices_tensor = tf_image.non_max_suppression(tf.dtypes.cast(box_array, tf.float32),
+                                                               tf.dtypes.cast(prob_array, tf.float32),
                                                                max_output_size=max_num_objects_fn,
                                                                iou_threshold=iou_threshold_fn,
                                                                score_threshold=prob_threshold_fn)
-        self.good_box_indices = good_box_indices_tensor.eval(session=self.tf_session)
+        self.good_box_indices = good_box_indices_tensor.numpy()
         #good_box_array = self.box_array[good_box_indices]
 
         return self.good_box_indices.copy()
