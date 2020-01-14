@@ -6,3 +6,4 @@ prune dev
 prune dist
 prune build
 prune pyjamas.egg-info
+prune pyinstaller_folders
