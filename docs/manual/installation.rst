@@ -1,43 +1,35 @@
 .. _activate:
 
-==================
-Installing PyJAMAS
-==================
+.. _plugins: ./plugins.rst
+.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _Python: https://www.python.org/downloads/
 
-.. _Anaconda: https://www.anaconda.com/distribution/#download-section
+===============================
+Installing and running PyJAMAS_
+===============================
 
-1.  Install Anaconda_. Anaconda_ is a scientific Python distribution. If you install an Anaconda_ distribution with a Python version greater than  3.6.8, you will need to downgrade your Python. PyJAMAS uses some tools from TensorFlow, a machine learning package, and TensorFlow does not work well with Python >= 3.7. To downgrade your Python version in a virtual environment (isolated from the rest of your machine such your Ananconda install is safe), first complete the Anaconda_ installation. Open a terminal/command prompt window and use the cd command to change to a folder where you can save the virtual environment. For example, type:
+1.	Install Python_ 3.6 or 3.7. The installation of Python will also install pip.
 
+2.	Download and install PyJAMAS_ by opening a terminal and typing:
 
-    .. code-block:: shell
+.. code-block:: shell
 
-        $ cd /Users/adalovelace/code/
+        $ python3 -m pip install --no-cache-dir pyjamas-rfglab
 
-    In the same terminal, type:
+3.	To run PyJAMAS_, open a terminal and type:
 
-    .. code-block:: shell
+.. code-block:: shell
 
-        $ conda create –name py368 python=3.6.8
+        $ pyjamas
 
-    Activate the new Python environment by typing:
+4.	The code for PyJAMAS can be found in the PyJAMAS folder under the Python site packages
+(e.g. /usr/local/lib/python3.7/site-packages in MacOS). The location of the source code is important to extend PyJAMAS
+using plugins_. Alternatively, you can download the PyJAMAS source code from:
+https://bitbucket.org/rfg_lab/pyjamas/src/master/.
 
-    .. code-block:: shell
+5.	PyJAMAS can be run from the source code by opening a terminal, navigating to the folder that contains the source code, and typing:
 
-        $ conda activate py368
+.. code-block:: shell
 
-    The new environment will need to be activated each time a new terminal window is opened to run PyJAMAS.
+        $ python3 pjscore.py
 
-
-2.  Download and install PyJAMAS by opening a terminal and typing:
-
-
-    .. code-block:: shell
-
-        $ pip install pyjamas-rfglab
-
-
-    pip is the package installer for Python. If the pip command causes an error message, you may need to install it. You can install pip directly from the terminal, using the following command:
-
-    .. code-block:: shell
-
-        $ sudo easy_install pip
