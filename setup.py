@@ -42,7 +42,6 @@ geos (C library used by shapely) 3.7.1. Unfortunately geos is only available up 
 Alternatively, there are shapely wheels at http://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely. 
 """
 
-from pyjamas.pjscore import PyJAMAS
 import os
 import setuptools
 import sys
@@ -59,7 +58,7 @@ sys.executable = os.path.join(bin_path, interpreter_name)
 
 setuptools.setup(
     name="pyjamas-rfglab",
-    version=PyJAMAS.__version__,
+    version='2020.01.10',  # update in pjscore.PyJAMAS.__version__
     author="Rodrigo Fernandez-Gonzalez",
     author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
     description="PyJAMAS is Just A More Awesome SIESTA",
@@ -74,11 +73,11 @@ setuptools.setup(
         "Operating System :: OS Independent",
     ],
     install_requires=["joblib==0.11", "lxml>=4.2.5", "matplotlib==3.1.1", "networkx==2.1", "numpy==1.16.1",
-                      "opencv-python-headless==3.4.5.20",
-                      "pandas==0.25.1", "PyQt5>=5.13.1", "scikit-image==0.15.0", "scikit-learn>=0.21.3",
+                      "opencv-python-headless>=3.4.5.20",
+                      "pandas==0.25.1", "PyQt5==5.13.1", "scikit-image==0.15.0", "scikit-learn>=0.21.3",
                       "scipy==1.4.1", "seaborn==0.9.0", "setuptools==41.4.0", "shapely>=1.6.0",
                       "tensorflow==2.1.0"],
-    python_requires='>=3.7',
+    python_requires='>=3.6,<3.8',
     entry_points={
         'console_scripts': [
             'pyjamas=pyjamas.pjscore:main'

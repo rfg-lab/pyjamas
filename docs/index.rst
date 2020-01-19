@@ -23,7 +23,6 @@ use of PyJAMAS in Python programs and scripts.
    :caption: Contents:
 
    manual/installation
-   manual/running_pyjamas
    manual/handling_images
    manual/image_annotation
    manual/image_manipulation_using_annotations
