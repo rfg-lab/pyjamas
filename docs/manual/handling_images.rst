@@ -1,4 +1,4 @@
-.. _activate:
+.. _handling_images:
 
 .. _pip: https://pip.pypa.io
 .. _plugins: ./plugins.rst
@@ -6,6 +6,6 @@
 .. _Python: https://www.python.org/downloads/
 .. _Shapely: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely
 
-===============================
-Installing and running PyJAMAS_
-===============================
+===============
+Handling images
+===============

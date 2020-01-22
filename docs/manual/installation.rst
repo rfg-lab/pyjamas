@@ -1,55 +1,63 @@
 .. _installation:
 
 .. _pip: https://pip.pypa.io
-.. _plugins: ./plugins.rst
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 .. _Python: https://www.python.org/downloads/
 .. _Shapely: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely
 
-===============================
-Installing and running PyJAMAS_
-===============================
+============
+Installation
+============
 
-1. Install Python_ 3.6 or 3.7.
+#. Install Python_ 3.6 or 3.7.
 
-    PyJAMAS_ uses type annotations internally to improve code readability. Type annotations provide a syntax to specify the data types of variables in Python_. Type annotations are only available from Python_ 3.6, and thus, PyJAMAS_ will not work with earlier Python_ versions. PyJAMAS_ also uses TensorFlow, a machine learning package, and recent TensorFlow versions do not work well with Python_ 3.8. PyJAMAS_ works with Python_ 3.6, but we recommend the use of Python_ 3.7. As the interfacing between Python_ and different packages is resolved, we will support Python_ versions greater than 3.7.
+   PyJAMAS_ uses type annotations internally to improve code readability. Type annotations provide a syntax to specify the data types of variables in Python_. Type annotations are only available from Python_ 3.6, and thus, PyJAMAS_ will not work with earlier Python_ versions. PyJAMAS_ also uses TensorFlow, a machine learning package, and recent TensorFlow versions do not work well with Python_ 3.8. PyJAMAS_ works with Python_ 3.6, but we recommend the use of Python_ 3.7. As the interfacing between Python_ and different packages is resolved, we will support Python_ versions greater than 3.7.
 
-    Also, make sure to install a 64-bit version of Python_ (for compatibility with TensorFlow).
+   Make sure to install a 64-bit version of Python_ (for compatibility with TensorFlow).
 
-2. Download and install PyJAMAS_ by opening a terminal and typing:
+#. Download and install PyJAMAS_ by opening a terminal and typing:
 
-   $ python3 -m pip install --no-cache-dir pyjamas-rfglab
+   .. code-block:: bash
 
-      pip_ is a package manager for Python. pip_ is typically installed with Python_, but you can also install pip_ following these instructions: https://pip.pypa.io/en/stable/installing/.
+    $ python3 -m pip install --no-cache-dir pyjamas-rfglab
 
-      After installing pip_, it is good practice to update it. To update pip_, open a terminal and type:
+   pip_ is a package manager for Python. pip_ is typically installed with Python_, but you can also install pip_ following these `instructions. <https://pip.pypa.io/en/stable/installing/>`_.
 
-      $ python3 –m pip install –upgrade pip
+   After installing pip_, it is good practice to update it. To update pip_, open a terminal and type:
 
-      substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **python** in Windows).
+   .. code-block:: bash
 
-      **NOTE FOR WINDOWS USERS**
+    $ python3 –m pip install –upgrade pip
 
-      PyJAMAS_ uses the package Shapely_ to represent geometrical objects, such as points or polygons. Shapely_ is automatically installed with PyJAMAS_ in MacOS and Linux. However, the installation needs to be done manually in Windows, after installing Python_ and pip_, and before installing PyJAMAS_.
+   substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **python** in Windows).
 
-      To install Shapely_, download the appropriate version from this site: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely. For example, use Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl for a 64-bit machine running Python 3.7.
+   **NOTE FOR WINDOWS USERS**
 
-      Open a terminal and navigate to the folder that contains the downloaded .whl file using the cd command.
+   PyJAMAS_ uses the package Shapely_ to represent geometrical objects, such as points or polygons. Shapely_ is automatically installed with PyJAMAS_ in MacOS and Linux. However, the installation needs to be done manually in Windows, after installing Python_ and pip_, and before installing PyJAMAS_.
 
-      Complete the installation of Shapely by typing:
+   To install Shapely_, download the appropriate version from this site: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely. For example, use Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl for a 64-bit machine running Python 3.7.
 
-      $ python -m pip install Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl
+   Open a terminal and navigate to the folder that contains the downloaded .whl file using the cd command.
 
-      substituting the downloaded file name as appropriate.
+   Complete the installation of Shapely by typing:
 
+   .. code-block:: bash
 
-3. To run PyJAMAS_, open a terminal and type:
+    $ python -m pip install Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl
 
-   $ pyjamas
+   substituting the downloaded file name as appropriate.
 
-4. The code for PyJAMAS_ can be found in the PyJAMAS_ folder under the Python_ site packages (e.g. /usr/local/lib/python3.7/site-packages in MacOS). The location of the source code is important to extend PyJAMAS_ using plugins :ref:`plugins`. Alternatively, you can download the PyJAMAS_ source code from: https://bitbucket.org/rfg_lab/pyjamas/src/master/.
+#. To run PyJAMAS_, open a terminal and type:
 
-5. PyJAMAS can be run from the source code by opening a terminal, navigating to the folder that contains the source code, and typing:
+   .. code-block:: bash
 
-   $ python3 pjscore.py
+    $ pyjamas
+
+#. The code for PyJAMAS_ can be found in the PyJAMAS_ folder under the Python_ site packages (e.g. /usr/local/lib/python3.7/site-packages in MacOS). The location of the source code is important to extend PyJAMAS_ using `plugins <plugins.html>`_. Alternatively, you can download the PyJAMAS_ source code from: https://bitbucket.org/rfg_lab/pyjamas/src/master/.
+
+#. PyJAMAS can be run from the source code by opening a terminal, navigating to the folder that contains the code, and typing:
+
+   .. code-block:: bash
+
+    $ python3 pjscore.py
 

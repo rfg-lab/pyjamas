@@ -29,7 +29,8 @@ use of PyJAMAS in Python programs and scripts.
    manual/segmentation_watershed
    manual/segmentation_supervised_classifiers
    manual/measuring
-   manual/extending_pyjamas
+   manual/plugins
+   manual/sampleplugin
 
 
 
