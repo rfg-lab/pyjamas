@@ -13,10 +13,10 @@ biological images. Python has emerged as the computer language of choice for mac
 Python is easy to learn for non-computer experts, provides highly optimized numerical packages for machine learning,
 image processing and analysis, and supports open source development.
 
-PyJAMAS is a Python-based platform for the analysis of microscopy images. PyJAMAS can be used for image processing,
+PyJAMAS_ is a Python-based platform for the analysis of microscopy images. PyJAMAS_ can be used for image processing,
 object detection—using both machine learning and traditional approaches—, and quantitation of cellular dynamics.
-PyJAMAS can be extended using plugins written in Python; and the PyJAMAS application programming interface enables the
-use of PyJAMAS in Python programs and scripts.
+PyJAMAS_ can be extended using plugins written in Python; and the PyJAMAS_ application programming interface enables the
+use of PyJAMAS_ in Python programs and scripts.
 
 .. toctree::
    :maxdepth: 2
@@ -25,7 +25,7 @@ use of PyJAMAS in Python programs and scripts.
    manual/installation
    manual/handling_images
    manual/image_annotation
-   manual/image_manipulation_using_annotations
+   manual/image_transformations
    manual/segmentation_watershed
    manual/segmentation_supervised_classifiers
    manual/measuring

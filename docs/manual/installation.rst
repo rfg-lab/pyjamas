@@ -31,6 +31,20 @@ Installation
 
    substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **python** in Windows).
 
+   If you have a previous install of PyJAMAS_, it is recommended to uninstall it before reinstalling PyJAMAS_ again, or to upgrade PyJAMAS_ instead of installing it.
+
+   To uninstall PyJAMAS_, type:
+
+   .. code-block:: bash
+
+    $ python3 –m pip uninstall pyjamas-rfglab
+
+   To upgrade PyJAMAS_, type:
+
+   .. code-block:: bash
+
+    python3 –m pip install --upgrade --no-cache-dir pyjamas-rfglab
+
    **NOTE FOR WINDOWS USERS**
 
    PyJAMAS_ uses the package Shapely_ to represent geometrical objects, such as points or polygons. Shapely_ is automatically installed with PyJAMAS_ in MacOS and Linux. However, the installation needs to be done manually in Windows, after installing Python_ and pip_, and before installing PyJAMAS_.
@@ -46,6 +60,14 @@ Installation
     $ python -m pip install Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl
 
    substituting the downloaded file name as appropriate.
+
+   **NOTE FOR LINUX USERS**
+
+   In Linux systems, you will need permissions to install PyJAMAS_ globally. To restrict the PyJAMAS_ installation to the current user, install it with:
+
+   .. code-block:: bash
+
+    python3 –m pip install --user --no-cache-dir pyjamas-rfglab
 
 #. To run PyJAMAS_, open a terminal and type:
 
