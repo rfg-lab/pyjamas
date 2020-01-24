@@ -30,6 +30,7 @@ from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage import rimclassifier
 from pyjamas.rimage.rimclassifier.featurecalculator import FeatureCalculator
 from pyjamas.rimage.rimclassifier.featurecalculator_sog import FeatureCalculatorSOG
+from pyjamas.rimage.rimclassifier.featurecalculator_rowofpixels import FeatureCalculatorROP
 from pyjamas.rutils import RUtils
 
 
@@ -56,7 +57,9 @@ class rimclassifier(ABC):
         self.train_image_size: Tuple[int, int] = parameters['train_image_size']
 
         # Feature calculator.
-        self.fc: FeatureCalculator = parameters.get('fc', FeatureCalculatorSOG())
+        self.fc: FeatureCalculator = parameters.get('fc', None)
+        if self.fc is None:
+            self.fc = FeatureCalculatorSOG() if parameters.get('histogram_of_gradients') else FeatureCalculatorROP()
 
         # Classifier: SVC, DecisionTreeClassifier, etc.
         self.classifier = None

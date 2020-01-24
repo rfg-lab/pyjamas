@@ -43,3 +43,4 @@ class nnmlp(rimclassifier):
         self.classifier = parameters.get('classifier', RNeuralNetMLP(n_hidden, l2, epochs, eta,
                                                                      shuffle, minibatch_size,
                                                                      rimclassifier.DEFAULT_SEED))
+        # Switch to https://scikit-learn.org/stable/modules/neural_networks_supervised.html
