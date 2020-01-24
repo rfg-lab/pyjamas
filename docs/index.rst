@@ -26,7 +26,7 @@ use of PyJAMAS_ in Python programs and scripts.
    manual/handling_images
    manual/image_annotation
    manual/image_transformations
-   manual/segmentation_watershed
+   manual/watershed
    manual/segmentation_supervised_classifiers
    manual/measuring
    manual/plugins
