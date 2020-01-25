@@ -21,6 +21,7 @@ import os
 from typing import List, Tuple
 
 import numpy
+from sklearn.preprocessing import StandardScaler
 import tensorflow as tf
 from tensorflow.python.client.session import InteractiveSession as tf_InteractiveSession
 from tensorflow import image as tf_image
@@ -61,6 +62,8 @@ class rimclassifier(ABC):
         if self.fc is None:
             self.fc = FeatureCalculatorSOG() if parameters.get('histogram_of_gradients') else FeatureCalculatorROP()
 
+        self.scaler: StandardScaler = parameters.get('scaler', StandardScaler())
+
         # Classifier: SVC, DecisionTreeClassifier, etc.
         self.classifier = None
 
@@ -91,6 +94,7 @@ class rimclassifier(ABC):
             'negative_training_folder': self.negative_training_folder,
             'hard_negative_training_folder': self.hard_negative_training_folder,
             'train_image_size': self.train_image_size,
+            'scaler': self.scaler,
             'fc': self.fc,
             'step_sz': self.step_sz,
             'iou_threshold': self.iou_threshold,
@@ -184,7 +188,7 @@ class rimclassifier(ABC):
                     self.fc.calculate_features(subim[0])
 
                     # Apply classifier.
-                    imfeatures: numpy.ndarray = self.fc.gimme_features()
+                    imfeatures: numpy.ndarray = self.scaler.transform(self.fc.gimme_features())
                     theclass = self.classifier.predict(imfeatures)
 
                     # If classifier (incorrectly) classifies a given image as an object, add feature vector to negative
@@ -211,6 +215,9 @@ class rimclassifier(ABC):
         class_combined = numpy.concatenate((numpy.ones((self.features_positive_array.shape[0],), dtype=int),
                                             -1 * numpy.ones((self.features_negative_array.shape[0],), dtype=int)))
 
+        self.scaler.fit(features_combined)
+        features_combined = self.scaler.transform(features_combined)  # doctest: +SKIP
+
         self.classifier.fit(features_combined, class_combined)
         return True
 
@@ -236,9 +243,12 @@ class rimclassifier(ABC):
             # At each window, extract HOG descriptors.
             self.fc.calculate_features(subim)
 
+            # Scale features.
+            test_features = self.scaler.transform(self.fc.gimme_features())
+
             # Apply the classifier.
-            theclass = self.classifier.predict(self.fc.gimme_features())
-            theP = self.classifier.predict_proba(self.fc.gimme_features())
+            theclass = self.classifier.predict(test_features)
+            theP = self.classifier.predict_proba(test_features)
 
             # If there is an object, store the position of the bounding box.
             if theclass == 1:
@@ -299,7 +309,6 @@ class rimclassifier(ABC):
                                                                iou_threshold=iou_threshold_fn,
                                                                score_threshold=prob_threshold_fn)
         self.good_box_indices = good_box_indices_tensor.numpy()
-        #good_box_array = self.box_array[good_box_indices]
 
         return self.good_box_indices.copy()
 
