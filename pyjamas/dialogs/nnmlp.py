@@ -20,6 +20,7 @@ from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
 import pyjamas.rimage.rimclassifier.rimnn as rimnn
+from pyjamas.rutils import RUtils
 
 
 class NNMLPDialog(ClassifierDialogABC):
@@ -239,6 +240,12 @@ class NNMLPDialog(ClassifierDialogABC):
         NNMLPDialog.hard_negative_training_folder = self.hard_negative_training_folder_edit.text()
         NNMLPDialog.histogram_of_gradients = self.checkBoxHOG.isChecked()
         NNMLPDialog.train_image_size = int(self.lnHeight.text()), int(self.lnWidth.text())
+        NNMLPDialog.step_sz = (int(self.lnRow.text()), int(self.lnColumn.text()))
+        NNMLPDialog.l2 = float(self.lnRegul.text())
+        NNMLPDialog.epochs = int(self.lnEpochs.text())
+        NNMLPDialog.eta = float(self.lnEta.text())
+        NNMLPDialog.minibatch_size = int(self.lnBatchSz.text())
+        NNMLPDialog.n_hidden = RUtils.parse_2integer_tuple(self.lnHidden.text())
 
         theparameters = {'positive_training_folder': NNMLPDialog.positive_training_folder,
                          'negative_training_folder': NNMLPDialog.negative_training_folder,

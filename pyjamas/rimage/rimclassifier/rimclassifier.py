@@ -188,8 +188,8 @@ class rimclassifier(ABC):
                     self.fc.calculate_features(subim[0])
 
                     # Apply classifier.
-                    imfeatures: numpy.ndarray = self.scaler.transform(self.fc.gimme_features())
-                    theclass = self.classifier.predict(imfeatures)
+                    imfeatures: numpy.ndarray = self.fc.gimme_features()
+                    theclass = self.classifier.predict(self.scaler.transform(imfeatures))  # do not forget to scale the features before testing!
 
                     # If classifier (incorrectly) classifies a given image as an object, add feature vector to negative
                     # training set.
