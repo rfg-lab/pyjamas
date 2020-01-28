@@ -185,6 +185,8 @@ class LRDialog(ClassifierDialogABC):
         LRDialog.hard_negative_training_folder = self.hard_negative_training_folder_edit.text()
         LRDialog.histogram_of_gradients = self.checkBoxHOG.isChecked()
         LRDialog.train_image_size = int(self.lnHeight.text()), int(self.lnWidth.text())
+        LRDialog.misclass_penalty_C = float(self.lnC.text())
+        LRDialog.step_sz = (int(self.lnRow.text()), int(self.lnColumn.text()))
 
         theparameters = {'positive_training_folder': LRDialog.positive_training_folder,
                          'negative_training_folder': LRDialog.negative_training_folder,

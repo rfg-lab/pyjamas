@@ -224,6 +224,37 @@ class RUtils:
         return sorted(set(chain.from_iterable(map(cls.__parse_range__, rl.split(",")))))
 
     @classmethod
+    def parse_2integer_tuple(cls, rl: str) -> Tuple[int, int]:
+        """
+        Converts a string representing a two-integer tuple into the tuple itself.
+        :param rl: a string representing a 2-element tuple (e.g.: '(0, 23)')).
+                   Single element tuples with a comma are valid (e.g.: '(0, )'.
+        :return: a 2-element tuple (e.g.: (0, 23)).
+        """
+        if len(rl) == 0:
+            raise ValueError(f"Invalid 2-element tuple: {rl}.")
+
+        parts = rl.split(",")
+        if len(parts) != 2:
+            raise ValueError(f"Invalid 2-element tuple: {rl}.")
+
+        output: Tuple = ()
+
+        try:
+            n1: int = int(parts[0][1])
+        except ValueError:
+            raise ValueError(f"Invalid 2-element tuple: {rl}.")
+
+        try:
+            n2: int = int(parts[1][:-1])
+            output = (n1, n2)
+        except ValueError:
+            output = (n1, )
+
+        return output
+
+
+    @classmethod
     def natural_sort(cls, s):
         nsre = re.compile('([0-9]+)')
         return [int(text) if text.isdigit() else text.lower()

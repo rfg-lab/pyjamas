@@ -203,6 +203,9 @@ class SVMDialog(ClassifierDialogABC):
         SVMDialog.hard_negative_training_folder = self.hard_negative_training_folder_edit.text()
         SVMDialog.histogram_of_gradients = self.checkBoxHOG.isChecked()
         SVMDialog.train_image_size = int(self.lnHeight.text()), int(self.lnWidth.text())
+        SVMDialog.misclass_penalty_C = float(self.lnC.text())
+        SVMDialog.kernel_type = self.comboKernel.currentIndex()
+        SVMDialog.step_sz = (int(self.lnRow.text()), int(self.lnColumn.text()))
 
         theparameters = {'positive_training_folder': SVMDialog.positive_training_folder,
                          'negative_training_folder': SVMDialog.negative_training_folder,

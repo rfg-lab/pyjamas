@@ -17,17 +17,16 @@
 """
 
 from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
-from pyjamas.rml.rneuralnetmlp import RNeuralNetMLP
-
+from sklearn.neural_network import MLPClassifier
 
 class nnmlp(rimclassifier):
 
-    N_HIDDEN: int = 30
+    N_HIDDEN: int = (30,)
     L2: float = 0.
     EPOCHS: int = 100
-    ETA: float = 0.001
-    SHUFFLE: bool = True
-    MINIBATCH_SIZE: int = 50
+    ETA: float = 0.001  # learning rate, # only used by 'adam' or 'sgd' solvers.
+    SHUFFLE: bool = True  # learning rate, # only used by 'adam' or 'sgd' solvers.
+    MINIBATCH_SIZE: int = 50  # only used by 'adam' or 'sgd' solvers.
 
     def __init__(self, parameters: dict = None):
         super().__init__(parameters)
@@ -40,6 +39,14 @@ class nnmlp(rimclassifier):
         minibatch_size: int = parameters.get('minibatch_size', nnmlp.MINIBATCH_SIZE)
 
         # Neural network/multilayer perceptron-specific parameters.
-        self.classifier = parameters.get('classifier', RNeuralNetMLP(n_hidden, l2, epochs, eta,
-                                                                     shuffle, minibatch_size,
-                                                                     rimclassifier.DEFAULT_SEED))
+        # Note: The default solver ‘adam’ works pretty well on relatively large datasets
+        # (with thousands of training samples or more) in terms of both training time and validation score.
+        # For small datasets, however, ‘lbfgs’ can converge faster and perform better.
+        self.classifier = parameters.get('classifier', MLPClassifier(solver='lbfgs', alpha=l2,
+                                                                     batch_size=minibatch_size,
+                                                                     hidden_layer_sizes=n_hidden,
+                                                                     learning_rate_init=eta,
+                                                                     max_iter=epochs,
+                                                                     random_state=nnmlp.DEFAULT_SEED,
+                                                                     shuffle=shuffle,
+                                                                     verbose=True))
