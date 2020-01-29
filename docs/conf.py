@@ -21,7 +21,7 @@
 
 project = 'PyJAMAS'
 copyright = '2019, Rodrigo Fernandez-Gonzalez'
-author = 'Rodrigo Fernandez-Gonzalez'
+author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 
 # The short X.Y version
 version = '2020.1'
