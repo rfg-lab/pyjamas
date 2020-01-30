@@ -20,7 +20,7 @@
 # -- Project information -----------------------------------------------------
 
 project = 'PyJAMAS'
-copyright = '2019, Rodrigo Fernandez-Gonzalez'
+copyright = '2019, Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 
 # The short X.Y version
