@@ -2,6 +2,9 @@
 
 [**Py**JAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is **J**ust **A** **M**ore **A**wesome **S**iesta.
 
+## Documentation
+You can find the official [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) documentation [**here**](https://pyjamas.readthedocs.io). 
+
 ## Installing PyJAMAS
 The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is using [PyPi](https://pypi.org/project/pyjamas-rfglab/). 
 
@@ -83,4 +86,3 @@ Alternatively, if you clone this repository, you can run [PyJAMAS](https://bitbu
 ```python
 python pjscore.py
 ```
-
