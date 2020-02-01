@@ -259,5 +259,6 @@ class NNMLPDialog(ClassifierDialogABC):
                          'eta': NNMLPDialog.eta,
                          'minibatch_size': NNMLPDialog.minibatch_size
                          }
+        print(theparameters)
 
         return theparameters

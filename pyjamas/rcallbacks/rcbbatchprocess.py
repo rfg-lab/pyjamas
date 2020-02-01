@@ -437,7 +437,7 @@ class RCBBatchProcess(RCallback):
             max_area_ind = numpy.argmax(areas)
 
             # Fits exponential from maximum (if there are at least 3 time points).
-            if areas.size >= 3:
+            if areas.size >= 3 and areas[max_area_ind:].size >= 3:
                 x, flag = leastsq(RUtils.residuals, (areas[max_area_ind], 1.0),
                                   args=(RUtils.func_exp_2params, areas[max_area_ind:], times[max_area_ind:]))
 
@@ -449,8 +449,7 @@ class RCBBatchProcess(RCallback):
                 all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
 
             else:
-                self.measurement_list = []
-                self.box_plot_measurements = RCBBatchProcess.MEASUREMENTS_ABS
+                self.box_plot_measurements = RCBBatchProcess.MEASUREMENTS_PCT_CHANGE
             # Fits exponential from time after 50% of time points in which area increased have gone by.
             #diff_areas = numpy.diff(areas)
             #ind_area_increase = numpy.where(diff_areas>0)[0]
@@ -570,8 +569,10 @@ class RCBBatchProcess(RCallback):
             ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experimental group', data=all_data, ci=self.ci_value,
                               err_style=self.err_style_value, lw=self.line_width, legend=False, palette=a_palette)
             ax.legend(labels=self.group_labels, frameon=False)
-            ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
-                         ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
+
+            if not numpy.isinf(ax.dataLim.ymax):
+                ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
+                             ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
 
             sns.despine()
             plt.show()
@@ -582,8 +583,9 @@ class RCBBatchProcess(RCallback):
             plt.figure()
             ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experimental group', data=all_data, estimator=None,
                               units='experiment index', lw=self.line_width, legend='full', palette=a_palette)
-            ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
-                         ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
+            if not numpy.isinf(ax.dataLim.ymax):
+                ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
+                             ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
             handles, labels = ax.get_legend_handles_labels()
             ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)
 
@@ -603,8 +605,9 @@ class RCBBatchProcess(RCallback):
                 ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experiment index', data=thedata,
                                   estimator=None, units='experiment index', legend=False, lw=self.line_width,
                                   palette=sns.color_palette("bright", n_exp))
-                ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
-                             ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
+                if not numpy.isinf(ax.dataLim.ymax):
+                    ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
+                                 ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
                 ax.legend([str(x) for x in range(n_exp)], frameon=False, title=a_group)
                 sns.despine()
                 plt.show()
@@ -631,8 +634,9 @@ class RCBBatchProcess(RCallback):
 
             ax = sns.stripplot(x='experimental group', y=a_measurement, data=thedata, color='k', alpha=0.75, size=6, dodge=False,
                                jitter=0.05)
-            ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
-                         ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
+            if not numpy.isinf(ax.dataLim.ymax):
+                ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
+                             ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
 
             sns.despine()
             plt.show()

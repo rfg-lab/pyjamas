@@ -241,7 +241,7 @@ class RUtils:
         output: Tuple = ()
 
         try:
-            n1: int = int(parts[0][1])
+            n1: int = int(parts[0][1:])
         except ValueError:
             raise ValueError(f"Invalid 2-element tuple: {rl}.")
 

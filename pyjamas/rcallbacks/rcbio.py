@@ -26,6 +26,7 @@ from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model.logistic import LogisticRegression
 from sklearn.svm.classes import SVC
+from sklearn.neural_network import MLPClassifier
 
 from pyjamas.external import pascal_voc_io
 from pyjamas.pjscore import PyJAMAS
@@ -36,7 +37,6 @@ from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimclassifier.rimlr import lr
 from pyjamas.rimage.rimclassifier.rimsvm import svm
 from pyjamas.rimage.rimclassifier.rimnn import nnmlp
-from pyjamas.rml.rneuralnetmlp import RNeuralNetMLP
 
 
 class RCBIO(RCallback):
@@ -528,7 +528,7 @@ class RCBIO(RCallback):
             self.pjs.batch_classifier.image_classifier = svm(theparameters)
         elif type(theclassifier) is LogisticRegression:
             self.pjs.batch_classifier.image_classifier = lr(theparameters)
-        elif type(theclassifier) is RNeuralNetMLP:
+        elif type(theclassifier) is MLPClassifier:
             self.pjs.batch_classifier.image_classifier = nnmlp(theparameters)
         else:
             self.pjs.statusbar.showMessage(f"Wrong classifier type.")
