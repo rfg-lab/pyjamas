@@ -43,7 +43,7 @@ class RCBIO(RCallback):
     FILENAME_BASE = "cell_"
     FILENAME_FIDUCIAL_LENGTH = 5
 
-    def cbLoadTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
+    def cbLoadTimeSeries(self, filename: str = None) -> bool:
         """
         Loads a grayscale, multi-page TIFF.
         :param filename: file to open.

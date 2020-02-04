@@ -6,10 +6,8 @@
 The PyJAMAS_ API
 ================
 
-.. automodule:: pyjamas
-
 pyjamas.io
 ==========
 
 .. automodule:: pyjamas.rcallbacks.rcbio
-    :members:
+   :members: cbLoadTimeSeries, cbLoadArray, cbLoadAnnotations
