@@ -36,6 +36,9 @@ class RCBAbout(RCallback):
         self.license_path = os.path.join(exec_path, RCBAbout.LICENSE_FILE)
 
     def cbAbout(self) -> bool:
+        """
+        Displays the PyJAMAS license file (contained in LICENSE).
+        """
         if os.path.exists(self.license_path):
             with open(self.license_path) as file:  # Use file to refer to the file object
                 text = file.read()
