@@ -31,6 +31,7 @@ use of PyJAMAS_ in Python programs and scripts.
    manual/measuring
    manual/plugins
    manual/sampleplugin
+   manual/api
 
 
 

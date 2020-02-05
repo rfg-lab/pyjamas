@@ -19,6 +19,7 @@
 import gzip
 import os
 import pickle
+from typing import Tuple
 
 import cv2
 import numpy
@@ -46,8 +47,9 @@ class RCBIO(RCallback):
     def cbLoadTimeSeries(self, filename: str = None) -> bool:
         """
         Loads a grayscale, multi-page TIFF.
+
         :param filename: file to open.
-        :return: boolean (True if the image was loaded with no problems, False otherwise)
+        :return: True if the image was loaded with no problems, False otherwise.
         """
 
         # Get file name.
@@ -79,6 +81,12 @@ class RCBIO(RCallback):
         return True
 
     def cbLoadArray(self, image: numpy.ndarray) -> bool:
+        """
+        Loads a numpy matrix as an image.
+
+        :param image: the array to open.
+        :return: True if the image was loaded with no problems, False otherwise.
+        """
         if image is False or image is None:
             return False
 
@@ -90,11 +98,11 @@ class RCBIO(RCallback):
 
     def cbLoadAnnotations(self, filename: str = None, image_file: str = None) -> bool:  # Handle IO errors
         """
+        Loads a PyJAMAS annotation file.
 
-        :param filename:
-        :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded.
-        '' to create a black image.
-        :return:
+        :param filename: path to the file containing the annotations.
+        :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded. '' to create an empty image.
+        :return: True if the annotation file was loaded, False otherwise.
         """
 
         # Get file name.
@@ -162,14 +170,16 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveTimeSeries(self, filename: str = '') -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
+    def cbSaveTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
         '''
         Save a grayscale, multi-page TIFF.
-        :return: boolean (True if the image was loaded with no problems, False otherwise)
+
+        :param filename: file to save.
+        :return: True if the image was loaded with no problems, False otherwise.
         '''
 
         # Get file name.
-        if filename == '' or filename is False:
+        if filename == '' or filename is False or filename is None:
             fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
                                                           filter='TIFF files (*.tif *.tiff)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
@@ -344,6 +354,14 @@ class RCBIO(RCallback):
         return qimage_list
 
     def cbSaveAnnotations(self, filename: str = None, polylines: list = None, fiducials: list = None) -> bool:  # Handle IO errors.
+        """
+
+        :param filename:
+        :param polylines:
+        :param fiducials:
+        :return:
+        """
+
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...', self.pjs.cwd,
@@ -397,6 +415,11 @@ class RCBIO(RCallback):
         return True
 
     def cbSaveAnnotationsXML(self, filename: str = None) -> bool:  # Handle IO errors.
+        """
+
+        :param filename:
+        :return:
+        """
         # Get file name.
         if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...',
@@ -438,15 +461,8 @@ class RCBIO(RCallback):
 
         return True
 
-    @staticmethod
-    def convertPoints2BndBox(points):
-        '''
-        Copied from the LabelFile class in labelImg.
-        :param points: list of points
-        :return: tuple containing the bounding box for the list of points with this
-                format (int(xmin), int(ymin), int(xmax), int(ymax)).
-        '''
-
+    @classmethod
+    def convertPoints2BndBox(cls, points: numpy.ndarray) -> Tuple[int, int, int, int]:
         xmin = float('inf')
         ymin = float('inf')
         xmax = float('-inf')
@@ -471,6 +487,12 @@ class RCBIO(RCallback):
         return (int(xmin), int(ymin), int(xmax), int(ymax))
 
     def cbSaveClassifier(self, filename: str = None, theclassifier: rimclassifier = None) -> bool:  # Handle IO errors.
+        """
+
+        :param filename:
+        :param theclassifier:
+        :return:
+        """
         if theclassifier is None or theclassifier is False:
             if self.pjs.batch_classifier.image_classifier is None:
                 return False
@@ -499,6 +521,11 @@ class RCBIO(RCallback):
         return True
 
     def cbLoadClassifier(self, filename: str = None) -> bool:  # Handle IO errors
+        """
+
+        :param filename:
+        :return:
+        """
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load classifier ...', self.pjs.cwd,
@@ -542,6 +569,11 @@ class RCBIO(RCallback):
         return True
 
     def cbExportPolylineAnnotations(self, folder_name: str = None) -> bool:
+        """
+
+        :param folder_name:
+        :return:
+        """
         if folder_name is not None and folder_name is not False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             self.pjs.cwd = folder_name
 
@@ -584,6 +616,12 @@ class RCBIO(RCallback):
         return True
 
     def cbImportSIESTAAnnotations(self, filename: str = None, image_file: str = None) -> bool:
+        """
+
+        :param filename:
+        :param image_file:
+        :return:
+        """
         # Get file name.
         if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Import SIESTA annotations ...', self.pjs.cwd,
