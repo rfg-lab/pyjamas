@@ -159,7 +159,7 @@ class RCBBatchProcess(RCallback):
         slices: str = parameters.get('slice_list', None)
         file_name: str = parameters.get('file_name', None)
         if file_name[-4:] != RCBBatchProcess.OUTPUT_EXTENSION:
-            file_name = file_name + RCBBatchProcess.OUTPUT_EXTENSION
+            file_name = RUtils.set_extension(file_name, RCBBatchProcess.OUTPUT_EXTENSION)
 
         if not os.path.exists(folder_name):
             if stop_signal is not None:

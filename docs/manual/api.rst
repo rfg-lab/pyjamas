@@ -11,16 +11,25 @@ The PyJAMAS_ API can be invoked by creating a PyJAMAS object:
 .. code-block:: python
 
    from pyjamas.pjscore import PyJAMAS
-   pyjamas = PyJAMAS()
+   pjs = PyJAMAS()
 
-The **pyjamas** object contains a set of attributes that provide access to the PyJAMAS_ API.
-The attributes and corresponding methods are
+The **pjs** object contains a set of attributes that provide access to the PyJAMAS_ API.
+The attributes are instances of different submodules in the pyjamas.rcallbacks package.
+The attributes are:
 
-- `pyjamas.io`_
-- pyjamas.annotations
+- `pjs.io`_
+- `pjs.annotations`_
 
-pyjamas.io
-==========
+The methods included in each attribute are described below.
+
+pjs.io
+======
 
 .. autoclass:: pyjamas.rcallbacks.rcbio.RCBIO
+   :members:
+
+pjs.annotations
+===============
+
+.. autoclass:: pyjamas.rcallbacks.rcbannotations.RCBAnnotations
    :members:

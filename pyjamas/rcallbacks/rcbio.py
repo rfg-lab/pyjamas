@@ -38,6 +38,7 @@ from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimclassifier.rimlr import lr
 from pyjamas.rimage.rimclassifier.rimsvm import svm
 from pyjamas.rimage.rimclassifier.rimnn import nnmlp
+from pyjamas.rutils import RUtils
 
 
 class RCBIO(RCallback):
@@ -46,7 +47,7 @@ class RCBIO(RCallback):
 
     def cbLoadTimeSeries(self, filename: str = None) -> bool:
         """
-        Loads a grayscale, multi-page TIFF.
+        Load a grayscale, multi-page TIFF.
 
         :param filename: file to open.
         :return: True if the image was loaded with no problems, False otherwise.
@@ -82,7 +83,7 @@ class RCBIO(RCallback):
 
     def cbLoadArray(self, image: numpy.ndarray) -> bool:
         """
-        Loads a numpy matrix as an image.
+        Load a numpy matrix as an image.
 
         :param image: the array to open.
         :return: True if the image was loaded with no problems, False otherwise.
@@ -98,7 +99,7 @@ class RCBIO(RCallback):
 
     def cbLoadAnnotations(self, filename: str = None, image_file: str = None) -> bool:  # Handle IO errors
         """
-        Loads a PyJAMAS annotation file.
+        Load a PyJAMAS annotation file.
 
         :param filename: path to the file containing the annotations.
         :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded. '' to create an empty image.
@@ -172,10 +173,10 @@ class RCBIO(RCallback):
 
     def cbSaveTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
         '''
-        Save a grayscale, multi-page TIFF.
+        Save the current image (pjs.slices) as a grayscale, multi-page TIFF.
 
-        :param filename: file to save.
-        :return: True if the image was loaded with no problems, False otherwise.
+        :param filename: path to the destination file.
+        :return: True if the image was saved with no problems, False otherwise.
         '''
 
         # Get file name.
@@ -195,14 +196,15 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveImage(self, filename: str = None, x_range: tuple = False, y_range: tuple = False, z_range: tuple = False) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
+    def cbSaveROI(self, filename: str = None, x_range: Tuple[int, int] = False, y_range: Tuple[int, int] = False, z_range: Tuple[int, int] = False) -> bool:
         """
+        Save a subregion of the image currently open (pjs.slices).
 
-        :param filename: '' for automated naming based on coordinates. If not provided, a dialog will open.
-        :param x_range: tuple containing the min and max X values to save. If False, take the coordinates of the first polygon.
-        :param y_range: tuple containing the min and max Y values to save. If False, take the coordinates of the first polygon.
+        :param filename: '' for automated naming based on coordinates. If None, a dialog will open.
+        :param x_range: tuple containing the min and max X values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image width.
+        :param y_range: tuple containing the min and max Y values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image height.
         :param z_range: tuple containing the min and max Z values to save. If False, use just the current Z.
-        :return: True if the image was properly saved; False if the save cannot be completed.
+        :return: True if the image was properly saved, False otherwise.
         """
 
         # Check X, Y, and Z parameters or assign default values.
@@ -249,9 +251,10 @@ class RCBIO(RCallback):
 
     def cbSaveDisplay(self, filename: str = None) -> bool:
         """
+        Save the PyJAMAS display, including annotations, as a colour image.
 
-        :param filename: '' for automated naming based on coordinates. If not provided, a dialog will open.
-        :return: True if the display was properly saved; False if the save cannot be completed.
+        :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :return: True if the display was properly saved, False otherwise.
         """
 
         # Get file name.
@@ -277,9 +280,11 @@ class RCBIO(RCallback):
 
     def cbExportMovie(self, filename: str = None) -> bool:
         """
+        Save an avi file displaying the movie currently open and its annotations.
+        The number of frames per second is determined by self.pjs.fps.
 
-        :param filename: '' for automated naming based on coordinates. If not provided, a dialog will open.
-        :return: True if the display was properly saved; False if the save cannot be completed.
+        :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :return: True if the display was properly saved, False otherwise.
         """
 
         # Get file name.
@@ -355,11 +360,12 @@ class RCBIO(RCallback):
 
     def cbSaveAnnotations(self, filename: str = None, polylines: list = None, fiducials: list = None) -> bool:  # Handle IO errors.
         """
+        Save annotations on the current image.
 
-        :param filename:
-        :param polylines:
+        :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :param polylines: list of polylines to save ().
         :param fiducials:
-        :return:
+        :return: True if the annotations were saved, False otherwise.
         """
 
         # Get file name.
@@ -372,10 +378,14 @@ class RCBIO(RCallback):
             if filename == '':
                 return False
 
+        elif filename == '':
+            _, fname = os.path.split(self.pjs.filename)
+            filename = os.path.join(self.pjs.cwd, fname)
+
         self.pjs.cwd = os.path.dirname(filename)
 
         if filename[-4:] != PyJAMAS.data_extension:
-            filename = filename + PyJAMAS.data_extension
+            filename = RUtils.set_extension(filename, PyJAMAS.data_extension)
 
         if not polylines:
             polylines = self.pjs.polylines
@@ -434,7 +444,7 @@ class RCBIO(RCallback):
         self.pjs.cwd = os.path.dirname(filename)
 
         if filename[-4:] != pascal_voc_io.XML_EXT:
-            filename = filename + pascal_voc_io.XML_EXT
+            filename = RUtils.set_extension(filename, pascal_voc_io.XML_EXT)
 
         writer = pascal_voc_io.PascalVocWriter(os.path.split(self.pjs.cwd)[1], os.path.basename(self.pjs.filename),
                                                [self.pjs.height, self.pjs.width, 1], localImgPath=self.pjs.filename)
@@ -510,7 +520,7 @@ class RCBIO(RCallback):
                 return False
 
         if filename[-4:] != rimclassifier.CLASSIFIER_EXTENSION:
-            filename = filename + rimclassifier.CLASSIFIER_EXTENSION
+            filename = RUtils.set_extension(filename, rimclassifier.CLASSIFIER_EXTENSION)
 
         self.pjs.cwd = os.path.dirname(filename)
 
