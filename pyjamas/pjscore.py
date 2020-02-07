@@ -398,7 +398,7 @@ class PyJAMAS(QtCore.QObject):
 
         # Delete annotations on the current image.
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', QtCore.Qt.Key_Minus,
-                         self.annotations.cbDeleteCurrentAnn)
+                         self.annotations.cbDeleteSliceAnn)
 
         # Delete ALL annotations.
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', QtCore.Qt.Key_Underscore,

@@ -156,7 +156,7 @@ class NonMaxDialog(object):
             self.pjs.curslice
         )
 
-        self.pjs.annotations.cbDeleteCurrentAnn()
+        self.pjs.annotations.cbDeleteSliceAnn()
         self.pjs.classifiers.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[curslice][
                                                              self.pjs.batch_classifier.good_box_indices[
                                                                  curslice]], curslice, True)

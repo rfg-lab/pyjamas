@@ -18,7 +18,13 @@ The attributes are instances of different submodules in the pyjamas.rcallbacks p
 The attributes are:
 
 - `pjs.io`_
+- `pjs.options`_
+- `pjs.image`_
 - `pjs.annotations`_
+- `pjs.measurements`_
+- `pjs.batch`_
+- `pjs.plugins`_
+- `pjs.about`_
 
 The methods included in each attribute are described below.
 
@@ -28,8 +34,44 @@ pjs.io
 .. autoclass:: pyjamas.rcallbacks.rcbio.RCBIO
    :members:
 
+pjs.options
+===========
+
+.. autoclass:: pyjamas.rcallbacks.rcboptions.RCBOptions
+   :members:
+
+pjs.image
+=========
+
+.. autoclass:: pyjamas.rcallbacks.rcbimage.RCBImage
+   :members:
+
 pjs.annotations
 ===============
 
 .. autoclass:: pyjamas.rcallbacks.rcbannotations.RCBAnnotations
+   :members:
+
+pjs.measurements
+================
+
+.. autoclass:: pyjamas.rcallbacks.rcbmeasure.RCBMeasure
+   :members:
+
+pjs.batch
+=========
+
+.. autoclass:: pyjamas.rcallbacks.rcbbatchprocess.RCBBatchProcess
+   :members:
+
+pjs.plugins
+===========
+
+.. autoclass:: pyjamas.rcallbacks.rcbaplugins.RCBPlugins
+   :members:
+
+pjs.about
+=========
+
+.. autoclass:: pyjamas.rcallbacks.rcbabout.RCBAbout
    :members:

@@ -38,6 +38,8 @@ class RCBAbout(RCallback):
     def cbAbout(self) -> bool:
         """
         Displays the PyJAMAS license file (contained in LICENSE).
+
+        :return: True.
         """
         if os.path.exists(self.license_path):
             with open(self.license_path) as file:  # Use file to refer to the file object

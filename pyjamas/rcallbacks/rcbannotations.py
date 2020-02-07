@@ -30,12 +30,24 @@ class RCBAnnotations(RCallback):
     PIX_SHIFT: int = 2  # x, y shift to use when pasting polylines with a shift with respect to original position.
 
     def cbNoAnn(self) -> bool:
+        """
+        Reset annotation mode: no action upon mouse click.
+
+        :return: True.
+        """
+
         self.pjs.annotation_mode = pjscore.PyJAMAS.no_annotations
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.ArrowCursor)
 
         return True
 
     def cbHideAnn(self) -> bool:
+        """
+        Toggle annotations off/on the screen.
+
+        :return: True.
+        """
+
         if self.pjs.show_annotations:
             self.pjs.eraseAnnotations()
         else:
@@ -46,12 +58,24 @@ class RCBAnnotations(RCallback):
         return True
 
     def cbFiducials(self) -> bool:
+        """
+        Set annotation mode to add/remove fiducials.
+
+        :return: True.
+        """
+
         self.pjs.annotation_mode = pjscore.PyJAMAS.fiducials
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
 
     def cbRectangles(self) -> bool:
+        """
+        Set annotation mode to add/remove rectangles (a specific type of polyline).
+
+        :return: True.
+        """
+
         self.pjs.annotation_mode = pjscore.PyJAMAS.rectangles
         self.pjs._poly_ = []
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
@@ -59,6 +83,12 @@ class RCBAnnotations(RCallback):
         return True
 
     def cbPolylines(self) -> bool:
+        """
+        Set annotation mode to add/remove polylines.
+
+        :return: True.
+        """
+
         self.pjs.annotation_mode = pjscore.PyJAMAS.polylines
         self.pjs._poly_ = []
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
@@ -66,18 +96,36 @@ class RCBAnnotations(RCallback):
         return True
 
     def cbLiveWire(self) -> bool:
+        """
+        Set annotation mode to add/remove polylines using the LiveWire algorithm for semi-automated object delineation.
+
+        :return: True.
+        """
+
         self.pjs.annotation_mode = pjscore.PyJAMAS.livewire
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
 
     def cbCopyPolyline(self) -> bool:
+        """
+        Set annotation mode to copy the polyline clicked on (stored in stored in self.pjs._copied_poly_).
+
+        :return: True.
+        """
+
         self.pjs.annotation_mode = pjscore.PyJAMAS.copy_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
 
     def cbPastePolyline(self, paste_shifted: bool = False) -> object:
+        """
+        Paste the polyline previously copied (stored in self.pjs._copied_poly_).
+
+        :return: True if polyline was copied, False otherwise.
+        """
+
         if self.pjs._copied_poly_ is None or self.pjs._copied_poly_ == []:
             return False
 
@@ -91,12 +139,26 @@ class RCBAnnotations(RCallback):
         return True
 
     def cbMovePolyline(self) -> bool:
+        """
+        Set annotation mode to move the polyline clicked on.
+
+        :return: True.
+        """
+
         self.pjs.annotation_mode = pjscore.PyJAMAS.move_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
 
     def cbTrackFiducials(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:
+        """
+        Match fiducials across slices in a stack based on minimum distance. Requires a constant number of fiducials. Runs in a different thread.
+
+        :param firstSlice: start slice (>=1).
+        :param lastSlice: final slice.
+        :param wait_for_thread: True if PyJAMAS should wait for the function to finish before returning control to the user, False otherwise.
+        :return: True if tracking finished correctly, False otherwise.
+        """
 
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None) \
@@ -127,26 +189,15 @@ class RCBAnnotations(RCallback):
 
         # When you have the input parameters:
         if continue_flag:
-            # Propagate forward.
+            # Track forward.
             if theparameters['first'] <= theparameters['last']:
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'])
 
-            # Propagate backwards.
+            # Track backwards.
             else:
                 theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
 
-            # But DO propagate (in a thread)!!
-            """athread = Thread(self.track_fiducials)
-            athread.kwargs['theslices'] = theslicenumbers
-            athread.kwargs['progress_signal'] = athread.signals.progress
-            athread.kwargs['stop_signal'] = athread.signals.stop
-
-            athread.signals.finished.connect(self.finished_fn)
-            athread.signals.progress.connect(self.progress_fn)
-            athread.signals.stop.connect(self.stop_fn)
-
-            self.pjs.threadpool.start(athread)"""
-
+            # But DO track (in a thread)!!
             self.launch_thread(self.track_fiducials, {'theslices': theslicenumbers, 'progress': True, 'stop': True},
                                finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn,
                                wait_for_thread=wait_for_thread)
@@ -156,12 +207,12 @@ class RCBAnnotations(RCallback):
             return False
 
     def track_fiducials(self, theslices: numpy.ndarray, progress_signal: ThreadSignals, stop_signal: ThreadSignals) -> bool:
-        """
-        Requires a constant number of fiducials.
 
-        :param theslices: indeces of the slices in which fiducials will be tracked. They do not need to be consecutive.
-        :return:
-        """
+        #Requires a constant number of fiducials.
+
+        #:param theslices: indeces of the slices in which fiducials will be tracked. They do not need to be consecutive.
+        #:return:
+
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
@@ -216,6 +267,12 @@ class RCBAnnotations(RCallback):
         return True
 
     def cbDeleteAllAnn(self) -> bool:
+        """
+        Delete annotations from all image slices.
+
+        :return: True.
+        """
+
         self.pjs.fiducials = [[] for i in range(0, self.pjs.n_frames)]
         self.pjs.polylines = [[] for i in range(0, self.pjs.n_frames)]
 
@@ -223,7 +280,14 @@ class RCBAnnotations(RCallback):
 
         return True
 
-    def cbDeleteCurrentAnn(self, index: int = None) -> bool:
+    def cbDeleteSliceAnn(self, index: int = None) -> bool:
+        """
+        Delete annotations from a specific slice.
+
+        :param index: index of the slice in which annotations will be deleted (>=0). Defaults to the current slice (self.pjs.curslice).
+        :return: True.
+        """
+
         if index is None or index is False:
             index = self.pjs.curslice
 
@@ -235,12 +299,24 @@ class RCBAnnotations(RCallback):
         return True
 
     def cbDeleteFiducialsOutsidePoly(self) -> bool:
+        """
+        Set annotation mode to remove fiducials outside the polyline clicked on.
+
+        :return: True.
+        """
+
         self.pjs.annotation_mode = pjscore.PyJAMAS.delete_fiducials_outside_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
 
     def cbDeleteFiducialsInsidePoly(self) -> bool:
+        """
+        Set annotation mode to remove fiducials inside the polyline clicked on.
+
+        :return: True.
+        """
+
         self.pjs.annotation_mode = pjscore.PyJAMAS.delete_fiducials_inside_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
