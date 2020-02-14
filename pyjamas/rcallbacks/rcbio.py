@@ -281,7 +281,7 @@ class RCBIO(RCallback):
     def cbExportMovie(self, filename: str = None) -> bool:
         """
         Save an avi file displaying the movie currently open and its annotations.
-        The number of frames per second is determined by self.pjs.fps.
+        The number of frames per second is determined by pjs.fps.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :return: True if the display was properly saved, False otherwise.

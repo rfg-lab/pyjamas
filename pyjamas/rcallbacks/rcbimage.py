@@ -57,6 +57,12 @@ class RCBImage(RCallback):
     CENTER_SEEDS_CLOSER_TO_THE_EDGE: float = 6.0
 
     def cbUndo(self) -> bool:
+        """
+        Undo the most recent image action.
+
+        :return: True if there was something to undo, False otherwise.
+        """
+
         prev_image = self.pjs.undo_stack.pop()
 
         if prev_image is not None:
@@ -66,6 +72,14 @@ class RCBImage(RCallback):
             return False
 
     def cbAdjustContrast(self, min_percentile=None, max_percentile=None) -> bool:
+        """
+        Stretch the displayed pixel values between a certain minimum and maximum percentiles.
+
+        :param min_percentile: lower percentile of existing image intensities to map to black; a dialog appears if this is None.
+        :param max_percentile: higher percentile of existing image intensities to map to white; a dialog appears if this is None.
+        :return: True if the contrast was adjusted, False otherwise.
+        """
+
         continue_flag = True
 
         if min_percentile is None or min_percentile is False or max_percentile is None or max_percentile is False:
@@ -97,6 +111,13 @@ class RCBImage(RCallback):
             return False
 
     def cbRotateImage(self, direction: int = CW) -> bool:
+        """
+        Rotate image by 90 degrees.
+
+        :param direction: one of pjs.image.CW (clockwise) or pjs.image.CCW (counterclockwise).
+        :return: True.
+        """
+
         if direction == self.CW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x, -1) for x in self.pjs.slices]) # An order of magnitude slower than below.
             self.pjs.slices = numpy.rot90(self.pjs.slices, -1, (1, 2))
@@ -110,6 +131,12 @@ class RCBImage(RCallback):
         return True
 
     def cbFlipImage(self, direction: int = LEFT_RIGHT) -> bool:
+        """
+        Flip image left/right or up/down.
+
+        :param direction: one of pjs.image.LEFT_RIGHT or pjs.image.UP_DOWN.
+        :return: True.
+        """
         if direction == self.LEFT_RIGHT:
             # self.pjs.slices = numpy.flip(self.pjs.slices, 2)  # Order or magnitude slower than the code below.
             self.pjs.slices = self.pjs.slices[..., ::-1]
@@ -122,7 +149,13 @@ class RCBImage(RCallback):
         return True
 
     def cbMIPImage(self, slice_list: List[int]) -> bool:
-        if slice_list is False:
+        """
+        Maximum intensity projection of the open image.
+        :param slice_list: list of slice indexes to project (e.g. 0, 1, 4-8, 15); if None, a dialog is open; if empty, all slices are used.
+        :return: True if the maximum intensity projection was created, False if not.
+        """
+
+        if slice_list is False or slice_list is None:
             slice_list_str, ok_pressed = QtWidgets.QInputDialog.getText(None, "Maximum intenstiy projection",
                                                                         "Enter a range of slices (e.g. 0, 1, 4-8, 15): ",
                                                                         QtWidgets.QLineEdit.Normal, "")
@@ -134,6 +167,8 @@ class RCBImage(RCallback):
                 slice_list = list(range(self.pjs.n_frames))
             else:
                 slice_list = RUtils.parse_range_list(slice_list_str)
+        elif slice_list == []:
+            slice_list = list(range(self.pjs.n_frames))
 
         # This line here is necessary: for some mysterious reason, if doing an MIP from a slice
         # other than the first one, there is an error that I was unable to debug, but seemed related
@@ -153,6 +188,11 @@ class RCBImage(RCallback):
         return True
 
     def cbInvertImage(self) -> bool:
+        """
+        Invert image.
+
+        :return: True.
+        """
         self.pjs.slices = rimutils.invert(self.pjs.slices)
         self.pjs.prepare_image()
 
@@ -161,6 +201,11 @@ class RCBImage(RCallback):
         return True
 
     def cbGradientImage(self) -> bool:
+        """
+        Magnitude of the image gradient.
+
+        :return: True.
+        """
         self.pjs.undo_stack.push(self.pjs.slices)
 
         self.pjs.slices = rimutils.gradient(self.pjs.slices)
@@ -171,6 +216,11 @@ class RCBImage(RCallback):
         return True
 
     def cbRegisterImage(self) -> bool:
+        """
+        Register imaage slices containing fiducial annotations that label corresponding image features.
+
+        :return: True.
+        """
         self.pjs.undo_stack.push(self.pjs.slices)
 
         working_slice = self.pjs.curslice
@@ -186,7 +236,12 @@ class RCBImage(RCallback):
         return True
 
     # Inspiration for multithreading from: # Shamelessly stolen from https://www.mfitzp.com/article/multithreading-pyqt-applications-with-qthreadpool/
-    def cbPlay(self) -> bool:  # oh_no
+    def cbPlay(self) -> bool:
+        """
+        Play/stop playing through the image slices.
+
+        :return: True.
+        """
         # If a thread is already running, jump to the end of the movie.
         if self.pjs.threadpool.activeThreadCount() > 0:
             self.pjs.image.cbGoTo(self.pjs.n_frames - 1)
@@ -240,11 +295,10 @@ class RCBImage(RCallback):
 
     def cbCrop(self, coordinates: numpy.ndarray = None, new_window: bool = False) -> bool:
         """
+        Crop image.
 
         :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop.
-        :param new_window: True if the cropped image should open in a new PyJAMAS session, False if the current window
-        should be used instead.
-        :return: False if no coordinates are provided, True otherwise.
+         :return: False if no coordinates are provided, True otherwise.
         """
         if (not coordinates) | (coordinates is None) | (coordinates == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]

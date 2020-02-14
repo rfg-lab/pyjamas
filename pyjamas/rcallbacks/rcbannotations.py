@@ -109,7 +109,7 @@ class RCBAnnotations(RCallback):
 
     def cbCopyPolyline(self) -> bool:
         """
-        Set annotation mode to copy the polyline clicked on (stored in stored in self.pjs._copied_poly_).
+        Set annotation mode to copy the polyline clicked on (stored in stored in pjs._copied_poly_).
 
         :return: True.
         """
@@ -121,7 +121,7 @@ class RCBAnnotations(RCallback):
 
     def cbPastePolyline(self, paste_shifted: bool = False) -> object:
         """
-        Paste the polyline previously copied (stored in self.pjs._copied_poly_).
+        Paste the polyline previously copied (stored in pjs._copied_poly_).
 
         :return: True if polyline was copied, False otherwise.
         """
@@ -284,7 +284,7 @@ class RCBAnnotations(RCallback):
         """
         Delete annotations from a specific slice.
 
-        :param index: index of the slice in which annotations will be deleted (>=0). Defaults to the current slice (self.pjs.curslice).
+        :param index: index of the slice in which annotations will be deleted (>=0). Defaults to the current slice (pjs.curslice).
         :return: True.
         """
 
