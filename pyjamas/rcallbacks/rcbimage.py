@@ -285,8 +285,8 @@ class RCBImage(RCallback):
         for slice_index in range(self.pjs.n_frames):
             theshift = translation_vector[slice_index].astype(int)
 
-            for fiducial_index, _ in enumerate(self.pjs.fiducials[slice_index]):
-                self.pjs.fiducials[slice_index][fiducial_index] += theshift
+            if theshift.any():
+                self.pjs.fiducials[slice_index] = (self.pjs.fiducials[slice_index] + theshift).tolist()
 
             for a_polyline in self.pjs.polylines[slice_index]:
                 a_polyline.translate(QtCore.QPointF(theshift[0], theshift[1]))
@@ -297,8 +297,9 @@ class RCBImage(RCallback):
         """
         Crop image.
 
-        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop.
-         :return: False if no coordinates are provided, True otherwise.
+        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop; if not provided, the function will attempt to use the first polyline drawn on the current slice.
+        :param new_window: set to False.
+        :return: True if the image is cropped, False otherwise.
         """
         if (not coordinates) | (coordinates is None) | (coordinates == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
@@ -335,11 +336,11 @@ class RCBImage(RCallback):
 
     def cbKymograph(self, coordinates: numpy.ndarray = None, new_window: bool = False) -> bool:
         """
+        Kymograph of an image region.
 
-        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop.
-        :param new_window: True if the cropped image should open in a new PyJAMAS session, False if the current window
-        should be used instead.
-        :return: False if no coordinates are provided, True otherwise.
+        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop; if not provided, the function will attempt to use the first polyline drawn on the current slice.
+        :param new_window: set to False.
+        :return: True if the kymograph is created, False otherwise.
         """
         if (not coordinates) | (coordinates is None) | (coordinates == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
@@ -376,6 +377,12 @@ class RCBImage(RCallback):
         return True
 
     def cbZoom(self, zoom_index: int = -1):
+        """
+        Zoom in/out of the open image.
+
+        :param zoom_index: index into a tuple of possible zoom factors (PyJAMAS.zoom_factors).
+        :return:
+        """
         self.pjs.gView.scale(1. / PyJAMAS.zoom_factors[self.pjs.zoom_index],
                              1. / PyJAMAS.zoom_factors[self.pjs.zoom_index])
 
@@ -392,7 +399,12 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbNextFrame(self):
+    def cbNextFrame(self) -> bool:
+        """
+        Advance to the next slice (or move to the first slice if currently on the last one).
+
+        :return: True.
+        """
         if self.pjs.curslice < self.pjs.n_frames - 1:
             self.pjs.curslice = self.pjs.curslice + 1
         elif self.pjs.curslice == self.pjs.n_frames - 1:
@@ -405,7 +417,12 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbPrevFrame(self):
+    def cbPrevFrame(self) -> bool:
+        """
+        Move to the previous slice (or to the last one if currently on the first one).
+
+        :return: True.
+        """
         if self.pjs.curslice > 0:
             self.pjs.curslice = self.pjs.curslice - 1
         elif self.pjs.curslice == 0:
@@ -419,6 +436,11 @@ class RCBImage(RCallback):
         return True
 
     def cbTimeSlider(self) -> bool:
+        """
+        Jump to the slice indicated by the value of the time slider on the display window.
+
+        :return: True.
+        """
         self.pjs.curslice = self.pjs.timeSlider.value() - 1
         self.pjs.imagedata = self.pjs.slices[self.pjs.curslice]
 
@@ -428,10 +450,12 @@ class RCBImage(RCallback):
 
     def cbGoTo(self, slice_index: int) -> bool:
         """
+        Jump to a specific slice.
 
-        :param slice_index: negative values start start pointing from the last slice (-1 being the last one).
-        :return:
+        :param slice_index: index (minimum value is zero) of the slice to jump to; negative values start start pointing from the last slice (-1 being the last one).
+        :return: True if the jump occurred, False if the index is out of range.
         """
+
         if slice_index >= self.pjs.n_frames:
             return False
 
@@ -448,10 +472,24 @@ class RCBImage(RCallback):
 
         return True
 
-    # Smallest possible value for firstSlice is 1.
     def cbFindSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, window_size: int = None,
                     bindilation: int = None, mindist: float = None, preview: bool = None,
                     wait_for_thread: bool = False) -> bool:
+        """
+        Find seeds for watershed-based object segmentation. Uses a combination of Gaussian blurring, adative thresholding to find object boundaries and a distance transform.
+
+        A dialog will be opened if any parameters are set to None.
+
+        :param firstSlice: slice number for the first slice to use (minimum is 1).
+        :param lastSlice: slice number for the last slice to use.
+        :param sigma: standard deviation of the Gaussian filter applied to smoothen the image.
+        :param window_size: width in pixels of the window size used to calculate the local threshold (useful when segmenting objects with bright boundaries and dark interiors - e.g. cells expressing fluorescent membrane markers).
+        :param bindilation: positive values conduct binary closings after local thresholding to remove discontinuities in bright features, negative values conduct binary openings (useful when segmenting bright objects separated by a dark background - e.g. fluorescent cell nuclei).
+        :param mindist: minimum distance transform value to consider a pixel significantly far from edges.
+        :param preview: True to open a window with a preview of parameter values, False otherwise.
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if seed detection runs, False if the process is cancelled.
+        """
 
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or
@@ -518,6 +556,17 @@ class RCBImage(RCallback):
 
     def cbSegmentDetectedObjects(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
                                  wait_for_thread: bool = False) -> bool:
+        """
+        Segment individual objects included within polylines. Places a seed in the centre of each polyline and a second one in the dimmest corner, and runs a watershed-based segmentation.
+
+        A dialog will be opened if any parameters are set to None.
+
+        :param firstSlice: slice number for the first slice to use (minimum is 1).
+        :param lastSlice: slice number for the last slice to use.
+        :param sigma: standard deviation of the Gaussian filter applied to smoothen the image.
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if the segmentation runs, False if the process is cancelled.
+        """
 
         continue_flag: bool = False
 
@@ -574,10 +623,19 @@ class RCBImage(RCallback):
 
         return continue_flag
 
-    # Smallest possible value for firstSlice is 1.
     def cbPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, xcorrWindowSize: int = None,
                          wait_for_thread: bool = False) -> bool:
+        """
+        Transfer fiducials to subsequent slices. The displacement across slices is quantified based on the local cross-correlation and applied to the seeds.
 
+        A dialog will be opened if any parameters are set to None.
+
+        :param firstSlice: slice number for the first slice to use (minimum is 1).
+        :param lastSlice: slice number for the last slice to use.
+        :param xcorrWindowSize: width in pixels of the window size used to calculate the local cross-correlation.
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if seed propagation runs, False if the process is cancelled.
+        """
         # If not enough parameters, open a dialog.
         if (
                 firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
@@ -627,8 +685,17 @@ class RCBImage(RCallback):
 
         return continue_flag
 
-    # Smallest possible value for firstSlice is 1.
     def cbCentroidSeeds(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:
+        """
+        Add one fiducial at the centroid of each polyline.
+
+        A dialog will be opened if any parameters are set to None.
+
+        :param firstSlice: slice number for the first slice to use (minimum is 1).
+        :param lastSlice: slice number for the last slice to use.
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if centroid fiducials are added, False if the process is cancelled.
+        """
 
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None) \
@@ -685,6 +752,17 @@ class RCBImage(RCallback):
 
     def cbExpandSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
                       wait_for_thread: bool = False) -> bool:
+        """
+        Expand fiducials using the watershed algorithm.
+
+        A dialog will be opened if any parameters are set to None.
+
+        :param firstSlice: slice number for the first slice to use (minimum is 1).
+        :param lastSlice: slice number for the last slice to use.
+        :param sigma: standard deviation of the Gaussian filter applied to smoothen the image.
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if seed expansion runs, False if the process is cancelled.
+        """
 
         # If not enough parameters, open a dialog.
         if (
@@ -742,6 +820,18 @@ class RCBImage(RCallback):
 
     def cbExpandNPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
                                 xcorrWindowSize: int = None, wait_for_thread: bool = False) -> bool:
+        """
+        Expand fiducials using the watershed algorithm, and propagate the fiducials to the next slice, calculating the displacement to apply based on the local cross-correlation. Fiducials closer to the object edge than pjs.CENTER_SEEDS_CLOSER_TO_THE_EDGE, are moved to the object centroid before propagation.
+
+        A dialog will be opened if any parameters are set to None.
+
+        :param firstSlice: slice number for the first slice to use (minimum is 1).
+        :param lastSlice: slice number for the last slice to use.
+        :param sigma: standard deviation of the Gaussian filter applied to smoothen the image.
+        :param xcorrWindowSize: width in pixels of the window size used to calculate the local cross-correlation.
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if expand and propagate runs, False if the process is cancelled.
+        """
         # If not enough parameters, open a dialog.
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None
             or xcorrWindowSize is False or xcorrWindowSize is None or sigma is False or sigma is None) \
@@ -940,7 +1030,7 @@ class RCBImage(RCallback):
 
                 roi_im: numpy.ndarray = theimage[miny:(maxy + one), minx:(maxx + one)]
                 rows, columns = roi_im.shape
-                roi_area = rows*columns
+                roi_area = rows * columns
                 corner_coords = numpy.asarray([[0, 0], [0, columns - 1], [rows - 1, columns - 1], [rows - 1, 0]],
                                               dtype=numpy.int16)  # in row, col
 
@@ -983,7 +1073,9 @@ class RCBImage(RCallback):
                     contour_list = contour_list[1:]
                 # If watershed did not work, just try a local threshold.
                 else:
-                   contour_list = rimutils.local_threshold_segm(roi_im, window_size=self.DEFAULT_WINDOW_SZ/2, binary_dilation_radius=self.DEFAULT_BINARY_DILATIONS/2, border_objects=False)
+                    contour_list = rimutils.local_threshold_segm(roi_im, window_size=self.DEFAULT_WINDOW_SZ / 2,
+                                                                 binary_dilation_radius=self.DEFAULT_BINARY_DILATIONS / 2,
+                                                                 border_objects=False)
 
                 # Add the contours to the list of annotations.
                 # Take only 1 contour in each case, and only if the contour covers at least 5% of the ROI area.
