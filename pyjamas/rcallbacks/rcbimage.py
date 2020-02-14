@@ -230,10 +230,9 @@ class RCBImage(RCallback):
         for slice_index in range(self.pjs.n_frames):
             theshift = translation_vector[slice_index].astype(int)
 
-            for fiducial_index, _ in enumerate(self.pjs.fiducials[slice_index]):
-                self.pjs.fiducials[slice_index][fiducial_index] += theshift
-                # negar: the next time will save the shifted fiducials as lists (currently after registration they are turned to arrays)
-                self.pjs.fiducials[slice_index][fiducial_index] = numpy.ndarray.tolist(self.pjs.fiducials[slice_index][fiducial_index])
+            if theshift.any():
+                self.pjs.fiducials[slice_index] = (self.pjs.fiducials[slice_index] + theshift).tolist()
+
 
             for a_polyline in self.pjs.polylines[slice_index]:
                 a_polyline.translate(QtCore.QPointF(theshift[0], theshift[1]))
