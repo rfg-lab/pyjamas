@@ -19,6 +19,7 @@
 import gzip
 import os
 import pickle
+from typing import Tuple
 
 import cv2
 import numpy
@@ -37,17 +38,19 @@ from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimclassifier.rimlr import lr
 from pyjamas.rimage.rimclassifier.rimsvm import svm
 from pyjamas.rimage.rimclassifier.rimnn import nnmlp
+from pyjamas.rutils import RUtils
 
 
 class RCBIO(RCallback):
     FILENAME_BASE = "cell_"
     FILENAME_FIDUCIAL_LENGTH = 5
 
-    def cbLoadTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
+    def cbLoadTimeSeries(self, filename: str = None) -> bool:
         """
-        Loads a grayscale, multi-page TIFF.
+        Load a grayscale, multi-page TIFF.
+
         :param filename: file to open.
-        :return: boolean (True if the image was loaded with no problems, False otherwise)
+        :return: True if the image was loaded with no problems, False otherwise.
         """
 
         # Get file name.
@@ -79,6 +82,12 @@ class RCBIO(RCallback):
         return True
 
     def cbLoadArray(self, image: numpy.ndarray) -> bool:
+        """
+        Load a numpy matrix as an image.
+
+        :param image: the array to open.
+        :return: True if the image was loaded with no problems, False otherwise.
+        """
         if image is False or image is None:
             return False
 
@@ -90,11 +99,11 @@ class RCBIO(RCallback):
 
     def cbLoadAnnotations(self, filename: str = None, image_file: str = None) -> bool:  # Handle IO errors
         """
+        Load a PyJAMAS annotation file.
 
-        :param filename:
-        :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded.
-        '' to create a black image.
-        :return:
+        :param filename: path to the file containing the annotations.
+        :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded. '' to create an empty image.
+        :return: True if the annotation file was loaded, False otherwise.
         """
 
         # Get file name.
@@ -162,14 +171,16 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveTimeSeries(self, filename: str = '') -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
+    def cbSaveTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
         '''
-        Save a grayscale, multi-page TIFF.
-        :return: boolean (True if the image was loaded with no problems, False otherwise)
+        Save the current image (pjs.slices) as a grayscale, multi-page TIFF.
+
+        :param filename: path to the destination file.
+        :return: True if the image was saved with no problems, False otherwise.
         '''
 
         # Get file name.
-        if filename == '' or filename is False:
+        if filename == '' or filename is False or filename is None:
             fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
                                                           filter='TIFF files (*.tif *.tiff)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
@@ -185,14 +196,15 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveImage(self, filename: str = None, x_range: tuple = False, y_range: tuple = False, z_range: tuple = False) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
+    def cbSaveROI(self, filename: str = None, x_range: Tuple[int, int] = False, y_range: Tuple[int, int] = False, z_range: Tuple[int, int] = False) -> bool:
         """
+        Save a subregion of the image currently open (pjs.slices).
 
-        :param filename: '' for automated naming based on coordinates. If not provided, a dialog will open.
-        :param x_range: tuple containing the min and max X values to save. If False, take the coordinates of the first polygon.
-        :param y_range: tuple containing the min and max Y values to save. If False, take the coordinates of the first polygon.
+        :param filename: '' for automated naming based on coordinates. If None, a dialog will open.
+        :param x_range: tuple containing the min and max X values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image width.
+        :param y_range: tuple containing the min and max Y values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image height.
         :param z_range: tuple containing the min and max Z values to save. If False, use just the current Z.
-        :return: True if the image was properly saved; False if the save cannot be completed.
+        :return: True if the image was properly saved, False otherwise.
         """
 
         # Check X, Y, and Z parameters or assign default values.
@@ -239,9 +251,10 @@ class RCBIO(RCallback):
 
     def cbSaveDisplay(self, filename: str = None) -> bool:
         """
+        Save the PyJAMAS display, including annotations, as a colour image.
 
-        :param filename: '' for automated naming based on coordinates. If not provided, a dialog will open.
-        :return: True if the display was properly saved; False if the save cannot be completed.
+        :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :return: True if the display was properly saved, False otherwise.
         """
 
         # Get file name.
@@ -267,9 +280,11 @@ class RCBIO(RCallback):
 
     def cbExportMovie(self, filename: str = None) -> bool:
         """
+        Save an avi file displaying the movie currently open and its annotations.
+        The number of frames per second is determined by pjs.fps.
 
-        :param filename: '' for automated naming based on coordinates. If not provided, a dialog will open.
-        :return: True if the display was properly saved; False if the save cannot be completed.
+        :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :return: True if the display was properly saved, False otherwise.
         """
 
         # Get file name.
@@ -344,6 +359,15 @@ class RCBIO(RCallback):
         return qimage_list
 
     def cbSaveAnnotations(self, filename: str = None, polylines: list = None, fiducials: list = None) -> bool:  # Handle IO errors.
+        """
+        Save annotations on the current image in pjs format (pickled). These annotations CAN BE opened by PyJAMAS.
+
+        :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :param polylines: list of polylines to save (one slice per time point, one QtGui.QPolygonF per polyline).
+        :param fiducials: list of fiducials to save (one slice per time point, one row with [x, y] coordinates per fiducial (int)).
+        :return: True if the annotations were saved, False otherwise.
+        """
+
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...', self.pjs.cwd,
@@ -354,10 +378,14 @@ class RCBIO(RCallback):
             if filename == '':
                 return False
 
+        elif filename == '':
+            _, fname = os.path.split(self.pjs.filename)
+            filename = os.path.join(self.pjs.cwd, fname)
+
         self.pjs.cwd = os.path.dirname(filename)
 
         if filename[-4:] != PyJAMAS.data_extension:
-            filename = filename + PyJAMAS.data_extension
+            filename = RUtils.set_extension(filename, PyJAMAS.data_extension)
 
         if not polylines:
             polylines = self.pjs.polylines
@@ -397,6 +425,12 @@ class RCBIO(RCallback):
         return True
 
     def cbSaveAnnotationsXML(self, filename: str = None) -> bool:  # Handle IO errors.
+        """
+        Save annotations in XML format. These annotations CANNOT be opened with PyJAMAS.
+
+        :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :return:
+        """
         # Get file name.
         if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...',
@@ -408,10 +442,14 @@ class RCBIO(RCallback):
             if filename == '':
                 return False
 
+        elif filename == '':
+            _, fname = os.path.split(self.pjs.filename)
+            filename = os.path.join(self.pjs.cwd, fname)
+
         self.pjs.cwd = os.path.dirname(filename)
 
         if filename[-4:] != pascal_voc_io.XML_EXT:
-            filename = filename + pascal_voc_io.XML_EXT
+            filename = RUtils.set_extension(filename, pascal_voc_io.XML_EXT)
 
         writer = pascal_voc_io.PascalVocWriter(os.path.split(self.pjs.cwd)[1], os.path.basename(self.pjs.filename),
                                                [self.pjs.height, self.pjs.width, 1], localImgPath=self.pjs.filename)
@@ -438,15 +476,8 @@ class RCBIO(RCallback):
 
         return True
 
-    @staticmethod
-    def convertPoints2BndBox(points):
-        '''
-        Copied from the LabelFile class in labelImg.
-        :param points: list of points
-        :return: tuple containing the bounding box for the list of points with this
-                format (int(xmin), int(ymin), int(xmax), int(ymax)).
-        '''
-
+    @classmethod
+    def convertPoints2BndBox(cls, points: numpy.ndarray) -> Tuple[int, int, int, int]:
         xmin = float('inf')
         ymin = float('inf')
         xmax = float('-inf')
@@ -471,6 +502,14 @@ class RCBIO(RCallback):
         return (int(xmin), int(ymin), int(xmax), int(ymax))
 
     def cbSaveClassifier(self, filename: str = None, theclassifier: rimclassifier = None) -> bool:  # Handle IO errors.
+        """
+        Save current classifier (pickled).
+
+        :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :param theclassifier: True if the classifier saved, False otherwise.
+        :return: True if the classifier was saved, False otherwise.
+        """
+
         if theclassifier is None or theclassifier is False:
             if self.pjs.batch_classifier.image_classifier is None:
                 return False
@@ -487,8 +526,12 @@ class RCBIO(RCallback):
             if filename == '':
                 return False
 
+        elif filename == '':
+            _, fname = os.path.split(self.pjs.filename)
+            filename = os.path.join(self.pjs.cwd, fname)
+
         if filename[-4:] != rimclassifier.CLASSIFIER_EXTENSION:
-            filename = filename + rimclassifier.CLASSIFIER_EXTENSION
+            filename = RUtils.set_extension(filename, rimclassifier.CLASSIFIER_EXTENSION)
 
         self.pjs.cwd = os.path.dirname(filename)
 
@@ -499,6 +542,13 @@ class RCBIO(RCallback):
         return True
 
     def cbLoadClassifier(self, filename: str = None) -> bool:  # Handle IO errors
+        """
+        Load a classifier from disk.
+
+        :param filename: name of the file containing a pickled classifier to be loaded.
+        :return: True if the classifier was loaded, False otherwise.
+        """
+
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load classifier ...', self.pjs.cwd,
@@ -542,6 +592,12 @@ class RCBIO(RCallback):
         return True
 
     def cbExportPolylineAnnotations(self, folder_name: str = None) -> bool:
+        """
+        Set PyJAMAS' annotation mode such that when a cell is clicked on, its annotations -over time- are stored in a new PyJAMAS annotation file (pickled).
+
+        :param folder_name: folder where annotation files will be stored.
+        :return: True if the annotation mode was changed, False otherwise.
+        """
         if folder_name is not None and folder_name is not False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             self.pjs.cwd = folder_name
 
@@ -584,6 +640,13 @@ class RCBIO(RCallback):
         return True
 
     def cbImportSIESTAAnnotations(self, filename: str = None, image_file: str = None) -> bool:
+        """
+        Read Matlab-based annotations into PyJAMAS..
+
+        :param filename: path to the file that will contain the Matlab-based annotations.
+        :param image_file: path to an image that can be loaded with the Matlab-based annotations. '' to use an empty image.
+        :return: True if the annotation file was properly loaded, False otherwise.
+        """
         # Get file name.
         if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Import SIESTA annotations ...', self.pjs.cwd,
@@ -658,14 +721,14 @@ class RCBIO(RCallback):
 
     def cbExportSIESTAAnnotations(self, filename: str = None) -> bool:
         """
-        See https://www.mathworks.com/help/matlab/matlab_external/handling-data-returned-from-python.html
-        for details.
+        Export annotations in Matlab format. These annotations can be read by both Matlab and Python.
+        See https://www.mathworks.com/help/matlab/matlab_external/handling-data-returned-from-python.html for details.
 
         Something important here is to send float arrays to Matlab, otherwise there are errors when
-        SIESTA tries to conduct certain operations on the arrays.
+        Matlab tries to conduct certain operations on the arrays.
 
-        :param filename:
-        :return:
+        :param filename: name of the file used to store the annotations.
+        :return: True if the annotations are exported, False otherwise.
         """
 
         # Get file name.
@@ -677,6 +740,12 @@ class RCBIO(RCallback):
             filename = fname[0]
             if filename == '':
                 return False
+        elif filename == '':
+            _, fname = os.path.split(self.pjs.filename)
+            filename = os.path.join(self.pjs.cwd, fname)
+
+        # Modify current path.
+        self.pjs.cwd = filename[0:filename.rfind(os.sep)]
 
         # Find max number of fiducials and polygons in any frame.
         rnfiducials = numpy.zeros(self.pjs.n_frames, dtype=numpy.float)

@@ -31,20 +31,31 @@ from pyjamas.rcallbacks.rcallback import RCallback
 
 class RCBMeasure(RCallback):
     def cbMeasurePoly(self, firstSlice: int = None, lastSlice: int = None, measurements: dict = None, filename: str = None) -> dict:
-        '''
-                Measures a set of polygons.
-                first_slice and last_slice are slice numbers (start at 1), not indeces (start at zero).
-                measurements is a dictionary of the form {'area': True|False, 'perimeter': True|False, 'pixels': True
-                |False, 'image': True|False}.
-                The function has a number of parameters that can be used to call it from a script.
-                :return: Dictionary with measurement results? Does skimage.measure have a measurement structure. Define
-                measurement class?
-        '''
+        """
+        Measure polylines.
+
+        A dialog will be opened if any parameters are set to None.
+
+        :param firstSlice: slice number for the first slice to use (minimum is 1).
+        :param lastSlice: slice number for the last slice to use.
+        :param measurements: dictionary with the following keys:
+
+            ``area``:
+                True|False
+            ``perimeter``:
+                True|False
+            ``pixels``:
+                True|False
+            ``image``:
+                True|False
+        :param filename: path and file name where the measurement results will be saved; results are saved in .csv format.
+        :return: dictionary with measurement results.
+        """
 
         theresults = {}
 
         # Create and open dialog for measuring polygons.
-        if filename == '' or filename is False or filename is False or \
+        if filename == '' or filename is False or filename is None or \
                 firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None:
             # Create a measurement dialog that allows input of all this at once (unless all the parameters are given as arguments).
             dialog = QtWidgets.QDialog()
@@ -114,12 +125,12 @@ class RCBMeasure(RCallback):
     def measurePolygons(self, measurements: dict, slices: numpy.ndarray) -> dict:
         # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
         # todo: change lists from dictionary into numpy.ndarrays.
-        """
-        DEPRECATED: delete.
-        :param measurements:
-        :param slices: slice indexes -start at 0-, not numbers -start at 1-.
-        :return:
-        """
+
+        # DEPRECATED: delete.
+        # :param measurements:
+        # :param slices: slice indexes -start at 0-, not numbers -start at 1-.
+        # :return:
+
 
         # Create dictionary with results.
         theresults = {'area': [], 'perimeter': [], 'pixel_values_perimeter': [], 'pixel_values_interior': [], 'image_mean': [], 'image_mode': []}
@@ -183,12 +194,12 @@ class RCBMeasure(RCallback):
     def measurePolygons_pandas(self, measurements: dict, slices: numpy.ndarray) -> pd.DataFrame:
         # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
         # todo: change lists from dictionary into numpy.ndarrays.
-        """
-        Returns a pandas DataFrame in which columns represent time points and rows correspond to image statistics or polylines.
-        :param measurements:
-        :param slices: slice indexes -start at 0-, not numbers -start at 1-.
-        :return:
-        """
+
+        # Returns a pandas DataFrame in which columns represent time points and rows correspond to image statistics or polylines.
+        # :param measurements:
+        # :param slices: slice indexes -start at 0-, not numbers -start at 1-.
+        # :return:
+
         # Create dictionary with results.
         n_image_metrics: int = 3
         n_polyline_metrics: int = 4

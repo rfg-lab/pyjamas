@@ -20,7 +20,7 @@
 https://setuptools.readthedocs.io/en/latest/setuptools.html#eggsecutable-scripts"""
 
 """Building the package:
-pythonw setup.py sdist bdist_wheel
+pythonw setup.py sdist bdist_wheel build_sphinx
 #tar tzf dist/*.gz
 pythonw -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
 pip install -i https://test.pypi.org/simple/ pyjamas
@@ -46,6 +46,8 @@ import os
 import setuptools
 import sys
 
+from sphinx.setup_command import BuildDoc
+
 
 with open("README.md", "r") as fh:
     long_description = fh.read()
@@ -55,13 +57,17 @@ bin_path: str = os.path.dirname(sys.executable)
 interpreter_name: str = 'pythonw'
 shebang: str = '#!/usr/bin/env '
 sys.executable = os.path.join(bin_path, interpreter_name)
+name = "pyjamas-rfglab"
+version = '2020.2.1'  # update in pjscore.PyJAMAS.__version__
+description = "PyJAMAS is Just A More Awesome SIESTA"
 
+# Build pyjamas.
 setuptools.setup(
-    name="pyjamas-rfglab",
-    version='2020.2.0',  # update in pjscore.PyJAMAS.__version__
+    name=name,
+    version=version,
     author="Rodrigo Fernandez-Gonzalez",
     author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
-    description="PyJAMAS is Just A More Awesome SIESTA",
+    description=description,
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://bitbucket.org/rfg_lab/pyjamas",
@@ -83,4 +89,24 @@ setuptools.setup(
             'pyjamas=pyjamas.pjscore:main'
         ]
     }
+)
+
+# Build sphinx docs.
+setuptools.setup(
+    name=name,
+    version=version,
+    author="Negar Balaghi and Rodrigo Fernandez-Gonzalez",
+    author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
+    description=description,
+    long_description=long_description,
+    long_description_content_type="text/markdown",
+    url="https://bitbucket.org/rfg_lab/pyjamas",
+    cmdclass={'build_sphinx': BuildDoc},
+    command_options={
+        'build_sphinx': {
+            'project': ('setup.py', 'PyJAMAS'),
+            'version': ('setup.py', version),
+            'build_dir': ('setup.py', './docs/build'),
+        }
+    },
 )

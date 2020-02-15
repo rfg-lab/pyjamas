@@ -94,8 +94,19 @@ class RCBBatchProcess(RCallback):
 
     def cbBatchProjectConcat(self, input_folder_name: str = None, slice_str: str = None, output_file_name: str = None,
                              wait_for_thread: bool = False) -> bool:
+        """
+        Project all the 3D images in a folder and concatenate all the maximum intensity projections into a new 3D image.
+
+        A dialog will be opened if any parameters are set to None.
+
+        :param input_folder_name: path to the folder that contains the images to project and concatenate.
+        :param slice_str: slice indeces to use for projection (e.g. '0, 2-4, 12').
+        :param output_file_name: path and file name to save the image resulting from projecting and concatenating the images in input_folder_name.
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if the projected and concatenated image is saved, False otherwise.
+        """
         # If not enough parameters, open dialog.
-        if input_folder_name == '' or input_folder_name is False or not os.path.exists(
+        if input_folder_name is None or input_folder_name == '' or input_folder_name is False or not os.path.exists(
                 input_folder_name):  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             dialog = QtWidgets.QDialog()
             ui = BatchProjectConcatenateDialog()
@@ -129,7 +140,58 @@ class RCBBatchProcess(RCallback):
         else:
             return False
 
-    def cbMeasureBatch(self, parameters: dict = None) -> bool:  # Handle IO errors.
+    def cbMeasureBatch(self, parameters: dict = None) -> bool:
+        """
+        Measures image data sets and produces plots and CSV files that combine all the data.
+
+        :param parameters: dictionary containing measurement parameters; a dialog will open if the value is set to None; dictionary keys are:
+
+            ``folder1``:
+                path to the folder containing one data set, formatted as a string; this folder contains subfolders, each with different images and annotation files
+            ``folder2``:
+                path to the folder containing a second data set, formatted as a string; this folder contains subfolders, each with different images and annotation files; ‘’ if only one data set is being analyzed
+            ``analyze_flag``:
+                determines whether annotations are measured, or if previously stored measurement values are used for plotting (faster), set to True or False
+            ``analysis_filename_appendix``:
+                appendix to be added to the image file name to save the analysis results, formatted as a string
+            ``analysis_extension``:
+                file extension to be used to save the analysis results, formatted as a string
+            ``save_results``:
+                determines whether overall results are saved or only plotted, set to True or False
+            ``results_folder``:
+                path to the folder where overall quantification results and plots will be saved, formatted as a string
+            ``script_filename_appendix``:
+                appendix to be added to the name of a file containing a Python script that can be used to reproduce the analysis results, formatted as a string
+            ``intensity_flag``:
+                determines whether pixel values (and not only morphological features) are measured, set to True or False
+            ``image_extension``:
+                extension of the images to be loaded for intensity analysis, formatted a string
+            ``normalize_intensity_flag``:
+                determines the procedure to normalize pixel values in time sequences, set to one of pjs.batch.normalization_modes:
+                    ``RAW_INTENSITIES`` – no normalization
+                    ``PHOTOBLEACHING`` – divide by the image mean
+                    ``BACKGROUND_PHOTOBLEACHING_MEAN`` - subtract the image mode and divide by the image mean
+            ``t_res``:
+                time resolution in seconds, formatted as a float
+            ``xy_res``:
+                spatial resolution in microns, formatted as float
+            ``index_time_zero``:
+                the slice index in timeseries corresponding to time zero, formatted as an integer
+            ``plot_flag``:
+                determines if measurement results are plotted, set to True or False
+            ``name1``:
+                label for dataset in folder1, formatted as a string
+            ``name2``:
+                label for dataset in folder2, formatted as a string
+            ``err_style_value``:
+                determines how error is displayed in plots averaging multiple data sets, set to either ‘band’ or ‘bar’
+            ``plot_style_value``:
+                determines how distributions are displayed, set to either ‘box’ or ‘violin’
+            ``brush_sz``:
+                size of the brush used to quantify intensity under polyline annotations, formatted as an integer
+
+        :return: True if the measurements complete, False otherwise.
+        """
         continue_flag = True
 
         if parameters is None or parameters is False:
@@ -159,7 +221,7 @@ class RCBBatchProcess(RCallback):
         slices: str = parameters.get('slice_list', None)
         file_name: str = parameters.get('file_name', None)
         if file_name[-4:] != RCBBatchProcess.OUTPUT_EXTENSION:
-            file_name = file_name + RCBBatchProcess.OUTPUT_EXTENSION
+            file_name = RUtils.set_extension(file_name, RCBBatchProcess.OUTPUT_EXTENSION)
 
         if not os.path.exists(folder_name):
             if stop_signal is not None:

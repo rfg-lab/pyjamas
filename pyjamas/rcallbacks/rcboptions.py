@@ -25,10 +25,12 @@ from pyjamas.rcallbacks.rcallback import RCallback
 
 class RCBOptions(RCallback):
     def cbSetBrushSize(self, sz: int=None) -> bool:
-        '''
-        Sets the size of the brush used to paint polygons.
-        :return: int (selected brush size or -1 if cancelled)
-        '''
+        """
+        Set the size of the brush used to paint polygons.
+
+        :param sz: brush size; if the value is None a dialog appears.
+        :return: True if the brush size was changed, False otherwise.
+        """
 
         brush_size: int = 0
         ok_flag: bool = None
@@ -51,7 +53,12 @@ class RCBOptions(RCallback):
         else:
             return False
 
-    def cbDisplayFiducialIDs(self):
+    def cbDisplayFiducialIDs(self) -> bool:
+        """
+        Toggle fiducial ids on/off.
+
+        :return: True.
+        """
         if self.pjs.display_fiducial_ids:
             self.pjs.display_fiducial_ids = False
         else:
@@ -61,11 +68,13 @@ class RCBOptions(RCallback):
 
         return True
 
-    def cbFramesPerSec(self, fps: int = None) -> int:
-        '''
-        Sets the size of the brush used to paint polygons.
-        :return: int (selected brush size or -1 if cancelled)
-        '''
+    def cbFramesPerSec(self, fps: int = None) -> bool:
+        """
+        Set the number of frames per second to use when playing through the slices.
+
+        :param fps: number of frames per second; if the value is None, a dialog appears.
+        :return: True if the number of frames per second was changed, False otherwise.
+        """
 
         thefps: int = 0
         ok_flag: bool = None
@@ -88,7 +97,13 @@ class RCBOptions(RCallback):
             return False
 
     def cbSetCWD(self, folder_name: str = '') -> bool:
-        if folder_name == '' or folder_name is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+        """
+        Set the current working directory.
+
+        :param folder_name: absolute path to the current working directory; if the string is empty ('') or None, a dialog appears.
+        :return: True if the directory was set (the selected directory must exist), False otherwise.
+        """
+        if folder_name == '' or folder_name is False or folder_name is None: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             folder_name = QtWidgets.QFileDialog.getExistingDirectory(None, 'Save files to folder ...', self.pjs.cwd)  # fname[0] is the full filename, fname[1] is the filter used.
 
             # If cancel ...

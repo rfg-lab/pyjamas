@@ -86,7 +86,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 5
 
     # Calendar versioning: year.month.minor (+1 after you upload, this is always the current version under development).
-    __version__: str = '2020.2.0'
+    __version__: str = '2020.2.1'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -168,7 +168,7 @@ class PyJAMAS(QtCore.QObject):
 
         # Save time-lapse, but only ROI inside the polygon.
         self.addMenuItem(self.menuIO, 'Save grayscale image in polygon to working folder', QtCore.Qt.Key_U,
-                         partial(self.io.cbSaveImage, filename=''))
+                         partial(self.io.cbSaveROI, filename=''))
 
         self.menuIO.addSeparator()
 
@@ -398,7 +398,7 @@ class PyJAMAS(QtCore.QObject):
 
         # Delete annotations on the current image.
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', QtCore.Qt.Key_Minus,
-                         self.annotations.cbDeleteCurrentAnn)
+                         self.annotations.cbDeleteSliceAnn)
 
         # Delete ALL annotations.
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', QtCore.Qt.Key_Underscore,
