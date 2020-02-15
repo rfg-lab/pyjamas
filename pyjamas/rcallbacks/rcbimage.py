@@ -288,6 +288,7 @@ class RCBImage(RCallback):
             if theshift.any():
                 self.pjs.fiducials[slice_index] = (self.pjs.fiducials[slice_index] + theshift).tolist()
 
+
             for a_polyline in self.pjs.polylines[slice_index]:
                 a_polyline.translate(QtCore.QPointF(theshift[0], theshift[1]))
 
