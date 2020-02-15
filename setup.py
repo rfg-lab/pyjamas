@@ -90,3 +90,23 @@ setuptools.setup(
         ]
     }
 )
+
+# Build sphinx docs.
+setuptools.setup(
+    name=name,
+    version=version,
+    author="Negar Balaghi and Rodrigo Fernandez-Gonzalez",
+    author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
+    description=description,
+    long_description=long_description,
+    long_description_content_type="text/markdown",
+    url="https://bitbucket.org/rfg_lab/pyjamas",
+    cmdclass={'build_sphinx': BuildDoc},
+    command_options={
+        'build_sphinx': {
+            'project': ('setup.py', 'PyJAMAS'),
+            'version': ('setup.py', version),
+            'build_dir': ('setup.py', './build/docs'),
+        }
+    },
+)
