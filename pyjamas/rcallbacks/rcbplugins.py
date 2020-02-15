@@ -30,6 +30,11 @@ from pyjamas.rcallbacks.rcallback import RCallback
 
 class RCBPlugins(RCallback):
     def cbLoadPlugins(self) -> True:
+        """
+        Load plugins into the plugins menu. Searches for plugins under pjs.plugin_path.
+
+        :return: True.
+        """
         plugin_files = list(Path(self.pjs.plugin_path).rglob("*.py"))
 
         for f in plugin_files:
@@ -38,7 +43,14 @@ class RCBPlugins(RCallback):
         return True
 
 
-    def cbInstallPlugin(self, filename: str = None):  # Handle IO errors
+    def cbInstallPlugin(self, filename: str = None):
+        """
+        Install plugin: Ccpy plugin to the plugins folder (pjs.plugin_path) and load it into the plugins menu.
+
+        :param filename: path and file name of the plugin to be installed; a dialog opens if the file name is empty or None.
+        :return: True if the plugin was installed, False if the install was cancelled.
+        """
+
         # Get file name.
         if filename is None or filename is False or filename == '': # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Install plugin ...', self.pjs.cwd,

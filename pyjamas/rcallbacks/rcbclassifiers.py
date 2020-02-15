@@ -30,7 +30,29 @@ import pyjamas.rimage.rimclassifier.rimsvm as rimsvm
 
 
 class RCBClassifiers(RCallback):
-    def cbCreateLR(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+    def cbCreateLR(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:
+        """
+        Create a logistic regression classifier.
+
+        :param parameters: dictionary containing the parameters to create a logistic regression classifier; a dialog opens if this parameter is set to None; keys are:
+
+            ``positive_training_folder``:
+                path to the folder containing positive training images, formatted as a string
+            ``negative_training_folder``:
+                path to the folder containing negative training images, formatted as a string
+            ``hard_negative_training_folder``:
+                path to the folder containing hard negative training images, formatted as a string
+            ``histogram_of_gradients``:
+                use the distribution of gradient orientations as image features, True or False
+            ``train_image_size``:
+                the number of rows and columns in the positive and negative training images, formatted as a tuple of two integers
+            ``step_sz``:
+                number of pixel rows and columns to skip when scanning test images for target structures, formatted as a tuple of two integers
+            ``misclass_penalty_C``:
+                penalty for misclassification of training samples, formatted as a float
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if the classifier was successfully created, False otherwise.
+        """
         continue_flag = True
 
         if parameters is None or parameters is False:
@@ -57,6 +79,38 @@ class RCBClassifiers(RCallback):
             return False
 
     def cbCreateNNMLP(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+        """
+        Create a neural network-multilayer perceptron classifier using an lbfgs solver.
+
+        :param parameters: dictionary containing the parameters to create a logistic regression classifier; a dialog opens if this parameter is set to None; keys are:
+
+            ``positive_training_folder``:
+                path to the folder containing positive training images, formatted as a string
+            ``negative_training_folder``:
+                path to the folder containing negative training images, formatted as a string
+            ``hard_negative_training_folder``:
+                path to the folder containing hard negative training images, formatted as a string
+            ``histogram_of_gradients``:
+                use the distribution of gradient orientations as image features, True or False
+            ``train_image_size``:
+                the number of rows and columns in the positive and negative training images, formatted as a tuple of two integers
+            ``step_sz``:
+                number of pixel rows and columns to skip when scanning test images for target structures, formatted as a tuple of two integers
+            ``n_hidden``:
+                number of hidden neurons, a tuple in which the ith element represents the number of neurons in the ith hidden layer
+            ``l2``:
+                regularization term, as a float
+            ``epochs``:
+                maximum number of interations, as an int; the solver iterates until convergence or this number of iterations
+            ``eta``:
+                initial learning rate, as a float, controls the step size when updating the weights (this parameter is ignored with an lbfgs solver)
+            ``shuffle``:
+                boolean indicating whether to shuffle samples in each iteration (this parameter is ignored with an lbfgs solver)
+            ``minibatch_size``:
+                size of minibatches for stochastic optimizers, as a string -can use 'auto' to select min(200, n_samples)- (this parameter is ignored with an lbfgs solver)
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if the classifier was successfully created, False otherwise.
+        """
         continue_flag = True
 
         if parameters is None or parameters is False:
@@ -83,6 +137,32 @@ class RCBClassifiers(RCallback):
             return False
 
     def cbCreateSVM(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+        """
+        Create a support vector machine classifier.
+
+        :param parameters: dictionary containing the parameters to create a logistic regression classifier; a dialog opens if this parameter is set to None; keys are:
+
+            ``positive_training_folder``:
+                path to the folder containing positive training images, formatted as a string
+            ``negative_training_folder``:
+                path to the folder containing negative training images, formatted as a string
+            ``hard_negative_training_folder``:
+                path to the folder containing hard negative training images, formatted as a string
+            ``histogram_of_gradients``:
+                use the distribution of gradient orientations as image features, True or False
+            ``train_image_size``:
+                the number of rows and columns in the positive and negative training images, formatted as a tuple of two integers
+            ``step_sz``:
+                number of pixel rows and columns to skip when scanning test images for target structures, formatted as a tuple of two integers
+            ``misclass_penalty_C``:
+                penalty for misclassification of training samples, formatted as a float
+            ``kernel_type``:
+                type of kernel ('linear' or 'rbf')
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if the classifier was successfully created, False otherwise.
+        """
+
+
         continue_flag = True
 
         if parameters is None or parameters is False:
@@ -109,6 +189,14 @@ class RCBClassifiers(RCallback):
             return False
 
     def cbApplyClassifier(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+        """
+        Apply the current classifier to detect objects in the open image.
+
+        :param firstSlice: slice number for the first slice to use (minimum is 1); a dialog will open if this parameter is None.
+        :param lastSlice: slice number for the last slice to use; a dialog will open if this parameter is None.
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if the classifier is applied, False if the process is cancelled.
+        """
         if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.timepoints.TimePointsDialog()
@@ -174,7 +262,22 @@ class RCBClassifiers(RCallback):
 
         return True
 
-    def cbNonMaxSuppression(self, parameters: dict = None, first_tp: int = None, last_tp: int = None) -> bool:  # Handle IO errors.
+    def cbNonMaxSuppression(self, parameters: dict = None, firstSlice: int = None, lastSlice: int = None) -> bool:
+        """
+        Apply non-maximum suppression to remove redundant objects from an image.
+
+        :param parameters: dictionary containing the parameters for non-maximum suppression; a dialog will open if this parameter is None; keys are:
+
+            ``prob_threshold``:
+                lower threshold for the probability that a detected object represents an instance of the positive training set (returned by the classifier), as a float
+            ``iou_threshold``:
+                maximum value for the intersection-over-union ratio for the area of two detected objects, as a float; 0.0 prevents any overlaps between objects, 1.0 allows full overlap
+            ``max_num_objects``:
+                maximum number of objects present in the image, as an integer; objects will be discarded from lowest to highest probability of the object representing an instance of the positive training set
+        :param firstSlice: slice number for the first slice to use (minimum is 1); a dialog will open if this parameter is None.
+        :param lastSlice: slice number for the last slice to use; a dialog will open if this parameter is None.
+        :return: True if non-maximum suppression is applied, False if the process is cancelled.
+        """
         continue_flag = True
 
         if parameters is None or parameters is False:
@@ -192,7 +295,7 @@ class RCBClassifiers(RCallback):
             dialog.close()
 
         if continue_flag:
-            if (first_tp is None or first_tp is False) and (last_tp is None or last_tp is False):
+            if (firstSlice is None or firstSlice is False) and (lastSlice is None or lastSlice is False):
                 dialog = QtWidgets.QDialog()
                 ui = dialogs.timepoints.TimePointsDialog()
                 ui.setupUi(dialog, dialogs.timepoints.TimePointsDialog.firstSlice,
@@ -204,14 +307,14 @@ class RCBClassifiers(RCallback):
                 continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
 
                 if continue_flag:
-                    first_tp, last_tp = ui.parameters()
+                    firstSlice, lastSlice = ui.parameters()
 
                 dialog.close()
 
-            if first_tp <= last_tp:
-                theslicenumbers = numpy.arange(first_tp - 1, last_tp, dtype=int)
+            if firstSlice <= lastSlice:
+                theslicenumbers = numpy.arange(firstSlice - 1, lastSlice, dtype=int)
             else:
-                theslicenumbers = numpy.arange(last_tp - 1, first_tp, dtype=int)
+                theslicenumbers = numpy.arange(lastSlice - 1, firstSlice, dtype=int)
 
             self.pjs.batch_classifier.non_max_suppression(
                 parameters.get('prob_threshold', rimclassifier.DEFAULT_PROB_THRESHOLD),

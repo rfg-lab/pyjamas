@@ -20,13 +20,14 @@ The attributes are:
 - `pjs.io`_
 - `pjs.options`_
 - `pjs.image`_
+- `pjs.classifiers`_
 - `pjs.annotations`_
 - `pjs.measurements`_
 - `pjs.batch`_
 - `pjs.plugins`_
 - `pjs.about`_
 
-The methods included in each attribute are described below.
+The methods included in each attribute are described below. Click
 
 pjs.io
 ======
@@ -44,6 +45,12 @@ pjs.image
 =========
 
 .. autoclass:: pyjamas.rcallbacks.rcbimage.RCBImage
+   :members:
+
+pjs.classifiers
+===============
+
+.. autoclass:: pyjamas.rcallbacks.rcbclassifiers.RCBClassifiers
    :members:
 
 pjs.annotations
@@ -67,7 +74,7 @@ pjs.batch
 pjs.plugins
 ===========
 
-.. autoclass:: pyjamas.rcallbacks.rcbaplugins.RCBPlugins
+.. autoclass:: pyjamas.rcallbacks.rcbplugins.RCBPlugins
    :members:
 
 pjs.about

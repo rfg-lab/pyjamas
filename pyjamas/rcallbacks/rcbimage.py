@@ -991,12 +991,6 @@ class RCBImage(RCallback):
         return True
 
     def segmentROIs(self, parameters, theslices, progress_signal: ThreadSignals = None) -> bool:
-        """
-
-        :param parameters:
-        :param theslices:
-        :return:
-        """
 
         centre_seeds: bool = parameters.get('centre_seeds', True)
 
@@ -1130,13 +1124,6 @@ class RCBImage(RCallback):
         return True
 
     def centerSeeds(self, distance, theslices, exclude_peripheral_seeds=False):
-        """
-
-        :param distance:
-        :param theslices:
-        :param exclude_peripheral_seeds: use the convex_hull?
-        :return:
-        """
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
