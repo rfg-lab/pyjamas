@@ -106,7 +106,7 @@ setuptools.setup(
         'build_sphinx': {
             'project': ('setup.py', 'PyJAMAS'),
             'version': ('setup.py', version),
-            'build_dir': ('setup.py', './docs/build'),
+            'build_dir': ('setup.py', './build/docs'),
         }
     },
 )
