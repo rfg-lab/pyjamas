@@ -67,7 +67,7 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'colorful'
 
-autodoc_mock_imports = ['cv2', 'matplotlib', 'networkx', 'numpy', 'pandas', 'PyQt5', 'scipy', 'seaborn', 'shapely', 'skimage', 'sklearn', 'tennsorflow']
+autodoc_mock_imports = ['cv2', 'matplotlib', 'networkx', 'numpy', 'pandas', 'PyQt5', 'scipy', 'seaborn', 'shapely', 'skimage', 'sklearn', 'tensorflow']
 
 # -- Options for HTML output -------------------------------------------------
 
