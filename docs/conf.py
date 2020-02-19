@@ -67,6 +67,7 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'colorful'
 
+autodoc_mock_imports = ['PyQt5']
 
 # -- Options for HTML output -------------------------------------------------
 
