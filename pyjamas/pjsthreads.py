@@ -2,7 +2,7 @@
 import sys
 import traceback
 
-from PyQt5.QtCore import *
+from PyQt5.QtCore import QObject, QRunnable, pyqtSignal, pyqtSlot
 
 
 class ThreadSignals(QObject):
