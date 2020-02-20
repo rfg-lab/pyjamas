@@ -30,7 +30,6 @@ from pyjamas.rimage.rimclassifier.batchclassifier import BatchClassifier
 import pyjamas.rimage.rimcore as rimcore
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils, SizedStack
-from setup import version as VERSION_setup
 
 
 class PyJAMAS(QtCore.QObject):
@@ -86,8 +85,8 @@ class PyJAMAS(QtCore.QObject):
 
     undo_stack_size: int = 5
 
-    # Calendar versioning: year.month.minor (+1 after you upload, this is always the current version under development).
-    __version__: str = VERSION_setup
+    # Read version.
+    __version__: str = '2020.2.2'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
