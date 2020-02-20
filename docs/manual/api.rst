@@ -27,7 +27,7 @@ The attributes are:
 - `pjs.plugins`_
 - `pjs.about`_
 
-The methods included in each attribute are described below. Click
+The methods included in each attribute are described below.
 
 pjs.io
 ======
