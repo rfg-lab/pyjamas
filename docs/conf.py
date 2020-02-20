@@ -30,7 +30,7 @@ release = ''
 
 
 # -- General configuration ---------------------------------------------------
-
+autodoc_docstring_signature = True
 # If your documentation needs a minimal Sphinx version, state it here.
 #
 # needs_sphinx = '1.0'
@@ -67,6 +67,8 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'colorful'
 
+# Mock imports
+autodoc_mock_imports = ['cv2', 'joblib', 'lxml', 'matplotlib', 'networkx', 'numpy', 'pandas', 'PyQt5', 'scipy', 'seaborn', 'shapely', 'skimage', 'sklearn', 'tensorflow']
 
 # -- Options for HTML output -------------------------------------------------
 
