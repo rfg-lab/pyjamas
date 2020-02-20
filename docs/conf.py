@@ -16,14 +16,15 @@ import os
 import sys
 sys.path.insert(0, os.path.abspath('..'))
 
+
 # -- Project information -----------------------------------------------------
 
 project = 'PyJAMAS'
 copyright = '2019, Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 
-version: str = '2020.2'
-
+# The short X.Y version
+version = '2020.2'
 # The full version, including alpha/beta/rc tags
 release = '2020.2.2'
 
