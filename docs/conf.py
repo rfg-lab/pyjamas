@@ -24,10 +24,9 @@ copyright = '2019, Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 
 # The short X.Y version
-from pyjamas.pjscore import PyJAMAS
-version = PyJAMAS.__version__[0:PyJAMAS.__version__.rindex('.')]
+version = ''
 # The full version, including alpha/beta/rc tags
-release = PyJAMAS.__version__
+release = ''
 
 
 # -- General configuration ---------------------------------------------------
