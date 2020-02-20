@@ -15,7 +15,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.abspath('..'))
-
+from pyjamas.pjscore import PyJAMAS
 
 # -- Project information -----------------------------------------------------
 
@@ -23,10 +23,10 @@ project = 'PyJAMAS'
 copyright = '2019, Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 
-# The short X.Y version
-version = '2020.2'
+version: str = PyJAMAS.__version__[0:PyJAMAS.__version__.rindex('.')]
+
 # The full version, including alpha/beta/rc tags
-release = ''
+release = PyJAMAS.__version__
 
 
 # -- General configuration ---------------------------------------------------

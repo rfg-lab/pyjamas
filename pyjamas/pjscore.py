@@ -85,8 +85,8 @@ class PyJAMAS(QtCore.QObject):
 
     undo_stack_size: int = 5
 
-    # Calendar versioning: year.month.minor (+1 after you upload, this is always the current version under development).
-    __version__: str = '2020.2.1'
+    # Read version.
+    __version__: str = '2020.2.2'
 
     def __init__(self):
         self.initData()  # Initialize object variables.

@@ -48,9 +48,11 @@ import sys
 
 from sphinx.setup_command import BuildDoc
 
+from pyjamas.pjscore import PyJAMAS
+
 
 with open("README.md", "r") as fh:
-    long_description = fh.read()
+    long_description: str = fh.read()
 
 bin_path: str = os.path.dirname(sys.executable)
 # The interpreter needs to be modified to use pythonw, not python (this is a windowed app!!!).
@@ -58,8 +60,9 @@ interpreter_name: str = 'pythonw'
 shebang: str = '#!/usr/bin/env '
 sys.executable = os.path.join(bin_path, interpreter_name)
 name = "pyjamas-rfglab"
-version = '2020.2.1'  # update in pjscore.PyJAMAS.__version__
 description = "PyJAMAS is Just A More Awesome SIESTA"
+
+version = PyJAMAS.__version__
 
 # Build pyjamas.
 setuptools.setup(
