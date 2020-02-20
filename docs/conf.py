@@ -15,7 +15,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.abspath('..'))
-from pyjamas.pjscore import PyJAMAS
+
 
 # -- Project information -----------------------------------------------------
 
@@ -23,8 +23,9 @@ project = 'PyJAMAS'
 copyright = '2019, Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 
-version: str = PyJAMAS.__version__[0:PyJAMAS.__version__.rindex('.')]
-
+# The short X.Y version
+from pyjamas.pjscore import PyJAMAS
+version = PyJAMAS.__version__[0:PyJAMAS.__version__.rindex('.')]
 # The full version, including alpha/beta/rc tags
 release = PyJAMAS.__version__
 
@@ -68,7 +69,7 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 pygments_style = 'colorful'
 
 # Mock imports
-autodoc_mock_imports = ['cv2', 'joblib', 'lxml', 'matplotlib', 'networkx', 'numpy', 'pandas', 'PyQt5', 'scipy', 'seaborn', 'shapely', 'skimage', 'sklearn', 'tensorflow']
+autodoc_mock_imports = ['cv2', 'joblib', 'lxml', 'matplotlib', 'networkx', 'numpy', 'pandas', 'PyQt5', 'pyjamas-rfglab', 'scipy', 'seaborn', 'shapely', 'skimage', 'sklearn', 'tensorflow']
 
 # -- Options for HTML output -------------------------------------------------
 
