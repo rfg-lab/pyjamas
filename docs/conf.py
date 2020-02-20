@@ -15,7 +15,6 @@
 import os
 import sys
 sys.path.insert(0, os.path.abspath('..'))
-from pyjamas.pjscore import PyJAMAS
 
 # -- Project information -----------------------------------------------------
 
@@ -23,6 +22,7 @@ project = 'PyJAMAS'
 copyright = '2019, Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 
+from pyjamas.pjscore import PyJAMAS
 version: str = PyJAMAS.__version__[0:PyJAMAS.__version__.rindex('.')]
 
 # The full version, including alpha/beta/rc tags
