@@ -25,9 +25,9 @@ author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 
 # The short X.Y version
 from pyjamas.pjscore import PyJAMAS
-version = '2020.2'
+version = PyJAMAS.__version__[0:PyJAMAS.__version__.rindex('.')]
 # The full version, including alpha/beta/rc tags
-release = '2020.2.2'
+release = PyJAMAS.__version__
 
 
 # -- General configuration ---------------------------------------------------
