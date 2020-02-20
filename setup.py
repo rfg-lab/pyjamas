@@ -58,7 +58,7 @@ interpreter_name: str = 'pythonw'
 shebang: str = '#!/usr/bin/env '
 sys.executable = os.path.join(bin_path, interpreter_name)
 name = "pyjamas-rfglab"
-version = '2020.2.1'  # update in pjscore.PyJAMAS.__version__
+version = '2020.2.2'
 description = "PyJAMAS is Just A More Awesome SIESTA"
 
 # Build pyjamas.

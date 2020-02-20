@@ -13,9 +13,9 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
 import os
+from setup import version as VERSION_setup
 import sys
 sys.path.insert(0, os.path.abspath('..'))
-
 
 # -- Project information -----------------------------------------------------
 
@@ -24,9 +24,10 @@ copyright = '2019, Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 
 # The short X.Y version
-version = '2020.2'
+version = VERSION_setup[0:VERSION_setup.rindex('.')]
+
 # The full version, including alpha/beta/rc tags
-release = ''
+release = VERSION_setup
 
 
 # -- General configuration ---------------------------------------------------
