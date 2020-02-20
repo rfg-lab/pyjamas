@@ -22,11 +22,10 @@ project = 'PyJAMAS'
 copyright = '2019, Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
 
-from pyjamas.pjscore import PyJAMAS
-version: str = PyJAMAS.__version__[0:PyJAMAS.__version__.rindex('.')]
+version: str = '2020.2'
 
 # The full version, including alpha/beta/rc tags
-release = PyJAMAS.__version__
+release = '2020.2.2'
 
 
 # -- General configuration ---------------------------------------------------
