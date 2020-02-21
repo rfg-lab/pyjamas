@@ -108,7 +108,7 @@ class RCBMeasure(RCallback):
         if continue_flag:
             theslicenumbers = numpy.arange(themeasurements['first'] - 1, themeasurements['last'])
 
-            theresults = self.measurePolygons_pandas(themeasurements, theslicenumbers)
+            theresults = self.measurePolygons(themeasurements, theslicenumbers)
 
             # If a file name was entered, save the data.
             if themeasurements["path"] != '':
@@ -122,76 +122,8 @@ class RCBMeasure(RCallback):
 
         return theresults
 
-    def measurePolygons(self, measurements: dict, slices: numpy.ndarray) -> dict:
-        # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
-        # todo: change lists from dictionary into numpy.ndarrays.
 
-        # DEPRECATED: delete.
-        # :param measurements:
-        # :param slices: slice indexes -start at 0-, not numbers -start at 1-.
-        # :return:
-
-
-        # Create dictionary with results.
-        theresults = {'area': [], 'perimeter': [], 'pixel_values_perimeter': [], 'pixel_values_interior': [], 'image_mean': [], 'image_mode': []}
-
-        n_measurements = max(slices)+1
-
-        theareas = [[] for i in range(n_measurements)]
-        theperimeters = [[] for i in range(n_measurements)]
-        thepixvalsperi = [[] for i in range(n_measurements)]
-        thepixvalsinterior = [[] for i in range(n_measurements)]
-        theimagemeans = [numpy.nan for i in range(n_measurements)]
-        theimagemodes = [numpy.nan for i in range(n_measurements)]
-
-        # For every slice ...
-        for i in slices:
-            theimage = self.pjs.slices[i]
-
-            # Find the polylines in this slice.
-            polygon_slice = self.pjs.polylines[i]
-
-            n_polylines = len(polygon_slice)
-
-            # For every polyline ...
-            for j in range(n_polylines):
-                # Create a polyline and measure it:
-                thepolyline = rpolyline.RPolyline(polygon_slice[j])
-
-                # Areas.
-                if measurements['area']:
-                    # Create a polyline and calculate the area.
-                    theareas[i].append(thepolyline.area())
-
-                # Perimeters.
-                if measurements['perimeter']:
-                    theperimeters[i].append(thepolyline.perimeter())
-
-                # Pixel values.
-                if measurements['pixels']:
-                    intensities = thepolyline.pixel_values(theimage, self.pjs.brush_size)
-                    thepixvalsperi[i].append(intensities[0])
-                    thepixvalsinterior[i].append(intensities[1])
-
-            # Image statistics.
-            if measurements['image']:
-                theimagemeans[i] = numpy.mean(theimage)
-
-                # This is way slower than the following: themode = scipy.stats.mode(theimage, axis=None)[0][0]
-                imhist = numpy.histogram(theimage, numpy.arange(numpy.max(theimage)+2))
-                themode = imhist[1][numpy.argmax(imhist[0])]
-                theimagemodes[i] = themode
-
-        theresults['area'] = theareas
-        theresults['perimeter'] = theperimeters
-        theresults['pixel_values_perimeter'] = thepixvalsperi
-        theresults['pixel_values_interior'] = thepixvalsinterior
-        theresults['image_mean'] = theimagemeans
-        theresults['image_mode'] = theimagemodes
-
-        return theresults
-
-    def measurePolygons_pandas(self, measurements: dict, slices: numpy.ndarray) -> pd.DataFrame:
+    def measurePolygons(self, measurements: dict, slices: numpy.ndarray) -> pd.DataFrame:
         # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
         # todo: change lists from dictionary into numpy.ndarrays.
 
