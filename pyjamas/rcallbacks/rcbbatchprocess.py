@@ -82,10 +82,10 @@ class RCBBatchProcess(RCallback):
     TIME_SHIFTS_BM = numpy.arange(-16, 17)
 
     # Keep time as the first measurements here.
-    MEASUREMENTS_ABS = ['area (\u03BCm\u00B2)', 'perimeter (\u03BCm)', 'circularity (dimensionless)', 'raw pixel values interior', 'raw pixel values perimeter', 'image mean', 'image mode', 'normalized pixel values interior', 'normalized pixel values perimeter', ]
+    MEASUREMENTS_ABS = ['area (\u03BCm\u00B2)', 'perimeter (\u03BCm)', 'circularity (dimensionless)', 'raw pixel values interior', 'raw pixel values perimeter', 'image mean', 'image mode', 'normalized pixel values interior', 'normalized pixel values perimeter', 'total normalized pixel values interior', 'total normalized pixel values perimeter']
     MEASUREMENTS_PCTG = ['area (%)', 'perimeter (%)', 'circularity (%)', 'raw pixel values interior (%)',
                          'raw pixel values perimeter (%)', ]
-    MEASUREMENTS_PCT_CHANGE = ['area (% change)', 'perimeter (% change)', 'circularity (% change)', 'normalized pixel values interior (% change)', 'normalized pixel values perimeter (% change)']
+    MEASUREMENTS_PCT_CHANGE = ['area (% change)', 'perimeter (% change)', 'circularity (% change)', 'normalized pixel values interior (% change)', 'normalized pixel values perimeter (% change)', 'total normalized pixel values interior (% change)', 'total normalized pixel values perimeter (% change)']
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
     BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)'] + MEASUREMENTS_PCT_CHANGE
     COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'time (min)', ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
@@ -546,7 +546,7 @@ class RCBBatchProcess(RCallback):
                                                                               0:self.index_time_zero] * self.xy_res))
             mean_circularity_end: float = numpy.mean(
                 numpy.asarray(msr_df.loc['area_1'])[-self.index_time_zero] * (self.xy_res ** 2) / (numpy.asarray(msr_df.loc['perimeter_1'])[
-                                                                              -self.index_time_zero] * self.xy_res))
+                                                                              -self.index_time_zero:] * self.xy_res))
 
             all_data['circularity (%)'].values[min_ind + index_list] = 100. * (
                     all_data['area (\u03BCm\u00B2)'].values[
@@ -593,18 +593,22 @@ class RCBBatchProcess(RCallback):
             all_data.loc[all_data['normalized pixel values interior'] < 0, 'normalized pixel values interior'] = 0.0
             print(f"WARNING: some intensities were clipped at zero.")
 
+        all_data['total normalized pixel values perimeter'] = all_data['normalized pixel values perimeter'] * all_data['perimeter (\u03BCm)'].values
+        all_data['total normalized pixel values interior'] = all_data['normalized pixel values interior'] * all_data['area (\u03BCm\u00B2)'].values
+
         # Percent change in pixel values calculated here.
         thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False)
 
         for a_name, a_group in thedata:
             the_group = a_group[a_group['time (min)'].notna()]
+
             values_interior = the_group['normalized pixel values interior'].values
             mean_interior_beg: float = numpy.mean(values_interior[0:self.index_time_zero])
-            mean_interior_end: float = numpy.mean(values_interior[-self.index_time_zero])
+            mean_interior_end: float = numpy.mean(values_interior[-self.index_time_zero:])
 
             values_perimeter = the_group['normalized pixel values perimeter'].values
             mean_perimeter_beg: float = numpy.mean(values_perimeter[0:self.index_time_zero])
-            mean_perimeter_end: float = numpy.mean(values_perimeter[-self.index_time_zero])
+            mean_perimeter_end: float = numpy.mean(values_perimeter[-self.index_time_zero:])
 
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data['time (min)'].notna()), 'normalized pixel values interior (% change)'] = 100. * (
@@ -612,6 +616,21 @@ class RCBBatchProcess(RCallback):
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data['time (min)'].notna()), 'normalized pixel values perimeter (% change)'] = 100. * (
                         mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
+
+            values_interior = the_group['total normalized pixel values interior'].values
+            mean_interior_beg = numpy.mean(values_interior[0:self.index_time_zero])
+            mean_interior_end = numpy.mean(values_interior[-self.index_time_zero:])
+
+            values_perimeter = the_group['total normalized pixel values perimeter'].values
+            mean_perimeter_beg = numpy.mean(values_perimeter[0:self.index_time_zero])
+            mean_perimeter_end = numpy.mean(values_perimeter[-self.index_time_zero:])
+
+            all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
+                all_data['time (min)'].notna()), 'total normalized pixel values interior (% change)'] = 100. * (
+                    mean_interior_end - mean_interior_beg) / mean_interior_beg
+            all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
+                all_data['time (min)'].notna()), 'total normalized pixel values perimeter (% change)'] = 100. * (
+                    mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
         return all_data
 
