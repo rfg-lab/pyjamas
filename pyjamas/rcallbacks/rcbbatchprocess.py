@@ -277,6 +277,8 @@ class RCBBatchProcess(RCallback):
             if self.save_results:
                 self._save_data(all_data, parameters)
 
+        self.pjs.statusbar.showMessage(f"Analysis results stored in {parameters.get('results_folder')}.")
+
         return True
 
     @classmethod
@@ -761,5 +763,6 @@ class RCBBatchProcess(RCallback):
             plt.figure(index)
             plt.savefig(filepath+f"_{index:03}.svg")
             plt.savefig(filepath+f"_{index:03}.png")
+            plt.close()
 
         return True
