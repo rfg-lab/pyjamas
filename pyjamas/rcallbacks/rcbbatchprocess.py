@@ -439,6 +439,7 @@ class RCBBatchProcess(RCallback):
 
                 self.pjs.measurements.cbMeasurePoly(first + 1, last + 1, measurement_flags, full_analysis_file_name)
 
+                # Analysis script saved here so that we know where each analysis result file came from.
                 if self.save_results:
                     with open(full_script_file_name, "w") as f:
                         print(f"parameters = {str(parameters)}\n{RCBBatchProcess.BATCH_MEASURE_SCRIPT}", file=f)
