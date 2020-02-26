@@ -50,8 +50,8 @@ class PyJAMAS(QtCore.QObject):
 
     # Logo path.
     logo_filename = 'pyjamas.tif'
-    logo_folder = os.path.split(__file__)[0]
-    logo_path = os.path.join(logo_folder, logo_filename)
+    folder = os.path.split(__file__)[0]
+    logo_path = os.path.join(folder, logo_filename)
 
     # Annotation modes.
     no_annotations: int = 0
