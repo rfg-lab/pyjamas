@@ -19,6 +19,7 @@
 # todo:
 # move gaussian filtering INSIDE the rimutils functions (find_seeds or waterseed)?
 
+from enum import IntEnum
 import time
 from typing import List
 
@@ -37,6 +38,10 @@ from pyjamas.rannotations.rpolyline import RPolyline
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
+
+class projection_types(IntEnum):
+    MAX: int = 0
+    SUM: int = 1
 
 
 class RCBImage(RCallback):
@@ -148,15 +153,15 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbMIPImage(self, slice_list: List[int]) -> bool:
+    def cbProjectImage(self, slice_list: List[int] = None, projection_type: projection_types = projection_types.MAX) -> bool:
         """
-        Maximum intensity projection of the open image.
+        Intensity projection of the open image.
         :param slice_list: list of slice indexes to project (e.g. 0, 1, 4-8, 15); if None, a dialog is open; if empty, all slices are used.
         :return: True if the maximum intensity projection was created, False if not.
         """
 
         if slice_list is False or slice_list is None:
-            slice_list_str, ok_pressed = QtWidgets.QInputDialog.getText(None, "Maximum intenstiy projection",
+            slice_list_str, ok_pressed = QtWidgets.QInputDialog.getText(None, "Project image",
                                                                         "Enter a range of slices (e.g. 0, 1, 4-8, 15): ",
                                                                         QtWidgets.QLineEdit.Normal, "")
 
@@ -170,6 +175,12 @@ class RCBImage(RCallback):
         elif slice_list == []:
             slice_list = list(range(self.pjs.n_frames))
 
+        # Projection function is determined by the type of projection.
+        if projection_type == projection_types.MAX:
+            proj_fn = rimutils.mip
+        elif projection_type == projection_types.SUM:
+            proj_fn = rimutils.sip
+
         # This line here is necessary: for some mysterious reason, if doing an MIP from a slice
         # other than the first one, there is an error that I was unable to debug, but seemed related
         # to the Qt backend based on the debugger error.
@@ -181,7 +192,7 @@ class RCBImage(RCallback):
 
         self.pjs.undo_stack.push(self.pjs.slices)
 
-        self.pjs.slices = rimutils.mip(self.pjs.slices[slice_list])
+        self.pjs.slices = proj_fn(self.pjs.slices[slice_list])
 
         self.pjs.initImage()
 

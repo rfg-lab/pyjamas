@@ -35,14 +35,15 @@ from pyjamas.dialogs.batchprojectconcat import BatchProjectConcatenateDialog
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rcallbacks.rcallback import RCallback
+from pyjamas.rcallbacks.rcbimage import projection_types
 from pyjamas.rimage.rimutils import rimutils as rimutils
 from pyjamas.rutils import RUtils
 
 
 class normalization_modes(IntEnum):
-    """
-      # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
-    """
+    #
+    # 0 is raw intensities; 1 normalizes for photobleaching; 2 subtracts background -image mode-, normalizes for photobleaching, and then divides each sample by its mean value over time to remove effects due to differences in expression levels.
+    #
     RAW_INTENSITIES: int = 0
     PHOTOBLEACHING: int = 1
     BACKGROUND_PHOTOBLEACHING_MEAN: int = 2
@@ -52,7 +53,7 @@ class RCBBatchProcess(RCallback):
     VALID_EXTENSIONS: Tuple[str] = ('.tif', '.tiff')
     OUTPUT_EXTENSION: str = '.tif'
 
-    BATCH_MEASURE_SCRIPT: str = "from pyjamas.pjscore import PyJAMAS\na = PyJAMAS()\na.batch.cbMeasureBatch(parameters)"
+    BATCH_MEASURE_SCRIPT: str = f"import sys\nsys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\nfrom pyjamas.pjscore import PyJAMAS\na = PyJAMAS()\na.batch.cbMeasureBatch(parameters)"
 
     DIRS1_BM: str = '.'
     DIRS2_BM: str = ''
@@ -93,6 +94,7 @@ class RCBBatchProcess(RCallback):
     LINE_WIDTH_BM: int = 3
 
     def cbBatchProjectConcat(self, input_folder_name: str = None, slice_str: str = None, output_file_name: str = None,
+                             projection_type: projection_types = projection_types.MAX,
                              wait_for_thread: bool = False) -> bool:
         """
         Project all the 3D images in a folder and concatenate all the maximum intensity projections into a new 3D image.
@@ -100,8 +102,9 @@ class RCBBatchProcess(RCallback):
         A dialog will be opened if any parameters are set to None.
 
         :param input_folder_name: path to the folder that contains the images to project and concatenate.
-        :param slice_str: slice indeces to use for projection (e.g. '0, 2-4, 12').
+        :param slice_str: slice indexes to use for projection (e.g. '0, 2-4, 12').
         :param output_file_name: path and file name to save the image resulting from projecting and concatenating the images in input_folder_name.
+        :param projection_type: determines the type of projection to use (max, sum, etc.); value is one of rcbbatchprocess.projection_types.
         :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
         :return: True if the projected and concatenated image is saved, False otherwise.
         """
@@ -116,6 +119,7 @@ class RCBBatchProcess(RCallback):
             # If the dialog was closed by pressing OK, then run the measurements.
             continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
             theparameters = ui.parameters()
+            theparameters['projection_type'] = projection_type
 
             dialog.close()
 
@@ -123,7 +127,8 @@ class RCBBatchProcess(RCallback):
         else:
             theparameters = {'input_folder': input_folder_name,
                              'slice_list': slice_str,
-                             'file_name': output_file_name}
+                             'file_name': output_file_name,
+                             'projection_type': projection_type}
             continue_flag = True
 
         if continue_flag:
@@ -220,6 +225,14 @@ class RCBBatchProcess(RCallback):
         folder_name: str = parameters.get('input_folder', None)
         slices: str = parameters.get('slice_list', None)
         file_name: str = parameters.get('file_name', None)
+        projection_type: projection_types = parameters.get('projection_type', projection_types.MAX)
+
+        # Projection function is determined by the type of projection.
+        if projection_type == projection_types.MAX:
+            proj_fn = rimutils.mip
+        elif projection_type == projection_types.SUM:
+            proj_fn = rimutils.sip
+
         if file_name[-4:] != RCBBatchProcess.OUTPUT_EXTENSION:
             file_name = RUtils.set_extension(file_name, RCBBatchProcess.OUTPUT_EXTENSION)
 
@@ -243,10 +256,10 @@ class RCBBatchProcess(RCallback):
                 theimage: numpy.ndarray = rimutils.read_stack(os.path.join(folder_name, thefile))
 
                 if slices == '' or not slices:
-                    projected_image = numpy.expand_dims(rimutils.mip(theimage), axis=0)
+                    projected_image = numpy.expand_dims(proj_fn(theimage), axis=0)
                 else:
                     slice_list: List[int] = RUtils.parse_range_list(slices)
-                    projected_image = numpy.expand_dims(rimutils.mip(theimage[slice_list]), axis=0)
+                    projected_image = numpy.expand_dims(proj_fn(theimage[slice_list]), axis=0)
 
                 if projected_array is not None:
                     projected_array = numpy.concatenate((projected_array, projected_image), axis=0)

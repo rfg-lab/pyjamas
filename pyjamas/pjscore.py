@@ -50,8 +50,8 @@ class PyJAMAS(QtCore.QObject):
 
     # Logo path.
     logo_filename = 'pyjamas.tif'
-    logo_folder = os.path.split(__file__)[0]
-    logo_path = os.path.join(logo_folder, logo_filename)
+    folder = os.path.split(__file__)[0]
+    logo_path = os.path.join(folder, logo_filename)
 
     # Annotation modes.
     no_annotations: int = 0
@@ -280,7 +280,14 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Gradient', None, self.image.cbGradientImage)
 
         # Maximum intensity projection.
-        self.addMenuItem(self.menuImage, 'Maximum intensity projection', None, self.image.cbMIPImage)
+        self.addMenuItem(self.menuImage, 'Maximum intensity projection', None,
+                         partial(self.image.cbProjectImage,
+                                 projection_type=rcallbacks.rcbimage.projection_types.MAX))
+
+        # Sum intensity projection.
+        self.addMenuItem(self.menuImage, 'Sum intensity projection', None,
+                         partial(self.image.cbProjectImage,
+                                 projection_type=rcallbacks.rcbimage.projection_types.SUM))
 
         self.menuImage.addSeparator()
 
@@ -426,10 +433,16 @@ class PyJAMAS(QtCore.QObject):
         self.menubar.addMenu(self.menuMeasurements)
 
         # BATCH MENU ---------------------------------------------------------------------------
-        # Project and concatenate.
         self.batch = rcallbacks.rcbbatchprocess.RCBBatchProcess(self)
-        self.addMenuItem(self.menuBatch, "Project and concatenate ...", None,
-                         self.batch.cbBatchProjectConcat)
+        # Max project and concatenate.
+        self.addMenuItem(self.menuBatch, "Max project and concatenate ...", None,
+                         partial(self.batch.cbBatchProjectConcat,
+                                 projection_type=rcallbacks.rcbimage.projection_types.MAX))
+
+        # Sum project and concatenate.
+        self.addMenuItem(self.menuBatch, "Sum project and concatenate ...", None,
+                         partial(self.batch.cbBatchProjectConcat,
+                                 projection_type=rcallbacks.rcbimage.projection_types.SUM))
 
         # Measure.
         self.addMenuItem(self.menuBatch, "Measure ...", None,
@@ -449,8 +462,8 @@ class PyJAMAS(QtCore.QObject):
 
         self.menubar.addMenu(self.menuPlugins)
 
-        # HELP MENU ---------------------------------------------------------------------------
-        # Project and concatenate.
+        # PyJAMAS MENU ---------------------------------------------------------------------------
+        # About.
         self.about = rcallbacks.rcbabout.RCBAbout(self)
         self.addMenuItem(self.menuHelp, "About", None,
                          self.about.cbAbout)

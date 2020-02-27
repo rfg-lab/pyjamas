@@ -102,6 +102,10 @@ class rimutils:
         return numpy.max(im, axis=0)
 
     @classmethod
+    def sip(cls, im: numpy.ndarray = None) -> numpy.ndarray:
+        return numpy.sum(im, axis=0)
+
+    @classmethod
     def find_seeds(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
                    binary_dilation_radius: int = 0,
                    min_distance_edge: float = 0.0) -> (numpy.ndarray, numpy.ndarray):
