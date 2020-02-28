@@ -156,7 +156,8 @@ class RCBImage(RCallback):
     def cbProjectImage(self, slice_list: List[int] = None, projection_type: projection_types = projection_types.MAX) -> bool:
         """
         Intensity projection of the open image.
-        :param slice_list: list of slice indexes to project (e.g. 0, 1, 4-8, 15); if None, a dialog is open; if empty, all slices are used.
+
+        :param slice_list: list of slice indexes to project (e.g. 0, 1, 4-8, 15); if None, a dialog is opened; if empty, all slices are used.
         :return: True if the maximum intensity projection was created, False if not.
         """
 

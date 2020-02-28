@@ -755,6 +755,50 @@ class RCBBatchProcess(RCallback):
 
         return True
 
+    def _plot_data_notebook(self) -> bool:
+        import nbformat as nbf
+        nb = nbf.v4.new_notebook()
+
+        text = """\
+        #PyJAMAS Notebook#"""
+        nb['cells'].append([nbf.v4.new_markdown_cell(text)])
+
+        text = """\
+        We start by importing the packages necessary to run and plot the analysis:"""
+        nb['cells'].append([nbf.v4.new_markdown_cell(text)])
+
+        code = """\
+        import matplotlib\
+        import matplotlib.pyplot as plt\
+        %matplotlib inline\
+        import pandas as pd"""
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """\
+        Run the analysis:"""
+        nb['cells'].append([nbf.v4.new_markdown_cell(text)])
+
+        code = f"""\
+        import sys\
+        sys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\
+        from pyjamas.pjscore import PyJAMAS\
+        a = PyJAMAS()\
+        a.batch.cbMeasureBatch(parameters)"""
+
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """\
+        Load the data:"""
+        nb['cells'].append([nbf.v4.new_markdown_cell(text)])
+
+        code = """\
+        pd.read_csv()"""
+
+        fname = 'test.ipynb'
+
+        with open(fname, 'w') as f:
+            nbf.write(nb, f)
+
     def _save_data(self, all_data: pd.DataFrame, parameters: dict) -> bool:
         # Create folder self.results_folder if it does not exist.
         if not os.path.isdir(self.results_folder):
