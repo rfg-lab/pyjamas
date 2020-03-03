@@ -282,13 +282,18 @@ class RCBBatchProcess(RCallback):
             self._measure_data(parameters)
 
         if self.compile_data_flag:
+            data_path: str = ''
+
             all_data = self._combine_measured_data()
 
             if self.plot_flag:
                 self._plot_data(all_data)
 
             if self.save_results:
-                self._save_data(all_data, parameters)
+                data_path = self._save_data(all_data, parameters)
+
+            if self.plot_flag and self.save_results:
+                self._save_notebook(parameters, data_path)
 
         self.pjs.statusbar.showMessage(f"Analysis results stored in {parameters.get('results_folder')}.")
 
@@ -755,9 +760,10 @@ class RCBBatchProcess(RCallback):
 
         return True
 
-    def _plot_data_notebook(self) -> bool:
+    def _save_notebook(self, parameters: dict, data_path: str) -> bool:
         import nbformat as nbf
         nb = nbf.v4.new_notebook()
+        nb['cells'] = []
 
         text = """\
         #PyJAMAS Notebook#"""
@@ -788,18 +794,24 @@ class RCBBatchProcess(RCallback):
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """\
-        Load the data:"""
+        Or read the analysis from disk:"""
         nb['cells'].append([nbf.v4.new_markdown_cell(text)])
 
-        code = """\
-        pd.read_csv()"""
+        code = f"""\
+        parameters = {str(parameters)}\
+        pd.read_csv({data_path})"""
+        nb['cells'].append(nbf.v4.new_code_cell(code))
 
-        fname = 'test.ipynb'
+        fname = RUtils.set_extension(data_path, RCBBatchProcess.ANALYSIS_EXTENSION_BM)
 
         with open(fname, 'w') as f:
             nbf.write(nb, f)
 
-    def _save_data(self, all_data: pd.DataFrame, parameters: dict) -> bool:
+        return True
+
+    def _save_data(self, all_data: pd.DataFrame, parameters: dict) -> str:
+        # Returns the path where the data were saved.
+
         # Create folder self.results_folder if it does not exist.
         if not os.path.isdir(self.results_folder):
             os.mkdir(self.results_folder)
@@ -823,4 +835,4 @@ class RCBBatchProcess(RCallback):
             plt.savefig(filepath+f"_{index:03}.png")
             plt.close()
 
-        return True
+        return filepath
