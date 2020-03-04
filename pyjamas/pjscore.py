@@ -444,6 +444,8 @@ class PyJAMAS(QtCore.QObject):
                          partial(self.batch.cbBatchProjectConcat,
                                  projection_type=rcallbacks.rcbimage.projection_types.SUM))
 
+        self.menuBatch.addSeparator()
+
         # Measure.
         self.addMenuItem(self.menuBatch, "Measure ...", None,
                          self.batch.cbMeasureBatch)
