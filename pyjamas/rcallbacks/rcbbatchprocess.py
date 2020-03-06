@@ -787,48 +787,6 @@ class RCBBatchProcess(RCallback):
 
         return True
 
-    def _save_notebook(self, parameters: dict, data_path: str) -> bool:
-        import nbformat as nbf
-        nb = nbf.v4.new_notebook()
-        nb['cells'] = []
-
-        text = """# PyJAMAS Notebook"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        text = """We start by importing the packages necessary to run and plot the analysis:"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"import matplotlib\n" \
-               f"import matplotlib.pyplot as plt\n" \
-               f"%matplotlib inline\n" \
-               f"import pandas as pd"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        text = """Run the analysis:"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"import sys\n" \
-               f"sys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\n" \
-               f"from pyjamas.pjscore import PyJAMAS\n" \
-               f"a = PyJAMAS()\n" \
-               f"parameters = {str(parameters)}\n" \
-               f"a.batch.cbMeasureBatch(parameters)"
-
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        text = """Or read the analysis from disk:"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"pd.read_csv({data_path})"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        fname = RUtils.set_extension(data_path, RCBBatchProcess.NOTEBOOK_EXTENSION_BM)
-
-        with open(fname, 'w') as f:
-            nbf.write(nb, f)
-
-        return True
-
     def _save_data(self, all_data: pd.DataFrame, parameters: dict) -> str:
         # Returns the path where the data were saved.
 
@@ -858,3 +816,79 @@ class RCBBatchProcess(RCallback):
             plt.close()
 
         return filepath
+
+    def _save_notebook(self, parameters: dict, data_path: str) -> bool:
+        import nbformat as nbf
+        nb = nbf.v4.new_notebook()
+        nb['cells'] = []
+
+        text = """# PyJAMAS Notebook"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        text = """We start by importing the packages necessary to run and plot the analysis:"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"import matplotlib\n" \
+               f"import matplotlib.pyplot as plt\n" \
+               f"%matplotlib inline\n" \
+               f"import numpy\n" \
+               f"import pandas as pd\n" \
+               f"import seaborn as sns"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """Set up analysis parameters:"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"parameters = {str(parameters)}\n"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """Run the analysis:"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"import sys\n" \
+               f"sys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\n" \
+               f"from pyjamas.pjscore import PyJAMAS\n" \
+               f"a = PyJAMAS()\n" \
+               f"a.batch.cbMeasureBatch(parameters)"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """Or read the analysis from disk:"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"all_data = pd.read_csv('{RUtils.set_extension(data_path + parameters.get('analysis_filename_appendix', RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM), parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM))}')"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """Plot results: first, set up plots."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"sns.set()\n" \
+               f"sns.set_style(\"white\")\n" \
+               f"plt.rcParams['font.size'] = 14\n" \
+               f"plt.rcParams['font.weight'] = 'bold'\n" \
+               f"plt.rcParams['xtick.labelsize'] = 16\n" \
+               f"plt.rcParams['ytick.labelsize'] = 16\n" \
+               f"plt.rcParams['axes.labelsize'] = 18\n" \
+               f"plt.rcParams['axes.labelweight'] = 'bold'\n" \
+               f"plt.rcParams['legend.fontsize'] = 14\n" \
+               f"plt.rcParams['figure.figsize'] = [8, 6]\n\n" \
+               f"n_groups: int = len(numpy.unique(all_data['experimental group']))\n" \
+               f"a_palette = sns.color_palette('bright', n_groups)"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """## Plots begin here."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        for a_measurement in self.measurement_list:
+            text = f"""{a_measurement} *vs*. time (min)"""
+            nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+            code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, ci={parameters.get('ci_value', RCBBatchProcess.CI_VALUE_BM)}, err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend=False, palette=a_palette)\n" \
+                   f"ax.legend(labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)"
+            nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        fname = RUtils.set_extension(data_path, RCBBatchProcess.NOTEBOOK_EXTENSION_BM)
+
+        with open(fname, 'w') as f:
+            nbf.write(nb, f)
+
+        return True
