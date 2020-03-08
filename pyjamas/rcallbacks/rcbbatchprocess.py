@@ -875,15 +875,29 @@ class RCBBatchProcess(RCallback):
                f"a_palette = sns.color_palette('bright', n_groups)"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
-        text = """## Plots begin here."""
+        text = """## Means plots comparing two groups."""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         for a_measurement in self.measurement_list:
-            text = f"""{a_measurement} *vs*. time (min)"""
+            text = f"""{a_measurement} *vs*. time (min):"""
             nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
             code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, ci={parameters.get('ci_value', RCBBatchProcess.CI_VALUE_BM)}, err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend=False, palette=a_palette)\n" \
-                   f"ax.legend(labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)"
+                   f"ax.legend(labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
+                   f"sns.despine()"
+            nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """## Plot individual curves for each of the experimental curves."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        for a_measurement in self.measurement_list:
+            text = f"""{a_measurement} *vs*. time (min):"""
+            nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+            code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend='full', palette=a_palette)\n" \
+                   f"handles, labels = ax.get_legend_handles_labels()\n" \
+                   f"ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)\n" \
+                   f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
 
         fname = RUtils.set_extension(data_path, RCBBatchProcess.NOTEBOOK_EXTENSION_BM)
