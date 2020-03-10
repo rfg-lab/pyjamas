@@ -818,6 +818,7 @@ class RCBBatchProcess(RCallback):
         return filepath
 
     def _save_notebook(self, parameters: dict, data_path: str) -> bool:
+        # @todo: break down into smaller functions.
         import nbformat as nbf
         nb = nbf.v4.new_notebook()
         nb['cells'] = []
@@ -842,7 +843,7 @@ class RCBBatchProcess(RCallback):
         code = f"parameters = {str(parameters)}\n"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
-        text = """Run the analysis:"""
+        text = """Run the analysis (see below if you prefer to load analysis results from disk):"""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         code = f"import sys\n" \
@@ -852,7 +853,7 @@ class RCBBatchProcess(RCallback):
                f"a.batch.cbMeasureBatch(parameters)"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
-        text = """Or read the analysis from disk:"""
+        text = """Or load analysis results from disk:"""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         code = f"all_data = pd.read_csv('{RUtils.set_extension(data_path + parameters.get('analysis_filename_appendix', RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM), parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM))}')"
@@ -899,6 +900,21 @@ class RCBBatchProcess(RCallback):
                    f"ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)\n" \
                    f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
+
+            text = """## Plot each experimetal group independently.\n""" \
+                   """Color-code indicates experiment index within the group."""
+            nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+            for a_group in self.group_labels:
+                text = f"""{a_measurement} *vs*. time (min) for group '{a_group}':"""
+                nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+                code = f"thedata = all_data[all_data['experimental group'] == {a_group}]\n" \
+                       f"n_exp: int = len(numpy.unique(thedata['experiment index']).astype(int))\n" \
+                       f"ax = sns.lineplot(x='time (min)', y={a_measurement}, hue='experiment index', data=thedata, estimator=None, units='experiment index', legend=False, lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
+                       f"ax.legend([str(x) for x in range(n_exp)], frameon=False, title={a_group})\n" \
+                       f"sns.despine()"
+                nb['cells'].append(nbf.v4.new_code_cell(code))
 
         fname = RUtils.set_extension(data_path, RCBBatchProcess.NOTEBOOK_EXTENSION_BM)
 
