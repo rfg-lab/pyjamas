@@ -888,7 +888,7 @@ class RCBBatchProcess(RCallback):
                    f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
 
-        text = """## Plot individual curves for each of the experimental curves."""
+        text = """## Plot individual curves for each of the experiments."""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         for a_measurement in self.measurement_list:
@@ -901,20 +901,43 @@ class RCBBatchProcess(RCallback):
                    f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
 
-            text = """## Plot each experimetal group independently.\n""" \
-                   """Color-code indicates experiment index within the group."""
-            nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
             for a_group in self.group_labels:
-                text = f"""{a_measurement} *vs*. time (min) for group '{a_group}':"""
+                text = f"""{a_measurement} *vs*. time (min) for group '{a_group}':\n""" \
+                       f"""(color-code indicates experiment index within the group)"""
                 nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
-                code = f"thedata = all_data[all_data['experimental group'] == {a_group}]\n" \
+                code = f"thedata = all_data[all_data['experimental group'] == '{a_group}']\n" \
                        f"n_exp: int = len(numpy.unique(thedata['experiment index']).astype(int))\n" \
-                       f"ax = sns.lineplot(x='time (min)', y={a_measurement}, hue='experiment index', data=thedata, estimator=None, units='experiment index', legend=False, lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
-                       f"ax.legend([str(x) for x in range(n_exp)], frameon=False, title={a_group})\n" \
+                       f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experiment index', data=thedata, estimator=None, units='experiment index', legend=False, lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
+                       f"ax.legend([str(x) for x in range(n_exp)], frameon=False, title='{a_group}')\n" \
                        f"sns.despine()"
                 nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """## Box plots for summary metrics."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        # The rate constant is the same for all the time points of a given image, so we only take the first
+        # value per image.
+        # sort=False is important to preserve the order of the experimental groups, so that labels in the
+        # plots below are correct.
+        code = f"thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        for a_measurement in self.measurement_list:
+            text = f"""{a_measurement}:"""
+            nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+            if self.plot_style_value == 'box':
+                # whis is the proportion of the IQR past the low and high quartiles to extend the plot whiskers.
+                # Points outside this range will be identified as outliers (and error bars will ignore them).
+                code = f"ax = sns.boxplot(x='experimental group', y='{a_measurement}', data=thedata, hue='experimental group', dodge=False, whis=100000, palette=a_palette)\n"
+            elif self.plot_style_value == 'violin':
+                code = f"ax = sns.violinplot(x='experimental group', y='{a_measurement}', data=thedata, hue='experimental group', dodge=False)\n"
+
+            code += f"ax.legend(frameon=False)\n" \
+                    f"ax = sns.stripplot(x='experimental group', y='{a_measurement}', data=thedata, color='k', alpha=0.75, size=6, dodge=False, jitter=0.05)\n" \
+                    f"sns.despine()"
+            nb['cells'].append(nbf.v4.new_code_cell(code))
 
         fname = RUtils.set_extension(data_path, RCBBatchProcess.NOTEBOOK_EXTENSION_BM)
 
