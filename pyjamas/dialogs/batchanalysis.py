@@ -453,7 +453,7 @@ class BatchMeasureDialog(object):
                          'name1': BatchMeasureDialog.group_labels[0],
                          'name2': BatchMeasureDialog.group_labels[1],
                          'err_style_value': BatchMeasureDialog.err_style_value,
-                         'plot_style_vale': BatchMeasureDialog.plot_style_value,
+                         'plot_style_value': BatchMeasureDialog.plot_style_value,
                          'brush_sz': BatchMeasureDialog.brush_sz
                          }
 

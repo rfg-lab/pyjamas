@@ -23,6 +23,8 @@ from typing import List, Tuple
 import warnings
 
 import matplotlib.pyplot as plt
+import nbformat as nbf
+from nbformat.notebooknode import NotebookNode
 import numpy
 import pandas as pd
 # import pylustrator
@@ -63,7 +65,8 @@ class RCBBatchProcess(RCallback):
     SAVE_RESULTS: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
     RESULTS_FOLDER: str = '.'
     SCRIPT_EXTENSION_BM = '.py'
-    SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + SCRIPT_EXTENSION_BM
+    NOTEBOOK_EXTENSION_BM = '.ipynb'
+    SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + NOTEBOOK_EXTENSION_BM
     INTENSITY_FLAG_BM: bool = True  # Run intensity section of the analysis/plots?
     IMAGE_EXTENSION_BM: str = '.tif'
     NORMALIZE_INTENSITY_FLAG_BM: int = normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN
@@ -83,13 +86,21 @@ class RCBBatchProcess(RCallback):
     TIME_SHIFTS_BM = numpy.arange(-16, 17)
 
     # Keep time as the first measurements here.
-    MEASUREMENTS_ABS = ['area (\u03BCm\u00B2)', 'perimeter (\u03BCm)', 'circularity (dimensionless)', 'raw pixel values interior', 'raw pixel values perimeter', 'image mean', 'image mode', 'normalized pixel values interior', 'normalized pixel values perimeter', 'total normalized pixel values interior', 'total normalized pixel values perimeter']
+    MEASUREMENTS_ABS = ['area (\u03BCm\u00B2)', 'perimeter (\u03BCm)', 'circularity (dimensionless)',
+                        'raw pixel values interior', 'raw pixel values perimeter', 'image mean', 'image mode',
+                        'normalized pixel values interior', 'normalized pixel values perimeter',
+                        'total normalized pixel values interior', 'total normalized pixel values perimeter']
     MEASUREMENTS_PCTG = ['area (%)', 'perimeter (%)', 'circularity (%)', 'raw pixel values interior (%)',
                          'raw pixel values perimeter (%)', ]
-    MEASUREMENTS_PCT_CHANGE = ['area (% change)', 'perimeter (% change)', 'circularity (% change)', 'normalized pixel values interior (% change)', 'normalized pixel values perimeter (% change)', 'total normalized pixel values interior (% change)', 'total normalized pixel values perimeter (% change)']
+    MEASUREMENTS_PCT_CHANGE = ['area (% change)', 'perimeter (% change)', 'circularity (% change)',
+                               'normalized pixel values interior (% change)',
+                               'normalized pixel values perimeter (% change)',
+                               'total normalized pixel values interior (% change)',
+                               'total normalized pixel values perimeter (% change)']
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
     BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)'] + MEASUREMENTS_PCT_CHANGE
-    COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'time (min)', ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
+    COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index',
+                                 'time (min)', ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
     CI_VALUE_BM = 68  # 68% confidence interval can be used to show standard error of the mean: https://github.com/mwaskom/seaborn/issues/1427
     LINE_WIDTH_BM: int = 3
 
@@ -282,13 +293,18 @@ class RCBBatchProcess(RCallback):
             self._measure_data(parameters)
 
         if self.compile_data_flag:
+            data_path: str = ''
+
             all_data = self._combine_measured_data()
 
             if self.plot_flag:
                 self._plot_data(all_data)
 
             if self.save_results:
-                self._save_data(all_data, parameters)
+                data_path = self._save_data(all_data, parameters)
+
+            if self.plot_flag and self.save_results:
+                self._save_notebook(parameters, data_path)
 
         self.pjs.statusbar.showMessage(f"Analysis results stored in {parameters.get('results_folder')}.")
 
@@ -343,7 +359,7 @@ class RCBBatchProcess(RCallback):
         self.save_results: bool = parameters.get('save_results',
                                                  RCBBatchProcess.SAVE_RESULTS)  # Save the analysis script in each folder in which an analysis flag is saved.
         self.results_folder: str = parameters.get('results_folder',
-                                                 RCBBatchProcess.RESULTS_FOLDER)  # Save the analysis script in each folder in which an analysis flag is saved.
+                                                  RCBBatchProcess.RESULTS_FOLDER)  # Save the analysis script in each folder in which an analysis flag is saved.
         self.script_filename_appendix: str = parameters.get('script_filename_appendix',
                                                             RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM)
         self.intensity_flag: bool = parameters.get('intensity_flag',
@@ -508,7 +524,8 @@ class RCBBatchProcess(RCallback):
             all_data['time (min)'].values[min_ind + index_list] = self.t[0:index_list.size]
 
             # REMEMBER: index_list is an ndarray with the relative indeces to use.
-            all_data['area (\u03BCm\u00B2)'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1']) * (self.xy_res ** 2)
+            all_data['area (\u03BCm\u00B2)'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1']) * (
+                    self.xy_res ** 2)
 
             areas = all_data['area (\u03BCm\u00B2)'].values[min_ind + index_list]
             times = all_data['time (min)'].values[min_ind + index_list]
@@ -520,49 +537,56 @@ class RCBBatchProcess(RCallback):
                                   args=(RUtils.func_exp_2params, areas[max_area_ind:], times[max_area_ind:]))
 
                 # Verify fits.
-                #plt.figure()
-                #ax = sns.lineplot(x=times, y=areas)
-                #ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
-                #r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
+                # plt.figure()
+                # ax = sns.lineplot(x=times, y=areas)
+                # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
+                # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
                 all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
 
             else:
                 self.box_plot_measurements = RCBBatchProcess.MEASUREMENTS_PCT_CHANGE
             # Fits exponential from time after 50% of time points in which area increased have gone by.
-            #diff_areas = numpy.diff(areas)
-            #ind_area_increase = numpy.where(diff_areas>0)[0]
-            #ntp_area_increase = int(numpy.round(ind_area_increase.size * .5))
-            #begin_fit = numpy.max((ind_area_increase[ntp_area_increase-1]+1, max_area_ind))
-            #x, flag = leastsq(RUtils.residuals, (areas[begin_fit], 1.0),
+            # diff_areas = numpy.diff(areas)
+            # ind_area_increase = numpy.where(diff_areas>0)[0]
+            # ntp_area_increase = int(numpy.round(ind_area_increase.size * .5))
+            # begin_fit = numpy.max((ind_area_increase[ntp_area_increase-1]+1, max_area_ind))
+            # x, flag = leastsq(RUtils.residuals, (areas[begin_fit], 1.0),
             #                  args=(RUtils.func_exp_2params, areas[begin_fit:], times[begin_fit:]))
-            #plt.figure()
-            #ax = sns.lineplot(x=times, y=areas)
-            #ax = sns.lineplot(x=times[begin_fit:], y=RUtils.func_exp_2params(times[begin_fit:], x), marker="o")
-            #r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-            #print(x)
-            #all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
+            # plt.figure()
+            # ax = sns.lineplot(x=times, y=areas)
+            # ax = sns.lineplot(x=times[begin_fit:], y=RUtils.func_exp_2params(times[begin_fit:], x), marker="o")
+            # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
+            # print(x)
+            # all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
 
             mean_area_beg: float = numpy.mean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
             mean_area_end: float = numpy.mean(numpy.asarray(msr_df.loc['area_1'][-self.index_time_zero:]))
 
-            all_data['area (%)'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['area_1']) / mean_area_beg
+            all_data['area (%)'].values[min_ind + index_list] = 100. * numpy.asarray(
+                msr_df.loc['area_1']) / mean_area_beg
 
-            all_data['area (% change)'].values[min_ind + index_list] = 100. * (mean_area_end-mean_area_beg) / mean_area_beg
+            all_data['area (% change)'].values[min_ind + index_list] = 100. * (
+                    mean_area_end - mean_area_beg) / mean_area_beg
 
-            all_data['perimeter (\u03BCm)'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['perimeter_1']) * self.xy_res
+            all_data['perimeter (\u03BCm)'].values[min_ind + index_list] = numpy.asarray(
+                msr_df.loc['perimeter_1']) * self.xy_res
 
             mean_perimeter_beg: float = numpy.mean(numpy.asarray(msr_df.loc['perimeter_1'])[0:self.index_time_zero])
             mean_perimeter_end: float = numpy.mean(numpy.asarray(msr_df.loc['perimeter_1'][-self.index_time_zero:]))
 
-            all_data['perimeter (%)'].values[min_ind + index_list] = 100. * numpy.asarray(msr_df.loc['perimeter_1']) / mean_perimeter_beg
-            all_data['perimeter (% change)'].values[min_ind + index_list] = 100. * (mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
+            all_data['perimeter (%)'].values[min_ind + index_list] = 100. * numpy.asarray(
+                msr_df.loc['perimeter_1']) / mean_perimeter_beg
+            all_data['perimeter (% change)'].values[min_ind + index_list] = 100. * (
+                    mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
             mean_circularity_beg: float = numpy.mean(
-                numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero] * (self.xy_res ** 2) / (numpy.asarray(msr_df.loc['perimeter_1'])[
-                                                                              0:self.index_time_zero] * self.xy_res))
+                numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero] * (self.xy_res ** 2) / (
+                        numpy.asarray(msr_df.loc['perimeter_1'])[
+                        0:self.index_time_zero] * self.xy_res))
             mean_circularity_end: float = numpy.mean(
-                numpy.asarray(msr_df.loc['area_1'])[-self.index_time_zero] * (self.xy_res ** 2) / (numpy.asarray(msr_df.loc['perimeter_1'])[
-                                                                              -self.index_time_zero:] * self.xy_res))
+                numpy.asarray(msr_df.loc['area_1'])[-self.index_time_zero] * (self.xy_res ** 2) / (
+                        numpy.asarray(msr_df.loc['perimeter_1'])[
+                        -self.index_time_zero:] * self.xy_res))
 
             all_data['circularity (%)'].values[min_ind + index_list] = 100. * (
                     all_data['area (\u03BCm\u00B2)'].values[
@@ -571,7 +595,7 @@ class RCBBatchProcess(RCallback):
                         min_ind + index_list]) / mean_circularity_beg
 
             all_data['circularity (% change)'].values[min_ind + index_list] = 100. * (
-                        mean_circularity_end - mean_circularity_beg) / mean_circularity_beg
+                    mean_circularity_end - mean_circularity_beg) / mean_circularity_beg
 
             all_data['raw pixel values interior'].values[min_ind + index_list] = numpy.asarray(
                 msr_df.loc['pixel_values_interior_1'])
@@ -598,19 +622,23 @@ class RCBBatchProcess(RCallback):
         elif self.normalize_intensity_flag == normalization_modes.PHOTOBLEACHING:
             all_data['normalized pixel values interior'] = all_data['raw pixel values interior'].values / all_data[
                 'image mean'].values
-            all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'] / all_data['image mean'].values
+            all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'] / all_data[
+                'image mean'].values
 
         elif self.normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN:
             all_data['normalized pixel values interior'] = (all_data['raw pixel values interior'].values - all_data[
                 'image mode'].values) / all_data['image mean'].values
-            all_data['normalized pixel values perimeter'] = (all_data['raw pixel values perimeter'] - all_data['image mode'].values) / \
-                                                  all_data['image mean'].values
+            all_data['normalized pixel values perimeter'] = (all_data['raw pixel values perimeter'] - all_data[
+                'image mode'].values) / \
+                                                            all_data['image mean'].values
             # Clip intensities at zero. Use .loc here to avoid "SettingWithCopyWarning" -> see https://www.dataquest.io/blog/settingwithcopywarning.
             all_data.loc[all_data['normalized pixel values interior'] < 0, 'normalized pixel values interior'] = 0.0
             print(f"WARNING: some intensities were clipped at zero.")
 
-        all_data['total normalized pixel values perimeter'] = all_data['normalized pixel values perimeter'] * all_data['perimeter (\u03BCm)'].values
-        all_data['total normalized pixel values interior'] = all_data['normalized pixel values interior'] * all_data['area (\u03BCm\u00B2)'].values
+        all_data['total normalized pixel values perimeter'] = all_data['normalized pixel values perimeter'] * all_data[
+            'perimeter (\u03BCm)'].values
+        all_data['total normalized pixel values interior'] = all_data['normalized pixel values interior'] * all_data[
+            'area (\u03BCm\u00B2)'].values
 
         # Percent change in pixel values calculated here.
         thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False)
@@ -628,10 +656,10 @@ class RCBBatchProcess(RCallback):
 
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data['time (min)'].notna()), 'normalized pixel values interior (% change)'] = 100. * (
-                        mean_interior_end - mean_interior_beg) / mean_interior_beg
+                    mean_interior_end - mean_interior_beg) / mean_interior_beg
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data['time (min)'].notna()), 'normalized pixel values perimeter (% change)'] = 100. * (
-                        mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
+                    mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
             values_interior = the_group['total normalized pixel values interior'].values
             mean_interior_beg = numpy.mean(values_interior[0:self.index_time_zero])
@@ -658,12 +686,14 @@ class RCBBatchProcess(RCallback):
 
         # Mean plots comparing two groups.
         n_groups: int = len(numpy.unique(all_data['experimental group']))
-        a_palette = sns.color_palette('bright', n_groups)  # The "bright" colour palette will cycle for more than 10 colours.
+        a_palette = sns.color_palette('bright',
+                                      n_groups)  # The "bright" colour palette will cycle for more than 10 colours.
 
         # todo: outward pointing ticks, axes units.
         for a_measurement in self.measurement_list:
             plt.figure()
-            ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experimental group', data=all_data, ci=self.ci_value,
+            ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experimental group', data=all_data,
+                              ci=self.ci_value,
                               err_style=self.err_style_value, lw=self.line_width, legend=False, palette=a_palette)
             ax.legend(labels=self.group_labels, frameon=False)
 
@@ -701,7 +731,8 @@ class RCBBatchProcess(RCallback):
                 plt.figure()
                 ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experiment index', data=thedata,
                                   estimator=None, units='experiment index', legend=False, lw=self.line_width,
-                                  palette=sns.color_palette("husl", n_exp))  # draw evenly-spaced colors in a circular color space
+                                  palette=sns.color_palette("husl",
+                                                            n_exp))  # draw evenly-spaced colors in a circular color space
                 if not numpy.isinf(ax.dataLim.ymax):
                     ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
                                  ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
@@ -722,14 +753,17 @@ class RCBBatchProcess(RCallback):
             if self.plot_style_value == 'box':
                 # whis is the proportion of the IQR past the low and high quartiles to extend the plot whiskers.
                 # Points outside this range will be identified as outliers (and error bars will ignore them).
-                ax = sns.boxplot(x='experimental group', y=a_measurement, data=thedata, hue='experimental group', dodge=False,
+                ax = sns.boxplot(x='experimental group', y=a_measurement, data=thedata, hue='experimental group',
+                                 dodge=False,
                                  whis=100000, palette=a_palette)
             elif self.plot_style_value == 'violin':
-                ax = sns.violinplot(x='experimental group', y=a_measurement, data=thedata, hue='experimental group', dodge=False)
+                ax = sns.violinplot(x='experimental group', y=a_measurement, data=thedata, hue='experimental group',
+                                    dodge=False)
 
             ax.legend(frameon=False)
 
-            ax = sns.stripplot(x='experimental group', y=a_measurement, data=thedata, color='k', alpha=0.75, size=6, dodge=False,
+            ax = sns.stripplot(x='experimental group', y=a_measurement, data=thedata, color='k', alpha=0.75, size=6,
+                               dodge=False,
                                jitter=0.05)
             if not numpy.isinf(ax.dataLim.ymax):
                 ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
@@ -755,28 +789,180 @@ class RCBBatchProcess(RCallback):
 
         return True
 
-    def _save_data(self, all_data: pd.DataFrame, parameters: dict) -> bool:
+    def _save_data(self, all_data: pd.DataFrame, parameters: dict) -> str:
+        # Returns the path where the data were saved.
+
         # Create folder self.results_folder if it does not exist.
         if not os.path.isdir(self.results_folder):
             os.mkdir(self.results_folder)
 
         # Create filename.
         thenow = datetime.now()
-        filename = thenow.strftime(f"{thenow.year:04}{thenow.month:02}{thenow.day:02}_{thenow.hour:02}{thenow.minute:02}{thenow.second:02}")
+        filename = thenow.strftime(
+            f"{thenow.year:04}{thenow.month:02}{thenow.day:02}_{thenow.hour:02}{thenow.minute:02}{thenow.second:02}")
         filepath = os.path.join(self.results_folder, filename)
 
         # Save DataFrame to folder.
-        all_data.to_csv(RUtils.set_extension(filepath+self.analysis_filename_appendix, self.analysis_extension))
+        all_data.to_csv(RUtils.set_extension(filepath + self.analysis_filename_appendix, self.analysis_extension))
 
         # Save Python script to folder.
-        with open(RUtils.set_extension(filepath+self.script_filename_appendix, RCBBatchProcess.SCRIPT_EXTENSION_BM), "w") as f:
+        with open(RUtils.set_extension(filepath + self.script_filename_appendix, RCBBatchProcess.SCRIPT_EXTENSION_BM),
+                  "w") as f:
             print(f"parameters = {str(parameters)}\n{RCBBatchProcess.BATCH_MEASURE_SCRIPT}", file=f)
 
         # Save all open figures.
         for index in plt.get_fignums():
             plt.figure(index)
-            plt.savefig(filepath+f"_{index:03}.svg")
-            plt.savefig(filepath+f"_{index:03}.png")
+            plt.savefig(filepath + f"_{index:03}.svg")
+            plt.savefig(filepath + f"_{index:03}.png")
             plt.close()
 
+        return filepath
+
+    def _save_notebook(self, parameters: dict, data_path: str) -> bool:
+        nb: NotebookNode = self._save_notebook_setup(data_path, parameters)
+        nb.cells.extend(self._save_notebook_meanplots(parameters).cells)
+        nb.cells.extend(self._save_notebook_singleplots().cells)
+        nb.cells.extend(self._save_notebook_boxplots().cells)
+
+        fname = RUtils.set_extension(data_path, RCBBatchProcess.NOTEBOOK_EXTENSION_BM)
+
+        with open(fname, 'w') as f:
+            nbf.write(nb, f)
+
         return True
+
+    def _save_notebook_setup(self, data_path: str, parameters: dict) -> NotebookNode:
+        nb: NotebookNode = nbf.v4.new_notebook()
+        nb['cells'] = []
+
+        text = f"""# PyJAMAS notebook {data_path[data_path.rfind(os.sep)+1:]}"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        text = """We start by importing the packages necessary to run and plot the analysis:"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"import matplotlib\n" \
+               f"import matplotlib.pyplot as plt\n" \
+               f"%matplotlib inline\n" \
+               f"import numpy\n" \
+               f"import pandas as pd\n" \
+               f"import seaborn as sns"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """Run the analysis (uncomment the code in this cell; otherwise see below to load analysis results from disk):"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"# import sys\n" \
+               f"# sys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\n" \
+               f"# from pyjamas.pjscore import PyJAMAS\n\n" \
+               f"# a = PyJAMAS()\n\n" \
+               f"# parameters = {str(parameters)}\n\n" \
+               f"# a.batch.cbMeasureBatch(parameters)"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """Or load analysis results from disk:"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"all_data = pd.read_csv('{RUtils.set_extension(data_path + parameters.get('analysis_filename_appendix', RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM), parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM))}')"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """Plot results: first, set up plots."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"sns.set()\n" \
+               f"sns.set_style(\"white\")\n" \
+               f"plt.rcParams['font.size'] = 14\n" \
+               f"plt.rcParams['font.weight'] = 'bold'\n" \
+               f"plt.rcParams['xtick.labelsize'] = 16\n" \
+               f"plt.rcParams['ytick.labelsize'] = 16\n" \
+               f"plt.rcParams['axes.labelsize'] = 18\n" \
+               f"plt.rcParams['axes.labelweight'] = 'bold'\n" \
+               f"plt.rcParams['legend.fontsize'] = 14\n" \
+               f"plt.rcParams['figure.figsize'] = [8, 6]\n\n" \
+               f"n_groups: int = len(numpy.unique(all_data['experimental group']))\n" \
+               f"a_palette = sns.color_palette('bright', n_groups)"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        return nb
+
+    def _save_notebook_meanplots(self, parameters: dict) -> NotebookNode:
+        nb: NotebookNode = nbf.v4.new_notebook()
+        nb['cells'] = []
+
+        text = """## Means plots comparing two groups."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        for a_measurement in self.measurement_list:
+            text = f"""{a_measurement} *vs*. time (min):"""
+            nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+            code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, ci={parameters.get('ci_value', RCBBatchProcess.CI_VALUE_BM)}, err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend=False, palette=a_palette)\n" \
+                   f"ax.legend(labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
+                   f"sns.despine()"
+            nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        return nb
+
+    def _save_notebook_singleplots(self) -> NotebookNode:
+        nb: NotebookNode = nbf.v4.new_notebook()
+        nb['cells'] = []
+
+        text = """## Plot individual curves for each of the experiments."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        for a_measurement in self.measurement_list:
+            text = f"""{a_measurement} *vs*. time (min):"""
+            nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+            code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend='full', palette=a_palette)\n" \
+                   f"handles, labels = ax.get_legend_handles_labels()\n" \
+                   f"ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)\n" \
+                   f"sns.despine()"
+            nb['cells'].append(nbf.v4.new_code_cell(code))
+
+            for a_group in self.group_labels:
+                text = f"""{a_measurement} *vs*. time (min) for group '{a_group}':\n""" \
+                       f"""(color-code indicates experiment index within the group)"""
+                nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+                code = f"thedata = all_data[all_data['experimental group'] == '{a_group}']\n" \
+                       f"n_exp: int = len(numpy.unique(thedata['experiment index']).astype(int))\n" \
+                       f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experiment index', data=thedata, estimator=None, units='experiment index', legend=False, lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
+                       f"ax.legend([str(x) for x in range(n_exp)], frameon=False, title='{a_group}')\n" \
+                       f"sns.despine()"
+                nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        return nb
+
+    def _save_notebook_boxplots(self) -> NotebookNode:
+        nb: NotebookNode = nbf.v4.new_notebook()
+        nb['cells'] = []
+
+        text = """## Box plots for summary metrics."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        # The rate constant is the same for all the time points of a given image, so we only take the first
+        # value per image.
+        # sort=False is important to preserve the order of the experimental groups, so that labels in the
+        # plots below are correct.
+        code = f"thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        for a_measurement in self.measurement_list:
+            text = f"""{a_measurement}:"""
+            nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+            if self.plot_style_value == 'box':
+                # whis is the proportion of the IQR past the low and high quartiles to extend the plot whiskers.
+                # Points outside this range will be identified as outliers (and error bars will ignore them).
+                code = f"ax = sns.boxplot(x='experimental group', y='{a_measurement}', data=thedata, hue='experimental group', dodge=False, whis=100000, palette=a_palette)\n"
+            elif self.plot_style_value == 'violin':
+                code = f"ax = sns.violinplot(x='experimental group', y='{a_measurement}', data=thedata, hue='experimental group', dodge=False)\n"
+
+            code += f"ax.legend(frameon=False)\n" \
+                    f"ax = sns.stripplot(x='experimental group', y='{a_measurement}', data=thedata, color='k', alpha=0.75, size=6, dodge=False, jitter=0.05)\n" \
+                    f"sns.despine()"
+            nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        return nb
