@@ -208,7 +208,7 @@ class RCBBatchProcess(RCallback):
 
         :return: True if the measurements complete, False otherwise.
         """
-        continue_flag = True
+        continue_flag: bool = True
 
         if parameters is None or parameters is False:
             dialog = QtWidgets.QDialog()
