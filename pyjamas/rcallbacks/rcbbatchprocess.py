@@ -158,7 +158,7 @@ class RCBBatchProcess(RCallback):
 
     def cbMeasureBatch(self, parameters: dict = None) -> bool:
         """
-        Measures image data sets and produces plots and CSV files that combine all the data.
+        Measures image data sets and produces plots and CSV files that combine all the data. A Python script to reproduce the analysis, and a Jupyter notebook to reproduce the analysis and generate the plots can also be generated.
 
         :param parameters: dictionary containing measurement parameters; a dialog will open if the value is set to None; dictionary keys are:
 
@@ -166,18 +166,18 @@ class RCBBatchProcess(RCallback):
                 path to the folder containing one data set, formatted as a string; this folder contains subfolders, each with different images and annotation files
             ``folder2``:
                 path to the folder containing a second data set, formatted as a string; this folder contains subfolders, each with different images and annotation files; ‘’ if only one data set is being analyzed
-            ``analyze_flag``:
-                determines whether annotations are measured, or if previously stored measurement values are used for plotting (faster), set to True or False
-            ``analysis_filename_appendix``:
-                appendix to be added to the image file name to save the analysis results, formatted as a string
-            ``analysis_extension``:
-                file extension to be used to save the analysis results, formatted as a string
-            ``save_results``:
-                determines whether overall results are saved or only plotted, set to True or False
-            ``results_folder``:
-                path to the folder where overall quantification results and plots will be saved, formatted as a string
-            ``script_filename_appendix``:
-                appendix to be added to the name of a file containing a Python script that can be used to reproduce the analysis results, formatted as a string
+            ``name1``:
+                label for dataset in folder1, formatted as a string
+            ``name2``:
+                label for dataset in folder2, formatted as a string
+            ``t_res``:
+                time resolution in seconds, formatted as a float
+            ``index_time_zero``:
+                the slice index in timeseries corresponding to time zero, formatted as an integer
+            ``xy_res``:
+                spatial resolution in microns, formatted as float
+            ``brush_sz``:
+                size of the brush used to quantify intensity under polyline annotations, formatted as an integer
             ``intensity_flag``:
                 determines whether pixel values (and not only morphological features) are measured, set to True or False
             ``image_extension``:
@@ -187,24 +187,24 @@ class RCBBatchProcess(RCallback):
                     ``RAW_INTENSITIES`` – no normalization
                     ``PHOTOBLEACHING`` – divide by the image mean
                     ``BACKGROUND_PHOTOBLEACHING_MEAN`` - subtract the image mode and divide by the image mean
-            ``t_res``:
-                time resolution in seconds, formatted as a float
-            ``xy_res``:
-                spatial resolution in microns, formatted as float
-            ``index_time_zero``:
-                the slice index in timeseries corresponding to time zero, formatted as an integer
-            ``plot_flag``:
-                determines if measurement results are plotted, set to True or False
-            ``name1``:
-                label for dataset in folder1, formatted as a string
-            ``name2``:
-                label for dataset in folder2, formatted as a string
+            ``analysis_filename_appendix``:
+                suffix to be added to the name of the csv file used to save the analysis results, formatted as a string
+            ``analysis_extension``:
+                extension of the csv file used to save analysis results, formatted as a string
             ``err_style_value``:
                 determines how error is displayed in plots averaging multiple data sets, set to either ‘band’ or ‘bar’
             ``plot_style_value``:
                 determines how distributions are displayed, set to either ‘box’ or ‘violin’
-            ``brush_sz``:
-                size of the brush used to quantify intensity under polyline annotations, formatted as an integer
+            ``analyze_flag``:
+                determines whether annotations are measured, or if previously stored measurement values are used for plotting (faster), set to True or False
+            ``save_results``:
+                determines whether overall results are saved (in a csv file) and a Jupyter notebook to reproduce analysis and plot produced, set to True or False
+            ``results_folder``:
+                path to the folder where overall quantification results, notebook, and plots will be saved, formatted as a string
+            ``script_filename_appendix``:
+                appendix to be added to the name of a file containing a Jupyter notebook that can be used to reproduce the analysis results and plots, formatted as a string
+            ``plot_flag``:
+                determines if plots are generated (slower) or not, set to True or False
 
         :return: True if the measurements complete, False otherwise.
         """
