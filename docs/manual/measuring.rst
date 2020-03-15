@@ -33,7 +33,7 @@ Batch measurements
 
 #. Organize imaging data files and their corresponding annotation files into folders. Create a folder for all data belonging to one experimental condition (for example, control). Within this folder, create a subfolder for each of the individual images belonging to the group. In each subfolder, place the greyscale image and the corresponding annotation file (or files, in case multiple structures are to be measured in an image). Make sure to include one annotation file per structure to be analyzed (e.g. one file per cell). The option to *Export individual fiducial-polyline annotations* in the **IO** menu can be used to export individual annotation files per tracked structure by clicking on a fiducial inside the corresponding polyline. Fiducials may be automatically added to the interior of each polyline using *Add seeds in polyline centroids ...* in the **Image** menu. Fiducials can then be automatically tracked.
 
-#. Select the *Measure ...* option from the **Batch** menu. In the dialog, specify the parameters for the data group(s) to be analyzed. The options in the *Measure* dialog are organized under two main sections, run analysis and plot results. The analysis can be executed (with run analysis) without plotting the results. Similarly, once the analysis has been executed, the results can be plotted (with plot results) without re-running the analysis, thus saving time. The different options in the *Measure* dialog are:
+#. Select the *Measure ...* option from the **Batch** menu. In the dialog, specify the parameters for the data group(s) to be analyzed. The analysis can be executed (with run analysis) without plotting the results. Similarly, once the analysis has been executed, the results can be plotted (with plot results) without re-running the analysis, thus saving time. The different options in the *Measure* dialog are:
 
    a. **time resolution**: the number of seconds between each slice for the analysis of time-lapse sequences.
 
@@ -49,17 +49,23 @@ Batch measurements
 
    g. **intensity normalization**: correct for photobleaching (by dividing by the mean image intensity), background subtraction (subtracting the image mode) and photobleaching correction (as before), or neither.
 
-   h. **analysis file name suffix**: suffix to add to the annotation file name to store the analysis results (in csv format).
+   h. **analysis file name suffix**: suffix to add to the file used to store the analysis results (in csv format).
 
    i. **analysis file name extension**: extension of the analysis files used to store the analysis results.
 
-   j. **save results**: if selected, generates and saves all figures, a csv file containing the combined results of the analysis of all the images, and a Python script that allows reproducing the analysis using the same parameters. The results will be saved in results folder. The Python script name will consist of the date and time of the analysis followed by script file name suffix.
+   j. **error style**: for plots displaying the mean of a measurement over time, the standard error of the mean will be displayed as a band or as individual error bars.
 
-   k. **error style**: for plots displaying the mean of a measurement over time, the standard error of the mean will be displayed as a band or as individual error bars.
+   k. **plot style**: for plots showing the distribution of data across multiple experiments within a group, a box plot or a violin plot can be selected.
 
-   l. **plot style**: for plots showing the distribution of data across multiple experiments within a group, a box plot or a violin plot can be selected.
+   l. **run analysis**: if selected, measurements are re-done (slower). Otherwise, previous measurement results are used.
 
-#. The measurements for each annotation file are saved as a CSV file in the folder containing the file, and overall results are saved (in csv and figure format) and displayed.
+   m. **save results**: if selected, generates and saves a csv file containing the combined results of the analysis of all the images, and a Jupyter notebook that allows reproducing the analysis using the same parameters and generate all the relevant plots. The results will be saved in the results folder. The Jupyter notebook name will consist of the date and time of the analysis followed by notebook name suffix.
+
+   n. **save results**: if selected, generates and saves all figures, a csv file containing the combined results of the analysis of all the images, and a Python script that allows reproducing the analysis using the same parameters. The results will be saved in results folder. The Python script name will consist of the date and time of the analysis followed by script file name suffix.
+
+   o. **plot results**: if selected, generates and saves all figures (slower).
+
+#. The measurements for each annotation file are saved as a CSV file in the folder containing the annotation file. Overall results are saved (in csv, notebook, and/or figure format) in the results folder.
 
 Image annotations and analysis results can be imported into Python for custom analyses and visualization.
 
