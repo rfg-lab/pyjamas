@@ -302,8 +302,6 @@ class RCBBatchProcess(RCallback):
 
             if self.save_results:
                 data_path = self._save_data(all_data, parameters)
-
-            if self.plot_flag and self.save_results:
                 self._save_notebook(parameters, data_path)
 
         self.pjs.statusbar.showMessage(f"Analysis results stored in {parameters.get('results_folder')}.")
@@ -824,6 +822,8 @@ class RCBBatchProcess(RCallback):
         nb.cells.extend(self._save_notebook_meanplots(parameters).cells)
         nb.cells.extend(self._save_notebook_singleplots().cells)
         nb.cells.extend(self._save_notebook_boxplots().cells)
+
+        nb['metadata'].update({'language_info': {'name': 'python'}})
 
         fname = RUtils.set_extension(data_path, RCBBatchProcess.NOTEBOOK_EXTENSION_BM)
 
