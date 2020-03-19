@@ -274,27 +274,27 @@ class rimclassifier(ABC):
         return self.box_array.copy(), self.prob_array.copy()
 
 
-    def non_max_suppression(self, box_array: numpy.ndarray, prob_array: numpy.ndarray, prob_threshold_fn: float, iou_threshold_fn: float, max_num_objects_fn: int) -> numpy.ndarray:
+    def non_max_suppression(self, box_array: numpy.ndarray, prob_array: numpy.ndarray, prob_threshold_val: float, iou_threshold_val: float, max_num_objects_val: int) -> numpy.ndarray:
         if box_array is None or box_array is False or len(box_array) == 0:
             return None
 
         if prob_array is None or prob_array is False or len(prob_array) == 0:
             return None
 
-        if max_num_objects_fn is None or max_num_objects_fn is False:
-            max_num_objects_fn = self.max_num_objects
+        if max_num_objects_val is None or max_num_objects_val is False:
+            max_num_objects_val = self.max_num_objects
         else:
-            self.max_num_objects = max_num_objects_fn
+            self.max_num_objects = max_num_objects_val
 
-        if prob_threshold_fn is None or prob_threshold_fn is False:
-            prob_threshold_fn = self.prob_threshold
+        if prob_threshold_val is None or prob_threshold_val is False:
+            prob_threshold_val = self.prob_threshold
         else:
-            self.prob_threshold = prob_threshold_fn
+            self.prob_threshold = prob_threshold_val
 
-        if iou_threshold_fn is None or iou_threshold_fn is False:
-            iou_threshold_fn = self.iou_threshold
+        if iou_threshold_val is None or iou_threshold_val is False:
+            iou_threshold_val = self.iou_threshold
         else:
-            self.iou_threshold = iou_threshold_fn
+            self.iou_threshold = iou_threshold_val
 
         # Trying to use tensorflow here: https://www.tensorflow.org/api_docs/python/tf/image/non_max_suppression
         # Other methods: http://openaccess.thecvf.com/content_cvpr_2017/papers/Hosang_Learning_Non-Maximum_Suppression_CVPR_2017_paper.pdf
@@ -305,10 +305,91 @@ class rimclassifier(ABC):
 
         good_box_indices_tensor = tf_image.non_max_suppression(tf.dtypes.cast(box_array, tf.float32),
                                                                tf.dtypes.cast(prob_array, tf.float32),
-                                                               max_output_size=max_num_objects_fn,
-                                                               iou_threshold=iou_threshold_fn,
-                                                               score_threshold=prob_threshold_fn)
+                                                               max_output_size=max_num_objects_val,
+                                                               iou_threshold=iou_threshold_val,
+                                                               score_threshold=prob_threshold_val)
         self.good_box_indices = good_box_indices_tensor.numpy()
+
+        return self.good_box_indices.copy()
+
+    def non_max_suppression2(self, box_array: numpy.ndarray, prob_array: numpy.ndarray, prob_threshold_val: float, iou_threshold_val: float, max_num_objects_val: int) -> numpy.ndarray:
+        # Heavily inspired by: https://github.com/jrosebr1/imutils/blob/master/imutils/object_detection.py
+        # Include number of object limit. Make sure the iou threshold is properly used.
+        if box_array is None or box_array is False or len(box_array) == 0:
+            return None
+
+        if prob_array is None or prob_array is False or len(prob_array) == 0:
+            return None
+
+        if max_num_objects_val is None or max_num_objects_val is False:
+            max_num_objects_val = self.max_num_objects
+        else:
+            self.max_num_objects = max_num_objects_val
+
+        if prob_threshold_val is None or prob_threshold_val is False:
+            prob_threshold_val = self.prob_threshold
+        else:
+            self.prob_threshold = prob_threshold_val
+
+        if iou_threshold_val is None or iou_threshold_val is False:
+            iou_threshold_val = self.iou_threshold
+        else:
+            self.iou_threshold = iou_threshold_val
+
+        # Convert bounding box coordinates to floats, as we will do a bunch of divisions.
+        if box_array.dtype.kind == "i":
+            box_array = box_array.astype("float")
+
+        # initialize list of picked indexes
+        pick: List[int] = []
+
+        # grab the coordinates of the bounding boxes
+        x1 = box_array[:, 0]
+        y1 = box_array[:, 1]
+        x2 = box_array[:, 2]
+        y2 = box_array[:, 3]
+
+        # compute the area of the bounding boxes and grab the indexes to sort
+        # (in the case that no probabilities are provided, simply sort on the
+        # bottom-left y-coordinate)
+        area = (x2 - x1 + 1) * (y2 - y1 + 1)
+        idxs = y2
+
+        # if probabilities are provided, sort on them instead
+        if prob_array is not None:
+            idxs = prob_array
+
+        # sort the indexes
+        idxs = numpy.argsort(idxs)
+
+        # keep looping while some indexes still remain in the indexes
+        # list
+        while len(idxs) > 0:
+            # grab the last index in the indexes list and add the
+            # index value to the list of picked indexes
+            last = len(idxs) - 1
+            i = idxs[last]
+            pick.append(i)
+
+            # find the largest (x, y) coordinates for the start of
+            # the bounding box and the smallest (x, y) coordinates
+            # for the end of the bounding box
+            xx1 = numpy.maximum(x1[i], x1[idxs[:last]])
+            yy1 = numpy.maximum(y1[i], y1[idxs[:last]])
+            xx2 = numpy.minimum(x2[i], x2[idxs[:last]])
+            yy2 = numpy.minimum(y2[i], y2[idxs[:last]])
+
+            # compute the width and height of the bounding box
+            w = numpy.maximum(0, xx2 - xx1 + 1)
+            h = numpy.maximum(0, yy2 - yy1 + 1)
+
+            # compute the ratio of overlap
+            overlap = (w * h) / area[idxs[:last]]
+
+            # delete all indexes from the index list that have
+            idxs = numpy.delete(idxs, numpy.concatenate(([last], numpy.where(overlap > iou_threshold_val)[0])))
+
+        self.good_box_indices = numpy.asarray(pick)
 
         return self.good_box_indices.copy()
 
