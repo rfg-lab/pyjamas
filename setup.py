@@ -20,18 +20,17 @@
 https://setuptools.readthedocs.io/en/latest/setuptools.html#eggsecutable-scripts"""
 
 """Building the package:
-pythonw setup.py sdist bdist_wheel build_sphinx
-#tar tzf dist/*.gz
-pythonw -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
-pip install -i https://test.pypi.org/simple/ pyjamas
+pythonw setup.py sdist bdist_wheel #  build_sphinx
+pythonw -m twine upload dist/*
 
 or
 
-pythonw -m twine upload dist/*
+pythonw -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
+pip install -i https://test.pypi.org/simple/ pyjamas-rfglab
 
 # To install, open a new terminal (not within pycharm) and do:
-pip3.6 uninstall pyjamas-rfglab
-pip3.6 install pyjamas-rfglab
+python -m pip uninstall pyjamas-rfglab
+python -m pip install pyjamas-rfglab
 
 To fill in the install_requires field below, try pipreqs pyjamas from the src/pyjamas folder.
 NOTE: When installing a package from testPyPI, the dependencies are also installed from there.
@@ -85,7 +84,7 @@ setuptools.setup(
                       "opencv-python-headless>=3.4.5.20",
                       "pandas==0.25.1", "PyQt5==5.13.1", "scikit-image==0.15.0", "scikit-learn>=0.21.3",
                       "scipy==1.4.1", "seaborn==0.9.0", "setuptools==41.4.0", "shapely>=1.6.0"],
-    python_requires='>=3.6,<3.8',
+    python_requires='>=3.6',
     entry_points={
         'console_scripts': [
             'pyjamas=pyjamas.pjscore:main'
@@ -94,21 +93,22 @@ setuptools.setup(
 )
 
 # Build sphinx docs.
-setuptools.setup(
-    name=name,
-    version=version,
-    author="Negar Balaghi and Rodrigo Fernandez-Gonzalez",
-    author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
-    description=description,
-    long_description=long_description,
-    long_description_content_type="text/markdown",
-    url="https://bitbucket.org/rfg_lab/pyjamas",
-    cmdclass={'build_sphinx': BuildDoc},
-    command_options={
-        'build_sphinx': {
-            'project': ('setup.py', 'PyJAMAS'),
-            'version': ('setup.py', version),
-            'build_dir': ('setup.py', './build/docs'),
-        }
-    },
-)
+# If this block is not commented, pip install does not create an executable.
+# setuptools.setup(
+#     name=name,
+#     version=version,
+#     author="Negar Balaghi and Rodrigo Fernandez-Gonzalez",
+#     author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
+#     description=description,
+#     long_description=long_description,
+#     long_description_content_type="text/markdown",
+#     url="https://bitbucket.org/rfg_lab/pyjamas",
+#     cmdclass={'build_sphinx': BuildDoc},
+#     command_options={
+#         'build_sphinx': {
+#             'project': ('setup.py', 'PyJAMAS'),
+#             'version': ('setup.py', version),
+#             'build_dir': ('setup.py', './build/docs'),
+#         }
+#     },
+# )
