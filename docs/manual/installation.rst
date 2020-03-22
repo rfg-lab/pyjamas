@@ -11,9 +11,7 @@ Installation
 
 #. Install Python_ 3.6 or 3.7.
 
-   PyJAMAS_ uses type annotations internally to improve code readability. Type annotations provide a syntax to specify the data types of variables in Python_. Type annotations are only available from Python_ 3.6, and thus, PyJAMAS_ will not work with earlier Python_ versions. PyJAMAS_ also uses TensorFlow, a machine learning package, and recent TensorFlow versions do not work well with Python_ 3.8. PyJAMAS_ works with Python_ 3.6, but we recommend the use of Python_ 3.7. As the interfacing between Python_ and different packages is resolved, we will support Python_ versions greater than 3.7.
-
-   Make sure to install a 64-bit version of Python_ (for compatibility with TensorFlow).
+   PyJAMAS_ uses type annotations internally to improve code readability. Type annotations provide a syntax to specify the data types of variables in Python_. Type annotations are only available from Python_ 3.6, and thus, PyJAMAS_ will not work with earlier Python_ versions. PyJAMAS_ works with Python_ 3.6, but we recommend the use of Python_ 3.7.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
