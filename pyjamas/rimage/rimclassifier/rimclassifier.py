@@ -16,15 +16,12 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from abc import ABC, abstractmethod
+from abc import ABC
 import os
 from typing import List, Tuple
 
 import numpy
 from sklearn.preprocessing import StandardScaler
-import tensorflow as tf
-from tensorflow.python.client.session import InteractiveSession as tf_InteractiveSession
-from tensorflow import image as tf_image
 
 from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
@@ -50,12 +47,12 @@ class rimclassifier(ABC):
     CLASSIFIER_EXTENSION: str = '.cfr'
 
     def __init__(self, parameters: dict = None):
-        self.positive_training_folder: str = parameters['positive_training_folder']
-        self.negative_training_folder: str = parameters['negative_training_folder']
-        self.hard_negative_training_folder: str = parameters['hard_negative_training_folder']
+        self.positive_training_folder: str = parameters.get('positive_training_folder')
+        self.negative_training_folder: str = parameters.get('negative_training_folder')
+        self.hard_negative_training_folder: str = parameters.get('hard_negative_training_folder', '')
 
         # Size of training images (rows, columns).
-        self.train_image_size: Tuple[int, int] = parameters['train_image_size']
+        self.train_image_size: Tuple[int, int] = parameters.get('train_image_size')
 
         # Feature calculator.
         self.fc: FeatureCalculator = parameters.get('fc', None)
@@ -75,7 +72,6 @@ class rimclassifier(ABC):
         self.prob_threshold: float = parameters.get('prob_threshold', rimclassifier.DEFAULT_PROB_THRESHOLD) # Boxes below this probability will be ignored.
         self.max_num_objects: int = parameters.get('max_num_objects_dial', rimclassifier.DEFAULT_MAX_NUM_OBJECTS)
 
-        self.tf_session: tf_InteractiveSession = None
         self.good_box_indices: numpy.ndarray = None
 
         # Classifier features.
@@ -265,7 +261,7 @@ class rimclassifier(ABC):
                 self.object_positions.append([row, col])
                 self.object_map[row, col] = 1
                 box_list.append([minrow, mincol, maxrow,
-                                 maxcol])  # this is the right order for tensorflow. Before, we used to use [mincol, minrow, maxcol, maxrow]
+                                 maxcol])
                 prob_list.append(theP[0][1])  # theP[0][0] contains the probability of the other class (-1)
 
         self.box_array = numpy.asarray(box_list)
@@ -296,62 +292,22 @@ class rimclassifier(ABC):
         else:
             self.iou_threshold = iou_threshold_val
 
-        # Trying to use tensorflow here: https://www.tensorflow.org/api_docs/python/tf/image/non_max_suppression
-        # Other methods: http://openaccess.thecvf.com/content_cvpr_2017/papers/Hosang_Learning_Non-Maximum_Suppression_CVPR_2017_paper.pdf
-
-        # Initialize tensorflow (used for non-max suppression).
-        if not self.tf_session:
-            self.tf_session = tf_InteractiveSession()
-
-        good_box_indices_tensor = tf_image.non_max_suppression(tf.dtypes.cast(box_array, tf.float32),
-                                                               tf.dtypes.cast(prob_array, tf.float32),
-                                                               max_output_size=max_num_objects_val,
-                                                               iou_threshold=iou_threshold_val,
-                                                               score_threshold=prob_threshold_val)
-        self.good_box_indices = good_box_indices_tensor.numpy()
-
-        return self.good_box_indices.copy()
-
-    def non_max_suppression2(self, box_array: numpy.ndarray, prob_array: numpy.ndarray, prob_threshold_val: float, iou_threshold_val: float, max_num_objects_val: int) -> numpy.ndarray:
-        # Heavily inspired by: https://github.com/jrosebr1/imutils/blob/master/imutils/object_detection.py
-        # Include number of object limit. Make sure the iou threshold is properly used.
-        if box_array is None or box_array is False or len(box_array) == 0:
-            return None
-
-        if prob_array is None or prob_array is False or len(prob_array) == 0:
-            return None
-
-        if max_num_objects_val is None or max_num_objects_val is False:
-            max_num_objects_val = self.max_num_objects
-        else:
-            self.max_num_objects = max_num_objects_val
-
-        if prob_threshold_val is None or prob_threshold_val is False:
-            prob_threshold_val = self.prob_threshold
-        else:
-            self.prob_threshold = prob_threshold_val
-
-        if iou_threshold_val is None or iou_threshold_val is False:
-            iou_threshold_val = self.iou_threshold
-        else:
-            self.iou_threshold = iou_threshold_val
-
         # Convert bounding box coordinates to floats, as we will do a bunch of divisions.
         if box_array.dtype.kind == "i":
             box_array = box_array.astype("float")
 
         # initialize list of picked indexes
-        pick: List[int] = []
+        pick: List = []
 
         # grab the coordinates of the bounding boxes
-        x1 = box_array[:, 0]
-        y1 = box_array[:, 1]
-        x2 = box_array[:, 2]
-        y2 = box_array[:, 3]
+        x1 = box_array[:, 1]  # min_col
+        y1 = box_array[:, 0]  # min_row
+        x2 = box_array[:, 3]  # max_col
+        y2 = box_array[:, 2]  # max_row
 
-        # compute the area of the bounding boxes and grab the indexes to sort
-        # (in the case that no probabilities are provided, simply sort on the
-        # bottom-left y-coordinate)
+        # Compute the area of the bounding boxes and grab the indexes to sort.
+        # If no probabilities are provided, simply sort on the bottom-right y-coordinate.
+        # This is not arbitrary, as order will become important to decide if there is overlap or not between boxes.
         area = (x2 - x1 + 1) * (y2 - y1 + 1)
         idxs = y2
 
@@ -362,34 +318,43 @@ class rimclassifier(ABC):
         # sort the indexes
         idxs = numpy.argsort(idxs)
 
-        # keep looping while some indexes still remain in the indexes
-        # list
+        # keep looping while some indexes still remain in the index list
         while len(idxs) > 0:
-            # grab the last index in the indexes list and add the
+            # grab the last index in the index list and add the
             # index value to the list of picked indexes
             last = len(idxs) - 1
             i = idxs[last]
             pick.append(i)
 
-            # find the largest (x, y) coordinates for the start of
-            # the bounding box and the smallest (x, y) coordinates
-            # for the end of the bounding box
+            # Calculate the coordinates of the intersection between the selected box and all the other ones.
+            # The code is vectorized.
             xx1 = numpy.maximum(x1[i], x1[idxs[:last]])
             yy1 = numpy.maximum(y1[i], y1[idxs[:last]])
             xx2 = numpy.minimum(x2[i], x2[idxs[:last]])
             yy2 = numpy.minimum(y2[i], y2[idxs[:last]])
 
-            # compute the width and height of the bounding box
+            # Compute the width and height of the intersection.
             w = numpy.maximum(0, xx2 - xx1 + 1)
             h = numpy.maximum(0, yy2 - yy1 + 1)
 
-            # compute the ratio of overlap
-            overlap = (w * h) / area[idxs[:last]]
+            # Compute the ratio of intersection over union MODIFY HERE!!!! This is intersection/second box.
+            #overlap = (w * h) / area[idxs[:last]]
+            intersection_area = w * h
+            union_area = area[i] + area[idxs[:last]] - intersection_area
+            iou = intersection_area / union_area
 
             # delete all indexes from the index list that have
-            idxs = numpy.delete(idxs, numpy.concatenate(([last], numpy.where(overlap > iou_threshold_val)[0])))
+            idxs = numpy.delete(idxs, numpy.concatenate(([last], numpy.where(iou > iou_threshold_val)[0])))
+
+        # Make sure only the desired number of objects in selected.
+        if len(pick) > max_num_objects_val:
+            pick = pick[:max_num_objects_val]
 
         self.good_box_indices = numpy.asarray(pick)
+
+        # Use probability threshold to select only objects with at least the minimum probability.
+        if prob_array is not None:
+            self.good_box_indices = self.good_box_indices[numpy.where(prob_array[pick] >= prob_threshold_val)]
 
         return self.good_box_indices.copy()
 
