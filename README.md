@@ -15,8 +15,6 @@ The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/m
 
 We use type annotations, which were introduced in Python 3.6, so [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) will not work with Python versions prior to 3.6.
 
-We use the machine learning library [TensorFlow](https://www.tensorflow.org/), which currently is not fully compatible with Python 3.8. As these incompatibilities are resolved, we will support more recent versions of Python.  
-
 [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) does **NOT** work with Python 2. 
 
 ### MacOS and Linux

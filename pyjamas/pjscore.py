@@ -193,7 +193,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuIO.addSeparator()
 
-        # Save XML roi (for TensorFlow training).
+        # Save XML roi.
         self.addMenuItem(self.menuIO, 'Save XML ROI ...', QtCore.Qt.Key_X,
                          self.io.cbSaveAnnotationsXML)
 
