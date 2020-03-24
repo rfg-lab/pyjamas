@@ -25,8 +25,8 @@ import cv2
 import numpy
 from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
-from sklearn.linear_model.logistic import LogisticRegression
-from sklearn.svm.classes import SVC
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
 from sklearn.neural_network import MLPClassifier
 
 from pyjamas.external import pascal_voc_io
