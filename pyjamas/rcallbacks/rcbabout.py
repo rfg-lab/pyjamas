@@ -33,7 +33,7 @@ class RCBAbout(RCallback):
         super().__init__(ui)
 
         exec_path = os.path.dirname(sys.argv[0])
-        self.license_path = os.path.join(exec_path, RCBAbout.LICENSE_FILE)
+        self.license_path = os.path.join(exec_path[:exec_path.rfind('pyjamas')], RCBAbout.LICENSE_FILE)
 
     def cbAbout(self) -> bool:
         """
