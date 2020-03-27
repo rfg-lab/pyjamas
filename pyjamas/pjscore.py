@@ -183,6 +183,9 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuIO, 'Export individual fiducial-polyline annotations', None,
                          self.io.cbExportPolylineAnnotations)
 
+        self.addMenuItem(self.menuIO, 'Export ALL fiducial-polyline annotations', None,
+                         self.io.cbExportAllPolylineAnnotations)
+
         self.menuIO.addSeparator()
 
         self.addMenuItem(self.menuIO, 'Load classifier ...', None,
