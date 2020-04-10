@@ -7,6 +7,11 @@
 
 PyJAMAS_ documentation
 ======================
+
+.. image:: images/pyjamas.png
+    :width: 65%
+    :align: center
+
 Image analysis has become central for the interpretation and quantification of biological microscopy images. Recent
 advances in imaging systems and computer hardware have enabled the application of machine learning to the analysis of
 biological images. Python has emerged as the computer language of choice for machine learning and computer vision.
