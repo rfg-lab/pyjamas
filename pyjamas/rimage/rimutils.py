@@ -806,7 +806,11 @@ class rimutils:
             # Create a new variable for consistency with the option with a closing.
             thresholded_im_final = thresholded_im_morph
 
-        return (thresholded_im, thresholded_im_morph, thresholded_im_final)
+        else:  # binary_dilation_radius == 0
+            thresholded_im_morph = thresholded_im
+            thresholded_im_final = thresholded_im_morph
+
+        return thresholded_im, thresholded_im_morph, thresholded_im_final
 
     @classmethod
     def waterseed(cls, image: numpy.ndarray = None, seeds: numpy.ndarray = None, border_objects: bool = False) -> list:

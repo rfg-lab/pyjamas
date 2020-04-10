@@ -25,8 +25,8 @@ import cv2
 import numpy
 from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
-from sklearn.linear_model.logistic import LogisticRegression
-from sklearn.svm.classes import SVC
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
 from sklearn.neural_network import MLPClassifier
 
 from pyjamas.external import pascal_voc_io
@@ -593,7 +593,7 @@ class RCBIO(RCallback):
 
     def cbExportPolylineAnnotations(self, folder_name: str = None) -> bool:
         """
-        Set PyJAMAS' annotation mode such that when a cell is clicked on, its annotations -over time- are stored in a new PyJAMAS annotation file (pickled).
+        Set PyJAMAS' annotation mode such that when a fiducial is clicked on, its containing polyline -over time- is stored in a new PyJAMAS annotation file (pickled).
 
         :param folder_name: folder where annotation files will be stored.
         :return: True if the annotation mode was changed, False otherwise.
@@ -617,6 +617,9 @@ class RCBIO(RCallback):
         fiducial_list: list = [[] for i in range(self.pjs.n_frames)]
         polyline_list: list = [[] for i in range(self.pjs.n_frames)]
 
+        # If no polyline encloses the fiducial, return False.
+        found_one_polyline: bool = False
+
         # In every image:
         for slice in range(self.pjs.n_frames):
             # If there are enough fiducials and any polylines.
@@ -631,14 +634,49 @@ class RCBIO(RCallback):
                 for index_polyline, one_polyline in enumerate(thepolylines):
                     if one_polyline.containsPoint(QtCore.QPointF(thefiducial[0], thefiducial[1]), QtCore.Qt.OddEvenFill):
                         polyline_list[slice].append(self.pjs.polylines[slice][index_polyline])
+                        found_one_polyline = True
                         break
 
         # Save new annotation file.
-        filename: str = os.path.join(self.pjs.cwd, self.FILENAME_BASE + str(fiducial_index+1).zfill(self.FILENAME_FIDUCIAL_LENGTH))
-        self.pjs.io.cbSaveAnnotations(filename, polyline_list, fiducial_list)
+        if found_one_polyline:
+            filename: str = os.path.join(self.pjs.cwd, self.FILENAME_BASE + str(fiducial_index+1).zfill(self.FILENAME_FIDUCIAL_LENGTH))
+            self.pjs.io.cbSaveAnnotations(filename, polyline_list, fiducial_list)
 
         return True
 
+    def export_all_polyline_annotations(self, slice_index: int = 0) -> bool:
+        if slice_index < 0 or slice_index >= self.pjs.slices.shape[0]:
+            return False
+
+        for afidu in self.pjs.fiducials[slice_index]:
+            self.export_polyline_annotations(afidu[0], afidu[1])
+
+        return True
+
+    def cbExportAllPolylineAnnotations(self, folder_name: str = None) -> bool:  # Handle IO errors.
+        """
+        Exports each polyline in the image containing a fiducial into a single PyJAMAS annotation file - including polylines containing the same fiducial in other slices.
+
+        :param folder_name: folder where annotation files will be stored.
+        :return: True if the export process completed normally, False otherwise.
+        """
+        if folder_name == '' or folder_name is False or folder_name is None: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+            folder_name = QtWidgets.QFileDialog.getExistingDirectory(None, 'Export files to folder ...', self.pjs.cwd)
+
+            # If cancel ...
+            if folder_name == '':
+                return False
+
+        if os.path.exists(folder_name):
+            self.pjs.cwd = os.path.abspath(folder_name)
+            self.export_all_polyline_annotations(self.pjs.curslice)
+
+            self.pjs.statusbar.showMessage(f"Done!")
+
+            return True
+
+        else:
+            return False
     def cbImportSIESTAAnnotations(self, filename: str = None, image_file: str = None) -> bool:
         """
         Read Matlab-based annotations into PyJAMAS..

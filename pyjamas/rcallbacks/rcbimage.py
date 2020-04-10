@@ -163,7 +163,7 @@ class RCBImage(RCallback):
 
         if slice_list is False or slice_list is None:
             slice_list_str, ok_pressed = QtWidgets.QInputDialog.getText(None, "Project image",
-                                                                        "Enter a range of slices (e.g. 0, 1, 4-8, 15): ",
+                                                                        "Enter a range of slices (e.g. 1, 4-8, 15): ",
                                                                         QtWidgets.QLineEdit.Normal, "")
 
             if not ok_pressed:
@@ -172,7 +172,7 @@ class RCBImage(RCallback):
             if slice_list_str == '':
                 slice_list = list(range(self.pjs.n_frames))
             else:
-                slice_list = RUtils.parse_range_list(slice_list_str)
+                slice_list = [x-1 for x in RUtils.parse_range_list(slice_list_str)]
         elif slice_list == []:
             slice_list = list(range(self.pjs.n_frames))
 

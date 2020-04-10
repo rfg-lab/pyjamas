@@ -11,7 +11,7 @@ The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/m
 ### A note on the *Python interpreter*
 [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) requires that you have [Python](https://www.python.org/downloads/) installed.  
 
-[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) has been extensively tested with with [Python 3.6 and 3.7](https://www.python.org/downloads/).
+[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) has been extensively tested with [Python 3.6, 3.7 and 3.8](https://www.python.org/downloads/).
 
 We use type annotations, which were introduced in Python 3.6, so [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) will not work with Python versions prior to 3.6.
 

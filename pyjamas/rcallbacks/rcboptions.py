@@ -104,7 +104,7 @@ class RCBOptions(RCallback):
         :return: True if the directory was set (the selected directory must exist), False otherwise.
         """
         if folder_name == '' or folder_name is False or folder_name is None: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            folder_name = QtWidgets.QFileDialog.getExistingDirectory(None, 'Save files to folder ...', self.pjs.cwd)  # fname[0] is the full filename, fname[1] is the filter used.
+            folder_name = QtWidgets.QFileDialog.getExistingDirectory(None, 'Set working folder to ...', self.pjs.cwd)
 
             # If cancel ...
             if folder_name == '':
