@@ -23,45 +23,42 @@ import pyjamas.rimage.rimclassifier.rimnn as rimnn
 from pyjamas.rutils import RUtils
 
 
-class NNMLPDialog(ClassifierDialogABC):
-    n_hidden: int = rimnn.nnmlp.N_HIDDEN
-    l2: float = rimnn.nnmlp.L2
-    epochs: int = rimnn.nnmlp.EPOCHS
-    eta: float = rimnn.nnmlp.ETA
-    minibatch_size = rimnn.nnmlp.MINIBATCH_SIZE
+class CNNDialog(ClassifierDialogABC):
+    epochs: int = rimnn.LeNet.EPOCHS
+    eta: float = rimnn.LeNet.ETA
+    minibatch_size = rimnn.LeNet.MINIBATCH_SIZE
+    kernel_size = rimnn.LeNet.CONV_FILTER_SIZE
+    network_def = rimnn.LeNet.NETWORK_DEFINITION
 
     def __init__(self):
         super().__init__()
 
-        self.histogram_of_gradients = False
-
     def setupUi(self, NNMLP, parameters: dict = None):
         if parameters is None or parameters is False:
             parameters = {
-                'positive_training_folder': NNMLPDialog.positive_training_folder,
-                'negative_training_folder': NNMLPDialog.negative_training_folder,
-                'hard_negative_training_folder': NNMLPDialog.hard_negative_training_folder,
-                'histogram_of_gradients': NNMLPDialog.histogram_of_gradients,
-                'train_image_size': NNMLPDialog.train_image_size,
-                'step_sz': NNMLPDialog.step_sz,
-                'n_hidden': NNMLPDialog.n_hidden,
-                'l2': NNMLPDialog.l2,
-                'epochs': NNMLPDialog.epochs,
-                'eta': NNMLPDialog.eta,
-                'minibatch_size': NNMLPDialog.minibatch_size,
+                'positive_training_folder': CNNDialog.positive_training_folder,
+                'negative_training_folder': CNNDialog.negative_training_folder,
+                'hard_negative_training_folder': CNNDialog.hard_negative_training_folder,
+                'train_image_size': CNNDialog.train_image_size,
+                'step_sz': CNNDialog.step_sz,
+                'epochs': CNNDialog.epochs,
+                'learning_rate': CNNDialog.eta,
+                'minibatch_size': CNNDialog.minibatch_size,
+                'kernel_size': CNNDialog.kernel_size,
+                'network_def': CNNDialog.network_def,
             }
 
-        NNMLPDialog.positive_training_folder = parameters.get('positive_training_folder', NNMLPDialog.positive_training_folder)
-        NNMLPDialog.negative_training_folder = parameters.get('negative_training_folder', NNMLPDialog.negative_training_folder)
-        NNMLPDialog.hard_negative_training_folder = parameters.get('hard_negative_training_folder', NNMLPDialog.hard_negative_training_folder)
-        NNMLPDialog.histogram_of_gradients = parameters.get('histogram_of_gradients', NNMLPDialog.histogram_of_gradients)
-        NNMLPDialog.train_image_size = parameters.get('train_image_size', NNMLPDialog.train_image_size)
-        NNMLPDialog.step_sz = parameters.get('step_sz', NNMLPDialog.step_sz)
-        NNMLPDialog.n_hidden = parameters.get('n_hidden', NNMLPDialog.n_hidden)
-        NNMLPDialog.l2 = parameters.get('l2', NNMLPDialog.l2)
-        NNMLPDialog.epochs = parameters.get('epochs', NNMLPDialog.epochs)
-        NNMLPDialog.eta = parameters.get('eta', NNMLPDialog.eta)
-        NNMLPDialog.minibatch_size = parameters.get('minibatch_size', NNMLPDialog.minibatch_size)
+        CNNDialog.positive_training_folder = parameters.get('positive_training_folder', CNNDialog.positive_training_folder)
+        CNNDialog.negative_training_folder = parameters.get('negative_training_folder', CNNDialog.negative_training_folder)
+        CNNDialog.hard_negative_training_folder = parameters.get('hard_negative_training_folder', CNNDialog.hard_negative_training_folder)
+        CNNDialog.histogram_of_gradients = parameters.get('histogram_of_gradients', CNNDialog.histogram_of_gradients)
+        CNNDialog.train_image_size = parameters.get('train_image_size', CNNDialog.train_image_size)
+        CNNDialog.step_sz = parameters.get('step_sz', CNNDialog.step_sz)
+        CNNDialog.n_hidden = parameters.get('n_hidden', CNNDialog.n_hidden)
+        CNNDialog.l2 = parameters.get('l2', CNNDialog.l2)
+        CNNDialog.epochs = parameters.get('epochs', CNNDialog.epochs)
+        CNNDialog.eta = parameters.get('learning_rate', CNNDialog.eta)
+        CNNDialog.minibatch_size = parameters.get('minibatch_size', CNNDialog.minibatch_size)
 
         NNMLP.setObjectName("NNMLP")
         NNMLP.resize(614, 450)
@@ -79,7 +76,7 @@ class NNMLPDialog(ClassifierDialogABC):
         self.positive_training_folder_edit = QtWidgets.QLineEdit(self.groupBox_2)
         self.positive_training_folder_edit.setGeometry(QtCore.QRect(220, 30, 261, 21))
         self.positive_training_folder_edit.setObjectName("positive_training_folder_edit")
-        self.positive_training_folder_edit.setText(NNMLPDialog.positive_training_folder)
+        self.positive_training_folder_edit.setText(CNNDialog.positive_training_folder)
         self.btnSavePositive = QtWidgets.QToolButton(self.groupBox_2)
         self.btnSavePositive.setGeometry(QtCore.QRect(490, 30, 26, 22))
         self.btnSavePositive.setObjectName("btnSavePositive")
@@ -87,7 +84,7 @@ class NNMLPDialog(ClassifierDialogABC):
         self.negative_training_folder_edit = QtWidgets.QLineEdit(self.groupBox_2)
         self.negative_training_folder_edit.setGeometry(QtCore.QRect(220, 60, 261, 21))
         self.negative_training_folder_edit.setObjectName("negative_training_folder_edit")
-        self.negative_training_folder_edit.setText(NNMLPDialog.negative_training_folder)
+        self.negative_training_folder_edit.setText(CNNDialog.negative_training_folder)
         self.label_2 = QtWidgets.QLabel(self.groupBox_2)
         self.label_2.setGeometry(QtCore.QRect(31, 56, 141, 24))
         self.label_2.setObjectName("label_2")
@@ -105,7 +102,7 @@ class NNMLPDialog(ClassifierDialogABC):
         self.hard_negative_training_folder_edit = QtWidgets.QLineEdit(self.groupBox_2)
         self.hard_negative_training_folder_edit.setGeometry(QtCore.QRect(220, 90, 261, 21))
         self.hard_negative_training_folder_edit.setObjectName("hard_negative_training_folder_edit")
-        self.hard_negative_training_folder_edit.setText(NNMLPDialog.hard_negative_training_folder)
+        self.hard_negative_training_folder_edit.setText(CNNDialog.hard_negative_training_folder)
         self.groupBox_3 = QtWidgets.QGroupBox(NNMLP)
         self.groupBox_3.setGeometry(QtCore.QRect(30, 156, 251, 61))
         self.groupBox_3.setObjectName("groupBox_3")
@@ -115,11 +112,11 @@ class NNMLPDialog(ClassifierDialogABC):
         self.lnWidth = QtWidgets.QLineEdit(self.groupBox_3)
         self.lnWidth.setGeometry(QtCore.QRect(70, 30, 31, 21))
         self.lnWidth.setObjectName("lnWidth")
-        self.lnWidth.setText(str(NNMLPDialog.train_image_size[1]))
+        self.lnWidth.setText(str(CNNDialog.train_image_size[1]))
         self.lnHeight = QtWidgets.QLineEdit(self.groupBox_3)
         self.lnHeight.setGeometry(QtCore.QRect(170, 30, 31, 21))
         self.lnHeight.setObjectName("lnHeight")
-        self.lnHeight.setText(str(NNMLPDialog.train_image_size[0]))
+        self.lnHeight.setText(str(CNNDialog.train_image_size[0]))
         self.label_5 = QtWidgets.QLabel(self.groupBox_3)
         self.label_5.setGeometry(QtCore.QRect(120, 28, 141, 24))
         self.label_5.setObjectName("label_5")
@@ -133,42 +130,42 @@ class NNMLPDialog(ClassifierDialogABC):
         self.checkBoxHOG = QtWidgets.QCheckBox(self.groupBox_4)
         self.checkBoxHOG.setGeometry(QtCore.QRect(30, 30, 161, 20))
         self.checkBoxHOG.setObjectName("checkBoxHOG")
-        self.checkBoxHOG.setChecked(NNMLPDialog.histogram_of_gradients)
+        self.checkBoxHOG.setChecked(CNNDialog.histogram_of_gradients)
         self.groupBox_5 = QtWidgets.QGroupBox(NNMLP)
         self.groupBox_5.setGeometry(QtCore.QRect(30, 296, 551, 101))
         self.groupBox_5.setObjectName("groupBox_5")
         self.lnHidden = QtWidgets.QLineEdit(self.groupBox_5)
         self.lnHidden.setGeometry(QtCore.QRect(160, 30, 31, 21))
         self.lnHidden.setObjectName("lnHidden")
-        self.lnHidden.setText(str(NNMLPDialog.n_hidden))
+        self.lnHidden.setText(str(CNNDialog.n_hidden))
         self.label_8 = QtWidgets.QLabel(self.groupBox_5)
         self.label_8.setGeometry(QtCore.QRect(30, 28, 181, 24))
         self.label_8.setObjectName("label_8")
         self.lnRegul = QtWidgets.QLineEdit(self.groupBox_5)
         self.lnRegul.setGeometry(QtCore.QRect(314, 30, 55, 21))
         self.lnRegul.setObjectName("lnRegul")
-        self.lnRegul.setText(str(NNMLPDialog.l2))
+        self.lnRegul.setText(str(CNNDialog.l2))
         self.label_9 = QtWidgets.QLabel(self.groupBox_5)
         self.label_9.setGeometry(QtCore.QRect(210, 30, 141, 24))
         self.label_9.setObjectName("label_9")
         self.lnEpochs = QtWidgets.QLineEdit(self.groupBox_5)
         self.lnEpochs.setGeometry(QtCore.QRect(470, 30, 41, 21))
         self.lnEpochs.setObjectName("lnEpochs")
-        self.lnEpochs.setText(str(NNMLPDialog.epochs))
+        self.lnEpochs.setText(str(CNNDialog.epochs))
         self.label_10 = QtWidgets.QLabel(self.groupBox_5)
         self.label_10.setGeometry(QtCore.QRect(380, 30, 91, 24))
         self.label_10.setObjectName("label_10")
         self.lnEta = QtWidgets.QLineEdit(self.groupBox_5)
         self.lnEta.setGeometry(QtCore.QRect(216, 66, 46, 21))
         self.lnEta.setObjectName("lnEta")
-        self.lnEta.setText(str(NNMLPDialog.eta))
+        self.lnEta.setText(str(CNNDialog.eta))
         self.label_11 = QtWidgets.QLabel(self.groupBox_5)
         self.label_11.setGeometry(QtCore.QRect(130, 70, 141, 16))
         self.label_11.setObjectName("label_11")
         self.lnBatchSz = QtWidgets.QLineEdit(self.groupBox_5)
         self.lnBatchSz.setGeometry(QtCore.QRect(373, 66, 36, 21))
         self.lnBatchSz.setObjectName("lnBatchSz")
-        self.lnBatchSz.setText(str(NNMLPDialog.minibatch_size))
+        self.lnBatchSz.setText(str(CNNDialog.minibatch_size))
         self.label_14 = QtWidgets.QLabel(self.groupBox_5)
         self.label_14.setGeometry(QtCore.QRect(300, 70, 81, 16))
         self.label_14.setObjectName("label_14")
@@ -191,11 +188,11 @@ class NNMLPDialog(ClassifierDialogABC):
         self.lnRow = QtWidgets.QLineEdit(self.groupBox_6)
         self.lnRow.setGeometry(QtCore.QRect(70, 30, 31, 21))
         self.lnRow.setObjectName("lnRow")
-        self.lnRow.setText(str(NNMLPDialog.step_sz[0]))
+        self.lnRow.setText(str(CNNDialog.step_sz[0]))
         self.lnColumn = QtWidgets.QLineEdit(self.groupBox_6)
         self.lnColumn.setGeometry(QtCore.QRect(180, 30, 31, 21))
         self.lnColumn.setObjectName("lnColumn")
-        self.lnColumn.setText(str(NNMLPDialog.step_sz[1]))
+        self.lnColumn.setText(str(CNNDialog.step_sz[1]))
         self.label_13 = QtWidgets.QLabel(self.groupBox_6)
         self.label_13.setGeometry(QtCore.QRect(120, 28, 141, 24))
         self.label_13.setObjectName("label_13")
@@ -235,29 +232,29 @@ class NNMLPDialog(ClassifierDialogABC):
         self.label_14.setText(_translate("NNMLP", "batch size"))
 
     def parameters(self) -> dict:
-        NNMLPDialog.positive_training_folder = self.positive_training_folder_edit.text()
-        NNMLPDialog.negative_training_folder = self.negative_training_folder_edit.text()
-        NNMLPDialog.hard_negative_training_folder = self.hard_negative_training_folder_edit.text()
-        NNMLPDialog.histogram_of_gradients = self.checkBoxHOG.isChecked()
-        NNMLPDialog.train_image_size = int(self.lnHeight.text()), int(self.lnWidth.text())
-        NNMLPDialog.step_sz = (int(self.lnRow.text()), int(self.lnColumn.text()))
-        NNMLPDialog.l2 = float(self.lnRegul.text())
-        NNMLPDialog.epochs = int(self.lnEpochs.text())
-        NNMLPDialog.eta = float(self.lnEta.text())
-        NNMLPDialog.minibatch_size = int(self.lnBatchSz.text())
-        NNMLPDialog.n_hidden = RUtils.parse_2integer_tuple(self.lnHidden.text())
+        CNNDialog.positive_training_folder = self.positive_training_folder_edit.text()
+        CNNDialog.negative_training_folder = self.negative_training_folder_edit.text()
+        CNNDialog.hard_negative_training_folder = self.hard_negative_training_folder_edit.text()
+        CNNDialog.histogram_of_gradients = self.checkBoxHOG.isChecked()
+        CNNDialog.train_image_size = int(self.lnHeight.text()), int(self.lnWidth.text())
+        CNNDialog.step_sz = (int(self.lnRow.text()), int(self.lnColumn.text()))
+        CNNDialog.l2 = float(self.lnRegul.text())
+        CNNDialog.epochs = int(self.lnEpochs.text())
+        CNNDialog.eta = float(self.lnEta.text())
+        CNNDialog.minibatch_size = int(self.lnBatchSz.text())
+        CNNDialog.n_hidden = RUtils.parse_2integer_tuple(self.lnHidden.text())
 
-        theparameters = {'positive_training_folder': NNMLPDialog.positive_training_folder,
-                         'negative_training_folder': NNMLPDialog.negative_training_folder,
-                         'hard_negative_training_folder': NNMLPDialog.hard_negative_training_folder,
-                         'histogram_of_gradients': NNMLPDialog.histogram_of_gradients,
-                         'train_image_size': NNMLPDialog.train_image_size,
-                         'step_sz': NNMLPDialog.step_sz,
-                         'n_hidden': NNMLPDialog.n_hidden,
-                         'l2': NNMLPDialog.l2,
-                         'epochs': NNMLPDialog.epochs,
-                         'eta': NNMLPDialog.eta,
-                         'minibatch_size': NNMLPDialog.minibatch_size
+        theparameters = {'positive_training_folder': CNNDialog.positive_training_folder,
+                         'negative_training_folder': CNNDialog.negative_training_folder,
+                         'hard_negative_training_folder': CNNDialog.hard_negative_training_folder,
+                         'histogram_of_gradients': CNNDialog.histogram_of_gradients,
+                         'train_image_size': CNNDialog.train_image_size,
+                         'step_sz': CNNDialog.step_sz,
+                         'n_hidden': CNNDialog.n_hidden,
+                         'l2': CNNDialog.l2,
+                         'epochs': CNNDialog.epochs,
+                         'learning_rate': CNNDialog.eta,
+                         'minibatch_size': CNNDialog.minibatch_size
                          }
         print(theparameters)
 

@@ -211,8 +211,9 @@ class rimclassifier(ABC):
         class_combined = numpy.concatenate((numpy.ones((self.features_positive_array.shape[0],), dtype=int),
                                             -1 * numpy.ones((self.features_negative_array.shape[0],), dtype=int)))
 
-        self.scaler.fit(features_combined)
-        features_combined = self.scaler.transform(features_combined)  # doctest: +SKIP
+        if self.scaler is not None:
+            self.scaler.fit(features_combined)
+            features_combined = self.scaler.transform(features_combined)  # doctest: +SKIP
 
         self.classifier.fit(features_combined, class_combined)
         return True

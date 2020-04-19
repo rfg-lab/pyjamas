@@ -19,9 +19,9 @@
 from abc import ABC, abstractmethod
 from typing import Tuple
 
-from PyQt5 import QtCore, QtWidgets
+from PyQt5 import QtWidgets
 
-import pyjamas.rimage.rimclassifier.rimnn as rimnn
+from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
 import pyjamas.rutils as rutils
 
 
@@ -30,7 +30,7 @@ class ClassifierDialogABC(ABC):
     negative_training_folder: str = ''
     hard_negative_training_folder: str = ''
     train_image_size: Tuple[int, int] = (0, 0)
-    step_sz: Tuple[int, int] = rimnn.nnmlp.DEFAULT_STEP_SZ
+    step_sz: Tuple[int, int] = rimclassifier.DEFAULT_STEP_SZ
     histogram_of_gradients: bool = True
 
     def __init__(self):

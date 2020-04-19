@@ -37,7 +37,6 @@ from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimclassifier.rimlr import lr
 from pyjamas.rimage.rimclassifier.rimsvm import svm
-from pyjamas.rimage.rimclassifier.rimnn import nnmlp
 from pyjamas.rutils import RUtils
 
 
@@ -578,8 +577,6 @@ class RCBIO(RCallback):
             self.pjs.batch_classifier.image_classifier = svm(theparameters)
         elif type(theclassifier) is LogisticRegression:
             self.pjs.batch_classifier.image_classifier = lr(theparameters)
-        elif type(theclassifier) is MLPClassifier:
-            self.pjs.batch_classifier.image_classifier = nnmlp(theparameters)
         else:
             self.pjs.statusbar.showMessage(f"Wrong classifier type.")
             return False

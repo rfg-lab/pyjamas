@@ -24,7 +24,7 @@ from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
 import pyjamas.rimage.rimclassifier.rimlr as rimlr
-import pyjamas.rimage.rimclassifier.rimnn as rimnnn
+import pyjamas.rimage.rimclassifier.rimnn as rimnn
 import pyjamas.rimage.rimclassifier.rimsvm as rimsvm
 
 
@@ -78,7 +78,7 @@ class RCBClassifiers(RCallback):
         else:
             return False
 
-    def cbCreateNNMLP(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+    def cbCreateCNN(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
         """
         Create a neural network-multilayer perceptron classifier using an lbfgs solver.
 
@@ -102,7 +102,7 @@ class RCBClassifiers(RCallback):
                 regularization term, as a float
             ``epochs``:
                 maximum number of interations, as an int; the solver iterates until convergence or this number of iterations
-            ``eta``:
+            ``learning_rate``:
                 initial learning rate, as a float, controls the step size when updating the weights (this parameter is ignored with an lbfgs solver)
             ``shuffle``:
                 boolean indicating whether to shuffle samples in each iteration (this parameter is ignored with an lbfgs solver)
@@ -115,7 +115,7 @@ class RCBClassifiers(RCallback):
 
         if parameters is None or parameters is False:
             dialog = QtWidgets.QDialog()
-            ui = dialogs.nnmlp.NNMLPDialog()
+            ui = dialogs.cnn.CNNDialog()
             ui.setupUi(dialog)
 
             dialog.exec_()
@@ -127,7 +127,7 @@ class RCBClassifiers(RCallback):
             dialog.close()
 
         if continue_flag:
-            self.pjs.batch_classifier.image_classifier = rimnnn.nnmlp(parameters)
+            self.pjs.batch_classifier.image_classifier = rimnn.LeNet(parameters)
             self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
                                stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
 
