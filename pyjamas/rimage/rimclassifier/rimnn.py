@@ -23,7 +23,6 @@ import pyjamas.rimage.rimclassifier.nn.cnn as cnn
 
 
 class LeNet(rimclassifier):
-    MINIBATCH_SIZE: int = 16  # only used by 'adam' or 'sgd' solvers.
     CONV_FILTER_SIZE: List[int] = [5, 5]
     CONV_FILTER_NUMBER: List[int] = [20, 50]
     ACTIVATION_FN: Callable = cnn.tanh

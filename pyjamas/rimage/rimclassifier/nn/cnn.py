@@ -17,7 +17,6 @@
 """
 
 import numpy
-import random
 from sklearn.model_selection import train_test_split
 import theano
 import theano.tensor as T
@@ -32,14 +31,14 @@ from pyjamas.rimage.rimclassifier.featurecalculator_rowofpixels import FeatureCa
 
 #### Main class used to construct and train networks
 class Network(object):
-
     DEFAULT_RAND_STATE: int = 42
     DEFAULT_BATCH_SIZE = 16
     DEFAULT_EPOCH_NUMBER = 60
     DEFAULT_LEARNING_RATE = 0.001
     DEFAULT_TEST_SIZE = 0.2
 
-    def __init__(self, layers, epochs=DEFAULT_EPOCH_NUMBER, mini_batch_size=DEFAULT_BATCH_SIZE, learning_rate=DEFAULT_LEARNING_RATE, GPU=False):
+    def __init__(self, layers, epochs=DEFAULT_EPOCH_NUMBER, mini_batch_size=DEFAULT_BATCH_SIZE,
+                 learning_rate=DEFAULT_LEARNING_RATE, GPU=False):
         """Takes a list of `layers`, describing the network architecture, and
         a value for the `mini_batch_size` to be used during training
         by stochastic gradient descent.
@@ -119,31 +118,34 @@ class Network(object):
                 cost_ij = train_mb(minibatch_index)
                 if (iteration + 1) % num_training_batches == 0:
                     validation_accuracy = numpy.mean([validate_mb_accuracy(j) for j in range(num_validation_batches)])
-                    print(f"Epoch {epoch}: validation accuracy {(validation_accuracy*100.):.2f}%")
+                    print(f"Epoch {epoch}: validation accuracy {(validation_accuracy * 100.):.2f}%")
                     if validation_accuracy > best_validation_accuracy:
                         print(f"This is the best validation accuracy to date.")
                         best_validation_accuracy = validation_accuracy
                         best_iteration = iteration
         print(f"Finished training network.")
-        print(f"Best validation accuracy of {(best_validation_accuracy*100):.2f}% obtained at iteration {best_iteration}.")
+        print(
+            f"Best validation accuracy of {(best_validation_accuracy * 100):.2f}% obtained at iteration {best_iteration}.")
 
     def fit(self, x: numpy.ndarray, y: numpy.ndarray):
         # Make sure the category array has a minimum at zero (sklearn methods like +1 and -1 as category labels).
         if numpy.amin(y) < 0:
-            y[numpy.where(y<0)] = 0
+            y[numpy.where(y < 0)] = 0
 
-        X_train, X_test, y_train, y_test = train_test_split(x, y, test_size=Network.DEFAULT_TEST_SIZE, random_state=Network.DEFAULT_RAND_STATE)
+        X_train, X_test, y_train, y_test = train_test_split(x, y, test_size=Network.DEFAULT_TEST_SIZE,
+                                                            random_state=Network.DEFAULT_RAND_STATE)
 
         training_data = shared((X_train, y_train))
         validation_data = shared((X_test, y_test))
 
-        self.SGD(training_data=training_data, validation_data=validation_data, epochs=self.epochs, mini_batch_size=self.mini_batch_size, learning_rate=self.learning_rate)
+        self.SGD(training_data=training_data, validation_data=validation_data, epochs=self.epochs,
+                 mini_batch_size=self.mini_batch_size, learning_rate=self.learning_rate)
 
-    def predict(self, animage: numpy.ndarray):
-        self.fc.calculate_features(animage)
+    def predict(self, test_features: numpy.ndarray):
+        #self.fc.calculate_features(animage)
 
         # The image data need to be repeated *mini_batch_size, as the batch size is embedded in the networks architecture.
-        test_x, test_y = shared((numpy.repeat(self.fc.feature_array, self.mini_batch_size, 0),
+        test_x, test_y = shared((numpy.repeat(test_features, self.mini_batch_size, 0),
                                  numpy.repeat(numpy.asarray([1]), self.mini_batch_size, 0)))
 
         i = T.lscalar()  # mini-batch index
@@ -157,7 +159,28 @@ class Network(object):
 
         y_out = self.test_mb_predictions(0)
 
-        return y_out[0]
+        return numpy.asarray([y_out[0]])  # This output is consistent with the scikit-learn predict functions.
+
+
+    def predict_proba(self, test_features: numpy.ndarray):
+        #self.fc.calculate_features(animage)
+
+        # The image data need to be repeated *mini_batch_size, as the batch size is embedded in the networks architecture.
+        test_x, test_y = shared((numpy.repeat(test_features, self.mini_batch_size, 0),
+                                 numpy.repeat(numpy.asarray([1]), self.mini_batch_size, 0)))
+
+        i = T.lscalar()  # mini-batch index
+
+        self.test_mb_predictions = theano.function(
+            [i], (self.layers[-1].y_out, self.layers[-1].p_out),
+            givens={
+                self.x:
+                    test_x[i * self.mini_batch_size: (i + 1) * self.mini_batch_size]
+            })
+
+        _, p_out = self.test_mb_predictions(0)
+
+        return numpy.asarray([[1-p_out[0], p_out[0]]])  # This output is consistent with the scikit-learn predict_proba functions.
 
 #### Define layer types
 
@@ -225,7 +248,7 @@ class FullyConnectedLayer(object):
             name='w', borrow=True)
         self.b = theano.shared(
             numpy.asarray(numpy.random.normal(loc=0.0, scale=1.0, size=(n_out,)),
-                       dtype=theano.config.floatX),
+                          dtype=theano.config.floatX),
             name='b', borrow=True)
         self.params = [self.w, self.b]
 
@@ -262,7 +285,8 @@ class SoftmaxLayer(object):
     def set_inpt(self, inpt, inpt_dropout, mini_batch_size):
         self.inpt = inpt.reshape((mini_batch_size, self.n_in))
         self.output = softmax((1 - self.p_dropout) * T.dot(self.inpt, self.w) + self.b)
-        self.y_out = T.argmax(self.output, axis=1)
+        # self.y_out = T.argmax(self.output, axis=1)
+        self.p_out, self.y_out = T.max_and_argmax(self.output, axis=1)
         self.inpt_dropout = dropout_layer(
             inpt_dropout.reshape((mini_batch_size, self.n_in)), self.p_dropout)
         self.output_dropout = softmax(T.dot(self.inpt_dropout, self.w) + self.b)
@@ -299,21 +323,6 @@ def shared(data):
         numpy.asarray(data[1], dtype=theano.config.floatX), borrow=True)
     return shared_x, T.cast(shared_y, "int32")
 
-def load_data_shared(myclassifier):
-    myclassifier.features_positive_array = myclassifier.compute_features(myclassifier.positive_training_folder)
-    myclassifier.features_negative_array = myclassifier.compute_features(myclassifier.negative_training_folder)
-
-    sample_number = myclassifier.features_positive_array.shape[0] + myclassifier.features_negative_array.shape[0]
-    all_samples = numpy.vstack((myclassifier.features_positive_array, myclassifier.features_negative_array))
-    all_classes = numpy.hstack((numpy.ones(myclassifier.features_positive_array.shape[0]),
-                                numpy.zeros(myclassifier.features_negative_array.shape[0])))
-    rand_order = [x for x in range(sample_number)]
-    random.shuffle(rand_order)
-
-    training_data = (all_samples[rand_order[0:326], :], all_classes[rand_order[0:326]])
-    validation_data = (all_samples[rand_order[326:], :], all_classes[rand_order[326:]])
-
-    return [shared(training_data), shared(validation_data)]
 
 # Activation functions for neurons
 def linear(z):
@@ -326,4 +335,3 @@ def ReLU(z):
 
 def tanh(z):
     return T.tanh(z)
-

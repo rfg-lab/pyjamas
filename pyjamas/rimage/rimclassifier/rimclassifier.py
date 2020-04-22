@@ -218,8 +218,6 @@ class rimclassifier(ABC):
         self.classifier.fit(features_combined, class_combined)
         return True
 
-    # Could this method be in rimclassifier? it uses predict and predict_proba.
-    # Can create a batch_find method that loops over this one.
     def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):  # rename to predict to stay consistent with scikit-learn?
         if self.fc is None or self.fc is False or image is None or image is False:
             return False
@@ -241,14 +239,17 @@ class rimclassifier(ABC):
             self.fc.calculate_features(subim)
 
             # Scale features.
-            test_features = self.scaler.transform(self.fc.gimme_features())
+            if self.scaler is not None:
+                test_features = self.scaler.transform(self.fc.gimme_features())
+            else:
+                test_features = self.fc.gimme_features()
 
             # Apply the classifier.
             theclass = self.classifier.predict(test_features)
             theP = self.classifier.predict_proba(test_features)
 
             # If there is an object, store the position of the bounding box.
-            if theclass == 1:
+            if theclass[0] == 1:
                 minrow = row - row_rad
                 maxrow = row + row_rad
                 if self.train_image_size[0] % 2 == 1:
@@ -261,8 +262,7 @@ class rimclassifier(ABC):
 
                 self.object_positions.append([row, col])
                 self.object_map[row, col] = 1
-                box_list.append([minrow, mincol, maxrow,
-                                 maxcol])
+                box_list.append([minrow, mincol, maxrow, maxcol])
                 prob_list.append(theP[0][1])  # theP[0][0] contains the probability of the other class (-1)
 
         self.box_array = numpy.asarray(box_list)

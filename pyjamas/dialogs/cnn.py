@@ -25,15 +25,13 @@ from pyjamas.rutils import RUtils
 
 class CNNDialog(ClassifierDialogABC):
     epochs: int = rimnn.LeNet.EPOCHS
-    eta: float = rimnn.LeNet.ETA
-    minibatch_size = rimnn.LeNet.MINIBATCH_SIZE
-    kernel_size = rimnn.LeNet.CONV_FILTER_SIZE
-    network_def = rimnn.LeNet.NETWORK_DEFINITION
+    learning_rate: float = rimnn.LeNet.LEARNING_RATE
+    mini_batch_size = rimnn.LeNet.MINI_BATCH_SIZE
 
     def __init__(self):
         super().__init__()
 
-    def setupUi(self, NNMLP, parameters: dict = None):
+    def setupUi(self, CNN, parameters: dict = None):
         if parameters is None or parameters is False:
             parameters = {
                 'positive_training_folder': CNNDialog.positive_training_folder,
@@ -42,10 +40,9 @@ class CNNDialog(ClassifierDialogABC):
                 'train_image_size': CNNDialog.train_image_size,
                 'step_sz': CNNDialog.step_sz,
                 'epochs': CNNDialog.epochs,
-                'learning_rate': CNNDialog.eta,
-                'minibatch_size': CNNDialog.minibatch_size,
+                'learning_rate': CNNDialog.learning_rate,
+                'mini_batch_size': CNNDialog.mini_batch_size,
                 'kernel_size': CNNDialog.kernel_size,
-                'network_def': CNNDialog.network_def,
             }
 
         CNNDialog.positive_training_folder = parameters.get('positive_training_folder', CNNDialog.positive_training_folder)
@@ -57,17 +54,17 @@ class CNNDialog(ClassifierDialogABC):
         CNNDialog.n_hidden = parameters.get('n_hidden', CNNDialog.n_hidden)
         CNNDialog.l2 = parameters.get('l2', CNNDialog.l2)
         CNNDialog.epochs = parameters.get('epochs', CNNDialog.epochs)
-        CNNDialog.eta = parameters.get('learning_rate', CNNDialog.eta)
-        CNNDialog.minibatch_size = parameters.get('minibatch_size', CNNDialog.minibatch_size)
+        CNNDialog.learning_rate = parameters.get('learning_rate', CNNDialog.learning_rate)
+        CNNDialog.mini_batch_size = parameters.get('mini_batch_size', CNNDialog.mini_batch_size)
 
-        NNMLP.setObjectName("NNMLP")
-        NNMLP.resize(614, 450)
-        self.buttonBox = QtWidgets.QDialogButtonBox(NNMLP)
+        CNN.setObjectName("CNN")
+        CNN.resize(614, 450)
+        self.buttonBox = QtWidgets.QDialogButtonBox(CNN)
         self.buttonBox.setGeometry(QtCore.QRect(240, 410, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
         self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
-        self.groupBox_2 = QtWidgets.QGroupBox(NNMLP)
+        self.groupBox_2 = QtWidgets.QGroupBox(CNN)
         self.groupBox_2.setGeometry(QtCore.QRect(30, 26, 551, 121))
         self.groupBox_2.setObjectName("groupBox_2")
         self.label = QtWidgets.QLabel(self.groupBox_2)
@@ -103,7 +100,7 @@ class CNNDialog(ClassifierDialogABC):
         self.hard_negative_training_folder_edit.setGeometry(QtCore.QRect(220, 90, 261, 21))
         self.hard_negative_training_folder_edit.setObjectName("hard_negative_training_folder_edit")
         self.hard_negative_training_folder_edit.setText(CNNDialog.hard_negative_training_folder)
-        self.groupBox_3 = QtWidgets.QGroupBox(NNMLP)
+        self.groupBox_3 = QtWidgets.QGroupBox(CNN)
         self.groupBox_3.setGeometry(QtCore.QRect(30, 156, 251, 61))
         self.groupBox_3.setObjectName("groupBox_3")
         self.label_4 = QtWidgets.QLabel(self.groupBox_3)
@@ -124,14 +121,14 @@ class CNNDialog(ClassifierDialogABC):
         self.label_4.raise_()
         self.lnWidth.raise_()
         self.lnHeight.raise_()
-        self.groupBox_4 = QtWidgets.QGroupBox(NNMLP)
+        self.groupBox_4 = QtWidgets.QGroupBox(CNN)
         self.groupBox_4.setGeometry(QtCore.QRect(30, 226, 551, 61))
         self.groupBox_4.setObjectName("groupBox_4")
         self.checkBoxHOG = QtWidgets.QCheckBox(self.groupBox_4)
         self.checkBoxHOG.setGeometry(QtCore.QRect(30, 30, 161, 20))
         self.checkBoxHOG.setObjectName("checkBoxHOG")
         self.checkBoxHOG.setChecked(CNNDialog.histogram_of_gradients)
-        self.groupBox_5 = QtWidgets.QGroupBox(NNMLP)
+        self.groupBox_5 = QtWidgets.QGroupBox(CNN)
         self.groupBox_5.setGeometry(QtCore.QRect(30, 296, 551, 101))
         self.groupBox_5.setObjectName("groupBox_5")
         self.lnHidden = QtWidgets.QLineEdit(self.groupBox_5)
@@ -158,14 +155,14 @@ class CNNDialog(ClassifierDialogABC):
         self.lnEta = QtWidgets.QLineEdit(self.groupBox_5)
         self.lnEta.setGeometry(QtCore.QRect(216, 66, 46, 21))
         self.lnEta.setObjectName("lnEta")
-        self.lnEta.setText(str(CNNDialog.eta))
+        self.lnEta.setText(str(CNNDialog.learning_rate))
         self.label_11 = QtWidgets.QLabel(self.groupBox_5)
         self.label_11.setGeometry(QtCore.QRect(130, 70, 141, 16))
         self.label_11.setObjectName("label_11")
         self.lnBatchSz = QtWidgets.QLineEdit(self.groupBox_5)
         self.lnBatchSz.setGeometry(QtCore.QRect(373, 66, 36, 21))
         self.lnBatchSz.setObjectName("lnBatchSz")
-        self.lnBatchSz.setText(str(CNNDialog.minibatch_size))
+        self.lnBatchSz.setText(str(CNNDialog.mini_batch_size))
         self.label_14 = QtWidgets.QLabel(self.groupBox_5)
         self.label_14.setGeometry(QtCore.QRect(300, 70, 81, 16))
         self.label_14.setObjectName("label_14")
@@ -179,7 +176,7 @@ class CNNDialog(ClassifierDialogABC):
         self.lnEta.raise_()
         self.label_14.raise_()
         self.lnBatchSz.raise_()
-        self.groupBox_6 = QtWidgets.QGroupBox(NNMLP)
+        self.groupBox_6 = QtWidgets.QGroupBox(CNN)
         self.groupBox_6.setGeometry(QtCore.QRect(300, 155, 281, 61))
         self.groupBox_6.setObjectName("groupBox_6")
         self.label_12 = QtWidgets.QLabel(self.groupBox_6)
@@ -201,35 +198,35 @@ class CNNDialog(ClassifierDialogABC):
         self.lnRow.raise_()
         self.lnColumn.raise_()
 
-        self.retranslateUi(NNMLP)
-        self.buttonBox.accepted.connect(NNMLP.accept)
-        self.buttonBox.rejected.connect(NNMLP.reject)
-        QtCore.QMetaObject.connectSlotsByName(NNMLP)
+        self.retranslateUi(CNN)
+        self.buttonBox.accepted.connect(CNN.accept)
+        self.buttonBox.rejected.connect(CNN.reject)
+        QtCore.QMetaObject.connectSlotsByName(CNN)
 
     def retranslateUi(self, NNMLP):
         _translate = QtCore.QCoreApplication.translate
-        NNMLP.setWindowTitle(_translate("NNMLP", "Train multilayer perceptron"))
-        self.groupBox_2.setTitle(_translate("NNMLP", "Project files"))
-        self.label.setText(_translate("NNMLP", "positive training folder"))
-        self.btnSavePositive.setText(_translate("NNMLP", "..."))
-        self.label_2.setText(_translate("NNMLP", "negative training folder"))
-        self.btnSaveNegative.setText(_translate("NNMLP", "..."))
-        self.label_3.setText(_translate("NNMLP", "hard negative training folder"))
-        self.btnSaveHard.setText(_translate("NNMLP", "..."))
-        self.groupBox_3.setTitle(_translate("NNMLP", "Training image size"))
-        self.label_4.setText(_translate("NNMLP", "width"))
-        self.label_5.setText(_translate("NNMLP", "height"))
-        self.groupBox_4.setTitle(_translate("NNMLP", "Image features"))
-        self.checkBoxHOG.setText(_translate("NNMLP", "histogram of gradients"))
-        self.groupBox_5.setTitle(_translate("NNMLP", "Multilayer perceptron parameters"))
-        self.label_8.setText(_translate("NNMLP", "no. of hidden layers"))
-        self.label_9.setText(_translate("NNMLP", "l2 regularization"))
-        self.label_10.setText(_translate("NNMLP", "no. of epochs"))
-        self.label_11.setText(_translate("NNMLP", "learning rate"))
-        self.groupBox_6.setTitle(_translate("NNMLP", "Image step size"))
-        self.label_12.setText(_translate("NNMLP", "rows"))
-        self.label_13.setText(_translate("NNMLP", "columns"))
-        self.label_14.setText(_translate("NNMLP", "batch size"))
+        NNMLP.setWindowTitle(_translate("CNN", "Train multilayer perceptron"))
+        self.groupBox_2.setTitle(_translate("CNN", "Project files"))
+        self.label.setText(_translate("CNN", "positive training folder"))
+        self.btnSavePositive.setText(_translate("CNN", "..."))
+        self.label_2.setText(_translate("CNN", "negative training folder"))
+        self.btnSaveNegative.setText(_translate("CNN", "..."))
+        self.label_3.setText(_translate("CNN", "hard negative training folder"))
+        self.btnSaveHard.setText(_translate("CNN", "..."))
+        self.groupBox_3.setTitle(_translate("CNN", "Training image size"))
+        self.label_4.setText(_translate("CNN", "width"))
+        self.label_5.setText(_translate("CNN", "height"))
+        self.groupBox_4.setTitle(_translate("CNN", "Image features"))
+        self.checkBoxHOG.setText(_translate("CNN", "histogram of gradients"))
+        self.groupBox_5.setTitle(_translate("CNN", "Multilayer perceptron parameters"))
+        self.label_8.setText(_translate("CNN", "no. of hidden layers"))
+        self.label_9.setText(_translate("CNN", "l2 regularization"))
+        self.label_10.setText(_translate("CNN", "no. of epochs"))
+        self.label_11.setText(_translate("CNN", "learning rate"))
+        self.groupBox_6.setTitle(_translate("CNN", "Image step size"))
+        self.label_12.setText(_translate("CNN", "rows"))
+        self.label_13.setText(_translate("CNN", "columns"))
+        self.label_14.setText(_translate("CNN", "batch size"))
 
     def parameters(self) -> dict:
         CNNDialog.positive_training_folder = self.positive_training_folder_edit.text()
@@ -240,8 +237,8 @@ class CNNDialog(ClassifierDialogABC):
         CNNDialog.step_sz = (int(self.lnRow.text()), int(self.lnColumn.text()))
         CNNDialog.l2 = float(self.lnRegul.text())
         CNNDialog.epochs = int(self.lnEpochs.text())
-        CNNDialog.eta = float(self.lnEta.text())
-        CNNDialog.minibatch_size = int(self.lnBatchSz.text())
+        CNNDialog.learning_rate = float(self.lnEta.text())
+        CNNDialog.mini_batch_size = int(self.lnBatchSz.text())
         CNNDialog.n_hidden = RUtils.parse_2integer_tuple(self.lnHidden.text())
 
         theparameters = {'positive_training_folder': CNNDialog.positive_training_folder,
@@ -250,11 +247,9 @@ class CNNDialog(ClassifierDialogABC):
                          'histogram_of_gradients': CNNDialog.histogram_of_gradients,
                          'train_image_size': CNNDialog.train_image_size,
                          'step_sz': CNNDialog.step_sz,
-                         'n_hidden': CNNDialog.n_hidden,
-                         'l2': CNNDialog.l2,
                          'epochs': CNNDialog.epochs,
-                         'learning_rate': CNNDialog.eta,
-                         'minibatch_size': CNNDialog.minibatch_size
+                         'learning_rate': CNNDialog.learning_rate,
+                         'mini_batch_size': CNNDialog.mini_batch_size
                          }
         print(theparameters)
 
