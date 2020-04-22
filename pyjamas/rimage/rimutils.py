@@ -378,9 +378,11 @@ class rimutils:
 
         :param firstslice: source image (numpy.ndarray).
         :param secondslice: target image (numpy.ndarray).
-        :param desired_step_sz: final desired resolution (pixel distance) of the vector field [row, col]. Interpolation
-        will be used if desired_step_sz < window_sz. Alternatively, this parameter can be a two-column array specifying
-        the (row, col) coordinates where the vector field will be interpolated (numpy.ndarray).
+        :param desired_step_sz: determines the points where the final vector field will be calculated.
+        Can take one of three data types:
+        (1) numbers.Number: single number indicating the grid spacing; applies to both rows and columns.
+        (2) tuple: two-element tuple indicating row- and column- grid spacing.
+        (3) numpy.ndarray: points in the grid in row, column coordinates.
         :param window_sz: initial window size (row, col) to calculate cross-correlation between source and target
         images. If the calculated cross-correlation is smaller than min_normxcorr, then the target window size will be
         doubled until the correlation is greater than min_normxcorr or the window size is greater than the image size
