@@ -414,7 +414,10 @@ class rimutils:
         if isinstance(desired_step_sz, numbers.Number):
             desired_step_sz = numpy.array([desired_step_sz, desired_step_sz])
             points_flag = False
-        elif isinstance(desired_step_sz, numpy.ndarray) and desired_step_sz.ndim == 2 and desired_step_sz.shape[0] > 1:
+        elif isinstance(desired_step_sz, tuple):
+            desired_step_sz = numpy.array([desired_step_sz[0], desired_step_sz[1]])
+            points_flag = False
+        elif isinstance(desired_step_sz, numpy.ndarray) and desired_step_sz.ndim == 2:
             points_flag = True
 
         if isinstance(calculated_step_sz, numbers.Number):
@@ -622,10 +625,10 @@ class rimutils:
 
         # Generate the origin coordinates for the flow field with the appropriate resolution or use the points given by
         # the user. desired_step_sz == 2 when there is only one row in the size vector.
-        if desired_step_sz.size == 2:
+        if desired_step_sz.size == 2 and points_flag == False:
             Xf = numpy.arange(0, sz[1], desired_step_sz[1])
             Yf = numpy.arange(0, sz[0], desired_step_sz[0])
-
+            Xf, Yf = numpy.meshgrid(Xf, Yf, indexing='ij')
         else:
             Xf = desired_step_sz[:, 1]
             Yf = desired_step_sz[:, 0]
