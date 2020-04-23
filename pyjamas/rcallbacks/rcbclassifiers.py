@@ -107,7 +107,7 @@ class RCBClassifiers(RCallback):
 
         if parameters is None or parameters is False:
             dialog = QtWidgets.QDialog()
-            ui = dialogs.cnn.CNNDialog()
+            ui = dialogs.cnn.LeNetDialog()
             ui.setupUi(dialog)
 
             dialog.exec_()

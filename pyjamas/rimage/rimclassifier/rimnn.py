@@ -18,6 +18,8 @@
 
 from typing import Callable, List
 
+import numpy
+
 from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
 import pyjamas.rimage.rimclassifier.nn.cnn as cnn
 
@@ -69,3 +71,5 @@ class LeNet(rimclassifier):
             cnn.FullyConnectedLayer(n_in=conv_filter_number[1] * fully_connected_size[0] * fully_connected_size[1], n_out=fully_connected_neuron_number, activation_fn=activation_fn),
             cnn.SoftmaxLayer(n_in=fully_connected_neuron_number, n_out=output_classes)],
             epochs, mini_batch_size, learning_rate, gpu))
+
+

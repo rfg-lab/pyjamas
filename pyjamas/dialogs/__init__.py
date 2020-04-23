@@ -23,4 +23,4 @@ __all__ = [measurepoly.MeasurePolyDialog, propagateseeds.PropagateSeedsDialog, e
            expandnpropagateseeds.ExpandNPropagateSeedsDialog, batchprojectconcat.BatchProjectConcatenateDialog,
            svm.SVMDialog, nonmax_suppr.NonMaxDialog, timepoints.TimePointsDialog, findseeds.FindSeedsDialog,
            matplotlibdialog.MatplotlibDialog, logregression.LRDialog,
-           adjustcontrast.AdjustContrastDialog, batchanalysis.BatchMeasureDialog, cnn.CNNDialog]
+           adjustcontrast.AdjustContrastDialog, batchanalysis.BatchMeasureDialog, cnn.LeNetDialog]

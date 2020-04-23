@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from abc import ABC
+from abc import ABC, abstractmethod
 import os
 from typing import List, Tuple
 
@@ -245,6 +245,7 @@ class rimclassifier(ABC):
                 test_features = self.fc.gimme_features()
 
             # Apply the classifier.
+            #theclass, theP = self.classifier.apply(subim)
             theclass = self.classifier.predict(test_features)
             theP = self.classifier.predict_proba(test_features)
 
@@ -264,6 +265,8 @@ class rimclassifier(ABC):
                 self.object_map[row, col] = 1
                 box_list.append([minrow, mincol, maxrow, maxcol])
                 prob_list.append(theP[0][1])  # theP[0][0] contains the probability of the other class (-1)
+
+            print(f"{row}, {col}: class - {theclass[0]}, prob - {theP[0]}")
 
         self.box_array = numpy.asarray(box_list)
         self.prob_array = numpy.asarray(prob_list)
