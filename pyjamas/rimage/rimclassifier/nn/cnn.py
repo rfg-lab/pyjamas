@@ -141,7 +141,7 @@ class Network(object):
         self.SGD(training_data=training_data, validation_data=validation_data, epochs=self.epochs,
                  mini_batch_size=self.mini_batch_size, learning_rate=self.learning_rate)
 
-    def predict(self, test_features: numpy.ndarray):
+    def predict(self, test_features: numpy.ndarray) -> numpy.ndarray:
         #self.fc.calculate_features(animage)
 
         # The image data need to be repeated *mini_batch_size, as the batch size is embedded in the networks architecture.
@@ -162,7 +162,7 @@ class Network(object):
         return numpy.asarray([y_out[0]])  # This output is consistent with the scikit-learn predict functions.
 
 
-    def predict_proba(self, test_features: numpy.ndarray):
+    def predict_proba(self, test_features: numpy.ndarray) -> numpy.ndarray:
         #self.fc.calculate_features(animage)
 
         # The image data need to be repeated *mini_batch_size, as the batch size is embedded in the networks architecture.
@@ -181,6 +181,27 @@ class Network(object):
         _, p_out = self.test_mb_predictions(0)
 
         return numpy.asarray([[1-p_out[0], p_out[0]]])  # This output is consistent with the scikit-learn predict_proba functions.
+
+
+    def predict_batch(self, test_features: numpy.ndarray) -> numpy.ndarray:
+        #self.fc.calculate_features(animage)
+
+        if test_features.shape[0] != self.mini_batch_size:
+            return numpy.ndarray([])
+
+        # The image data need to be repeated *mini_batch_size, as the batch size is embedded in the networks architecture.
+        test_x, test_y = shared((test_features, numpy.repeat(numpy.asarray([0]), self.mini_batch_size, 0)))
+
+        self.test_mb_predictions = theano.function(
+            [], (self.layers[-1].y_out, self.layers[-1].p_out),
+            givens={
+                self.x:
+                    test_x
+            })
+
+        y_out, p_out = self.test_mb_predictions()
+
+        return numpy.asarray([y_out, p_out])
 
 #### Define layer types
 

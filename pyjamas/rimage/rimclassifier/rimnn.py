@@ -22,6 +22,7 @@ import numpy
 
 from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
 import pyjamas.rimage.rimclassifier.nn.cnn as cnn
+from pyjamas.rimage.rimutils import rimutils
 
 
 class LeNet(rimclassifier):
@@ -72,4 +73,65 @@ class LeNet(rimclassifier):
             cnn.SoftmaxLayer(n_in=fully_connected_neuron_number, n_out=output_classes)],
             epochs, mini_batch_size, learning_rate, gpu))
 
+    def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):
+        if self.fc is None or self.fc is False or image is None or image is False:
+            return False
 
+        image = numpy.squeeze(image)
+
+        row_rad = int(numpy.floor(self.train_image_size[0] / 2))
+        col_rad = int(numpy.floor(self.train_image_size[1] / 2))
+
+        self.object_positions: list = []
+        self.object_map: numpy.ndarray = numpy.zeros(image.shape)
+        box_list: list = []
+        prob_list: list = []
+
+        subimages = rimutils.generate_subimages(image, self.train_image_size, self.step_sz)
+
+        row_ims = int(numpy.ceil((image.shape[0]-self.train_image_size[0]+1) / self.step_sz[0]))
+        col_ims = int(numpy.ceil((image.shape[1]-self.train_image_size[1]+1) / self.step_sz[1]))
+
+        n_iter = (row_ims * col_ims) // self.classifier.mini_batch_size
+
+        for theiter in range(n_iter):
+            im_batch = []
+            rows = []
+            cols = []
+
+            for i in range(self.classifier.mini_batch_size):
+                asubim, row, col = next(subimages)
+                self.fc.calculate_features(asubim)
+                im_batch.append(self.fc.gimme_features().squeeze())
+                rows.append(row)
+                cols.append(col)
+
+            output = self.classifier.predict_batch(numpy.asarray(im_batch))
+
+            theclass = output[0]
+            theP = output[1]
+
+            # If there is an object, store the position of the bounding box.
+            for aclass, aP, arow, acol in zip(theclass, theP, rows, cols):
+                if aclass == 1:
+                    minrow = arow - row_rad
+                    maxrow = arow + row_rad
+                    if self.train_image_size[0] % 2 == 1:
+                        maxrow += 1
+
+                    mincol = acol - col_rad
+                    maxcol = acol + col_rad
+                    if self.train_image_size[1] % 2 == 1:
+                        maxcol += 1
+
+                    self.object_positions.append([arow, acol])
+                    self.object_map[arow, acol] = 1
+                    box_list.append([minrow, mincol, maxrow, maxcol])
+                    prob_list.append(aP)  # theP[0][0] contains the probability of the other class (-1)
+
+                print(f"{arow}, {acol}: class - {aclass}, prob - {aP}")
+
+        self.box_array = numpy.asarray(box_list)
+        self.prob_array = numpy.asarray(prob_list)
+
+        return self.box_array.copy(), self.prob_array.copy()

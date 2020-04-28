@@ -218,7 +218,7 @@ class rimclassifier(ABC):
         self.classifier.fit(features_combined, class_combined)
         return True
 
-    def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):  # rename to predict to stay consistent with scikit-learn?
+    def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):
         if self.fc is None or self.fc is False or image is None or image is False:
             return False
 
@@ -235,7 +235,7 @@ class rimclassifier(ABC):
         subimages = rimutils.generate_subimages(image, self.train_image_size, self.step_sz)
 
         for subim, row, col in subimages:
-            # At each window, extract HOG descriptors.
+            # At each window, extract descriptors.
             self.fc.calculate_features(subim)
 
             # Scale features.
@@ -272,7 +272,6 @@ class rimclassifier(ABC):
         self.prob_array = numpy.asarray(prob_list)
 
         return self.box_array.copy(), self.prob_array.copy()
-
 
     def non_max_suppression(self, box_array: numpy.ndarray, prob_array: numpy.ndarray, prob_threshold_val: float, iou_threshold_val: float, max_num_objects_val: int) -> numpy.ndarray:
         if box_array is None or box_array is False or len(box_array) == 0:
