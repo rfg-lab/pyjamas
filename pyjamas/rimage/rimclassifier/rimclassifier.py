@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from abc import ABC
+from abc import ABC, abstractmethod
 import os
 from typing import List, Tuple
 
@@ -211,15 +211,14 @@ class rimclassifier(ABC):
         class_combined = numpy.concatenate((numpy.ones((self.features_positive_array.shape[0],), dtype=int),
                                             -1 * numpy.ones((self.features_negative_array.shape[0],), dtype=int)))
 
-        self.scaler.fit(features_combined)
-        features_combined = self.scaler.transform(features_combined)  # doctest: +SKIP
+        if self.scaler is not None:
+            self.scaler.fit(features_combined)
+            features_combined = self.scaler.transform(features_combined)  # doctest: +SKIP
 
         self.classifier.fit(features_combined, class_combined)
         return True
 
-    # Could this method be in rimclassifier? it uses predict and predict_proba.
-    # Can create a batch_find method that loops over this one.
-    def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):  # rename to predict to stay consistent with scikit-learn?
+    def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):
         if self.fc is None or self.fc is False or image is None or image is False:
             return False
 
@@ -236,18 +235,22 @@ class rimclassifier(ABC):
         subimages = rimutils.generate_subimages(image, self.train_image_size, self.step_sz)
 
         for subim, row, col in subimages:
-            # At each window, extract HOG descriptors.
+            # At each window, extract descriptors.
             self.fc.calculate_features(subim)
 
             # Scale features.
-            test_features = self.scaler.transform(self.fc.gimme_features())
+            if self.scaler is not None:
+                test_features = self.scaler.transform(self.fc.gimme_features())
+            else:
+                test_features = self.fc.gimme_features()
 
             # Apply the classifier.
+            #theclass, theP = self.classifier.apply(subim)
             theclass = self.classifier.predict(test_features)
             theP = self.classifier.predict_proba(test_features)
 
             # If there is an object, store the position of the bounding box.
-            if theclass == 1:
+            if theclass[0] == 1:
                 minrow = row - row_rad
                 maxrow = row + row_rad
                 if self.train_image_size[0] % 2 == 1:
@@ -260,15 +263,15 @@ class rimclassifier(ABC):
 
                 self.object_positions.append([row, col])
                 self.object_map[row, col] = 1
-                box_list.append([minrow, mincol, maxrow,
-                                 maxcol])
+                box_list.append([minrow, mincol, maxrow, maxcol])
                 prob_list.append(theP[0][1])  # theP[0][0] contains the probability of the other class (-1)
+
+            print(f"{row}, {col}: class - {theclass[0]}, prob - {theP[0]}")
 
         self.box_array = numpy.asarray(box_list)
         self.prob_array = numpy.asarray(prob_list)
 
         return self.box_array.copy(), self.prob_array.copy()
-
 
     def non_max_suppression(self, box_array: numpy.ndarray, prob_array: numpy.ndarray, prob_threshold_val: float, iou_threshold_val: float, max_num_objects_val: int) -> numpy.ndarray:
         if box_array is None or box_array is False or len(box_array) == 0:

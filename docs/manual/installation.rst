@@ -25,7 +25,7 @@ Installation
 
    .. code-block:: bash
 
-    $ python3 –m pip install –upgrade pip
+    $ python3 –m pip install –-upgrade pip
 
    substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **python** in Windows).
 
