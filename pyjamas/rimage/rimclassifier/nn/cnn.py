@@ -142,8 +142,6 @@ class Network(object):
                  mini_batch_size=self.mini_batch_size, learning_rate=self.learning_rate)
 
     def predict(self, test_features: numpy.ndarray) -> numpy.ndarray:
-        #self.fc.calculate_features(animage)
-
         # The image data need to be repeated *mini_batch_size, as the batch size is embedded in the networks architecture.
         test_x, test_y = shared((numpy.repeat(test_features, self.mini_batch_size, 0),
                                  numpy.repeat(numpy.asarray([1]), self.mini_batch_size, 0)))
@@ -163,8 +161,6 @@ class Network(object):
 
 
     def predict_proba(self, test_features: numpy.ndarray) -> numpy.ndarray:
-        #self.fc.calculate_features(animage)
-
         # The image data need to be repeated *mini_batch_size, as the batch size is embedded in the networks architecture.
         test_x, test_y = shared((numpy.repeat(test_features, self.mini_batch_size, 0),
                                  numpy.repeat(numpy.asarray([1]), self.mini_batch_size, 0)))
@@ -184,13 +180,11 @@ class Network(object):
 
 
     def predict_batch(self, test_features: numpy.ndarray) -> numpy.ndarray:
-        #self.fc.calculate_features(animage)
-
         if test_features.shape[0] != self.mini_batch_size:
             return numpy.ndarray([])
 
         # The image data need to be repeated *mini_batch_size, as the batch size is embedded in the networks architecture.
-        test_x, test_y = shared((test_features, numpy.repeat(numpy.asarray([0]), self.mini_batch_size, 0)))
+        test_x, test_y = shared((test_features, numpy.repeat(numpy.asarray([-1]), self.mini_batch_size, 0)))
 
         self.test_mb_predictions = theano.function(
             [], (self.layers[-1].y_out, self.layers[-1].p_out),

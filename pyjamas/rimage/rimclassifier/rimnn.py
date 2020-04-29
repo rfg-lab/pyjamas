@@ -129,7 +129,7 @@ class LeNet(rimclassifier):
                     box_list.append([minrow, mincol, maxrow, maxcol])
                     prob_list.append(aP)  # theP[0][0] contains the probability of the other class (-1)
 
-                print(f"{arow}, {acol}: class - {aclass}, prob - {aP}")
+                # print(f"{arow}, {acol}: class - {aclass}, prob - {aP}")
 
         self.box_array = numpy.asarray(box_list)
         self.prob_array = numpy.asarray(prob_list)
