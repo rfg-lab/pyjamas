@@ -266,7 +266,7 @@ class rimclassifier(ABC):
                 box_list.append([minrow, mincol, maxrow, maxcol])
                 prob_list.append(theP[0][1])  # theP[0][0] contains the probability of the other class (-1)
 
-            print(f"{row}, {col}: class - {theclass[0]}, prob - {theP[0]}")
+            # print(f"{row}, {col}: class - {theclass[0]}, prob - {theP[0]}")
 
         self.box_array = numpy.asarray(box_list)
         self.prob_array = numpy.asarray(prob_list)

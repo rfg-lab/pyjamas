@@ -177,7 +177,11 @@ class PJSEventFilter(QtCore.QObject):
                         return False
 
                     apoly = self.pjs._poly_.copy()
-                    apoly.append([self.pjs._poly_[0][0], self.pjs._poly_[0][1]])
+
+                    # If shift is not pressed, go back to origin.
+                    modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+                    if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                        apoly.append([self.pjs._poly_[0][0], self.pjs._poly_[0][1]])
 
                     self.pjs.addPolyline(apoly, self.pjs.curslice)
                     self.pjs._poly_ = []
@@ -278,11 +282,15 @@ class PJSEventFilter(QtCore.QObject):
                             self.pjs._poly_ = []
                             return False
 
-                        thesource = self.pjs._poly_[-1][::-1]
-                        thedest = self.pjs._poly_[0][::-1]
-                        thepoints = rimage.rimcore.rimage(self.pjs.imagedata).livewire(thesource, thedest,
-                                                                                       PyJAMAS.livewire_margin, xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
-                        self.pjs._poly_.extend(thepoints)
+                        # If shift is not pressed, go back to origin.
+                        modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+                        if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                            thesource = self.pjs._poly_[-1][::-1]
+                            thedest = self.pjs._poly_[0][::-1]
+                            thepoints = rimage.rimcore.rimage(self.pjs.imagedata).livewire(thesource, thedest,
+                                                                                           PyJAMAS.livewire_margin, xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
+                            self.pjs._poly_.extend(thepoints)
+
                         self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice)
                         self.pjs._poly_ = []
 
