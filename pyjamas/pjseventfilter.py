@@ -127,7 +127,7 @@ class PJSEventFilter(QtCore.QObject):
                         y1 = y0
                         y0 = dummy
 
-                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0]], self.pjs.curslice)
+                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice)
                     self.pjs._poly_ = []
 
             # Polylines.
@@ -176,7 +176,10 @@ class PJSEventFilter(QtCore.QObject):
                         self.pjs._poly_ = []
                         return False
 
-                    self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice)
+                    apoly = self.pjs._poly_.copy()
+                    apoly.append([self.pjs._poly_[0][0], self.pjs._poly_[0][1]])
+
+                    self.pjs.addPolyline(apoly, self.pjs.curslice)
                     self.pjs._poly_ = []
 
             # Delete fiducials outside polyline.

@@ -74,6 +74,7 @@ class PyJAMAS(QtCore.QObject):
     # Plotting constants.
     fiducial_color = QtCore.Qt.red
     polyline_color = QtCore.Qt.green
+    trajectory_color = QtCore.Qt.cyan
     fiducial_radius: int = 6
     fiducial_brush_style: QtGui.QBrush = QtGui.QBrush()  # No fill for fiducials (open circles).
     polyline_brush_style: QtGui.QBrush = QtGui.QBrush()
@@ -774,7 +775,14 @@ class PyJAMAS(QtCore.QObject):
         pen.setWidth(self.brush_size)
         pen.setColor(PyJAMAS.polyline_color)
 
-        theItem = self.gScene.addPolygon(aQPolygonF, pen, PyJAMAS.polyline_brush_style)
+        if aQPolygonF.isClosed():
+            pen.setColor(PyJAMAS.polyline_color)
+            theItem = self.gScene.addPolygon(aQPolygonF, pen, PyJAMAS.polyline_brush_style)
+        else:
+            aPath = QtGui.QPainterPath()
+            aPath.addPolygon(aQPolygonF)
+            pen.setColor(PyJAMAS.trajectory_color)
+            theItem = self.gScene.addPath(aPath, pen, PyJAMAS.polyline_brush_style)
 
         return theItem
 
@@ -861,15 +869,16 @@ class PyJAMAS(QtCore.QObject):
         return True
 
     def paintAnnotations(self):
-        pen = QtGui.QPen()
-        pen.setWidth(self.brush_size)
-        pen.setColor(PyJAMAS.polyline_color)
+        #pen = QtGui.QPen()
+        #pen.setWidth(self.brush_size)
+        #pen.setColor(PyJAMAS.polyline_color)
 
         for i, thepoly in enumerate(self.polylines[self.curslice]):
             if thepoly == [] or list(thepoly) == []:
                 continue
 
-            self.gScene.addPolygon(thepoly, pen, PyJAMAS.polyline_brush_style)
+            self.drawPolyline(thepoly)
+            #self.gScene.addPolygon(thepoly, pen, PyJAMAS.polyline_brush_style)
 
             if self.display_fiducial_ids:
                 polygon = RUtils.qpolygonf2polygon(thepoly)

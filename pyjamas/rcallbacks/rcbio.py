@@ -746,7 +746,8 @@ class RCBIO(RCallback):
             for apolyline in slice_polylines:
                 # For some reason, loadmat puts the polygons within a list.
                 if len(apolyline[0]) > 1:
-                    self.pjs.addPolyline(apolyline[0].tolist(), z)
+                    apolyline_list = apolyline[0].tolist()
+                    self.pjs.addPolyline(apolyline_list.append([apolyline_list[0][0], apolyline_list[0][1]]), z)
 
         self.pjs.repaint()
 
