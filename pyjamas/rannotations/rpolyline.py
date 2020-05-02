@@ -29,7 +29,7 @@ class RPolyline(rannotation.RAnnotation):
     '''
     # Define static variables here.
 
-    def __init__(self, point_list: object, closed_flag: int = 1):
+    def __init__(self, point_list: object):
         """
         Creates a polyline (closed_flag = 1) or a trajectory (closed_flag = 0).
         point_list is a list or tuple that will be converted into an ndarray. It can have matching first and last
@@ -43,21 +43,16 @@ class RPolyline(rannotation.RAnnotation):
 
         # Define object variables here.
         if type(point_list) == PyQt5.QtGui.QPolygonF:
-            thepoints = [[apoint.x(), apoint.y()] for _, apoint in enumerate(point_list)]
+            thepoints = [[apoint.x(), apoint.y()] for apoint in point_list]
             self.points = numpy.asarray(thepoints)
-            self.closed_flag = 1
+            self.closed_flag = point_list.isClosed()
 
-        else:
+        elif type(point_list) == list:
             self.points = numpy.asarray(point_list)  # Points that define the polyline.
-            self.closed_flag = closed_flag  # 1 for polyline, 0 for trajectory.
+            self.closed_flag = point_list[0] == point_list[-1]
 
         self._area = -1  # Calculate automatically as the polygon is created?
         self._perimeter = -1  # Calculate automatically as the polygon is created?
-
-        # If polyline, the last point should match the first one.
-        if self.closed_flag and (
-                (self.points[0, 0] != self.points[-1, 0]) or (self.points[0, 1] != self.points[-1, 1])):
-            self.points = numpy.concatenate([self.points, [self.points[0]]])
 
     def area(self) -> numpy.double:
         """
@@ -70,7 +65,7 @@ class RPolyline(rannotation.RAnnotation):
         :return: double
         """
         if not self.closed_flag:
-            raise TypeError("Open polylines do not have an area.")
+            return numpy.double(numpy.nan)
 
         area = 0.0
 
@@ -92,10 +87,11 @@ class RPolyline(rannotation.RAnnotation):
         :return: double
         """
 
-        n = len(self.points)
+        shifted_points = numpy.roll(self.points, 2)
+        diff_points = self.points - shifted_points
 
-        shifted_points = numpy.roll(self.points[0:n], 2)
-        diff_points = self.points[0:n] - shifted_points
+        if not self.closed_flag:
+            diff_points = diff_points[1:]
 
         self._perimeter = numpy.sum(numpy.linalg.norm(diff_points, 2, axis=1))
 

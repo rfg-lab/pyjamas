@@ -8,7 +8,7 @@ Image annotation
 
 #. PyJAMAS_ provides four tools to manually annotate images for subsequent quantification:
 
-   a. **Fiducials.** Fiducials are small, red circles, stored as the x- and y-coordinates of their centre. Fiducials can be added by selecting *Fiducials* from the **Annotations** menu. Any subsequent clicks on the left mouse button will add a fiducial. To remove a fiducial, right click on it.
+   a. **Fiducials.** Fiducials are small, magenta circles, stored as the x- and y-coordinates of their centre. Fiducials can be added by selecting *Fiducials* from the **Annotations** menu. Any subsequent clicks on the left mouse button will add a fiducial. To remove a fiducial, right click on it.
 
         .. image:: ../images/fiducials.gif
             :width: 75%
@@ -20,7 +20,7 @@ Image annotation
             :width: 75%
             :align: center
 
-   c. **Polylines.** Polylines are closed polygons, represented with a green outline, and stored as an object containing each vertex of the polygon. Polylines can be added by selecting *Polylines* from the **Annotations** menu. Single clicks on the left mouse button will place the first and each subsequent vertex in a polyline; a double-click on the left mouse button will close the polyline. To remove a polyline, right click anywhere on the boundary or inside the polyline.
+   c. **Polylines.** Polylines are polygons, represented with a green outline, and stored as an object containing each vertex of the polygon. Polylines can be added by selecting *Polylines* from the **Annotations** menu. Single clicks on the left mouse button will place the first and each subsequent vertex in a polyline; a double-click on the left mouse button will close the polyline. To remove a polyline, right click anywhere on the boundary or inside the polyline.
 
         .. image:: ../images/polylines.gif
             :width: 75%
@@ -31,6 +31,12 @@ Image annotation
         .. image:: ../images/livewire.gif
             :width: 75%
             :align: center
+
+# If you press Shift while double-clicking to close a polyline or a LiveWire, the annotation will be terminated at that point and stored as an open polyline.
+
+    .. image:: ../images/open_polylines.gif
+        :width: 75%
+        :align: center
 
 #. Annotations can be toggled on/off using the *Hide/display annotations* option from the **Annotations** menu.
 

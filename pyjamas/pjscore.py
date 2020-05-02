@@ -72,7 +72,7 @@ class PyJAMAS(QtCore.QObject):
     plugin_extension: str = '.py'
 
     # Plotting constants.
-    fiducial_color = QtCore.Qt.red
+    fiducial_color = QtCore.Qt.magenta
     polyline_color = QtCore.Qt.green
     trajectory_color = QtCore.Qt.cyan
     fiducial_radius: int = 6
@@ -660,33 +660,38 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def findGraphicItem(self, x, y, class_type,
+    def findGraphicItem(self, x, y, class_type_or_tuple,
                         radius=fiducial_radius):  # Substitute in removeFiducial, removePolygon and movepolyline.
+
         theItems = self.gScene.items(
             QtCore.QRectF(x - radius / 4, y - radius / 4, radius / 2, radius / 2))
 
         # Because there are layers, if a rectangle was drawn on the ellipse, the rectangle will come first. So we look for the ellipse.
         for theClickedItem in theItems:
-            if isinstance(theClickedItem, class_type):
+            if isinstance(theClickedItem, class_type_or_tuple):
                 return theClickedItem
 
         return None
 
     def find_clicked_polyline(self, x: int, y: int) -> int:
-        self._agraphicsitem_ = self.findGraphicItem(x, y, QtWidgets.QGraphicsPolygonItem)
+        polyline_class_tuple: Tuple = (QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsPathItem)
+        self._agraphicsitem_ = self.findGraphicItem(x, y, polyline_class_tuple)
 
         if isinstance(self._agraphicsitem_, QtWidgets.QGraphicsPolygonItem):
             theClickedPolygon = self._agraphicsitem_.polygon()
-
-            try:
-                index = self.polylines[self.curslice].index(theClickedPolygon)
-            except LookupError:
-                return -1
-            else:
-                self._poly_ = self.polylines[self.curslice][index]
-                return index
+        elif isinstance(self._agraphicsitem_, QtWidgets.QGraphicsPathItem):
+            # Extract polyline from the path using toFillPolygon. Need to remove the last point, though, as it closes the polygon so that it can be filled.
+            theClickedPolygon = (self._agraphicsitem_.path().toFillPolygon())[:-1]
         else:
             return -1
+
+        try:
+            index = self.polylines[self.curslice].index(theClickedPolygon)
+        except LookupError:
+            return -1
+        else:
+            self._poly_ = self.polylines[self.curslice][index]
+            return index
 
     def removeFiducial(self, x, y, z):
         # Grab items within a small square around the click point.
@@ -862,7 +867,8 @@ class PyJAMAS(QtCore.QObject):
 
         for i in allItems:
             if isinstance(i,
-                          (QtWidgets.QGraphicsEllipseItem, QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsTextItem)
+                          (QtWidgets.QGraphicsEllipseItem, QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsTextItem,
+                           QtWidgets.QGraphicsPathItem)
                           ):
                 self.gScene.removeItem(i)
 
@@ -884,7 +890,10 @@ class PyJAMAS(QtCore.QObject):
                 polygon = RUtils.qpolygonf2polygon(thepoly)
                 theItem = self.gScene.addText(str(i + 1), PyJAMAS.fiducial_font)
                 theItem.setPos(polygon.centroid.x, polygon.centroid.y)
-                theItem.setDefaultTextColor(self.polyline_color)
+                if thepoly.isClosed():
+                    theItem.setDefaultTextColor(self.polyline_color)
+                else:
+                    theItem.setDefaultTextColor(self.trajectory_color)
 
         # Paint fiducials after polylines so that polylines are in the foreground.
         for i, thefiducial in enumerate(self.fiducials[self.curslice]):
