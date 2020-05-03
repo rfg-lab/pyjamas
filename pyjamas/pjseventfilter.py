@@ -171,8 +171,8 @@ class PJSEventFilter(QtCore.QObject):
                     if self.pjs._agraphicsitem_:
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
-                    # Polylines need to have at least three points.
-                    if len(self.pjs._poly_) <= 2:
+                    # Polylines need to have at least two points.
+                    if len(self.pjs._poly_) <= 1:
                         self.pjs._poly_ = []
                         return False
 

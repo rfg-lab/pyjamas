@@ -64,19 +64,21 @@ class RPolyline(rannotation.RAnnotation):
 
         :return: double
         """
-        if not self.closed_flag:
-            return numpy.double(numpy.nan)
-
         area = 0.0
 
-        n = len(self.points)
+        if self.closed_flag:
+            n = len(self.points)
 
-        for i in range(n - 1):
-            area += self.points[i, 0] * self.points[i + 1, 1] - self.points[i + 1, 0] * self.points[i, 1]
+            for i in range(n - 1):
+                area += self.points[i, 0] * self.points[i + 1, 1] - self.points[i + 1, 0] * self.points[i, 1]
 
-        area += self.points[n - 1, 0] * self.points[0, 1] - self.points[0, 0] * self.points[n - 1, 1]
+            area += self.points[n - 1, 0] * self.points[0, 1] - self.points[0, 0] * self.points[n - 1, 1]
 
-        self._area = abs(area / 2)
+            self._area = abs(area / 2)
+
+        # The area of open polylines is zero.
+        else:
+            self._area = 0.0
 
         return self._area
 
