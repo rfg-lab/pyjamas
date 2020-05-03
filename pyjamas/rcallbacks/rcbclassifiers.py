@@ -250,7 +250,7 @@ class RCBClassifiers(RCallback):
         for aBox in boxes:
             # Boxes stored as [minrow, mincol, maxrow, maxcol]
             self.pjs.addPolyline([[aBox[1], aBox[0]], [aBox[3], aBox[0]], [aBox[3], aBox[2]],
-                                  [aBox[1], aBox[2]]], slice_index, paint=paint)
+                                  [aBox[1], aBox[2]], [aBox[1], aBox[0]]], slice_index, paint=paint)
 
         return True
 

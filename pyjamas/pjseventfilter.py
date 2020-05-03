@@ -127,7 +127,7 @@ class PJSEventFilter(QtCore.QObject):
                         y1 = y0
                         y0 = dummy
 
-                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0]], self.pjs.curslice)
+                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice)
                     self.pjs._poly_ = []
 
             # Polylines.
@@ -171,12 +171,19 @@ class PJSEventFilter(QtCore.QObject):
                     if self.pjs._agraphicsitem_:
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
-                    # Polylines need to have at least three points.
-                    if len(self.pjs._poly_) <= 2:
+                    # Polylines need to have at least two points.
+                    if len(self.pjs._poly_) <= 1:
                         self.pjs._poly_ = []
                         return False
 
-                    self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice)
+                    apoly = self.pjs._poly_.copy()
+
+                    # If shift is not pressed, go back to origin.
+                    modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+                    if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                        apoly.append([self.pjs._poly_[0][0], self.pjs._poly_[0][1]])
+
+                    self.pjs.addPolyline(apoly, self.pjs.curslice)
                     self.pjs._poly_ = []
 
             # Delete fiducials outside polyline.
@@ -275,11 +282,15 @@ class PJSEventFilter(QtCore.QObject):
                             self.pjs._poly_ = []
                             return False
 
-                        thesource = self.pjs._poly_[-1][::-1]
-                        thedest = self.pjs._poly_[0][::-1]
-                        thepoints = rimage.rimcore.rimage(self.pjs.imagedata).livewire(thesource, thedest,
-                                                                                       PyJAMAS.livewire_margin, xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
-                        self.pjs._poly_.extend(thepoints)
+                        # If shift is not pressed, go back to origin.
+                        modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+                        if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                            thesource = self.pjs._poly_[-1][::-1]
+                            thedest = self.pjs._poly_[0][::-1]
+                            thepoints = rimage.rimcore.rimage(self.pjs.imagedata).livewire(thesource, thedest,
+                                                                                           PyJAMAS.livewire_margin, xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
+                            self.pjs._poly_.extend(thepoints)
+
                         self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice)
                         self.pjs._poly_ = []
 
