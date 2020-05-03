@@ -32,7 +32,7 @@ Image annotation
             :width: 75%
             :align: center
 
-# If you press Shift while double-clicking to close a polyline or a LiveWire, the annotation will be terminated at that point and stored as an open polyline.
+#. If you press Shift while double-clicking to close a polyline or a LiveWire, the annotation will be terminated at that point and stored as an open polyline.
 
     .. image:: ../images/open_polylines.gif
         :width: 75%
