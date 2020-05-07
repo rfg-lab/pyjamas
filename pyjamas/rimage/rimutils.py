@@ -863,12 +863,15 @@ class rimutils:
             bin_mask = numpy.asarray(labeled_image == aLabel,
                                      dtype=int)  # skimage.segmentation.find_boundaries can also be used for this.
             aContour = find_contours(bin_mask, 0)
-            aContour = aContour[0]
 
-            # Add polygon only if not touching edge.
-            if border_objects or (not border_objects and not rimutils.border_object(aContour, labeled_image.shape[0], labeled_image.shape[1])):
-                aContour = (numpy.asarray(aContour)[:, ::-1]).tolist()
-                contour_list.append(aContour)
+            if len(aContour) == 1:  # if find_contours returns more than one contour, the seed has spilled over and filled the background, and find_contours is returning boundaries inside, not outside, the object.
+
+                aContour = aContour[0]
+
+                # Add polygon only if not touching edge.
+                if border_objects or (not border_objects and not rimutils.border_object(aContour, labeled_image.shape[0], labeled_image.shape[1])):
+                    aContour = (numpy.asarray(aContour)[:, ::-1]).tolist()
+                    contour_list.append(aContour)
 
         return contour_list
 
