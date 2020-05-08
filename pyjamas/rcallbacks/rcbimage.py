@@ -395,6 +395,13 @@ class RCBImage(RCallback):
         :param zoom_index: index into a tuple of possible zoom factors (PyJAMAS.zoom_factors).
         :return:
         """
+
+        # When callbacks are assigned with addMenuItem, if no parameter values are provided
+        # (using partial), they are set to False if the callback is triggered by pressing on the menu option,
+        # and to the default value if using the quick key. This here ensures that zoom_index is not False.
+        if zoom_index is False:
+            zoom_index = -1
+
         self.pjs.gView.scale(1. / PyJAMAS.zoom_factors[self.pjs.zoom_index],
                              1. / PyJAMAS.zoom_factors[self.pjs.zoom_index])
 
