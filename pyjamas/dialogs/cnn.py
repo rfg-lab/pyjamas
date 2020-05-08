@@ -216,6 +216,4 @@ class LeNetDialog(ClassifierDialogABC):
                          'mini_batch_size': LeNetDialog.mini_batch_size
                          }
 
-        print(theparameters)
-
         return theparameters
