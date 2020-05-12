@@ -15,19 +15,17 @@ The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/m
 
 We use type annotations, which were introduced in Python 3.6, so [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) will not work with Python versions prior to 3.6.
 
+For Linux users, we strongly suggest using the most recent version of Python 3.8, which solves incompatibilities with Theano, a machine learning package used in [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/).
+
 [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) does **NOT** work with Python 2. 
 
 ### MacOS and Linux
 Open a terminal. If you had previously installed [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), we recommend uninstalling the previous version:
 
-```python
-python3 -m pip uninstall pyjamas-rfglab
-```
- 
 To install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), type:  
 
 ```python
-python3 -m pip install --no-cache-dir pyjamas-rfglab
+python3 -m pip install --no-cache-dir -U pyjamas-rfglab
 ```
 
 To run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), type:  
@@ -62,7 +60,7 @@ substituting the downloaded file name.
 Once [Shapely](https://pypi.org/project/Shapely/), has been set up, you can proceed with a regular [PyPi](https://pypi.org/project/pyjamas-rfglab/) installation of [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/). Open a command prompt and type:  
 
 ```python
-python -m pip install --no-cache-dir pyjamas-rfglab
+python -m pip install --no-cache-dir -U pyjamas-rfglab
 ```
 
 To run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) type:  
