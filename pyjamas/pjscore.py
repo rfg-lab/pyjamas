@@ -364,6 +364,11 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Go to beginning', QtCore.Qt.Key_1, partial(self.image.cbGoTo, slice_index=0))
         self.addMenuItem(self.menuImage, 'Go to end', QtCore.Qt.Key_0, partial(self.image.cbGoTo, slice_index=-1))
 
+        self.menuImage.addSeparator()
+
+        # Display info.
+        self.addMenuItem(self.menuImage, 'Display info', QtCore.Qt.ControlModifier + QtCore.Qt.Key_I, self.image.cbDisplayInfo)
+
         self.menubar.addMenu(self.menuImage)
 
         # Time slider
@@ -965,6 +970,19 @@ class PyJAMAS(QtCore.QObject):
                 setattr(newone, k, v)
 
         return newone
+
+    def __str__(self) -> str:
+        the_string: str = f"file name: {self.filename}\n" \
+                          f"size (width, height, slices): ({self.width}, {self.height}, {self.n_frames})\n" \
+                          f"display percentiles (min, max): ({self.min_pix_percentile}, {self.max_pix_percentile})\n" \
+                          f"zoom: {self.zoom_factors[self.zoom_index]}x\n" \
+                          f"brush size (pixels): {self.brush_size}\n" \
+                          f"frames per second: {self.fps}\n" \
+                          f"current slice: {self.curslice+1}\n" \
+                          f"\tnumber of fiducials: {len(self.fiducials[self.curslice])}\n" \
+                          f"\tnumber of polylines: {len(self.polylines[self.curslice])}"
+
+        return the_string
 
 
 def main():
