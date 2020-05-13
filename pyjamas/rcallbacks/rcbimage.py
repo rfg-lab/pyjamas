@@ -31,6 +31,7 @@ from scipy.spatial import ConvexHull
 import skimage.filters
 
 import pyjamas.dialogs as dialogs
+from pyjamas.dialogs.textdialog import TextDialog
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjsthreads import Thread
 from pyjamas.pjsthreads import ThreadSignals
@@ -488,6 +489,18 @@ class RCBImage(RCallback):
         self.pjs.timeSlider.setValue(slice_index + 1)
 
         self.pjs.displayData()
+
+        return True
+
+    def cbDisplayInfo(self) -> bool:
+        """
+        Displays information related to the image currently open in PyJAMAS.
+
+        :return: True.
+        """
+
+        dialog = TextDialog(str(self.pjs), "Info")
+        dialog.show()
 
         return True
 

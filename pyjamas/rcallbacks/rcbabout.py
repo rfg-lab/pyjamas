@@ -44,12 +44,7 @@ class RCBAbout(RCallback):
         if os.path.exists(self.license_path):
             with open(self.license_path) as file:  # Use file to refer to the file object
                 text = file.read()
-                dialog = QDialog()
-                ui = TextDialog()
-                ui.setupUi(dialog)
-                ui.textBrowser.setText(text)
-                dialog.setWindowTitle("About")
-                dialog.exec_()
+                dialog = TextDialog(text, "About")
                 dialog.show()
 
         return True
