@@ -325,7 +325,7 @@ class RCBImage(RCallback):
                 # ADD TEXT TO PROMPT USER TO SELECT A POLYGON
                 #prompt = QLabel()
                 #prompt.setText("Select polygon for cropping")
-
+                self.pjs.MainWindow.setWindowTitle('PyJAMAS - Select polygon for cropping')
                 self.pjs.annotation_mode = pjscore.PyJAMAS.select_polyline_crop
                 return True
             else:
@@ -344,6 +344,7 @@ class RCBImage(RCallback):
 
         # return to previous annotation mode
         self.pjs.annotation_mode = temp_mode
+        self.pjs.MainWindow.setWindowTitle('PyJAMAS')
 
         return True
 

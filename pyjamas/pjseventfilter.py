@@ -448,5 +448,6 @@ class PJSEventFilter(QtCore.QObject):
 
         # set to no annotation mode to prevent cropping again by clicking
         self.pjs.annotation_mode = PyJAMAS.no_annotations
+        self.pjs.MainWindow.setWindowTitle('PyJAMAS')
 
         return True
