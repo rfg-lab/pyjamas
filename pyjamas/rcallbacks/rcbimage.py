@@ -1225,7 +1225,7 @@ class RCBImage(RCallback):
 
         return True
 
-    def transform_annotations(self, transform: QtGui.QTransform) -> (list, list):
+    def transform_annotations(self, transform: QtGui.QTransform) -> (List, List):
 
         new_fiducials = [[] for ii in range(self.pjs.n_frames)]
         new_polylines = [[] for ii in range(self.pjs.n_frames)]
