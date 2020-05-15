@@ -24,7 +24,7 @@ import time
 from typing import List
 
 import numpy
-from PyQt5 import QtCore, QtWidgets
+from PyQt5 import QtCore, QtWidgets, QtGui
 from shapely.geometry import Point
 from scipy import ndimage
 from scipy.spatial import ConvexHull
@@ -123,16 +123,24 @@ class RCBImage(RCallback):
         :param direction: one of pjs.image.CW (clockwise) or pjs.image.CCW (counterclockwise).
         :return: True.
         """
+        transform = QtGui.QTransform()
 
         if direction == self.CW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x, -1) for x in self.pjs.slices]) # An order of magnitude slower than below.
+            transform.rotate(90)
+            transform.translate(0,-self.pjs.height)
             self.pjs.slices = numpy.rot90(self.pjs.slices, -1, (1, 2))
-
         elif direction == self.CCW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x) for x in self.pjs.slices]) # An order of magnitude slower than below.
+            transform.rotate(-90)
+            transform.translate(-self.pjs.width, 0)
             self.pjs.slices = numpy.rot90(self.pjs.slices, 1, (1, 2))
 
+        new_fiducials, new_polylines = self.transform_annotations(transform)
         self.pjs.initImage()
+        self.pjs.polylines = new_polylines
+        self.pjs.fiducials = new_fiducials
+        self.pjs.displayData()
 
         return True
 
@@ -143,14 +151,25 @@ class RCBImage(RCallback):
         :param direction: one of pjs.image.LEFT_RIGHT or pjs.image.UP_DOWN.
         :return: True.
         """
+        transform = QtGui.QTransform()
+
         if direction == self.LEFT_RIGHT:
+            transform.scale(-1,1)
+            transform.translate(-self.pjs.width,0)
             # self.pjs.slices = numpy.flip(self.pjs.slices, 2)  # Order or magnitude slower than the code below.
             self.pjs.slices = self.pjs.slices[..., ::-1]
         elif direction == self.UP_DOWN:
+            transform = QtGui.QTransform()
+            transform.scale(1, -1)
+            transform.translate(0, -self.pjs.height)
             # self.pjs.slices = numpy.fliplr(self.pjs.slices)  # Could have used flip with parameter 1, but this is faster. Unfortunately, there is no fast function to flip with parameter 2. Still, slower than below.
             self.pjs.slices = self.pjs.slices[..., ::-1, :]
 
+        new_fiducials, new_polylines = self.transform_annotations(transform)
         self.pjs.initImage()
+        self.pjs.polylines = new_polylines
+        self.pjs.fiducials = new_fiducials
+        self.pjs.displayData()
 
         return True
 
@@ -1225,3 +1244,22 @@ class RCBImage(RCallback):
             progress_signal.emit(int(100))
 
         return True
+
+    def transform_annotations(self, transform: QtGui.QTransform) -> (List, List):
+
+        new_fiducials = [[] for ii in range(self.pjs.n_frames)]
+        new_polylines = [[] for ii in range(self.pjs.n_frames)]
+
+        for ii in range(self.pjs.n_frames):
+            currFids = self.pjs.fiducials[ii]
+            currPols = self.pjs.polylines[ii]
+            for aFid in currFids:
+                fp = QtCore.QPointF(aFid[0], aFid[1])
+                nf = transform.map(fp)
+                new_fid = [int(nf.x()), int(nf.y())]
+                new_fiducials[ii].append(new_fid)
+            for aPol in currPols:
+                np = transform.map(aPol)
+                new_polylines[ii].append(np)
+
+        return new_fiducials, new_polylines
