@@ -412,6 +412,10 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuAnnotations.addSeparator()
 
+        # Delete polylines on the current image.
+        self.addMenuItem(self.menuAnnotations, 'Delete polylines on current frame', QtCore.Qt.Key_Backspace,
+                         self.annotations.cbDeleteSlicePoly)
+
         # Delete annotations on the current image.
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', QtCore.Qt.Key_Minus,
                          self.annotations.cbDeleteSliceAnn)

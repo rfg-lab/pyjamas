@@ -24,7 +24,7 @@ from pyjamas.rimage.rimclassifier.featurecalculator import FeatureCalculator
 
 class FeatureCalculatorSOG(FeatureCalculator):
     DEFAULT_SOG_PARAMETERS: dict = {'orientations': 8,
-                              'pixels_per_cell': (8, 8),
+                              'pixels_per_cell': [8, 8],
                               'cells_per_block': (2, 2),
                               'visualize': False,
                               'block_norm': 'L2'
@@ -40,6 +40,22 @@ class FeatureCalculatorSOG(FeatureCalculator):
 
     def calculate_features(self, image: numpy.ndarray) -> bool:
         self.image = image  # Does not copy, just assigns.
+
+        # Make sure you can use the pixels per cell indicated.
+        # You could return False here, or try to fix it ... we opt for the latter.
+        image_too_small: bool = False
+
+        while image.shape[-1] < self.calculator_parameters.get('pixels_per_cell')[-1]*2:
+            self.calculator_parameters['pixels_per_cell'][-1] /= 2
+            image_too_small = True
+
+
+        while image.shape[-2] < self.calculator_parameters.get('pixels_per_cell')[-2]*2:
+            self.calculator_parameters['pixels_per_cell'][-2] /= 2
+            image_too_small = True
+
+        if image_too_small:
+            print(f"Images are too small, had to reduce pixels per cell to calculate gradient distribution to {self.calculator_parameters.get('pixels_per_cell')}.")
 
         # Expand dims is necessary below, as predict methods in skimage require a 2D array.
         self.feature_array = hog(self.image,
