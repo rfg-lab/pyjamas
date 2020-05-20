@@ -21,7 +21,6 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 
 from pyjamas.pjscore import PyJAMAS
 import pyjamas.rimage as rimage
-from pyjamas.rcallbacks.rcbimage import RCBImage
 
 
 class PJSEventFilter(QtCore.QObject):
@@ -351,10 +350,6 @@ class PJSEventFilter(QtCore.QObject):
                 self.pjs.timeSlider.setGeometry(
                     QtCore.QRect(0, self.pjs.MainWindow.height() - 43, self.pjs.MainWindow.width(), 22))
 
-            # Select polyline for cropping & process.
-            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop and event.type() == QtCore.QEvent.MouseButtonPress:
-                self.process_polyline_crop(event)
-
             # Store current position as previous (for mouse tracking).
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
                 self.x_prev = self.x
@@ -432,21 +427,4 @@ class PJSEventFilter(QtCore.QObject):
                                    int(pos.y() + PyJAMAS.fiducial_radius / 2)]
 
                 self.pjs.io.export_polyline_annotations(fiducial_coords[0], fiducial_coords[1])
-        return True
-
-    def process_polyline_crop(self,event):
-        if event.type() == QtCore.QEvent.MouseButtonPress:
-            ItemIndex = self.pjs.find_clicked_polyline(self.x,self.y)
-            thepolylines = self.pjs.polylines[self.pjs.curslice]
-
-            # ItemIndex of -1 means no polyline found, in which case, just use last line drawn (index of -1)
-            thepolyline = thepolylines[ItemIndex].boundingRect()
-            minx, miny, maxx, maxy = thepolyline.getCoords()
-
-            minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
-            RCBImage.cropPolyline(self, minx, miny, maxx, maxy)
-
-        # set to no annotation mode to prevent cropping again by clicking
-        self.pjs.annotation_mode = PyJAMAS.no_annotations
-
         return True

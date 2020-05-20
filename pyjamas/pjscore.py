@@ -64,7 +64,6 @@ class PyJAMAS(QtCore.QObject):
     delete_fiducials_outside_polyline: int = 7
     delete_fiducials_inside_polyline: int = 8
     copy_polyline: int = 9
-    select_polyline_crop: int = 10
 
     # Data file extension.
     data_extension: str = '.pjs'
