@@ -36,7 +36,8 @@ from PIL import Image
 from skimage import io
 from skimage.filters import threshold_local
 from skimage.measure import find_contours, regionprops
-from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square, watershed
+from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square
+from skimage.segmentation import watershed
 from skimage.transform import warp, EuclideanTransform
 import skimage.util
 import warnings
