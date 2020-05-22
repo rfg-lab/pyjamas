@@ -316,16 +316,14 @@ class RCBImage(RCallback):
         :param new_window: set to False.
         :return: True if the image is cropped, False otherwise.
         """
-        temp_mode = self.pjs.annotation_mode
-        if (not coordinates) | (coordinates is None) | (coordinates == []):
+
+        if (coordinates is None) | (coordinates == []): # RUN INTO ERROR WHEN COORDINATES IS AN ARRAY WITH "not coordinates"
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines != [] and thepolylines[0] != []:
 
-                # ADD TEXT TO PROMPT USER TO SELECT A POLYGON
-                #prompt = QLabel()
-                #prompt.setText("Select polygon for cropping")
-                self.pjs.MainWindow.setWindowTitle('PyJAMAS - Select polygon for cropping')
+                # prompt user to select polyline
+                self.pjs.statusbar.showMessage('Select polygon for cropping')
                 self.pjs.annotation_mode = pjscore.PyJAMAS.select_polyline_crop
                 return True
             else:
@@ -339,21 +337,9 @@ class RCBImage(RCallback):
         # Make sure you are working with integers to prevent errors when slicing the original image.
         minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
 
-        # call function to perform the actual cropping, provided with minx, miny, maxx, maxy, new_window
-        self.cropPolyline(minx, miny, maxx, maxy, new_window)
-
-        # return to previous annotation mode
-        self.pjs.annotation_mode = temp_mode
-        self.pjs.MainWindow.setWindowTitle('PyJAMAS')
-
-        return True
-
-    def cropPolyline(self, minx: int, miny: int, maxx: int, maxy: int, new_window: bool = False) -> bool:
-        # Separate function so that can be called from pjseventfilter
-
         cropped_image = self.pjs.slices[:, miny:(maxy + 1), minx:(maxx + 1)]
 
-        # ADDED FUNCTIONALITY TO KEEP FIDUCIALS/POLYLINES WITHIN CROP REGION
+        # Keep fiducials/polylines within crop region
         temp_fiducials = self.pjs.fiducials
         temp_polylines = self.pjs.polylines
         transform = QtGui.QTransform()
@@ -383,7 +369,7 @@ class RCBImage(RCallback):
 
             # Crop.
             self.pjs.io.cbLoadArray(cropped_image)
-            # ADDED APPLICATION OF TRANSFORMED FIDUCIALS/POLYLINES
+            # apply transformed fiducials/polylines
             self.pjs.fiducials = temp_fiducials
             self.pjs.polylines = temp_polylines
             self.pjs.repaint()
@@ -392,10 +378,15 @@ class RCBImage(RCallback):
             # Create new pyjamas and crop.
             new_pjs: PyJAMAS = PyJAMAS()
             new_pjs.io.cbLoadArray(cropped_image)
-            # ADDED APPLICATION OF TRANSFORMED FIDUCIALS/POLYLINES
+            # apply transformed fiducials/polylines
             new_pjs.fiducials = temp_fiducials
             new_pjs.polylines = temp_polylines
             new_pjs.repaint()
+
+        # return to previous annotation mode
+        self.pjs.annotation_mode = self.pjs.no_annotations
+        self.pjs.MainWindow.setWindowTitle('PyJAMAS')
+
         return True
 
     def cbKymograph(self, coordinates: numpy.ndarray = None, new_window: bool = False) -> bool:
