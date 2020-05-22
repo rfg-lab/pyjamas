@@ -317,7 +317,7 @@ class RCBImage(RCallback):
         :return: True if the image is cropped, False otherwise.
         """
 
-        if (coordinates is None) | (coordinates == []): # RUN INTO ERROR WHEN COORDINATES IS AN ARRAY WITH "not coordinates"
+        if (coordinates is None) | (coordinates == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines != [] and thepolylines[0] != []:
