@@ -21,6 +21,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 
 from pyjamas.pjscore import PyJAMAS
 import pyjamas.rimage as rimage
+from pyjamas.rcallbacks.rcbimage import RCBImage
 
 
 class PJSEventFilter(QtCore.QObject):
@@ -438,13 +439,15 @@ class PJSEventFilter(QtCore.QObject):
             ItemIndex = self.pjs.find_clicked_polyline(self.x,self.y)
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
-            # ItemIndex of -1 means no polyline found, in which case, exit
-            if ItemIndex == -1:
-                return False
-            else:
-                thepolyline = thepolylines[ItemIndex].boundingRect()
-                minx, miny, maxx, maxy = thepolyline.getCoords()
-                coords = numpy.array([[minx,miny],[maxx,maxy]])
-                self.pjs.image.cbCrop(coordinates=coords)
+            # ItemIndex of -1 means no polyline found, in which case, just use last line drawn (index of -1)
+            thepolyline = thepolylines[ItemIndex].boundingRect()
+            minx, miny, maxx, maxy = thepolyline.getCoords()
+
+            minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
+            RCBImage.cropPolyline(self, minx, miny, maxx, maxy)
+
+        # set to no annotation mode to prevent cropping again by clicking
+        self.pjs.annotation_mode = PyJAMAS.no_annotations
+        self.pjs.MainWindow.setWindowTitle('PyJAMAS')
 
         return True
