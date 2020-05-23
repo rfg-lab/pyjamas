@@ -36,7 +36,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
     MAX_SIGMA: float = 10.0
     STEP_SIGMA: float = 0.1
     MIN_DT: float = 0.0
-    MAX_DT: float = 50.0
+    MAX_DT: float = 5000.0
     STEP_DT: float = 0.1
 
     binary_dilation_number: int = 0
@@ -93,7 +93,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
 
         self.dialog = Dialog
         self.dialog.setObjectName("Dialog")
-        self.dialog.resize(586, 354)
+        self.dialog.resize(917, 685)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
@@ -171,7 +171,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.sbMinDT.setValue(FindSeedsDialog.min_distance_transform)
         self.sbMinDT.setSingleStep(FindSeedsDialog.STEP_DT)
         self.preview_window = MatplotlibDialog(self.dialog, self.generate_figure(), "Preview")
-        self.preview_window.setGeometry(QtCore.QRect(210, 10, 361, 331))
+        self.preview_window.setGeometry(QtCore.QRect(200, 10, 722, 662))
         self.preview_window.setObjectName("preview_window")
 
         self.retranslateUi()
