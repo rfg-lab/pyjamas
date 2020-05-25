@@ -262,3 +262,4 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         ax[1, 1].imshow(dilation(intermediate_images[2], square(10)), cmap='jet', alpha=.5)
 
         return figure
+

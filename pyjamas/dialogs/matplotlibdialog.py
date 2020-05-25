@@ -39,6 +39,8 @@ class MatplotlibDialog(QDialog):
         # this is the Canvas Widget that displays the `figure`
         # it takes the `figure` instance as a parameter to __init__
         self.canvas: FigureCanvas = FigureCanvas(self.figure)
+        # Event handling: https://matplotlib.org/3.2.1/users/event_handling.html
+        #self.canvas.mpl_connect('motion_notify_event', self.focus_preview_window)
 
         self.toolbar: NavigationToolbar = None
 
@@ -69,14 +71,14 @@ class MatplotlibDialog(QDialog):
             plt.close(self.figure)
 
         self.figure = figure
-        self.canvas.figure = self.figure
+        #self.canvas.figure = self.figure
         self.canvas.setParent(None)
         self.canvas = FigureCanvas(self.figure)
         self.toolbar.canvas = self.canvas
         self.layout.addWidget(self.canvas)
+        #self.canvas.mpl_connect('motion_notify_event', self.focus_preview_window)
 
         return True
-
 
     def get_figure(self) -> Figure:
         return self.figure

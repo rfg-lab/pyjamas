@@ -212,7 +212,7 @@ class rimutils:
         else:
             return ()
 
-        fig, ax = plt.subplots(rows, columns, figsize=(columns * 3, rows * 3))
+        fig, ax = plt.subplots(rows, columns, constrained_layout=True)
 
         for ii in range(rows):
             image_row = numpy.asarray(images[ii])
