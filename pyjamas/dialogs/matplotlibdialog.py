@@ -71,17 +71,22 @@ class MatplotlibDialog(QDialog):
             plt.close(self.figure)
 
         self.figure = figure
-        #self.canvas.figure = self.figure
+        self.canvas.figure = self.figure
         self.canvas.setParent(None)
         self.canvas = FigureCanvas(self.figure)
         self.toolbar.canvas = self.canvas
         self.layout.addWidget(self.canvas)
-        #self.canvas.mpl_connect('motion_notify_event', self.focus_preview_window)
 
         return True
 
     def get_figure(self) -> Figure:
         return self.figure
+
+    def update_figure(self) -> bool:
+        self.canvas.draw()
+        self.canvas.flush_events()
+
+        return True
 
 
 if __name__ == '__main__':

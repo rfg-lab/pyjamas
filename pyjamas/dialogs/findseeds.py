@@ -22,6 +22,7 @@ from PyQt5 import QtCore, QtWidgets
 import skimage.filters
 from skimage.morphology import dilation, square
 
+from pyjamas.rcallbacks.rcbimage import RCBImage
 from pyjamas.dialogs.expandseeds import ExpandSeedsDialog
 from pyjamas.dialogs.matplotlibdialog import MatplotlibDialog
 from pyjamas.dialogs.propagateseeds import PropagateSeedsDialog
@@ -241,25 +242,36 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
 
     def update_preview_window(self) -> bool:
         if self.preview:
-            self.preview_window.set_figure(self.generate_figure())
+            theimages: numpy.ndarray = self._preview_images_()
 
+            ax = self.preview_window.figure.get_axes()
+            ax[0].imshow(theimages[0], cmap='gray')
+            ax[1].imshow(theimages[1].astype(int), cmap='gray')
+            ax[2].imshow(theimages[2], cmap='gray')
+            ax[3].imshow(self.image, cmap='gray')
+            ax[3].imshow(dilation(theimages[3], square(10)), cmap='jet', alpha=.5)
+
+            self.preview_window.update_figure()
         return True
 
     def generate_figure(self) -> Figure:
-        import pyjamas.rcallbacks as rcallbacks
+        theimages: numpy.ndarray = self._preview_images_()
 
-        parameters = self.parameters()
-        theimage = skimage.filters.gaussian(self.image, parameters['sigma'], multichannel=False)
-        _, intermediate_images = rimutils.find_seeds(theimage, parameters.get('window_size',
-                                                                              rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ),
-                                                     parameters.get('binary_dilation_number',
-                                                                    rcallbacks.rcbimage.RCBImage.DEFAULT_BINARY_DILATIONS),
-                                                     parameters.get('min_distance_transform',
-                                                                    rcallbacks.rcbimage.RCBImage.DEFAULT_MINIMUM_DISTANCE_TRANSFORM))
         figure, ax = rimutils.figdisplay(
-            ((theimage, intermediate_images[0].astype(int)), (intermediate_images[1], self.image)),
+            ((theimages[0], theimages[1].astype(int)), (theimages[2], self.image)),
             image_titles=(('smooth', 'threshold'), ('distance', 'seeds')), display=False)
-        ax[1, 1].imshow(dilation(intermediate_images[2], square(10)), cmap='jet', alpha=.5)
+        ax[1, 1].imshow(dilation(theimages[3], square(10)), cmap='jet', alpha=.5)
 
         return figure
 
+    def _preview_images_(self) -> numpy.ndarray:
+        parameters = self.parameters()
+        theimage = skimage.filters.gaussian(self.image, parameters['sigma'], multichannel=False)
+        _, intermediate_images = rimutils.find_seeds(theimage, parameters.get('window_size',
+                                                                              RCBImage.DEFAULT_WINDOW_SZ),
+                                                     parameters.get('binary_dilation_number',
+                                                                    RCBImage.DEFAULT_BINARY_DILATIONS),
+                                                     parameters.get('min_distance_transform',
+                                                                    RCBImage.DEFAULT_MINIMUM_DISTANCE_TRANSFORM))
+
+        return numpy.append(numpy.expand_dims(theimage, axis=0), intermediate_images, axis=0)
