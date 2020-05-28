@@ -84,7 +84,7 @@ class MatplotlibDialog(QDialog):
 
     def update_figure(self) -> bool:
         self.canvas.draw()
-        self.canvas.flush_events()
+        #self.canvas.flush_events()
 
         return True
 

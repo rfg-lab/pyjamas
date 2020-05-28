@@ -49,7 +49,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         super().__init__()
 
         self.pjs = pjs
-        self.image: numpy.ndarray = self.pjs.slices[self.pjs.curslice]
+        self.image: numpy.ndarray = self.pjs.imagedata
         self.preview_window: MatplotlibDialog = None
 
     def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, winsz=None, bindilation=None,
@@ -274,4 +274,4 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
                                                      parameters.get('min_distance_transform',
                                                                     RCBImage.DEFAULT_MINIMUM_DISTANCE_TRANSFORM))
 
-        return numpy.append(numpy.expand_dims(theimage, axis=0), intermediate_images, axis=0)
+        return numpy.append(numpy.expand_dims(rimutils.stretch(theimage), axis=0), intermediate_images, axis=0)
