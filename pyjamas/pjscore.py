@@ -308,6 +308,11 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuImage.addSeparator()
 
+        # Orthogonal views.
+        self.addMenuItem(self.menuImage, 'Orthogonal views', None, self.image.cbKymograph)
+
+        self.menuImage.addSeparator()
+
         # Find seeds.
         self.addMenuItem(self.menuImage, 'Find seeds ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_S,
                          self.image.cbFindSeeds)

@@ -1263,3 +1263,9 @@ class RCBImage(RCallback):
                 new_polylines[ii].append(np)
 
         return new_fiducials, new_polylines
+
+    def cbOrthogonalViews(self):
+        xWid = dialogs.orthogonalviews.MyWidget(self.pjs)
+        yWid = dialogs.orthogonalviews.MyWidget(self.pjs)
+        self.xWidget.other = self.yWidget
+        self.yWidget.other = self.xWidget
