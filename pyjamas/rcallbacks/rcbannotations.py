@@ -298,6 +298,23 @@ class RCBAnnotations(RCallback):
 
         return True
 
+    def cbDeleteSlicePoly(self, index: int = None) -> bool:
+        """
+        Delete polylines from a specific slice.
+
+        :param index: index of the slice in which polylines will be deleted (>=0). Defaults to the current slice (pjs.curslice).
+        :return: True.
+        """
+
+        if index is None or index is False:
+            index = self.pjs.curslice
+
+        self.pjs.polylines[index] = []
+
+        self.pjs.repaint()
+
+        return True
+
     def cbDeleteFiducialsOutsidePoly(self) -> bool:
         """
         Set annotation mode to remove fiducials outside the polyline clicked on.

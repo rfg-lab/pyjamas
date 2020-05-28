@@ -200,7 +200,7 @@ class RCBIO(RCallback):
         """
         Save a subregion of the image currently open (pjs.slices).
 
-        :param filename: '' for automated naming based on coordinates. If None, a dialog will open.
+        :param filename: '' for automated naming based on coordinates. If None, a dialog will open. Make sure to provide an extension (defaults to PyJAMAS.image_extensions[0]).
         :param x_range: tuple containing the min and max X values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image width.
         :param y_range: tuple containing the min and max Y values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image height.
         :param z_range: tuple containing the min and max Z values to save. If False, use just the current Z.
@@ -238,7 +238,12 @@ class RCBIO(RCallback):
         elif filename == '':
             _, fname = os.path.split(self.pjs.filename)
             filename = os.path.join(self.pjs.cwd, fname + '_X' + str(x_range[0]) + '_' + str(x_range[1]-1) + '_Y' + str(y_range[0]) + \
-                       '_' + str(y_range[1]-1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]-1) + '.tif')
+                       '_' + str(y_range[1]-1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]-1) + PyJAMAS.image_extensions[0])
+
+        # Make sure the file name has an extension (this is important to determine the image format in rimutils.write_stack.
+        _, fext = os.path.splitext(filename)
+        if fext == '':
+            filename = RUtils.set_extension(filename, PyJAMAS.image_extensions[0])
 
         # Save image.
         rimutils.write_stack(filename,

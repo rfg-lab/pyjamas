@@ -118,7 +118,7 @@ class RCBImage(RCallback):
 
     def cbRotateImage(self, direction: int = CW) -> bool:
         """
-        Rotate image by 90 degrees.
+        Rotate image and image annotations by 90 degrees.
 
         :param direction: one of pjs.image.CW (clockwise) or pjs.image.CCW (counterclockwise).
         :return: True.
@@ -146,7 +146,7 @@ class RCBImage(RCallback):
 
     def cbFlipImage(self, direction: int = LEFT_RIGHT) -> bool:
         """
-        Flip image left/right or up/down.
+        Flip image and image annotations left/right or up/down.
 
         :param direction: one of pjs.image.LEFT_RIGHT or pjs.image.UP_DOWN.
         :return: True.
