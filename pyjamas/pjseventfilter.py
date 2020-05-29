@@ -361,6 +361,12 @@ class PJSEventFilter(QtCore.QObject):
                 self.pjs.timeSlider.setGeometry(
                     QtCore.QRect(0, self.pjs.MainWindow.height() - 43, self.pjs.MainWindow.width(), 22))
 
+            elif self.pjs.slicetracker is not None and event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton:
+                if ((self.x - self.pjs.slicetracker[0])**2 + (self.y - self.pjs.slicetracker[1])**2) < 100:
+                    self.pjs.slicetracker = [self.x, self.y]
+                    self.pjs.image.reloadOrthogonal() #define this function!! 
+                    self.pjs.repaint()
+
             # Store current position as previous (for mouse tracking).
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
                 self.x_prev = self.x

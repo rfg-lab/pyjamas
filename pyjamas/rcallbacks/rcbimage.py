@@ -1265,7 +1265,14 @@ class RCBImage(RCallback):
         return new_fiducials, new_polylines
 
     def cbOrthogonalViews(self):
-        xWid = dialogs.orthogonalviews.MyWidget(self.pjs)
-        yWid = dialogs.orthogonalviews.MyWidget(self.pjs)
-        self.xWidget.other = self.yWidget
-        self.yWidget.other = self.xWidget
+        if (not hasattr(self.pjs, "xWindow")) or (self.pjs.xWindow is None and self.pjs.yWindow is None):
+            xWid = dialogs.orthogonalviews.MyWidget(self.pjs)
+            yWid = dialogs.orthogonalviews.MyWidget(self.pjs)
+            xWid.other = yWid
+            yWid.other = xWid
+
+            self.pjs.xWindow = xWid
+            self.pjs.yWindow = yWid
+        
+    def reloadOrthogonal(self):
+        return True

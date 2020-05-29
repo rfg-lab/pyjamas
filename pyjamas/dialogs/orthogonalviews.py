@@ -1,37 +1,8 @@
-from pyjamas.rplugins.base import PJSPluginABC
 from PyQt5 import QtCore, QtWidgets, QtGui
-from pyjamas.pjscore import PyJAMAS
-from pyjamas.rimage.rimutils import rimutils
-import numpy
-import os
 
-class PJSPlugin(PJSPluginABC):
-    def name(self) -> str:
-        return "Orthogonal views"
-
-    def run(self, parameters: dict) -> bool:
-        self.xWidget = MyWidget(self.pjs)
-        self.yWidget = MyWidget(self.pjs)
-        self.xWidget.other = self.yWidget
-        self.yWidget.other = self.xWidget
-
-        if hasattr(self.pjs, 'slices'):
-            self.x = int(self.pjs.slices.shape[1]/2)
-            self.y = int(self.pjs.slices.shape[2]/2)
-            
-            self.sliceImage()
-            self.setupUI(self.xWidget, self.yWidget)
-            self.initTracker()
-
-            self.xWidget.show()
-            self.yWidget.show()
-        
-            try:
-                self.displayImage()
-            except Exception as e:
-                print(e)
-
-        return True
+class OrthogonalViewsWindow(object):
+    def __init__(self):
+        super().__init__()
     
     def setupUI(self, xWid, yWid):
         xWid.setObjectName("xWidget")
@@ -58,13 +29,10 @@ class PJSPlugin(PJSPluginABC):
         self.buttonBox.addButton(self.saveXZButton, QtWidgets.QDialogButtonBox.ActionRole)
 
         #reload shortcuts
-        self.xReload = QtWidgets.QShortcut(QtGui.QKeySequence(QtCore.Qt.Key_Return), self.xWidget)
+        self.xReload = QtWidgets.QShortcut(QtGui.QKeySequence(QtCore.Qt.Key_Return), xWid)
         self.xReload.activated.connect(self.reloadImage)
-        self.yReload = QtWidgets.QShortcut(QtGui.QKeySequence(QtCore.Qt.Key_Return), self.yWidget)
+        self.yReload = QtWidgets.QShortcut(QtGui.QKeySequence(QtCore.Qt.Key_Return), yWid)
         self.yReload.activated.connect(self.reloadImage)
-
-        #current slice
-        self.lastslice = self.pjs.curslice
     
     def reloadImage(self):
         if self.pjs.curslice != self.lastslice:

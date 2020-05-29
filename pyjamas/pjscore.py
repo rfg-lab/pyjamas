@@ -545,6 +545,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
+        self.slicetracker : list = None
 
         # Make sure to continue to store the classifier in memory.
         if self.batch_classifier is not None:
@@ -637,6 +638,9 @@ class PyJAMAS(QtCore.QObject):
 
         if self.show_annotations:
             self.paintAnnotations()
+        
+        if self.slicetracker is not None:
+            self.paintTracker()
 
         self.statusbar.showMessage(str(self.curslice + 1) + '/' + str(self.n_frames))
 
@@ -878,7 +882,7 @@ class PyJAMAS(QtCore.QObject):
         for i in allItems:
             if isinstance(i,
                           (QtWidgets.QGraphicsEllipseItem, QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsTextItem,
-                           QtWidgets.QGraphicsPathItem)
+                           QtWidgets.QGraphicsPathItem, QtWidgets.QGraphicsLineItem)
                           ):
                 self.gScene.removeItem(i)
 
@@ -925,10 +929,16 @@ class PyJAMAS(QtCore.QObject):
         self.MainWindow.activateWindow()
 
         return True
+    
+    def paintTracker(self):
+        self.gScene.addLine(0, self.slicetracker[1], self.width, self.slicetracker[1], self.polyline_brush_style)
+        self.gScene.addLine(self.slicetracker[0], 0, self.slicetracker[0], self.height)
 
     def repaint(self):
         self.eraseAnnotations()
         self.paintAnnotations()
+        if self.slicetracker is not None:
+            self.paintTracker()
 
         return True
 
