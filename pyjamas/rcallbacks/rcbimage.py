@@ -25,9 +25,6 @@ from typing import List
 
 import numpy
 from PyQt5 import QtCore, QtWidgets, QtGui
-from PyQt5.QtCore import QCoreApplication
-from PyQt5.QtWidgets import QLabel
-from pyjamas import pjscore
 from shapely.geometry import Point
 from scipy import ndimage
 from scipy.spatial import ConvexHull
@@ -312,7 +309,8 @@ class RCBImage(RCallback):
         """
         Crop image.
 
-        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop; if not provided, the function will promt the user to select a polyline and otherwise use the last polyline drawn on the current slice.
+        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop;
+        if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
         :param new_window: set to False.
         :return: True if the image is cropped, False otherwise.
         """
@@ -324,7 +322,7 @@ class RCBImage(RCallback):
 
                 # prompt user to select polyline
                 self.pjs.statusbar.showMessage('Select polygon for cropping')
-                self.pjs.annotation_mode = pjscore.PyJAMAS.select_polyline_crop
+                self.pjs.annotation_mode = PyJAMAS.select_polyline_crop
                 return True
             else:
                 return False
