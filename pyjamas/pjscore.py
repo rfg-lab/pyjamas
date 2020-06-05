@@ -64,6 +64,7 @@ class PyJAMAS(QtCore.QObject):
     delete_fiducials_outside_polyline: int = 7
     delete_fiducials_inside_polyline: int = 8
     copy_polyline: int = 9
+    select_polyline_crop: int = 10
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -236,6 +237,9 @@ class PyJAMAS(QtCore.QObject):
 
         self.addMenuItem(self.menuOptions, 'Set working folder ...', None, self.options.cbSetCWD)
 
+        self.addMenuItem(self.menuOptions, 'Dark/light display theme', None,
+                         self.options.cbChangeDisplayTheme)
+
         self.menubar.addMenu(self.menuOptions)
 
         # IMAGE MENU ----------------------------------------------------------------------
@@ -302,7 +306,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self.image.cbZoom)
 
         # Crop action.
-        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, self.image.cbCrop)
+        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, coordinates=None))
 
         self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
 
@@ -553,8 +557,8 @@ class PyJAMAS(QtCore.QObject):
 
         # Resizing the window.
         self.gScene.setSceneRect(0, 0, self.width, self.height)
-        self.MainWindow.resize(self.width * self.zoom_factors[self.zoom_index],
-                               self.height * self.zoom_factors[self.zoom_index] + 60)
+        self.MainWindow.resize(int(self.width * self.zoom_factors[self.zoom_index]),
+                               int(self.height * self.zoom_factors[self.zoom_index] + 60))
         self.timeSlider.setGeometry(QtCore.QRect(0, self.height + 18, self.MainWindow.width(), 22))
 
         self.timeSlider.valueChanged.disconnect()
