@@ -141,9 +141,18 @@ class rimutils:
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
     @classmethod
-    def find_seeds_(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
+    def find_seeds_gwdt(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
                    binary_dilation_radius: int = 0,
                    min_distance_edge: float = 0.0) -> (numpy.ndarray, numpy.ndarray):
+        """
+        Find seeds using a gradient-weighted distance transform instead of the regular distance transform.
+
+        :param im:
+        :param window_size:
+        :param binary_dilation_radius:
+        :param min_distance_edge:
+        :return:
+        """
         if im is None or im is False:
             return numpy.empty((0))
 
@@ -407,7 +416,7 @@ class rimutils:
              min_normxcorr: numpy.double = 0.0) -> \
             (numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray):
         """
-        Calculates the flow field between firstslice and secondslice.
+        Calculates the flow field between firstslice and secondslice using local cross-correlation (PIV).
 
         :param firstslice: source image (numpy.ndarray).
         :param secondslice: target image (numpy.ndarray).
