@@ -237,6 +237,9 @@ class PyJAMAS(QtCore.QObject):
 
         self.addMenuItem(self.menuOptions, 'Set working folder ...', None, self.options.cbSetCWD)
 
+        self.addMenuItem(self.menuOptions, 'Dark/light display theme', None,
+                         self.options.cbChangeDisplayTheme)
+
         self.menubar.addMenu(self.menuOptions)
 
         # IMAGE MENU ----------------------------------------------------------------------
@@ -554,8 +557,8 @@ class PyJAMAS(QtCore.QObject):
 
         # Resizing the window.
         self.gScene.setSceneRect(0, 0, self.width, self.height)
-        self.MainWindow.resize(self.width * self.zoom_factors[self.zoom_index],
-                               self.height * self.zoom_factors[self.zoom_index] + 60)
+        self.MainWindow.resize(int(self.width * self.zoom_factors[self.zoom_index]),
+                               int(self.height * self.zoom_factors[self.zoom_index] + 60))
         self.timeSlider.setGeometry(QtCore.QRect(0, self.height + 18, self.MainWindow.width(), 22))
 
         self.timeSlider.valueChanged.disconnect()
