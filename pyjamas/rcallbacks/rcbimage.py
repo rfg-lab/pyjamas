@@ -118,7 +118,7 @@ class RCBImage(RCallback):
 
     def cbRotateImage(self, direction: int = CW) -> bool:
         """
-        Rotate image by 90 degrees.
+        Rotate image and image annotations by 90 degrees.
 
         :param direction: one of pjs.image.CW (clockwise) or pjs.image.CCW (counterclockwise).
         :return: True.
@@ -146,7 +146,7 @@ class RCBImage(RCallback):
 
     def cbFlipImage(self, direction: int = LEFT_RIGHT) -> bool:
         """
-        Flip image left/right or up/down.
+        Flip image and image annotations left/right or up/down.
 
         :param direction: one of pjs.image.LEFT_RIGHT or pjs.image.UP_DOWN.
         :return: True.
@@ -329,17 +329,21 @@ class RCBImage(RCallback):
         """
         Crop image.
 
-        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop; if not provided, the function will attempt to use the first polyline drawn on the current slice.
+        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop;
+        if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
         :param new_window: set to False.
         :return: True if the image is cropped, False otherwise.
         """
-        if (not coordinates) | (coordinates is None) | (coordinates == []):
+
+        if (coordinates is None) | (coordinates == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines != [] and thepolylines[0] != []:
-                thepolyline = thepolylines[0].boundingRect()
-                minx, miny, maxx, maxy = thepolyline.getCoords()
 
+                # prompt user to select polyline
+                self.pjs.statusbar.showMessage('Select polygon for cropping')
+                self.pjs.annotation_mode = PyJAMAS.select_polyline_crop
+                return True
             else:
                 return False
 
@@ -350,7 +354,32 @@ class RCBImage(RCallback):
 
         # Make sure you are working with integers to prevent errors when slicing the original image.
         minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
+
         cropped_image = self.pjs.slices[:, miny:(maxy + 1), minx:(maxx + 1)]
+
+        # Keep fiducials/polylines within crop region
+        temp_fiducials = self.pjs.fiducials
+        temp_polylines = self.pjs.polylines
+        transform = QtGui.QTransform()
+        transform.translate(-minx, -miny)
+
+        for fid_slice in temp_fiducials:
+            for fid_pt in fid_slice:
+                fid_point = QtCore.QPointF(fid_pt[0], fid_pt[1])
+                t_fid = transform.map(fid_point)
+                fid_pt[0] = int(t_fid.x())
+                fid_pt[1] = int(t_fid.y())
+            fid_slice = [elem for elem in fid_slice if 0 <= elem[0] <= maxy - miny and 0 <= elem[1] <= maxx - minx]
+
+        for slice_ind in range(len(temp_polylines)):
+            poly_slice = temp_polylines[slice_ind]
+            for poly_ind in range(len(poly_slice)):
+                poly_slice[poly_ind] = transform.map(poly_slice[poly_ind])
+            poly_slice = [elem for elem in poly_slice if 0 < elem.boundingRect().getCoords()[0] <= maxy - miny
+                          and 0 < elem.boundingRect().getCoords()[1] <= maxy - miny
+                          and 0 < elem.boundingRect().getCoords()[2] <= maxx - minx
+                          and 0 < elem.boundingRect().getCoords()[3] <= maxx - minx]
+            temp_polylines[slice_ind] = poly_slice
 
         # Open in current window or new window?
         if not new_window:
@@ -358,11 +387,23 @@ class RCBImage(RCallback):
 
             # Crop.
             self.pjs.io.cbLoadArray(cropped_image)
+            # apply transformed fiducials/polylines
+            self.pjs.fiducials = temp_fiducials
+            self.pjs.polylines = temp_polylines
+            self.pjs.repaint()
 
         else:
             # Create new pyjamas and crop.
             new_pjs: PyJAMAS = PyJAMAS()
             new_pjs.io.cbLoadArray(cropped_image)
+            # apply transformed fiducials/polylines
+            new_pjs.fiducials = temp_fiducials
+            new_pjs.polylines = temp_polylines
+            new_pjs.repaint()
+
+        # return to previous annotation mode
+        self.pjs.annotation_mode = self.pjs.no_annotations
+        self.pjs.MainWindow.setWindowTitle('PyJAMAS')
 
         return True
 
