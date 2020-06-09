@@ -30,11 +30,19 @@ from PyQt5.QtWidgets import QDialog, QApplication, QVBoxLayout
 class MatplotlibDialog(QDialog):
     _ZOOM_ACTION_INDEX_ = 5  # Index of the Zoom action in the NavigationToolbar (self.toolbar.actions()).
 
-    def __init__(self, parent=None, figure: Figure = None, title: str = '', toolbar_flag: bool = True):
+    def __init__(self, parent=None, figure: Figure = None, title: str = '', toolbar_flag: bool = True, darktheme: bool = True):
         super(MatplotlibDialog, self).__init__(parent)
 
         # a figure instance to plot on
         self.figure: Figure = figure
+
+        if self.figure and darktheme:
+            self.figure.patch.set_color('#242424')
+            for ax in self.figure.axes:
+                ax.patch.set_color('#242424')
+                for item in ([ax.title, ax.xaxis.label, ax.yaxis.label] + ax.get_xticklabels() + ax.get_yticklabels()):
+                    if item:
+                        item.set_color('white')
 
         # this is the Canvas Widget that displays the `figure`
         # it takes the `figure` instance as a parameter to __init__

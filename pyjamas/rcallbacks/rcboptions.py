@@ -126,7 +126,7 @@ class RCBOptions(RCallback):
         :return: True.
         """
         
-        if not hasattr(self.pjs, "darktheme") or self.pjs.darktheme is False:
+        if self.pjs.darktheme is False:
             self.pjs.app.setStyleSheet("""
                 QMainWindow{
                     background-color: #242424;
@@ -148,7 +148,7 @@ class RCBOptions(RCallback):
                     color: white;
                 }
                 QWidget{
-                    background-color: #242424;
+                    background: #242424;
                     color: white;
                 }
                 QPushButton{
@@ -163,7 +163,7 @@ class RCBOptions(RCallback):
             """)
             self.pjs.darktheme = True
 
-        elif self.pjs.darktheme:
+        else:
             self.pjs.app.setStyleSheet("")
             self.pjs.darktheme = False
         

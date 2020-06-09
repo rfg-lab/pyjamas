@@ -171,10 +171,9 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.sbMinDT.setMaximum(FindSeedsDialog.MAX_DT)
         self.sbMinDT.setValue(FindSeedsDialog.min_distance_transform)
         self.sbMinDT.setSingleStep(FindSeedsDialog.STEP_DT)
-        self.preview_window = MatplotlibDialog(self.dialog, self.generate_figure(), "Preview")
+        self.preview_window = MatplotlibDialog(self.dialog, self.generate_figure(), "Preview", darktheme = self.pjs.darktheme)
         self.preview_window.setGeometry(QtCore.QRect(200, 10, 722, 662))
         self.preview_window.setObjectName("preview_window")
-
         self.retranslateUi()
         self.buttonBox.rejected.connect(self.reject)
         self.buttonBox.accepted.connect(self.accept)

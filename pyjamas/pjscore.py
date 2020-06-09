@@ -127,6 +127,8 @@ class PyJAMAS(QtCore.QObject):
         self.timeSlider.setOrientation(QtCore.Qt.Horizontal)
         self.timeSlider.setObjectName("timeSlider")
 
+        self.darktheme = False
+
         self.menubar = QtWidgets.QMenuBar(self.MainWindow)
         self.menubar.setGeometry(QtCore.QRect(0, 0, 1183, 22))
         self.menubar.setObjectName('menubar')
