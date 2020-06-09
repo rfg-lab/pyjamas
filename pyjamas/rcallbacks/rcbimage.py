@@ -140,7 +140,7 @@ class RCBImage(RCallback):
         self.pjs.initImage()
         self.pjs.polylines = new_polylines
         self.pjs.fiducials = new_fiducials
-        self.pjs.displayData()
+        self.pjs.repaint()
 
         return True
 
@@ -169,7 +169,7 @@ class RCBImage(RCallback):
         self.pjs.initImage()
         self.pjs.polylines = new_polylines
         self.pjs.fiducials = new_fiducials
-        self.pjs.displayData()
+        self.pjs.repaint()
 
         return True
 
@@ -357,28 +357,10 @@ class RCBImage(RCallback):
         cropped_image = self.pjs.slices[:, miny:(maxy + 1), minx:(maxx + 1)]
 
         # Keep fiducials/polylines within crop region
-        temp_fiducials = self.pjs.fiducials
-        temp_polylines = self.pjs.polylines
         transform = QtGui.QTransform()
         transform.translate(-minx, -miny)
 
-        for fid_slice in temp_fiducials:
-            for fid_pt in fid_slice:
-                fid_point = QtCore.QPointF(fid_pt[0], fid_pt[1])
-                t_fid = transform.map(fid_point)
-                fid_pt[0] = int(t_fid.x())
-                fid_pt[1] = int(t_fid.y())
-            fid_slice = [elem for elem in fid_slice if 0 <= elem[0] <= maxy - miny and 0 <= elem[1] <= maxx - minx]
-
-        for slice_ind in range(len(temp_polylines)):
-            poly_slice = temp_polylines[slice_ind]
-            for poly_ind in range(len(poly_slice)):
-                poly_slice[poly_ind] = transform.map(poly_slice[poly_ind])
-            poly_slice = [elem for elem in poly_slice if 0 < elem.boundingRect().getCoords()[0] <= maxy - miny
-                          and 0 < elem.boundingRect().getCoords()[1] <= maxy - miny
-                          and 0 < elem.boundingRect().getCoords()[2] <= maxx - minx
-                          and 0 < elem.boundingRect().getCoords()[3] <= maxx - minx]
-            temp_polylines[slice_ind] = poly_slice
+        new_fiducials, new_polylines = self.transform_annotations(transform)
 
         # Open in current window or new window?
         if not new_window:
@@ -387,8 +369,8 @@ class RCBImage(RCallback):
             # Crop.
             self.pjs.io.cbLoadArray(cropped_image)
             # apply transformed fiducials/polylines
-            self.pjs.fiducials = temp_fiducials
-            self.pjs.polylines = temp_polylines
+            self.pjs.fiducials = new_fiducials
+            self.pjs.polylines = new_polylines
             self.pjs.repaint()
 
         else:
@@ -396,8 +378,8 @@ class RCBImage(RCallback):
             new_pjs: PyJAMAS = PyJAMAS()
             new_pjs.io.cbLoadArray(cropped_image)
             # apply transformed fiducials/polylines
-            new_pjs.fiducials = temp_fiducials
-            new_pjs.polylines = temp_polylines
+            new_pjs.fiducials = new_fiducials
+            new_pjs.polylines = new_polylines
             new_pjs.repaint()
 
         # return to previous annotation mode

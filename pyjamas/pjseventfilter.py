@@ -55,6 +55,9 @@ class PJSEventFilter(QtCore.QObject):
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
                 thepoint = self.pjs.gView.mapToScene(event.x(), event.y())
 
+                # The mouse position is determined as the floor of the current floating point position
+                # (using int would shift the coordinate to the one below or to the right before moving the
+                # mouse into that pixel).
                 self.x, self.y = (int(numpy.floor(thepoint.x())), int(numpy.floor(thepoint.y())))
 
                 # Check for boundaries.
