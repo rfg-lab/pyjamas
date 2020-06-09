@@ -21,7 +21,7 @@
 
 from enum import IntEnum
 import time
-from typing import List
+from typing import List, Tuple
 
 import numpy
 from PyQt5 import QtCore, QtWidgets, QtGui
@@ -136,7 +136,7 @@ class RCBImage(RCallback):
             transform.translate(-self.pjs.width, 0)
             self.pjs.slices = numpy.rot90(self.pjs.slices, 1, (1, 2))
 
-        new_fiducials, new_polylines = self.transform_annotations(transform)
+        new_fiducials, new_polylines = self.transform_annotations(transform, (self.pjs.height, self.pjs.width))
         self.pjs.initImage()
         self.pjs.polylines = new_polylines
         self.pjs.fiducials = new_fiducials
@@ -360,7 +360,7 @@ class RCBImage(RCallback):
         transform = QtGui.QTransform()
         transform.translate(-minx, -miny)
 
-        new_fiducials, new_polylines = self.transform_annotations(transform)
+        new_fiducials, new_polylines = self.transform_annotations(transform, (cropped_image.shape[2], cropped_image.shape[1]))
 
         # Open in current window or new window?
         if not new_window:
@@ -1266,7 +1266,9 @@ class RCBImage(RCallback):
 
         return True
 
-    def transform_annotations(self, transform: QtGui.QTransform) -> (List, List):
+    def transform_annotations(self, transform: QtGui.QTransform, dimensions: Tuple[int, int] = None) -> (List, List):
+        if dimensions is None or dimensions is False:
+            dimensions = (self.pjs.width, self.pjs.height)
 
         new_fiducials = [[] for ii in range(self.pjs.n_frames)]
         new_polylines = [[] for ii in range(self.pjs.n_frames)]
@@ -1278,7 +1280,10 @@ class RCBImage(RCallback):
                 fp = QtCore.QPointF(aFid[0], aFid[1])
                 nf = transform.map(fp)
                 new_fid = [int(nf.x()), int(nf.y())]
-                new_fiducials[ii].append(new_fid)
+
+                if 0 <= new_fid[0] < dimensions[0] and 0 <= new_fid[1] < dimensions[1]:
+                    new_fiducials[ii].append(new_fid)
+
             for aPol in currPols:
                 np = transform.map(aPol)
                 new_polylines[ii].append(np)
