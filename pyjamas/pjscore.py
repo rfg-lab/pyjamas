@@ -936,6 +936,8 @@ class PyJAMAS(QtCore.QObject):
         return True
 
     def file_dropped(self, l: list) -> bool:
+        pjfiles = []
+
         for file_name in l:
             if os.path.exists(file_name):
                 file_name_str = str(file_name).lower()
@@ -944,12 +946,15 @@ class PyJAMAS(QtCore.QObject):
                 if extension in rimcore.rimage.image_extensions:
                     self.io.cbLoadTimeSeries(file_name_str)
                 elif extension == PyJAMAS.data_extension:
-                    self.io.cbLoadAnnotations(file_name_str)
+                    pjfiles.append(file_name_str)
                 elif extension == PyJAMAS.matlab_extension:
                     self.io.cbImportSIESTAAnnotations(file_name_str)
 
             else:
                 return False
+
+        if len(pjfiles) > 0:
+            self.io.cbLoadAnnotations(pjfiles)
 
         return True
 
