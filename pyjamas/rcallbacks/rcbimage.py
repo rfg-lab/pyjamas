@@ -128,7 +128,7 @@ class RCBImage(RCallback):
         if direction == self.CW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x, -1) for x in self.pjs.slices]) # An order of magnitude slower than below.
             transform.rotate(90)
-            transform.translate(0,-self.pjs.height)
+            transform.translate(0, -self.pjs.height)
             self.pjs.slices = numpy.rot90(self.pjs.slices, -1, (1, 2))
         elif direction == self.CCW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x) for x in self.pjs.slices]) # An order of magnitude slower than below.
@@ -339,18 +339,17 @@ class RCBImage(RCallback):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines != [] and thepolylines[0] != []:
-
                 # prompt user to select polyline
                 self.pjs.statusbar.showMessage('Select polygon for cropping')
                 self.pjs.annotation_mode = PyJAMAS.select_polyline_crop
                 return True
+
             else:
                 return False
 
-        else:
-            # This is here mainly to crop around non-rectangular polylines.
-            minx, miny = numpy.min(coordinates, axis=0)
-            maxx, maxy = numpy.max(coordinates, axis=0)
+        # This is here mainly to crop around non-rectangular polylines.
+        minx, miny = numpy.min(coordinates, axis=0)
+        maxx, maxy = numpy.max(coordinates, axis=0)
 
         # Make sure you are working with integers to prevent errors when slicing the original image.
         minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
@@ -403,7 +402,6 @@ class RCBImage(RCallback):
 
         # return to previous annotation mode
         self.pjs.annotation_mode = self.pjs.no_annotations
-        self.pjs.MainWindow.setWindowTitle('PyJAMAS')
 
         return True
 
