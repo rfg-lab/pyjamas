@@ -17,7 +17,8 @@
 """
 
 import os
-
+import matplotlib.pyplot as plt
+import matplotlib as mpl
 from PyQt5 import QtWidgets
 
 from pyjamas.rcallbacks.rcallback import RCallback
@@ -161,10 +162,15 @@ class RCBOptions(RCallback):
                     background-color: transparent;
                 }
             """)
+            plt.style.use('dark_background')
+            mpl.rc('figure', facecolor = '#242424', edgecolor = 'white')
+            mpl.rc('axes', facecolor = '#242424', edgecolor = 'white')
             self.pjs.darktheme = True
 
         else:
             self.pjs.app.setStyleSheet("")
+            plt.style.use('default')
+            mpl.rcdefaults()
             self.pjs.darktheme = False
         
         return True
