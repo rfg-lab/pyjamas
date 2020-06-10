@@ -340,7 +340,7 @@ class RCBImage(RCallback):
 
             if thepolylines != [] and thepolylines[0] != []:
                 # prompt user to select polyline
-                self.pjs.statusbar.showMessage('Select polygon for cropping')
+                self.pjs.statusbar.showMessage('Select polygon for cropping.')
                 self.pjs.annotation_mode = PyJAMAS.select_polyline_crop
                 return True
 
@@ -1266,12 +1266,15 @@ class RCBImage(RCallback):
 
         return True
 
-    def transform_annotations(self, transform: QtGui.QTransform, dimensions: Tuple[int, int] = None) -> (List, List):
-        if dimensions is None or dimensions is False:
-            dimensions = (self.pjs.width, self.pjs.height)
+    def transform_annotations(self, transform: QtGui.QTransform, im_dimensions: Tuple[int, int] = None) -> (List, List):
+        if im_dimensions is None or im_dimensions is False:
+            im_dimensions = (self.pjs.width, self.pjs.height)
 
         new_fiducials = [[] for ii in range(self.pjs.n_frames)]
         new_polylines = [[] for ii in range(self.pjs.n_frames)]
+
+        # A box around the entire image.
+        im_box: QtCore.QRectF = QtCore.QRectF(0, 0, im_dimensions[0], im_dimensions[1])
 
         for ii in range(self.pjs.n_frames):
             currFids = self.pjs.fiducials[ii]
@@ -1281,11 +1284,13 @@ class RCBImage(RCallback):
                 nf = transform.map(fp)
                 new_fid = [int(nf.x()), int(nf.y())]
 
-                if 0 <= new_fid[0] < dimensions[0] and 0 <= new_fid[1] < dimensions[1]:
+                if im_box.contains(new_fid[0], new_fid[1]):
                     new_fiducials[ii].append(new_fid)
 
             for aPol in currPols:
                 np = transform.map(aPol)
-                new_polylines[ii].append(np)
+
+                if im_box.contains(np.boundingRect()):
+                    new_polylines[ii].append(np)
 
         return new_fiducials, new_polylines
