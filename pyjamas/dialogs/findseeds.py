@@ -174,7 +174,6 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.preview_window = MatplotlibDialog(self.dialog, self.generate_figure(), "Preview")
         self.preview_window.setGeometry(QtCore.QRect(200, 10, 722, 662))
         self.preview_window.setObjectName("preview_window")
-
         self.retranslateUi()
         self.buttonBox.rejected.connect(self.reject)
         self.buttonBox.accepted.connect(self.accept)
