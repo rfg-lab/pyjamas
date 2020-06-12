@@ -369,6 +369,10 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs.slicetracker = [self.x, self.y]
                     self.pjs.image.reloadOrthogonal() #define this function!! 
                     self.pjs.repaint()
+            
+            # Select polyline for cropping & process.
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop and event.type() == QtCore.QEvent.MouseButtonPress:
+                self.process_polyline_crop(event)
 
             # Store current position as previous (for mouse tracking).
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
