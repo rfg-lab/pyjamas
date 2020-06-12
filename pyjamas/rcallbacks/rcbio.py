@@ -97,9 +97,9 @@ class RCBIO(RCallback):
 
         self.pjs.initImage()
 
-    def cbLoadAnnotations(self, filename: str = None, image_file: str = None) -> bool:  # Handle IO errors
+    def cbLoadAnnotations(self, filenames: list = None, image_file: str = None) -> bool:  # Handle IO errors
         """
-        Load a PyJAMAS annotation file.
+        Loads PyJAMAS annotation files.
 
         :param filename: path to the file containing the annotations.
         :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded. '' to create an empty image.
@@ -107,42 +107,63 @@ class RCBIO(RCallback):
         """
 
         # Get file name.
-        if filename is None or filename is False or filename == '': # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load classifier ...', self.pjs.cwd,
-                                                          filter='PyJAMAS data (*' + PyJAMAS.data_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
-            filename = fname[0]
-            if filename == '':
-                return False
+        if filenames is None or filenames is False or filenames == []: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+            dialog = QtWidgets.QFileDialog(None, "Load annotations ...")
+            dialog.setFileMode(QtWidgets.QFileDialog.ExistingFiles)
+            dialog.setDirectory(self.pjs.cwd)
+            dialog.setNameFilter('PyJAMAS data (*' + PyJAMAS.data_extension + ')')
+            dialog.exec_()
 
-        # Open file name and read annotations.
+            filenames = dialog.selectedFiles()
+            if filenames == None or filenames == [] or filenames[0] == '':
+                return False
+                
+        filenames.sort(key = RUtils.natural_sort)
+        
+        # # Open file name and read annotations.
         fh = None
 
         try:
-            fh = gzip.open(filename, "rb")
-            fiducials = pickle.load(fh)
-            polyline_list = pickle.load(fh)
+            fh = gzip.open(filenames[0], "rb")
+            allfiducials = pickle.load(fh)
+            allpolylines = pickle.load(fh)
 
         except (IOError, OSError) as ex:
             if fh is not None:
                 fh.close()
-
             print(ex)
             return False
 
+        for fname in filenames[1:]:
+            try:
+                fh = gzip.open(fname, "rb")
+                curfiducials = pickle.load(fh)
+                curpolylines = pickle.load(fh)
+
+                for i in range(len(allfiducials)):
+                    allfiducials[i].extend(curfiducials[i])
+                    allpolylines[i].extend(curpolylines[i])
+
+            except (IOError, OSError) as ex:
+                if fh is not None:
+                    fh.close()
+                print(ex)
+                return False
+
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
-            maxz = len(fiducials)
+            maxz = len(allfiducials)
             maxx = 0
             maxy = 0
 
             # Fiducials and polylines are stored as (x, y) coordinates.
             # numpy.ndarrays are created with (slices, rows, cols).
-            for slice_fiducials in fiducials:
+            for slice_fiducials in allfiducials:
                 for afiducial in slice_fiducials:
                     maxx = max(maxx, afiducial[0])
                     maxy = max(maxy, afiducial[1])
 
-            for slice_polylines in polyline_list:
+            for slice_polylines in allpolylines:
                 for apolyline in slice_polylines:
                     for afiducial in apolyline:
                         maxx = max(maxx, afiducial[0])
@@ -154,10 +175,10 @@ class RCBIO(RCallback):
         elif image_file is not False and image_file is not None:
             self.pjs.io.cbLoadTimeSeries(image_file)
 
-        self.pjs.fiducials = fiducials
+        self.pjs.fiducials = allfiducials
 
         self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
-        for i, theframepolylines in enumerate(polyline_list):
+        for i, theframepolylines in enumerate(allpolylines):
             for j, thepolyline in enumerate(theframepolylines):
                 if thepolyline != [[]]:
                     self.pjs.polylines[i].append(QtGui.QPolygonF())
@@ -167,10 +188,14 @@ class RCBIO(RCallback):
         self.pjs.repaint()
 
         # Modify current path.
-        self.pjs.cwd = filename[0:filename.rfind(os.sep)]
+        if os.name == "posix":
+            self.pjs.cwd = filenames[0][0:filenames[0].rfind(os.sep)]
+        else:
+            self.pjs.cwd = filenames[0][0:filenames[0].rfind(os.altsep)]
 
         return True
-
+    
+    
     def cbSaveTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
         '''
         Save the current image (pjs.slices) as a grayscale, multi-page TIFF.
@@ -200,7 +225,7 @@ class RCBIO(RCallback):
         """
         Save a subregion of the image currently open (pjs.slices).
 
-        :param filename: '' for automated naming based on coordinates. If None, a dialog will open.
+        :param filename: '' for automated naming based on coordinates. If None, a dialog will open. Make sure to provide an extension (defaults to PyJAMAS.image_extensions[0]).
         :param x_range: tuple containing the min and max X values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image width.
         :param y_range: tuple containing the min and max Y values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image height.
         :param z_range: tuple containing the min and max Z values to save. If False, use just the current Z.
@@ -238,7 +263,12 @@ class RCBIO(RCallback):
         elif filename == '':
             _, fname = os.path.split(self.pjs.filename)
             filename = os.path.join(self.pjs.cwd, fname + '_X' + str(x_range[0]) + '_' + str(x_range[1]-1) + '_Y' + str(y_range[0]) + \
-                       '_' + str(y_range[1]-1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]-1) + '.tif')
+                       '_' + str(y_range[1]-1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]-1) + PyJAMAS.image_extensions[0])
+
+        # Make sure the file name has an extension (this is important to determine the image format in rimutils.write_stack.
+        _, fext = os.path.splitext(filename)
+        if fext == '':
+            filename = RUtils.set_extension(filename, PyJAMAS.image_extensions[0])
 
         # Save image.
         rimutils.write_stack(filename,

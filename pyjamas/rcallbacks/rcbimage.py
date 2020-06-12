@@ -21,7 +21,7 @@
 
 from enum import IntEnum
 import time
-from typing import List
+from typing import List, Tuple
 
 import numpy
 from PyQt5 import QtCore, QtWidgets, QtGui
@@ -118,7 +118,7 @@ class RCBImage(RCallback):
 
     def cbRotateImage(self, direction: int = CW) -> bool:
         """
-        Rotate image by 90 degrees.
+        Rotate image and image annotations by 90 degrees.
 
         :param direction: one of pjs.image.CW (clockwise) or pjs.image.CCW (counterclockwise).
         :return: True.
@@ -128,7 +128,7 @@ class RCBImage(RCallback):
         if direction == self.CW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x, -1) for x in self.pjs.slices]) # An order of magnitude slower than below.
             transform.rotate(90)
-            transform.translate(0,-self.pjs.height)
+            transform.translate(0, -self.pjs.height)
             self.pjs.slices = numpy.rot90(self.pjs.slices, -1, (1, 2))
         elif direction == self.CCW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x) for x in self.pjs.slices]) # An order of magnitude slower than below.
@@ -136,17 +136,17 @@ class RCBImage(RCallback):
             transform.translate(-self.pjs.width, 0)
             self.pjs.slices = numpy.rot90(self.pjs.slices, 1, (1, 2))
 
-        new_fiducials, new_polylines = self.transform_annotations(transform)
+        new_fiducials, new_polylines = self.transform_annotations(transform, (self.pjs.height, self.pjs.width))
         self.pjs.initImage()
         self.pjs.polylines = new_polylines
         self.pjs.fiducials = new_fiducials
-        self.pjs.displayData()
+        self.pjs.repaint()
 
         return True
 
     def cbFlipImage(self, direction: int = LEFT_RIGHT) -> bool:
         """
-        Flip image left/right or up/down.
+        Flip image and image annotations left/right or up/down.
 
         :param direction: one of pjs.image.LEFT_RIGHT or pjs.image.UP_DOWN.
         :return: True.
@@ -169,7 +169,7 @@ class RCBImage(RCallback):
         self.pjs.initImage()
         self.pjs.polylines = new_polylines
         self.pjs.fiducials = new_fiducials
-        self.pjs.displayData()
+        self.pjs.repaint()
 
         return True
 
@@ -329,28 +329,38 @@ class RCBImage(RCallback):
         """
         Crop image.
 
-        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop; if not provided, the function will attempt to use the first polyline drawn on the current slice.
+        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop;
+        if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
         :param new_window: set to False.
         :return: True if the image is cropped, False otherwise.
         """
-        if (not coordinates) | (coordinates is None) | (coordinates == []):
+
+        if (coordinates is None) | (coordinates == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines != [] and thepolylines[0] != []:
-                thepolyline = thepolylines[0].boundingRect()
-                minx, miny, maxx, maxy = thepolyline.getCoords()
+                # prompt user to select polyline
+                self.pjs.statusbar.showMessage('Select polygon for cropping.')
+                self.pjs.annotation_mode = PyJAMAS.select_polyline_crop
+                return True
 
             else:
                 return False
 
-        else:
-            # This is here mainly to crop around non-rectangular polylines.
-            minx, miny = numpy.min(coordinates, axis=0)
-            maxx, maxy = numpy.max(coordinates, axis=0)
+        # This is here mainly to crop around non-rectangular polylines.
+        minx, miny = numpy.min(coordinates, axis=0)
+        maxx, maxy = numpy.max(coordinates, axis=0)
 
         # Make sure you are working with integers to prevent errors when slicing the original image.
         minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
+
         cropped_image = self.pjs.slices[:, miny:(maxy + 1), minx:(maxx + 1)]
+
+        # Keep fiducials/polylines within crop region
+        transform = QtGui.QTransform()
+        transform.translate(-minx, -miny)
+
+        new_fiducials, new_polylines = self.transform_annotations(transform, (cropped_image.shape[2], cropped_image.shape[1]))
 
         # Open in current window or new window?
         if not new_window:
@@ -358,11 +368,22 @@ class RCBImage(RCallback):
 
             # Crop.
             self.pjs.io.cbLoadArray(cropped_image)
+            # apply transformed fiducials/polylines
+            self.pjs.fiducials = new_fiducials
+            self.pjs.polylines = new_polylines
+            self.pjs.repaint()
 
         else:
             # Create new pyjamas and crop.
             new_pjs: PyJAMAS = PyJAMAS()
             new_pjs.io.cbLoadArray(cropped_image)
+            # apply transformed fiducials/polylines
+            new_pjs.fiducials = new_fiducials
+            new_pjs.polylines = new_polylines
+            new_pjs.repaint()
+
+        # return to previous annotation mode
+        self.pjs.annotation_mode = self.pjs.no_annotations
 
         return True
 
@@ -527,7 +548,7 @@ class RCBImage(RCallback):
                     bindilation: int = None, mindist: float = None, preview: bool = None,
                     wait_for_thread: bool = False) -> bool:
         """
-        Find seeds for watershed-based object segmentation. Uses a combination of Gaussian blurring, adative thresholding to find object boundaries and a distance transform.
+        Find seeds for watershed-based object segmentation. Uses a combination of Gaussian blurring, adaptive thresholding to find object boundaries and a distance transform.
 
         A dialog will be opened if any parameters are set to None.
 
@@ -1245,10 +1266,15 @@ class RCBImage(RCallback):
 
         return True
 
-    def transform_annotations(self, transform: QtGui.QTransform) -> (List, List):
+    def transform_annotations(self, transform: QtGui.QTransform, im_dimensions: Tuple[int, int] = None) -> (List, List):
+        if im_dimensions is None or im_dimensions is False:
+            im_dimensions = (self.pjs.width, self.pjs.height)
 
         new_fiducials = [[] for ii in range(self.pjs.n_frames)]
         new_polylines = [[] for ii in range(self.pjs.n_frames)]
+
+        # A box around the entire image.
+        im_box: QtCore.QRectF = QtCore.QRectF(0, 0, im_dimensions[0], im_dimensions[1])
 
         for ii in range(self.pjs.n_frames):
             currFids = self.pjs.fiducials[ii]
@@ -1257,12 +1283,17 @@ class RCBImage(RCallback):
                 fp = QtCore.QPointF(aFid[0], aFid[1])
                 nf = transform.map(fp)
                 new_fid = [int(nf.x()), int(nf.y())]
-                new_fiducials[ii].append(new_fid)
+
+                if im_box.contains(new_fid[0], new_fid[1]):
+                    new_fiducials[ii].append(new_fid)
+
             for aPol in currPols:
                 np = transform.map(aPol)
-                new_polylines[ii].append(np)
+                if im_box.contains(np.boundingRect()):
+                    new_polylines[ii].append(np)
 
         return new_fiducials, new_polylines
+
 
     def cbOrthogonalViews(self):
         if (not hasattr(self.pjs, "xWindow")) or (self.pjs.xWindow is None and self.pjs.yWindow is None):

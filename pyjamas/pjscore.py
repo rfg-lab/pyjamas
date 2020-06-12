@@ -64,6 +64,7 @@ class PyJAMAS(QtCore.QObject):
     delete_fiducials_outside_polyline: int = 7
     delete_fiducials_inside_polyline: int = 8
     copy_polyline: int = 9
+    select_polyline_crop: int = 10
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -125,6 +126,8 @@ class PyJAMAS(QtCore.QObject):
         self.timeSlider.setGeometry(QtCore.QRect(0, 0, 1183, 22))
         self.timeSlider.setOrientation(QtCore.Qt.Horizontal)
         self.timeSlider.setObjectName("timeSlider")
+
+        self.darktheme = False
 
         self.menubar = QtWidgets.QMenuBar(self.MainWindow)
         self.menubar.setGeometry(QtCore.QRect(0, 0, 1183, 22))
@@ -236,6 +239,9 @@ class PyJAMAS(QtCore.QObject):
 
         self.addMenuItem(self.menuOptions, 'Set working folder ...', None, self.options.cbSetCWD)
 
+        self.addMenuItem(self.menuOptions, 'Dark/light display theme', None,
+                         self.options.cbChangeDisplayTheme)
+
         self.menubar.addMenu(self.menuOptions)
 
         # IMAGE MENU ----------------------------------------------------------------------
@@ -302,7 +308,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self.image.cbZoom)
 
         # Crop action.
-        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, self.image.cbCrop)
+        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, coordinates=None))
 
         self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
 
@@ -416,6 +422,10 @@ class PyJAMAS(QtCore.QObject):
                          self.annotations.cbTrackFiducials)
 
         self.menuAnnotations.addSeparator()
+
+        # Delete polylines on the current image.
+        self.addMenuItem(self.menuAnnotations, 'Delete polylines on current frame', QtCore.Qt.Key_Backspace,
+                         self.annotations.cbDeleteSlicePoly)
 
         # Delete annotations on the current image.
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', QtCore.Qt.Key_Minus,
@@ -943,6 +953,8 @@ class PyJAMAS(QtCore.QObject):
         return True
 
     def file_dropped(self, l: list) -> bool:
+        pjfiles = []
+
         for file_name in l:
             if os.path.exists(file_name):
                 file_name_str = str(file_name).lower()
@@ -951,12 +963,15 @@ class PyJAMAS(QtCore.QObject):
                 if extension in rimcore.rimage.image_extensions:
                     self.io.cbLoadTimeSeries(file_name_str)
                 elif extension == PyJAMAS.data_extension:
-                    self.io.cbLoadAnnotations(file_name_str)
+                    pjfiles.append(file_name_str)
                 elif extension == PyJAMAS.matlab_extension:
                     self.io.cbImportSIESTAAnnotations(file_name_str)
 
             else:
                 return False
+
+        if len(pjfiles) > 0:
+            self.io.cbLoadAnnotations(pjfiles)
 
         return True
 

@@ -17,7 +17,8 @@
 """
 
 import os
-
+import matplotlib.pyplot as plt
+import matplotlib as mpl
 from PyQt5 import QtWidgets
 
 from pyjamas.rcallbacks.rcallback import RCallback
@@ -118,3 +119,58 @@ class RCBOptions(RCallback):
 
         else:
             return False
+    
+    def cbChangeDisplayTheme(self) -> bool:
+        """
+        Toggles display between light theme and dark theme.
+
+        :return: True.
+        """
+        
+        if self.pjs.darktheme is False:
+            self.pjs.app.setStyleSheet("""
+                QMainWindow{
+                    background-color: #242424;
+                }
+                QMenuBar {
+                    background-color: #242424;
+                    color: white;
+                }
+                QMenuBar::item::selected {
+                    background-color: #6e6e6e;
+                    color: white;
+                }
+                QMenu {
+                    background-color: #242424;
+                    color: white;
+                }
+                QMenu::item::selected{
+                    background-color: #6e6e6e;
+                    color: white;
+                }
+                QWidget{
+                    background: #242424;
+                    color: white;
+                }
+                QPushButton{
+                    background-color: #6e6e6e;
+                }
+                QPushButton:pressed{
+                    background-color: #575757;
+                }
+                QLabel{
+                    background-color: transparent;
+                }
+            """)
+            plt.style.use('dark_background')
+            mpl.rc('figure', facecolor = '#242424', edgecolor = 'white')
+            mpl.rc('axes', facecolor = '#242424', edgecolor = 'white')
+            self.pjs.darktheme = True
+
+        else:
+            self.pjs.app.setStyleSheet("")
+            plt.style.use('default')
+            mpl.rcdefaults()
+            self.pjs.darktheme = False
+        
+        return True
