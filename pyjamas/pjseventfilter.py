@@ -55,7 +55,10 @@ class PJSEventFilter(QtCore.QObject):
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
                 thepoint = self.pjs.gView.mapToScene(event.x(), event.y())
 
-                self.x, self.y = (int(numpy.round(thepoint.x())), int(numpy.round(thepoint.y())))
+                # The mouse position is determined as the floor of the current floating point position
+                # (using int would shift the coordinate to the one below or to the right before moving the
+                # mouse into that pixel).
+                self.x, self.y = (int(numpy.floor(thepoint.x())), int(numpy.floor(thepoint.y())))
 
                 # Check for boundaries.
                 if self.x < 0:
@@ -446,16 +449,15 @@ class PJSEventFilter(QtCore.QObject):
 
     def process_polyline_crop(self,event):
         if event.type() == QtCore.QEvent.MouseButtonPress:
-            ItemIndex = self.pjs.find_clicked_polyline(self.x,self.y)
-            thepolylines = self.pjs.polylines[self.pjs.curslice]
+            item_index = self.pjs.find_clicked_polyline(self.x, self.y)
 
             # ItemIndex of -1 means no polyline found, in which case, exit
-            if ItemIndex == -1:
+            if item_index == -1:
                 return False
             else:
-                thepolyline = thepolylines[ItemIndex].boundingRect()
+                thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
                 minx, miny, maxx, maxy = thepolyline.getCoords()
-                coords = numpy.array([[minx,miny],[maxx,maxy]])
+                coords = numpy.array([[minx, miny], [maxx, maxy]])
                 self.pjs.image.cbCrop(coordinates=coords)
 
         return True
