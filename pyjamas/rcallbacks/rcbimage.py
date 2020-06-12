@@ -1294,7 +1294,6 @@ class RCBImage(RCallback):
 
         return new_fiducials, new_polylines
 
-
     def cbOrthogonalViews(self):
         if (not hasattr(self.pjs, "xWindow")) or (self.pjs.xWindow is None and self.pjs.yWindow is None):
             xWid = dialogs.orthogonalviews.MyWidget(self.pjs)
