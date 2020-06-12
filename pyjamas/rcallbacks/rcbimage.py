@@ -568,7 +568,7 @@ class RCBImage(RCallback):
                     bindilation: int = None, mindist: float = None, preview: bool = None,
                     wait_for_thread: bool = False) -> bool:
         """
-        Find seeds for watershed-based object segmentation. Uses a combination of Gaussian blurring, adative thresholding to find object boundaries and a distance transform.
+        Find seeds for watershed-based object segmentation. Uses a combination of Gaussian blurring, adaptive thresholding to find object boundaries and a distance transform.
 
         A dialog will be opened if any parameters are set to None.
 

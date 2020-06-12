@@ -118,6 +118,8 @@ class RCBIO(RCallback):
             if filenames == None or filenames == [] or filenames[0] == '':
                 return False
                 
+        filenames.sort(key = RUtils.natural_sort)
+        
         # # Open file name and read annotations.
         fh = None
 
