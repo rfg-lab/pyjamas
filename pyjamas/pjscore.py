@@ -315,7 +315,7 @@ class PyJAMAS(QtCore.QObject):
         self.menuImage.addSeparator()
 
         # Orthogonal views.
-        self.addMenuItem(self.menuImage, 'Orthogonal views', None, self.image.cbKymograph)
+        self.addMenuItem(self.menuImage, 'Orthogonal views', None, self.image.cbOrthogonalViews)
 
         self.menuImage.addSeparator()
 
@@ -555,7 +555,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
-        self.slicetracker : list = None
+        self.slicetracker : tuple = None
 
         # Make sure to continue to store the classifier in memory.
         if self.batch_classifier is not None:
@@ -941,8 +941,12 @@ class PyJAMAS(QtCore.QObject):
         return True
     
     def paintTracker(self):
-        self.gScene.addLine(0, self.slicetracker[1], self.width, self.slicetracker[1], self.polyline_brush_style)
-        self.gScene.addLine(self.slicetracker[0], 0, self.slicetracker[0], self.height)
+        pen = QtGui.QPen()
+        pen.setWidth(self.brush_size)
+        pen.setColor(PyJAMAS.polyline_color)
+
+        self.gScene.addLine(0, self.slicetracker[1], self.width, self.slicetracker[1],  QtCore.Qt.yellow)
+        self.gScene.addLine(self.slicetracker[0], 0, self.slicetracker[0], self.height, QtCore.Qt.yellow)
 
     def repaint(self):
         self.eraseAnnotations()

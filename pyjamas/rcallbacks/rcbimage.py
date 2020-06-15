@@ -1295,14 +1295,33 @@ class RCBImage(RCallback):
         return new_fiducials, new_polylines
 
     def cbOrthogonalViews(self):
-        if (not hasattr(self.pjs, "xWindow")) or (self.pjs.xWindow is None and self.pjs.yWindow is None):
-            xWid = dialogs.orthogonalviews.MyWidget(self.pjs)
-            yWid = dialogs.orthogonalviews.MyWidget(self.pjs)
-            xWid.other = yWid
-            yWid.other = xWid
+        if self.pjs.slicetracker is None:
+            self.pjs.annotations.cbNoAnn()
+            
+            xWindow = dialogs.orthogonalviews.MyWidget(self.pjs)
+            yWindow = dialogs.orthogonalviews.MyWidget(self.pjs)
+            
+            self.pjs.orthogonalUI = dialogs.orthogonalviews.OrthogonalViewsWindow(self.pjs)
+            self.pjs.orthogonalUI.setupUI(xWindow, yWindow)
 
-            self.pjs.xWindow = xWid
-            self.pjs.yWindow = yWid
-        
+            xWindow.show()
+            yWindow.show()
+
+            self.pjs.slicetracker = (int(self.pjs.width / 2), int(self.pjs.height / 2))
+            
+            self.reloadOrthogonal()
+
+            return True
+
+        return False
+
     def reloadOrthogonal(self):
+        zx = self.pjs.slices[:, self.pjs.slicetracker[1], :]
+        zy = self.pjs.slices[:, :, self.pjs.slicetracker[0]]
+        zy = zy.T
+
+        self.pjs.orthogonalUI.displayImage(zx, zy)
+        
+        self.pjs.repaint()
+
         return True
