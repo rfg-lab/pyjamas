@@ -368,6 +368,10 @@ class PJSEventFilter(QtCore.QObject):
             elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop and event.type() == QtCore.QEvent.MouseButtonPress:
                 self.process_polyline_crop(event)
 
+            # Select polyline for cropping around & process
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop_around and event.type() == QtCore.QEvent.MouseButtonPress:
+                self.process_polyline_crop_around(event)
+
             # Store current position as previous (for mouse tracking).
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
                 self.x_prev = self.x
@@ -447,7 +451,7 @@ class PJSEventFilter(QtCore.QObject):
                 self.pjs.io.export_polyline_annotations(fiducial_coords[0], fiducial_coords[1])
         return True
 
-    def process_polyline_crop(self,event):
+    def process_polyline_crop(self, event):
         if event.type() == QtCore.QEvent.MouseButtonPress:
             item_index = self.pjs.find_clicked_polyline(self.x, self.y)
 
@@ -459,5 +463,20 @@ class PJSEventFilter(QtCore.QObject):
                 minx, miny, maxx, maxy = thepolyline.getCoords()
                 coords = numpy.array([[minx, miny], [maxx, maxy]])
                 self.pjs.image.cbCrop(coordinates=coords)
+
+        return True
+
+    def process_polyline_crop_around(self, event):
+        if event.type() == QtCore.QEvent.MouseButtonPress:
+            item_index = self.pjs.find_clicked_polyline(self.x, self.y)
+
+            # ItemIndex of -1 means no polyline found, in which case, exit
+            if item_index == -1:
+                return False
+            else:
+                thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
+                minx, miny, maxx, maxy = thepolyline.getCoords()
+                coords = numpy.array([[minx, miny], [maxx, maxy]])
+                self.pjs.image.cbCropAroundPolyline(coordinates=coords, index=item_index)
 
         return True
