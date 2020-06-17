@@ -370,7 +370,7 @@ class PJSEventFilter(QtCore.QObject):
 
             # Select polyline for cropping around & process
             elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop_around and event.type() == QtCore.QEvent.MouseButtonPress:
-                self.process_polyline_crop_around(event)
+                self.process_polyline_crop(event)
 
             # Store current position as previous (for mouse tracking).
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
@@ -462,21 +462,10 @@ class PJSEventFilter(QtCore.QObject):
                 thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
                 minx, miny, maxx, maxy = thepolyline.getCoords()
                 coords = numpy.array([[minx, miny], [maxx, maxy]])
+
+            if self.pjs.annotation_mode == PyJAMAS.select_polyline_crop:
                 self.pjs.image.cbCrop(coordinates=coords)
-
-        return True
-
-    def process_polyline_crop_around(self, event):
-        if event.type() == QtCore.QEvent.MouseButtonPress:
-            item_index = self.pjs.find_clicked_polyline(self.x, self.y)
-
-            # ItemIndex of -1 means no polyline found, in which case, exit
-            if item_index == -1:
-                return False
-            else:
-                thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
-                minx, miny, maxx, maxy = thepolyline.getCoords()
-                coords = numpy.array([[minx, miny], [maxx, maxy]])
-                self.pjs.image.cbCropAroundPolyline(coordinates=coords, index=item_index)
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop_around:
+                self.pjs.image.cbCrop(coordinates=coords, use_margins=True, index=item_index)
 
         return True

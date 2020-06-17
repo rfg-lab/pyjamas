@@ -312,7 +312,8 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, coordinates=None))
 
         # Crop around polyline action
-        self.addMenuItem(self.menuImage, 'Crop Around Polyline', None, partial(self.image.cbCropAroundPolyline, coordinates=None))
+        self.addMenuItem(self.menuImage, 'Crop Around Polyline', None, partial(self.image.cbCrop, coordinates=None,
+                                                                               use_margins=True, index=None))
 
         self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
 
