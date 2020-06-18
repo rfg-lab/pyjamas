@@ -941,10 +941,6 @@ class PyJAMAS(QtCore.QObject):
         return True
     
     def paintTracker(self):
-        pen = QtGui.QPen()
-        pen.setWidth(self.brush_size)
-        pen.setColor(PyJAMAS.polyline_color)
-
         self.gScene.addLine(0, self.slicetracker[1], self.width, self.slicetracker[1],  QtCore.Qt.yellow)
         self.gScene.addLine(self.slicetracker[0], 0, self.slicetracker[0], self.height, QtCore.Qt.yellow)
 

@@ -17,10 +17,10 @@
 """
 
 from . import measurepoly, propagateseeds, expandseeds, expandnpropagateseeds, batchprojectconcat, svm, nonmax_suppr, \
-    timepoints, textdialog, findseeds, matplotlibdialog, logregression, adjustcontrast, batchanalysis, cnn, orthogonalviews
+    timepoints, textdialog, findseeds, matplotlibdialog, logregression, adjustcontrast, batchanalysis, cnn
 
 __all__ = [measurepoly.MeasurePolyDialog, propagateseeds.PropagateSeedsDialog, expandseeds.ExpandSeedsDialog,
            expandnpropagateseeds.ExpandNPropagateSeedsDialog, batchprojectconcat.BatchProjectConcatenateDialog,
            svm.SVMDialog, nonmax_suppr.NonMaxDialog, timepoints.TimePointsDialog, findseeds.FindSeedsDialog,
            matplotlibdialog.MatplotlibDialog, logregression.LRDialog,
-           adjustcontrast.AdjustContrastDialog, batchanalysis.BatchMeasureDialog, cnn.LeNetDialog, orthogonalviews.OrthogonalViewsWindow]
+           adjustcontrast.AdjustContrastDialog, batchanalysis.BatchMeasureDialog, cnn.LeNetDialog]

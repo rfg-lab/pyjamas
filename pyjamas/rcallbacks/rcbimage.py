@@ -39,6 +39,7 @@ from pyjamas.rannotations.rpolyline import RPolyline
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
+import pyjamas.orthogonalviewswindow as orthogonalViews
 
 class projection_types(IntEnum):
     MAX: int = 0
@@ -1298,10 +1299,10 @@ class RCBImage(RCallback):
         if self.pjs.slicetracker is None:
             self.pjs.annotations.cbNoAnn()
             
-            xWindow = dialogs.orthogonalviews.MyWidget(self.pjs)
-            yWindow = dialogs.orthogonalviews.MyWidget(self.pjs)
+            xWindow = orthogonalViews.MyWidget(self.pjs)
+            yWindow = orthogonalViews.MyWidget(self.pjs)
             
-            self.pjs.orthogonalUI = dialogs.orthogonalviews.OrthogonalViewsWindow(self.pjs)
+            self.pjs.orthogonalUI = orthogonalViews.OrthogonalViewsWindow(self.pjs)
             self.pjs.orthogonalUI.setupUI(xWindow, yWindow)
 
             xWindow.show()

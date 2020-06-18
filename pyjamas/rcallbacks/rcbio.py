@@ -113,7 +113,7 @@ class RCBIO(RCallback):
             filename = fname[0]
             if filename == '':
                 return False
-        
+
         # Open file name and read annotations.
         fh = None
 
@@ -170,7 +170,7 @@ class RCBIO(RCallback):
         self.pjs.cwd = filename[0:filename.rfind(os.sep)]
 
         return True
-    
+
     def cbSaveTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
         '''
         Save the current image (pjs.slices) as a grayscale, multi-page TIFF.
