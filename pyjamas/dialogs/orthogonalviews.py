@@ -53,33 +53,25 @@ class OrthogonalViewsWindow(object):
         
         self.buttonBox.setGeometry(QtCore.QRect(-160, zy.shape[0] + 10, self.yWindow.width() + 131, 32))
     
+        self.zx = zx
+        self.zy = zy
+    
     def saveYZ(self):
-        print("Save yz not implemented yet")
-
-#         fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save YZ slice ...', self.pjs.cwd,
-#                                                             filter='TIFF files (*.tif *.tiff)') 
-#         filename = fname[0]
-
-# #        filename: str = os.path.join(self.pjs.cwd, self.pjs.filename + "_" + str(self.x).zfill(5) + ".TIF")
-        
-#         if self.zy is not None:
-#             rimutils.write_stack(filename, self.zy)
-
+        fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save YZ slice ...', self.pjs.cwd,
+                                                             filter='TIFF files (*.tif *.tiff)')
+        if fname[0] == "":
+            return False
+        rimutils.write_stack(fname[0], self.zy)
         return True
     
     def saveXZ(self):
-        print("Save xz not implemented yet")
-
-#         fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save XZ slice ...', self.pjs.cwd,
-#                                                             filter='TIFF files (*.tif *.tiff)') 
-#         filename = fname[0]
-
-# #        filename: str = os.path.join(self.pjs.cwd, self.pjs.filename + "_" + str(self.x).zfill(5) + ".TIF")
-        
-#         if self.zx is not None:
-#             rimutils.write_stack(filename, self.zx)
-
+        fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save XZ slice ...', self.pjs.cwd,
+                                                            filter='TIFF files (*.tif *.tiff)') 
+        if fname[0] == "":
+            return False        
+        rimutils.write_stack(fname[0], self.zx)
         return True
+
 
 class MyWidget(QtWidgets.QWidget):
     def __init__(self, pjs, parent=None):
