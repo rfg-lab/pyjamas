@@ -119,7 +119,34 @@ class RCBOptions(RCallback):
 
         else:
             return False
-    
+
+    def cbSetMargin(self, sz: int = None) -> bool:
+        """
+        Set the size of the margins for cropping around a polyline.
+
+        :param sz: margin size; if the value is None a dialog appears.
+        :return: True if the margin size was changed, False otherwise.
+        """
+
+        margin_size: int = 0
+        ok_flag: bool = None
+
+        if sz != None and sz != False:
+            margin_size = sz
+            ok_flag = True
+        else:
+            # Read user input for brush size.
+            margin_size, ok_flag = QtWidgets.QInputDialog.getInt(None, 'Set margin size: ', 'Enter new margin: ',
+                                                                self.pjs.margin_size, 0)
+
+        if ok_flag and margin_size >= 0:
+            self.pjs.margin_size = margin_size
+
+            return True
+
+        else:
+            return False
+
     def cbChangeDisplayTheme(self) -> bool:
         """
         Toggles display between light theme and dark theme.
