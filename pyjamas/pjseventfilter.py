@@ -81,7 +81,7 @@ class PJSEventFilter(QtCore.QObject):
             # Orthogonal views tracker. 
             if self.pjs.slicetracker is not None and event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton:
                 self.pjs.slicetracker = (self.x, self.y)
-                self.pjs.image.reloadOrthogonal()
+                self.pjs.orthogonal_views.reloadViews()
 
             # Fiducials: add and remove.
             elif self.pjs.annotation_mode == PyJAMAS.fiducials and event.type() == QtCore.QEvent.MouseButtonPress:

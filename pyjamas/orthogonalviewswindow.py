@@ -31,7 +31,17 @@ class OrthogonalViewsWindow(object):
         self.xWindow = xWid
         self.yWindow = yWid
 
-    def displayImage(self, zx, zy):
+    def reloadViews(self):
+        self.zx = self.pjs.slices[:, self.pjs.slicetracker[1], :]
+        self.zy = self.pjs.slices[:, :, self.pjs.slicetracker[0]]
+        self.zy = self.zy.T
+
+        self.displayViews(self.zx, self.zy)
+        self.pjs.repaint()
+
+        return True
+
+    def displayViews(self, zx, zy):
         self.xWindow.setWindowTitle("y=" + str(self.pjs.slicetracker[1]))
         self.yWindow.setWindowTitle("x=" + str(self.pjs.slicetracker[0]))
 
@@ -52,9 +62,7 @@ class OrthogonalViewsWindow(object):
         self.yLabel.setPixmap(pixmap)
         
         self.buttonBox.setGeometry(QtCore.QRect(-160, zy.shape[0] + 10, self.yWindow.width() + 131, 32))
-    
-        self.zx = zx
-        self.zy = zy
+        return True
     
     def saveView(self, image_stack):
         fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save YZ slice ...', self.pjs.cwd,

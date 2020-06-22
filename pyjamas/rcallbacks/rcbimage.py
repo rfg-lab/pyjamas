@@ -1296,33 +1296,29 @@ class RCBImage(RCallback):
         return new_fiducials, new_polylines
 
     def cbOrthogonalViews(self):
+        """
+        Display the XZ and YZ planes of a stack at a given point in the 3D image. The XZ and YZ viewers will update automatically as the lines in the main window are moved.
+
+        :return: True if the viewers were successfully opened, False otherwise.
+        """
+
         if self.pjs.slicetracker is None:
             self.pjs.annotations.cbNoAnn()
             
             xWindow = orthogonalViews.MyWidget(self.pjs)
             yWindow = orthogonalViews.MyWidget(self.pjs)
             
-            self.pjs.orthogonalUI = orthogonalViews.OrthogonalViewsWindow(self.pjs)
-            self.pjs.orthogonalUI.setupUI(xWindow, yWindow)
+            self.pjs.orthogonal_views = orthogonalViews.OrthogonalViewsWindow(self.pjs)
+            self.pjs.orthogonal_views.setupUI(xWindow, yWindow)
 
             xWindow.show()
             yWindow.show()
 
             self.pjs.slicetracker = (int(self.pjs.width / 2), int(self.pjs.height / 2))
             
-            self.reloadOrthogonal()
+            self.pjs.orthogonal_views.reloadViews()
 
             return True
 
         return False
 
-    def reloadOrthogonal(self):
-        zx = self.pjs.slices[:, self.pjs.slicetracker[1], :]
-        zy = self.pjs.slices[:, :, self.pjs.slicetracker[0]]
-        zy = zy.T
-
-        self.pjs.orthogonalUI.displayImage(zx, zy)
-        
-        self.pjs.repaint()
-
-        return True
