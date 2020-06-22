@@ -326,17 +326,15 @@ class RCBImage(RCallback):
         return True
 
     def cbCrop(self, coordinates: numpy.ndarray = None, new_window: bool = False,
-               use_margins: bool = False, index: int = None) -> bool:
+               index: int = None) -> bool:
         """
         Crop image.
 
         :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop;
         if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
         :param new_window: set to False.
-        :param use_margins: if True, opens a dialog box after selecting a polyline to allow the user to set margin size
-        and specify preferences
-        :param index: index of polyline, set to None unless use_margins is True, used to find the rectangle that bounds
-        the polyline in all slices with the given margins
+        :param index: index of polyline, set to None unless cropping around the polyline in all slices, used to find
+        the rectangle that bounds the polyline in all slices with the given margins
         :return: True if the image is cropped, False otherwise.
 
         """
@@ -345,60 +343,36 @@ class RCBImage(RCallback):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines != [] and thepolylines[0] != []:
-                if not use_margins:
-                    # prompt user to select polyline
+                if index is None:
+                    # prompt user to select polyline and call crop
                     self.pjs.statusbar.showMessage('Select polygon for cropping.')
                     self.pjs.annotation_mode = PyJAMAS.select_polyline_crop
                     return True
                 else:
-                    # prompt user to select polyline
+                    # prompt user to select polyline and call crop around
                     self.pjs.statusbar.showMessage('Select polygon for cropping.')
-                    self.pjs.annotation_mode = PyJAMAS.select_polyline_crop_around
+                    self.pjs.annotation_mode = PyJAMAS.select_polyline_crop_around_object
                     return True
             else:
                 return False
 
-        if use_margins:  # Crop around polyline function called
-            # Call the dialog box to get info
-            dialog = QtWidgets.QDialog()
-            ui = dialogs.croparoundpolyline.CropAroundDialog(self.pjs)
-            ui.setupUi(dialog)
+        if index is not None:  # Crop around polyline on all slices
 
-            dialog.exec_()
-            dialog.show()
+            minx, maxx, miny, maxy = None, None, None, None
+            for slice_num in range(0, self.pjs.n_frames):
+                if (self.pjs.polylines[slice_num] != []) and (len(self.pjs.polylines[slice_num]) > index):
+                    polygon = self.pjs.polylines[slice_num][index]
+                    bound = polygon.boundingRect()
+                    if (minx is None) or (bound.topLeft().x() < minx):
+                        minx = bound.topLeft().x()
+                    if (miny is None) or (bound.topLeft().y() < miny):
+                        miny = bound.topLeft().y()
+                    if (maxy is None) or (bound.bottomRight().y() > maxy):
+                        maxy = bound.bottomRight().y()
+                    if (maxx is None) or (bound.bottomRight().x() > maxx):
+                        maxx = bound.bottomRight().x()
 
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
-            parameters = ui.parameters()
-            persist_flag = parameters.get('persist_flag', False)
-            margin_size = parameters.get('margin_size', 0)
-            save_flag = parameters.get('save_flag', False)
-
-            dialog.close()
-
-            if continue_flag:  # Dialog box accepted
-
-                if not persist_flag:  # Find the largest bounding rectangle for the polyline at all time points
-                    minx, maxx, miny, maxy = None, None, None, None
-                    for slice_num in range(0, self.pjs.n_frames):
-                        if (self.pjs.polylines[slice_num] != []) and (len(self.pjs.polylines[slice_num]) > index):
-                            polygon = self.pjs.polylines[slice_num][index]
-                            bound = polygon.boundingRect()
-                            if (minx is None) or (bound.topLeft().x() < minx):
-                                minx = bound.topLeft().x()
-                            if (miny is None) or (bound.topLeft().y() < miny):
-                                miny = bound.topLeft().y()
-                            if (maxy is None) or (bound.bottomRight().y() > maxy):
-                                maxy = bound.bottomRight().y()
-                            if (maxx is None) or (bound.bottomRight().x() > maxx):
-                                maxx = bound.bottomRight().x()
-                else:
-                    # This is here mainly to crop around non-rectangular polylines.
-                    minx, miny = numpy.min(coordinates, axis=0)
-                    maxx, maxy = numpy.max(coordinates, axis=0)
-        else:
-            margin_size = 0
-            save_flag = False
-            # This is here mainly to crop around non-rectangular polylines.
+        else:  # Crop around polyline only on this slice
             minx, miny = numpy.min(coordinates, axis=0)
             maxx, maxy = numpy.max(coordinates, axis=0)
 
@@ -406,17 +380,13 @@ class RCBImage(RCallback):
         minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
 
         # Adjust for margin
+        margin_size = self.pjs.margin_size
         minx, miny, maxx, maxy = minx - margin_size, miny - margin_size, maxx + margin_size, maxy + margin_size
 
         # Check to make sure crop region isn't outside of image
         if (maxy > self.pjs.height) or (maxx > self.pjs.width) or (min(minx, miny) < 0):
             self.pjs.statusbar.showMessage('Outside image bounds.')
             return False
-
-        if save_flag:  # Save the crop rectangle as an annotation file
-            save_rect = QtGui.QPolygonF(QtCore.QRectF(QtCore.QPointF(minx, miny), QtCore.QPointF(maxx, maxy)))
-            save_ann = [[save_rect]] * self.pjs.n_frames
-            self.pjs.io.cbSaveAnnotations(filename=None, polylines=save_ann, fiducials=None)
 
         # Get cropped image
         cropped_image = self.pjs.slices[:, miny:(maxy + 1), minx:(maxx + 1)]

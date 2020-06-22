@@ -369,7 +369,7 @@ class PJSEventFilter(QtCore.QObject):
                 self.process_polyline_crop(event)
 
             # Select polyline for cropping around & process
-            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop_around and event.type() == QtCore.QEvent.MouseButtonPress:
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop_around_object and event.type() == QtCore.QEvent.MouseButtonPress:
                 self.process_polyline_crop(event)
 
             # Store current position as previous (for mouse tracking).
@@ -465,7 +465,7 @@ class PJSEventFilter(QtCore.QObject):
 
             if self.pjs.annotation_mode == PyJAMAS.select_polyline_crop:
                 self.pjs.image.cbCrop(coordinates=coords)
-            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop_around:
-                self.pjs.image.cbCrop(coordinates=coords, use_margins=True, index=item_index)
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop_around_object:
+                self.pjs.image.cbCrop(coordinates=coords, index=item_index)
 
         return True
