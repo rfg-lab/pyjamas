@@ -326,14 +326,11 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbCrop(self, polyline: numpy.ndarray = None, new_window: bool = False,
-               margin_size: int = 0) -> bool:
+    def cbCrop(self, polyline: numpy.ndarray = None, new_window: bool = False, margin_size: int = 0) -> bool:
         """
         Crop image.
 
-        :param polyline: ndarray with two columns containing the x, y coordinates of the region to crop;
-        if cropping with a tracked polyline, ndarray with one element corresponding to the polyline index;
-        if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
+        :param polyline: ndarray with two columns containing the x, y coordinates of the region to crop; if cropping with a tracked polyline, ndarray with one element corresponding to the polyline index; if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
         :param new_window: set to False.
         :param margin_size: margin size in pixels for cropping around the polyline
         :return: True if the image is cropped, False otherwise.
