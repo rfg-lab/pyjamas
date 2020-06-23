@@ -77,9 +77,14 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs.statusbar.showMessage(
                         str(self.pjs.curslice + 1) + '/' + str(self.pjs.n_frames) + '\t(' + str(self.x) + ', ' + str(
                             self.y) + '): ' + str(self.pjs.imagedata[self.y, self.x]))
+            
+            # Orthogonal views tracker. 
+            if self.pjs.slicetracker is not None and event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton:
+                self.pjs.slicetracker = (self.x, self.y)
+                self.pjs.orthogonal_views.reloadViews()
 
             # Fiducials: add and remove.
-            if self.pjs.annotation_mode == PyJAMAS.fiducials and event.type() == QtCore.QEvent.MouseButtonPress:
+            elif self.pjs.annotation_mode == PyJAMAS.fiducials and event.type() == QtCore.QEvent.MouseButtonPress:
                 if event.buttons() == QtCore.Qt.LeftButton:
                     self.pjs.addFiducial(self.x, self.y, self.pjs.curslice)
 
@@ -363,7 +368,7 @@ class PJSEventFilter(QtCore.QObject):
             elif event.type() == QtCore.QEvent.Resize:
                 self.pjs.timeSlider.setGeometry(
                     QtCore.QRect(0, self.pjs.MainWindow.height() - 43, self.pjs.MainWindow.width(), 22))
-
+            
             # Select polyline for cropping & process.
             elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop and event.type() == QtCore.QEvent.MouseButtonPress:
                 self.process_polyline_crop(event)

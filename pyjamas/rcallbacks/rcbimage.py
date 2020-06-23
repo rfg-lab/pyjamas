@@ -39,6 +39,7 @@ from pyjamas.rannotations.rpolyline import RPolyline
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
+import pyjamas.orthogonalviewswindow as orthogonalViews
 
 class projection_types(IntEnum):
     MAX: int = 0
@@ -1289,8 +1290,35 @@ class RCBImage(RCallback):
 
             for aPol in currPols:
                 np = transform.map(aPol)
-
                 if im_box.contains(np.boundingRect()):
                     new_polylines[ii].append(np)
 
         return new_fiducials, new_polylines
+
+    def cbOrthogonalViews(self):
+        """
+        Display the XZ and YZ planes of a stack at a given point in the 3D image. The XZ and YZ viewers will update automatically as the lines in the main window are moved.
+
+        :return: True if the viewers were successfully opened, False otherwise.
+        """
+
+        if self.pjs.slicetracker is None:
+            self.pjs.annotations.cbNoAnn()
+            
+            xWindow = orthogonalViews.MyWidget(self.pjs)
+            yWindow = orthogonalViews.MyWidget(self.pjs)
+            
+            self.pjs.orthogonal_views = orthogonalViews.OrthogonalViewsWindow(self.pjs)
+            self.pjs.orthogonal_views.setupUI(xWindow, yWindow)
+
+            xWindow.show()
+            yWindow.show()
+
+            self.pjs.slicetracker = (int(self.pjs.width / 2), int(self.pjs.height / 2))
+            
+            self.pjs.orthogonal_views.reloadViews()
+
+            return True
+
+        return False
+
