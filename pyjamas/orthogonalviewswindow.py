@@ -19,6 +19,7 @@ class OrthogonalViewsWindow(object):
         self.yLabel = QtWidgets.QLabel(yWid)
 
         self.buttonBox = QtWidgets.QDialogButtonBox(yWid)
+        self.buttonBox.setCenterButtons(True)
         
         self.saveYZButton = QtWidgets.QPushButton("Save YZ", yWid)
         self.saveYZButton.clicked.connect(lambda: self.saveView(self.zy))
@@ -61,7 +62,10 @@ class OrthogonalViewsWindow(object):
         self.yLabel.setGeometry(0, 0, zy.shape[1], zy.shape[0])
         self.yLabel.setPixmap(pixmap)
         
-        self.buttonBox.setGeometry(QtCore.QRect(-160, zy.shape[0] + 10, self.yWindow.width() + 131, 32))
+        self.buttonBox.setGeometry(0, zy.shape[0] + 10, self.yWindow.width(), 32)
+        self.yWindow.move(self.pjs.MainWindow.x() + self.pjs.MainWindow.width(), self.pjs.MainWindow.y() + 22) # 22 is the height of the menubar in the main window
+        self.xWindow.move(self.pjs.MainWindow.x(), self.pjs.MainWindow.y() + self.pjs.MainWindow.height() + 22)
+        
         return True
     
     def saveView(self, image_stack):
