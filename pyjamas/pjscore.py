@@ -312,7 +312,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self.image.cbZoom)
 
         # Crop action.
-        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, coordinates=None))
+        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, polyline=None))
 
         self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
 

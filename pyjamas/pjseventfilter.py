@@ -455,11 +455,13 @@ class PJSEventFilter(QtCore.QObject):
             if item_index == -1:
                 return False
             else:
-                thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
-                minx, miny, maxx, maxy = thepolyline.getCoords()
-                coords = numpy.array([[minx, miny], [maxx, maxy]])
-
-            self.pjs.image.cbCrop(coordinates=coords, margin_size=self.pjs.margin_size,
-                                  track_polyline=self.pjs.crop_tracked_polyline, index=item_index)
+                if self.pjs.crop_tracked_polyline:  # Crop tracked polyline, input index to cbCrop
+                    coords = numpy.array([item_index])
+                    self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
+                else:  # Crop polyline on this slice, input min and max coordinates to cbCrop
+                    thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
+                    minx, miny, maxx, maxy = thepolyline.getCoords()
+                    coords = numpy.array([[minx, miny], [maxx, maxy]])
+                    self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
 
         return True

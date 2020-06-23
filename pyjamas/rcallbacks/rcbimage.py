@@ -325,24 +325,21 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbCrop(self, coordinates: numpy.ndarray = None, new_window: bool = False,
-               margin_size: int = 0, track_polyline: bool = False, index: int = None) -> bool:
+    def cbCrop(self, polyline: numpy.ndarray = None, new_window: bool = False,
+               margin_size: int = 0) -> bool:
         """
         Crop image.
 
-        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop;
+        :param polyline: ndarray with two columns containing the x, y coordinates of the region to crop;
+        if cropping with a tracked polyline, ndarray with one element corresponding to the polyline index;
         if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
         :param new_window: set to False.
         :param margin_size: margin size in pixels for cropping around the polyline
-        :param track_polyline: if true, crop using the bounding rectangle that includes the polyline of the ID index on
-        all slices. If false, use only the selected polyline on the current slice
-        :param index: index of polyline, set to None unless use_margins is True, used to find the rectangle that bounds
-        the polyline in all slices with the given margins
         :return: True if the image is cropped, False otherwise.
 
         """
 
-        if (coordinates is None) | (coordinates == []):
+        if (polyline is None) | (polyline == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines != [] and thepolylines[0] != []:
@@ -354,13 +351,7 @@ class RCBImage(RCallback):
             else:
                 return False
 
-        minx, miny, maxx, maxy = self.get_crop_bounds(coordinates=coordinates, margin_size=margin_size,
-                                                      track_polyline=track_polyline, index=index)
-
-        # Check to make sure crop region isn't outside of image
-        if (maxy > self.pjs.height) or (maxx > self.pjs.width) or (min(minx, miny) < 0):
-            self.pjs.statusbar.showMessage('Outside image bounds.')
-            return False
+        minx, miny, maxx, maxy = self.get_crop_bounds(coordinates=polyline, margin_size=margin_size)
 
         self.perform_crop(minx=minx, miny=miny, maxx=maxx, maxy=maxy, new_window=new_window)
 
@@ -369,13 +360,13 @@ class RCBImage(RCallback):
 
         return True
 
-    def get_crop_bounds(self, coordinates: numpy.ndarray = None, margin_size: int = 0, track_polyline: bool = False,
-                        index: int = None):
+    def get_crop_bounds(self, coordinates: numpy.ndarray = None, margin_size: int = 0):
 
-        if track_polyline:
-
+        if coordinates.size == 1:
+            index = numpy.min(coordinates, axis=0)
+            index = numpy.int(index)
             minx, maxx, miny, maxy = None, None, None, None
-            for slice_num in range(0, self.pjs.n_frames):
+            for slice_num in range(self.pjs.n_frames):
                 if (self.pjs.polylines[slice_num] != []) and (len(self.pjs.polylines[slice_num]) > index):
                     polygon = self.pjs.polylines[slice_num][index]
                     bound = polygon.boundingRect()
@@ -398,6 +389,17 @@ class RCBImage(RCallback):
 
         # Adjust for margin
         minx, miny, maxx, maxy = minx - margin_size, miny - margin_size, maxx + margin_size, maxy + margin_size
+
+        # Check if within the image bounds, and set to max/min possible value if not
+        if (maxx > self.pjs.width) or (maxy > self.pjs.height) or (min(minx, miny) < 0):
+            if minx < 0:
+                minx = 0
+            if miny < 0:
+                miny = 0
+            if maxx > self.pjs.width:
+                maxx = self.pjs.width
+            if maxy > self.pjs.height:
+                maxy = self.pjs.height
 
         return minx, miny, maxx, maxy
 

@@ -133,7 +133,8 @@ class RCBOptions(RCallback):
         if margin_size is None or not margin_size:
             # Read user input for margin size.
             themargin, ok_flag = QtWidgets.QInputDialog.getInt(None, 'Set margin size: ',
-                                                               'Enter new size: ', self.pjs.margin_size, 0)
+                                                               'Enter new size: ', self.pjs.margin_size, 0,
+                                                               min(self.pjs.height, self.pjs.width))
         else:
             themargin = margin_size
             ok_flag = True
