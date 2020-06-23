@@ -326,17 +326,21 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbCrop(self, coordinates: numpy.ndarray = None, new_window: bool = False) -> bool:
+    def cbCrop(self, polyline: numpy.ndarray = None, new_window: bool = False,
+               margin_size: int = 0) -> bool:
         """
         Crop image.
 
-        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop;
+        :param polyline: ndarray with two columns containing the x, y coordinates of the region to crop;
+        if cropping with a tracked polyline, ndarray with one element corresponding to the polyline index;
         if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
         :param new_window: set to False.
+        :param margin_size: margin size in pixels for cropping around the polyline
         :return: True if the image is cropped, False otherwise.
+
         """
 
-        if (coordinates is None) | (coordinates == []):
+        if (polyline is None) | (polyline == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines != [] and thepolylines[0] != []:
@@ -348,13 +352,60 @@ class RCBImage(RCallback):
             else:
                 return False
 
-        # This is here mainly to crop around non-rectangular polylines.
-        minx, miny = numpy.min(coordinates, axis=0)
-        maxx, maxy = numpy.max(coordinates, axis=0)
+        minx, miny, maxx, maxy = self.get_crop_bounds(coordinates=polyline, margin_size=margin_size)
+
+        self.perform_crop(minx=minx, miny=miny, maxx=maxx, maxy=maxy, new_window=new_window)
+
+        # return to previous annotation mode
+        self.pjs.annotation_mode = self.pjs.no_annotations
+
+        return True
+
+    def get_crop_bounds(self, coordinates: numpy.ndarray = None, margin_size: int = 0):
+
+        if coordinates.size == 1:
+            index = numpy.min(coordinates, axis=0)
+            index = numpy.int(index)
+            minx, maxx, miny, maxy = None, None, None, None
+            for slice_num in range(self.pjs.n_frames):
+                if (self.pjs.polylines[slice_num] != []) and (len(self.pjs.polylines[slice_num]) > index):
+                    polygon = self.pjs.polylines[slice_num][index]
+                    bound = polygon.boundingRect()
+                    if (minx is None) or (bound.topLeft().x() < minx):
+                        minx = bound.topLeft().x()
+                    if (miny is None) or (bound.topLeft().y() < miny):
+                        miny = bound.topLeft().y()
+                    if (maxy is None) or (bound.bottomRight().y() > maxy):
+                        maxy = bound.bottomRight().y()
+                    if (maxx is None) or (bound.bottomRight().x() > maxx):
+                        maxx = bound.bottomRight().x()
+
+        else:
+            # This is here mainly to crop around non-rectangular polylines.
+            minx, miny = numpy.min(coordinates, axis=0)
+            maxx, maxy = numpy.max(coordinates, axis=0)
 
         # Make sure you are working with integers to prevent errors when slicing the original image.
         minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
 
+        # Adjust for margin
+        minx, miny, maxx, maxy = minx - margin_size, miny - margin_size, maxx + margin_size, maxy + margin_size
+
+        # Check if within the image bounds, and set to max/min possible value if not
+        if (maxx > self.pjs.width) or (maxy > self.pjs.height) or (min(minx, miny) < 0):
+            if minx < 0:
+                minx = 0
+            if miny < 0:
+                miny = 0
+            if maxx > self.pjs.width:
+                maxx = self.pjs.width
+            if maxy > self.pjs.height:
+                maxy = self.pjs.height
+
+        return minx, miny, maxx, maxy
+
+    def perform_crop(self, minx: int = 0, miny: int = 0, maxx: int = 0, maxy: int = 0, new_window: bool = False):
+        # Get cropped image
         cropped_image = self.pjs.slices[:, miny:(maxy + 1), minx:(maxx + 1)]
 
         # Keep fiducials/polylines within crop region
@@ -382,9 +433,6 @@ class RCBImage(RCallback):
             new_pjs.fiducials = new_fiducials
             new_pjs.polylines = new_polylines
             new_pjs.repaint()
-
-        # return to previous annotation mode
-        self.pjs.annotation_mode = self.pjs.no_annotations
 
         return True
 

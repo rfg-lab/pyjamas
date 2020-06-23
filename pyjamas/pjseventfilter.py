@@ -452,7 +452,7 @@ class PJSEventFilter(QtCore.QObject):
                 self.pjs.io.export_polyline_annotations(fiducial_coords[0], fiducial_coords[1])
         return True
 
-    def process_polyline_crop(self,event):
+    def process_polyline_crop(self, event):
         if event.type() == QtCore.QEvent.MouseButtonPress:
             item_index = self.pjs.find_clicked_polyline(self.x, self.y)
 
@@ -460,9 +460,13 @@ class PJSEventFilter(QtCore.QObject):
             if item_index == -1:
                 return False
             else:
-                thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
-                minx, miny, maxx, maxy = thepolyline.getCoords()
-                coords = numpy.array([[minx, miny], [maxx, maxy]])
-                self.pjs.image.cbCrop(coordinates=coords)
+                if self.pjs.crop_tracked_polyline:  # Crop tracked polyline, input index to cbCrop
+                    coords = numpy.array([item_index])
+                    self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
+                else:  # Crop polyline on this slice, input min and max coordinates to cbCrop
+                    thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
+                    minx, miny, maxx, maxy = thepolyline.getCoords()
+                    coords = numpy.array([[minx, miny], [maxx, maxy]])
+                    self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
 
         return True
