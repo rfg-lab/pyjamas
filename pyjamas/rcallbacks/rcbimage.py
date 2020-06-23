@@ -326,8 +326,7 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbCrop(self, polyline: numpy.ndarray = None, new_window: bool = False,
-               margin_size: int = 0) -> bool:
+    def cbCrop(self, polyline: numpy.ndarray = None, new_window: bool = False, margin_size: int = 0) -> bool:
         """
         Crop image.
 
