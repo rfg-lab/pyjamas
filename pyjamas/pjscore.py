@@ -239,6 +239,10 @@ class PyJAMAS(QtCore.QObject):
 
         self.addMenuItem(self.menuOptions, 'Set working folder ...', None, self.options.cbSetCWD)
 
+        self.addMenuItem(self.menuOptions, 'Set crop margins ...', None, self.options.cbSetMarginSize)
+
+        self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline ...', None, self.options.cbToggleCropTracked)
+
         self.addMenuItem(self.menuOptions, 'Dark/light display theme', None,
                          self.options.cbChangeDisplayTheme)
 
@@ -308,7 +312,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self.image.cbZoom)
 
         # Crop action.
-        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, coordinates=None))
+        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, polyline=None))
 
         self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
 
@@ -513,6 +517,8 @@ class PyJAMAS(QtCore.QObject):
         self.brush_size: int = 3  # brush size to paint polylines
         self.show_annotations: bool = True  # display or not annotations.
         self.display_fiducial_ids: bool = False  # display an identifier next to each fiducial
+        self.margin_size: int = 0  # margin size for cropping
+        self.crop_tracked_polyline: bool = False  # crop function takes polyline on one slice or all slices
         self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie.
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchClassifier = None

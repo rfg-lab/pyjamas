@@ -119,7 +119,48 @@ class RCBOptions(RCallback):
 
         else:
             return False
-    
+
+    def cbSetMarginSize(self, margin_size: int = None) -> bool:
+        """
+        Set the size of margins used for cropping.
+
+        :param margin_size: size of margins in pixels.
+        :return: True if margin size was changed, False otherwise.
+        """
+        themargin: int = 0
+        ok_flag: bool = True
+
+        if margin_size is None or not margin_size:
+            # Read user input for margin size.
+            themargin, ok_flag = QtWidgets.QInputDialog.getInt(None, 'Set margin size: ',
+                                                               'Enter new size: ', self.pjs.margin_size, 0,
+                                                               min(self.pjs.height, self.pjs.width))
+        else:
+            themargin = margin_size
+            ok_flag = True
+
+        if ok_flag and (themargin >= 0):
+            self.pjs.margin_size = themargin
+            return True
+        else:
+            return False
+
+    def cbToggleCropTracked(self):
+        """
+        Toggles cropping with tracked polylines on or off.
+
+        :return: True if margin size was changed, False otherwise.
+        """
+
+        self.pjs.crop_tracked_polyline = not self.pjs.crop_tracked_polyline
+
+        if self.pjs.crop_tracked_polyline:
+            self.pjs.statusbar.showMessage('Crop tracked polyline turned ON')
+        else:
+            self.pjs.statusbar.showMessage('Crop tracked polyline turned OFF')
+
+        return True
+
     def cbChangeDisplayTheme(self) -> bool:
         """
         Toggles display between light theme and dark theme.
