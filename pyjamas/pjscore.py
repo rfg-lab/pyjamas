@@ -969,15 +969,12 @@ class PyJAMAS(QtCore.QObject):
                 if extension in rimcore.rimage.image_extensions:
                     self.io.cbLoadTimeSeries(file_name_str)
                 elif extension == PyJAMAS.data_extension:
-                    pjfiles.append(file_name_str)
+                    self.io.cbLoadAnnotations(file_name_str)
                 elif extension == PyJAMAS.matlab_extension:
                     self.io.cbImportSIESTAAnnotations(file_name_str)
 
             else:
                 return False
-
-        if len(pjfiles) > 0:
-            self.io.cbLoadAnnotations(pjfiles)
 
         return True
 

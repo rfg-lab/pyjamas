@@ -191,8 +191,7 @@ class RCBIO(RCallback):
         self.pjs.cwd = os.path.dirname(filenames[0])
         
         return True
-    
-    
+
     def cbSaveTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
         '''
         Save the current image (pjs.slices) as a grayscale, multi-page TIFF.
