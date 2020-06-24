@@ -88,7 +88,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 5
 
     # Read version.
-    __version__: str = '2020.5.6'
+    __version__: str = '2020.6.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -239,6 +239,10 @@ class PyJAMAS(QtCore.QObject):
 
         self.addMenuItem(self.menuOptions, 'Set working folder ...', None, self.options.cbSetCWD)
 
+        self.addMenuItem(self.menuOptions, 'Set crop margins ...', None, self.options.cbSetMarginSize)
+
+        self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline ...', None, self.options.cbToggleCropTracked)
+
         self.addMenuItem(self.menuOptions, 'Dark/light display theme', None,
                          self.options.cbChangeDisplayTheme)
 
@@ -308,9 +312,14 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self.image.cbZoom)
 
         # Crop action.
-        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, coordinates=None))
+        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, polyline=None))
 
         self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
+
+        self.menuImage.addSeparator()
+
+        # Orthogonal views.
+        self.addMenuItem(self.menuImage, 'Orthogonal views', None, self.image.cbOrthogonalViews)
 
         self.menuImage.addSeparator()
 
@@ -508,6 +517,8 @@ class PyJAMAS(QtCore.QObject):
         self.brush_size: int = 3  # brush size to paint polylines
         self.show_annotations: bool = True  # display or not annotations.
         self.display_fiducial_ids: bool = False  # display an identifier next to each fiducial
+        self.margin_size: int = 0  # margin size for cropping
+        self.crop_tracked_polyline: bool = False  # crop function takes polyline on one slice or all slices
         self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie.
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchClassifier = None
@@ -550,6 +561,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
+        self.slicetracker : tuple = None
 
         # Make sure to continue to store the classifier in memory.
         if self.batch_classifier is not None:
@@ -642,6 +654,9 @@ class PyJAMAS(QtCore.QObject):
 
         if self.show_annotations:
             self.paintAnnotations()
+        
+        if self.slicetracker is not None:
+            self.paintTracker()
 
         self.statusbar.showMessage(str(self.curslice + 1) + '/' + str(self.n_frames))
 
@@ -883,7 +898,7 @@ class PyJAMAS(QtCore.QObject):
         for i in allItems:
             if isinstance(i,
                           (QtWidgets.QGraphicsEllipseItem, QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsTextItem,
-                           QtWidgets.QGraphicsPathItem)
+                           QtWidgets.QGraphicsPathItem, QtWidgets.QGraphicsLineItem)
                           ):
                 self.gScene.removeItem(i)
 
@@ -930,16 +945,22 @@ class PyJAMAS(QtCore.QObject):
         self.MainWindow.activateWindow()
 
         return True
+    
+    def paintTracker(self):
+        self.gScene.addLine(0, self.slicetracker[1], self.width, self.slicetracker[1],  QtCore.Qt.yellow)
+        self.gScene.addLine(self.slicetracker[0], 0, self.slicetracker[0], self.height, QtCore.Qt.yellow)
 
     def repaint(self):
         self.eraseAnnotations()
         self.paintAnnotations()
+        if self.slicetracker is not None:
+            self.paintTracker()
 
         return True
 
     def file_dropped(self, l: list) -> bool:
         pjfiles = []
-
+        
         for file_name in l:
             if os.path.exists(file_name):
                 file_name_str = str(file_name).lower()

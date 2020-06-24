@@ -77,9 +77,14 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs.statusbar.showMessage(
                         str(self.pjs.curslice + 1) + '/' + str(self.pjs.n_frames) + '\t(' + str(self.x) + ', ' + str(
                             self.y) + '): ' + str(self.pjs.imagedata[self.y, self.x]))
+            
+            # Orthogonal views tracker. 
+            if self.pjs.slicetracker is not None and event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton:
+                self.pjs.slicetracker = (self.x, self.y)
+                self.pjs.orthogonal_views.reloadViews()
 
             # Fiducials: add and remove.
-            if self.pjs.annotation_mode == PyJAMAS.fiducials and event.type() == QtCore.QEvent.MouseButtonPress:
+            elif self.pjs.annotation_mode == PyJAMAS.fiducials and event.type() == QtCore.QEvent.MouseButtonPress:
                 if event.buttons() == QtCore.Qt.LeftButton:
                     self.pjs.addFiducial(self.x, self.y, self.pjs.curslice)
 
@@ -363,7 +368,7 @@ class PJSEventFilter(QtCore.QObject):
             elif event.type() == QtCore.QEvent.Resize:
                 self.pjs.timeSlider.setGeometry(
                     QtCore.QRect(0, self.pjs.MainWindow.height() - 43, self.pjs.MainWindow.width(), 22))
-
+            
             # Select polyline for cropping & process.
             elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop and event.type() == QtCore.QEvent.MouseButtonPress:
                 self.process_polyline_crop(event)
@@ -447,7 +452,7 @@ class PJSEventFilter(QtCore.QObject):
                 self.pjs.io.export_polyline_annotations(fiducial_coords[0], fiducial_coords[1])
         return True
 
-    def process_polyline_crop(self,event):
+    def process_polyline_crop(self, event):
         if event.type() == QtCore.QEvent.MouseButtonPress:
             item_index = self.pjs.find_clicked_polyline(self.x, self.y)
 
@@ -455,9 +460,13 @@ class PJSEventFilter(QtCore.QObject):
             if item_index == -1:
                 return False
             else:
-                thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
-                minx, miny, maxx, maxy = thepolyline.getCoords()
-                coords = numpy.array([[minx, miny], [maxx, maxy]])
-                self.pjs.image.cbCrop(coordinates=coords)
+                if self.pjs.crop_tracked_polyline:  # Crop tracked polyline, input index to cbCrop
+                    coords = numpy.array([item_index])
+                    self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
+                else:  # Crop polyline on this slice, input min and max coordinates to cbCrop
+                    thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
+                    minx, miny, maxx, maxy = thepolyline.getCoords()
+                    coords = numpy.array([[minx, miny], [maxx, maxy]])
+                    self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
 
         return True
