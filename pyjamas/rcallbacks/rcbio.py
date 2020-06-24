@@ -188,11 +188,8 @@ class RCBIO(RCallback):
         self.pjs.repaint()
 
         # Modify current path.
-        if os.name == "posix":
-            self.pjs.cwd = filenames[0][0:filenames[0].rfind(os.sep)]
-        else:
-            self.pjs.cwd = filenames[0][0:filenames[0].rfind(os.altsep)]
-
+        self.pjs.cwd = os.path.dirname(filenames[0])
+        
         return True
     
     
