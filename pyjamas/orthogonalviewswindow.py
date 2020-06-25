@@ -8,28 +8,42 @@ class OrthogonalViewsWindow(object):
         self.pjs = pjs
     
     def setupUI(self, xWid, yWid):
-        xWid.setObjectName("xWidget")
-        xWid.other = yWid
-        xWid.setWindowModality(QtCore.Qt.WindowModal)
-        self.xLabel = QtWidgets.QLabel(xWid)
-
-        yWid.setObjectName("yWidget")
-        yWid.other = xWid
-        yWid.setWindowModality(QtCore.Qt.WindowModal)
-        self.yLabel = QtWidgets.QLabel(yWid)
-
-        self.buttonBox = QtWidgets.QDialogButtonBox(yWid)
-        
-        self.saveYZButton = QtWidgets.QPushButton("Save YZ", yWid)
-        self.saveYZButton.clicked.connect(lambda: self.saveView(self.zy))
-        self.buttonBox.addButton(self.saveYZButton, QtWidgets.QDialogButtonBox.ActionRole)
-
-        self.saveXZButton = QtWidgets.QPushButton("Save XZ", yWid)
-        self.saveXZButton.clicked.connect(lambda: self.saveView(self.zx))
-        self.buttonBox.addButton(self.saveXZButton, QtWidgets.QDialogButtonBox.ActionRole)
-
         self.xWindow = xWid
         self.yWindow = yWid
+
+        self.xWindow.setObjectName("xWidget")
+        self.xWindow.setWindowTitle("xz")
+        self.xWindow.other = self.yWindow
+        self.xWindow.setWindowModality(QtCore.Qt.WindowModal)
+
+        self.yWindow.setObjectName("yWidget")
+        self.yWindow.setWindowTitle("yz")
+        self.yWindow.other = self.xWindow
+        self.yWindow.setWindowModality(QtCore.Qt.WindowModal)
+
+        self.xWindow.move(self.pjs.MainWindow.x(), self.pjs.MainWindow.y() + self.pjs.MainWindow.height())
+        self.yWindow.move(self.pjs.MainWindow.x() + self.pjs.MainWindow.width(), self.pjs.MainWindow.y()) 
+
+        self.menubar = QtWidgets.QMenuBar(self.yWindow)
+        self.menubar.setObjectName('menubar')
+        self.menu = QtWidgets.QMenu(self.menubar)
+        self.menu.setObjectName('menu')
+        self.menu.setTitle('IO')
+        self.menubar.addMenu(self.menu)
+        self.menubar.setGeometry(0, 0, 1183, 22)
+        self.menubar.setNativeMenuBar(True)
+
+        actionXZ = QtWidgets.QAction('Save XZ slice', self.yWindow)
+        actionXZ.triggered.connect(lambda: self.saveView(self.zx))
+        actionYZ = QtWidgets.QAction('Save YZ slice', self.yWindow)
+        actionYZ.triggered.connect(lambda: self.saveView(self.zy))
+        self.menu.addAction(actionXZ)
+        self.menu.addAction(actionYZ)
+
+        self.xLabel = QtWidgets.QLabel(self.xWindow)
+        self.yLabel = QtWidgets.QLabel(self.yWindow)
+        
+        return True
 
     def reloadViews(self):
         self.zx = self.pjs.slices[:, self.pjs.slicetracker[1], :]
@@ -42,26 +56,22 @@ class OrthogonalViewsWindow(object):
         return True
 
     def displayViews(self, zx, zy):
-        self.xWindow.setWindowTitle("y=" + str(self.pjs.slicetracker[1]))
-        self.yWindow.setWindowTitle("x=" + str(self.pjs.slicetracker[0]))
-
-        self.xWindow.resize(max(200, zx.shape[1]), zx.shape[0] + 60)
+        self.xWindow.resize(zx.shape[1], zx.shape[0])
+        self.xLabel.setGeometry(0, 0, zx.shape[1], zx.shape[0])
         img_16bit_to_8bit = rimutils.stretch(zx, self.pjs.min_pix_percentile, self.pjs.max_pix_percentile)
         img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
         qImg = QtGui.QImage(bytes(img_16bit_to_8bit), zx.shape[1], zx.shape[0], zx.shape[1], QtGui.QImage.Format_Grayscale8)
         pixmap = QtGui.QPixmap.fromImage(qImg)
-        self.xLabel.setGeometry(0, 0, zx.shape[1], zx.shape[0])
         self.xLabel.setPixmap(pixmap)
 
-        self.yWindow.resize(max(200, zy.shape[1]), zy.shape[0] + 60)
+        self.yWindow.resize(zy.shape[1], zy.shape[0] + 22)
+        self.yLabel.setGeometry(0, 22, zy.shape[1], zy.shape[0])
         img_16bit_to_8bit = rimutils.stretch(zy, self.pjs.min_pix_percentile, self.pjs.max_pix_percentile)
         img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
         qImg = QtGui.QImage(bytes(img_16bit_to_8bit), zy.shape[1], zy.shape[0], zy.shape[1], QtGui.QImage.Format_Grayscale8)
         pixmap = QtGui.QPixmap.fromImage(qImg)
-        self.yLabel.setGeometry(0, 0, zy.shape[1], zy.shape[0])
         self.yLabel.setPixmap(pixmap)
-        
-        self.buttonBox.setGeometry(QtCore.QRect(-160, zy.shape[0] + 10, self.yWindow.width() + 131, 32))
+               
         return True
     
     def saveView(self, image_stack):
