@@ -1,6 +1,7 @@
 from PyQt5 import QtCore, QtWidgets, QtGui
 from pyjamas.rimage.rimutils import rimutils
-import numpy
+import os
+import numpy as np
 
 class OrthogonalViewsWindow(object):
     def __init__(self, pjs):
@@ -22,23 +23,35 @@ class OrthogonalViewsWindow(object):
         self.yWindow.setWindowModality(QtCore.Qt.WindowModal)
 
         self.xWindow.move(self.pjs.MainWindow.x(), self.pjs.MainWindow.y() + self.pjs.MainWindow.height())
-        self.yWindow.move(self.pjs.MainWindow.x() + self.pjs.MainWindow.width(), self.pjs.MainWindow.y()) 
+        if os.name == "posix":
+            self.yWindow.move(self.pjs.MainWindow.x() + self.pjs.MainWindow.width(), self.pjs.MainWindow.y() - 22)
+        else:
+            self.yWindow.move(self.pjs.MainWindow.x() + self.pjs.MainWindow.width(), self.pjs.MainWindow.y())
 
-        self.menubar = QtWidgets.QMenuBar(self.yWindow)
-        self.menubar.setObjectName('menubar')
-        self.menu = QtWidgets.QMenu(self.menubar)
-        self.menu.setObjectName('menu')
-        self.menu.setTitle('IO')
-        self.menubar.addMenu(self.menu)
-        self.menubar.setGeometry(0, 0, 1183, 22)
-        self.menubar.setNativeMenuBar(True)
+        self.menubarYZ = QtWidgets.QMenuBar(self.yWindow)
+        self.menubarYZ.setObjectName('menubarYZ')
+        self.menuYZ = QtWidgets.QMenu(self.menubarYZ)
+        self.menuYZ.setObjectName('menuYZ')
+        self.menuYZ.setTitle('IO')
+        self.menubarYZ.addMenu(self.menuYZ)
+        self.menubarYZ.setGeometry(0, 0, 1183, 22)
+        self.menubarYZ.setNativeMenuBar(False)
+        
+        self.menubarXZ = QtWidgets.QMenuBar(self.xWindow)
+        self.menubarXZ.setObjectName('menubarXZ')
+        self.menuXZ = QtWidgets.QMenu(self.menubarXZ)
+        self.menuXZ.setObjectName('menuXZ')
+        self.menuXZ.setTitle('IO')
+        self.menubarXZ.addMenu(self.menuXZ)
+        self.menubarXZ.setGeometry(0, 0, 1183, 22)
+        self.menubarXZ.setNativeMenuBar(False)
 
-        actionXZ = QtWidgets.QAction('Save XZ slice', self.yWindow)
+        actionXZ = QtWidgets.QAction('Save XZ slice', self.xWindow)
         actionXZ.triggered.connect(lambda: self.saveView(self.zx))
         actionYZ = QtWidgets.QAction('Save YZ slice', self.yWindow)
         actionYZ.triggered.connect(lambda: self.saveView(self.zy))
-        self.menu.addAction(actionXZ)
-        self.menu.addAction(actionYZ)
+        self.menuXZ.addAction(actionXZ)
+        self.menuYZ.addAction(actionYZ)
 
         self.xLabel = QtWidgets.QLabel(self.xWindow)
         self.yLabel = QtWidgets.QLabel(self.yWindow)
@@ -56,10 +69,10 @@ class OrthogonalViewsWindow(object):
         return True
 
     def displayViews(self, zx, zy):
-        self.xWindow.resize(zx.shape[1], zx.shape[0])
-        self.xLabel.setGeometry(0, 0, zx.shape[1], zx.shape[0])
+        self.xWindow.resize(zx.shape[1], zx.shape[0] + 22)
+        self.xLabel.setGeometry(0, 22, zx.shape[1], zx.shape[0])
         img_16bit_to_8bit = rimutils.stretch(zx, self.pjs.min_pix_percentile, self.pjs.max_pix_percentile)
-        img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
+        img_16bit_to_8bit = np.array(img_16bit_to_8bit, dtype=np.uint8)
         qImg = QtGui.QImage(bytes(img_16bit_to_8bit), zx.shape[1], zx.shape[0], zx.shape[1], QtGui.QImage.Format_Grayscale8)
         pixmap = QtGui.QPixmap.fromImage(qImg)
         self.xLabel.setPixmap(pixmap)
@@ -67,7 +80,7 @@ class OrthogonalViewsWindow(object):
         self.yWindow.resize(zy.shape[1], zy.shape[0] + 22)
         self.yLabel.setGeometry(0, 22, zy.shape[1], zy.shape[0])
         img_16bit_to_8bit = rimutils.stretch(zy, self.pjs.min_pix_percentile, self.pjs.max_pix_percentile)
-        img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
+        img_16bit_to_8bit = np.array(img_16bit_to_8bit, dtype=np.uint8)
         qImg = QtGui.QImage(bytes(img_16bit_to_8bit), zy.shape[1], zy.shape[0], zy.shape[1], QtGui.QImage.Format_Grayscale8)
         pixmap = QtGui.QPixmap.fromImage(qImg)
         self.yLabel.setPixmap(pixmap)
