@@ -117,32 +117,28 @@ class RCBIO(RCallback):
             filenames = dialog.selectedFiles()
             if filenames == None or filenames == [] or filenames[0] == '':
                 return False
-                
+                 
         filenames.sort(key = RUtils.natural_sort)
         
         # # Open file name and read annotations.
         fh = None
+        allfiducials = []
+        allpolylines = []
 
-        try:
-            fh = gzip.open(filenames[0], "rb")
-            allfiducials = pickle.load(fh)
-            allpolylines = pickle.load(fh)
-
-        except (IOError, OSError) as ex:
-            if fh is not None:
-                fh.close()
-            print(ex)
-            return False
-
-        for fname in filenames[1:]:
+        for fname in filenames:
             try:
                 fh = gzip.open(fname, "rb")
                 curfiducials = pickle.load(fh)
                 curpolylines = pickle.load(fh)
 
-                for i in range(len(allfiducials)):
-                    allfiducials[i].extend(curfiducials[i])
-                    allpolylines[i].extend(curpolylines[i])
+                if allfiducials == []:
+                    allfiducials = curfiducials
+                    allpolylines = curpolylines
+
+                else:                   
+                    for i in range(len(allfiducials)):
+                        allfiducials[i].extend(curfiducials[i])
+                        allpolylines[i].extend(curpolylines[i])
 
             except (IOError, OSError) as ex:
                 if fh is not None:
