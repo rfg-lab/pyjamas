@@ -1,7 +1,7 @@
 from PyQt5 import QtCore, QtWidgets, QtGui
 from pyjamas.rimage.rimutils import rimutils
 import os
-import numpy as np
+import numpy
 
 class OrthogonalViewsWindow(object):
     def __init__(self, pjs):
@@ -72,7 +72,7 @@ class OrthogonalViewsWindow(object):
         self.xWindow.resize(zx.shape[1], zx.shape[0] + 22)
         self.xLabel.setGeometry(0, 22, zx.shape[1], zx.shape[0])
         img_16bit_to_8bit = rimutils.stretch(zx, self.pjs.min_pix_percentile, self.pjs.max_pix_percentile)
-        img_16bit_to_8bit = np.array(img_16bit_to_8bit, dtype=np.uint8)
+        img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
         qImg = QtGui.QImage(bytes(img_16bit_to_8bit), zx.shape[1], zx.shape[0], zx.shape[1], QtGui.QImage.Format_Grayscale8)
         pixmap = QtGui.QPixmap.fromImage(qImg)
         self.xLabel.setPixmap(pixmap)
@@ -80,7 +80,7 @@ class OrthogonalViewsWindow(object):
         self.yWindow.resize(zy.shape[1], zy.shape[0] + 22)
         self.yLabel.setGeometry(0, 22, zy.shape[1], zy.shape[0])
         img_16bit_to_8bit = rimutils.stretch(zy, self.pjs.min_pix_percentile, self.pjs.max_pix_percentile)
-        img_16bit_to_8bit = np.array(img_16bit_to_8bit, dtype=np.uint8)
+        img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
         qImg = QtGui.QImage(bytes(img_16bit_to_8bit), zy.shape[1], zy.shape[0], zy.shape[1], QtGui.QImage.Format_Grayscale8)
         pixmap = QtGui.QPixmap.fromImage(qImg)
         self.yLabel.setPixmap(pixmap)
