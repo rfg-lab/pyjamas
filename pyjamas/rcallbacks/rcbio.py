@@ -97,7 +97,7 @@ class RCBIO(RCallback):
 
         self.pjs.initImage()
 
-    def cbLoadAnnotations(self, filenames: list = None, image_file: str = None) -> bool:  # Handle IO errors
+    def cbLoadAnnotations(self, filenames: list = None, image_file: str = None, replace: bool = True) -> bool:  # Handle IO errors
         """
         Loads PyJAMAS annotation files.
 
@@ -171,9 +171,13 @@ class RCBIO(RCallback):
         elif image_file is not False and image_file is not None:
             self.pjs.io.cbLoadTimeSeries(image_file)
 
-        self.pjs.fiducials = allfiducials
+        if replace:
+            self.pjs.fiducials = allfiducials
+            self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
+        else:
+            for i in range(len(allfiducials)):
+                self.pjs.fiducials[i].extend(allfiducials[i])
 
-        self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
         for i, theframepolylines in enumerate(allpolylines):
             for j, thepolyline in enumerate(theframepolylines):
                 if thepolyline != [[]]:

@@ -179,6 +179,9 @@ class PyJAMAS(QtCore.QObject):
         # Load annotations.
         self.addMenuItem(self.menuIO, 'Load annotations ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_L,
                          self.io.cbLoadAnnotations)
+        
+        self.addMenuItem(self.menuIO, 'Add annotations ...', None,
+                         lambda: self.io.cbLoadAnnotations(replace = False))
 
         # Save annotations.
         self.addMenuItem(self.menuIO, 'Save annotations ...', QtCore.Qt.Key_A,
@@ -977,7 +980,7 @@ class PyJAMAS(QtCore.QObject):
                 return False
             
         if len(pjfiles) > 0:
-            self.io.cbLoadAnnotations(pjfiles)
+            self.io.cbLoadAnnotations(pjfiles, replace = True)
 
         return True
 
