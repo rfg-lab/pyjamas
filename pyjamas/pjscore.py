@@ -313,12 +313,11 @@ class PyJAMAS(QtCore.QObject):
         # Crop action.
         self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, polyline=None))
 
+        # Kymograph.
         self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
 
-        self.menuImage.addSeparator()
-
         # Orthogonal views.
-        self.addMenuItem(self.menuImage, 'Orthogonal views', None, self.image.cbOrthogonalViews)
+        self.addMenuItem(self.menuImage, 'Orthogonal views', QtCore.Qt.Key_O, self.image.cbOrthogonalViews)
 
         self.menuImage.addSeparator()
 
