@@ -115,8 +115,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.gView = QtWidgets.QGraphicsView(self.gScene)
         self.gView.setObjectName('gView')
-        self.gView.setMouseTracking(
-            True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
+        self.gView.setMouseTracking(True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
         self.filter = pjseventfilter.PJSEventFilter(self)
         self.gView.viewport().installEventFilter(self.filter)  # Capture mouse, but not keypress events.
         self.gView.installEventFilter(self.filter) # Captures key press events but not mouse ones.
