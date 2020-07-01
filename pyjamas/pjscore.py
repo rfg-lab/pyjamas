@@ -115,8 +115,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.gView = QtWidgets.QGraphicsView(self.gScene)
         self.gView.setObjectName('gView')
-        self.gView.setMouseTracking(
-            True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
+        self.gView.setMouseTracking(True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
         self.filter = pjseventfilter.PJSEventFilter(self)
         self.gView.viewport().installEventFilter(self.filter)  # Capture mouse, but not keypress events.
         self.gView.installEventFilter(self.filter) # Captures key press events but not mouse ones.
@@ -317,12 +316,11 @@ class PyJAMAS(QtCore.QObject):
         # Crop action.
         self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, polyline=None))
 
+        # Kymograph.
         self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
 
-        self.menuImage.addSeparator()
-
         # Orthogonal views.
-        self.addMenuItem(self.menuImage, 'Orthogonal views', None, self.image.cbOrthogonalViews)
+        self.addMenuItem(self.menuImage, 'Orthogonal views', QtCore.Qt.Key_O, self.image.cbOrthogonalViews)
 
         self.menuImage.addSeparator()
 
