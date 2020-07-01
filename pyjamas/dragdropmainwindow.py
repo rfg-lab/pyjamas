@@ -21,7 +21,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 
 class DragDropMainWindow(QtWidgets.QMainWindow):
     # dropped must be defined out here for things to work.
-    dropped = QtCore.pyqtSignal(list)
+    dropped = QtCore.pyqtSignal(list, QtCore.Qt.KeyboardModifiers)
 
     def __init__(self):
         super().__init__()
@@ -47,6 +47,6 @@ class DragDropMainWindow(QtWidgets.QMainWindow):
             links = []
             for url in a0.mimeData().urls():
                 links.append(str(url.toLocalFile()))
-            self.dropped.emit(links)
+            self.dropped.emit(links, a0.keyboardModifiers())
         else:
             a0.ignore()
