@@ -118,7 +118,7 @@ class RCBIO(RCallback):
             if filenames == None or filenames == [] or filenames[0] == '':
                 return False
                  
-        filenames.sort(key = RUtils.natural_sort)
+        filenames.sort(key=RUtils.natural_sort)
         
         # # Open file names and read annotations.
         fh = None
@@ -703,6 +703,7 @@ class RCBIO(RCallback):
 
         else:
             return False
+
     def cbImportSIESTAAnnotations(self, filenames: list = None, image_file: str = None, replace = True) -> bool:
         """
         Read Matlab-based annotations into PyJAMAS..
@@ -736,22 +737,31 @@ class RCBIO(RCallback):
 
             ud = matlabVars['ud'][0][0]
 
-            fiducials = numpy.transpose(ud.rfiducials, [2, 0, 1])
-            polyline_list = numpy.transpose(ud.rpolygons, [2, 0, 1])
+            if ud.rfiducials.size > 0:
+                fiducials = numpy.transpose(ud.rfiducials, [2, 0, 1])
+            else:
+                fiducials = [[] for i in range(self.pjs.n_frames)]
+
+            if ud.rpolygons.size > 0:
+                polyline_list = numpy.transpose(ud.rpolygons, [2, 0, 1])
+            else:
+                polyline_list = [[] for i in range(self.pjs.n_frames)]
 
             if len(fiducials) != 0:
                 if allfiducials is None:
-                    allfiducials = [[] for i in range(len(fiducials))]
+                    allfiducials = [[] for i in range(self.pjs.n_frames)]
                 
-                for i in range(len(allfiducials)):
-                    allfiducials[i].extend(fiducials[i])
+                for i in range(len(fiducials)):
+                    if i < self.pjs.n_frames:
+                        allfiducials[i].extend(fiducials[i])
 
             if len(polyline_list) != 0:
                 if allpolylines is None:
-                    allpolylines = [[] for i in range(len(polyline_list))]
+                    allpolylines = [[] for i in range(self.pjs.n_frames)]
                 
                 for i in range(len(allpolylines)):
-                    allpolylines[i].extend(polyline_list[i])
+                    if i < self.pjs.n_frames:
+                        allpolylines[i].extend(polyline_list[i])
 
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
