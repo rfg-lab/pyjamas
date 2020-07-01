@@ -727,10 +727,7 @@ class RCBIO(RCallback):
         allpolylines = None
 
         # Open file name and read annotations.
-        for n in range(len(filenames)):
-            filename = filenames[n]
-            print(filename)
-
+        for filename in filenames:
             try:
                 matlabVars = scipy.io.loadmat(filename, struct_as_record=False)
             except (IOError, OSError) as ex:
@@ -804,7 +801,7 @@ class RCBIO(RCallback):
         self.pjs.repaint()
 
         # Modify current path.
-        self.pjs.cwd = filename[0][0:filename.rfind(os.sep)]
+        self.pjs.cwd = os.path.dirname(filenames[0])
 
         self.pjs.statusbar.showMessage(f'Imported annotations in {filename}.')
 

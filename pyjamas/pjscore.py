@@ -212,6 +212,10 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuIO, 'Import SIESTA annotations ...', None,
                          self.io.cbImportSIESTAAnnotations)
 
+        # Add SIESTA annotations.
+        self.addMenuItem(self.menuIO, 'Add SIESTA annotations ...', None,
+                         lambda: self.io.cbImportSIESTAAnnotations(replace = False))
+
         # Export SIESTA annotations.
         self.addMenuItem(self.menuIO, 'Export SIESTA annotations ...', None,
                          self.io.cbExportSIESTAAnnotations)
@@ -961,6 +965,7 @@ class PyJAMAS(QtCore.QObject):
 
     def file_dropped(self, l: list) -> bool:
         pjfiles = []
+        siestafiles = []
         
         for file_name in l:
             if os.path.exists(file_name):
@@ -972,13 +977,15 @@ class PyJAMAS(QtCore.QObject):
                 elif extension == PyJAMAS.data_extension:
                     pjfiles.append(file_name_str)
                 elif extension == PyJAMAS.matlab_extension:
-                    self.io.cbImportSIESTAAnnotations(file_name_str)
+                    siestafiles.append(file_name_str)
 
             else:
                 return False
             
         if len(pjfiles) > 0:
             self.io.cbLoadAnnotations(pjfiles, replace = True)
+        elif len(siestafiles) > 0:
+            self.io.cbImportSIESTAAnnotations(siestafiles, replace = True)
 
         return True
 
