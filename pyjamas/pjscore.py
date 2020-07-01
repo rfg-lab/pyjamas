@@ -179,7 +179,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuIO, 'Load annotations ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_L,
                          self.io.cbLoadAnnotations)
         
-        self.addMenuItem(self.menuIO, 'Add annotations ...', None,
+        self.addMenuItem(self.menuIO, 'Load annotations (additive) ...', QtCore.Qt.ALT + QtCore.Qt.SHIFT + QtCore.Qt.Key_L,
                          lambda: self.io.cbLoadAnnotations(replace = False))
 
         # Save annotations.
@@ -213,7 +213,7 @@ class PyJAMAS(QtCore.QObject):
                          self.io.cbImportSIESTAAnnotations)
 
         # Add SIESTA annotations.
-        self.addMenuItem(self.menuIO, 'Add SIESTA annotations ...', None,
+        self.addMenuItem(self.menuIO, 'Import SIESTA annotations (additive) ...', None,
                          lambda: self.io.cbImportSIESTAAnnotations(replace = False))
 
         # Export SIESTA annotations.
