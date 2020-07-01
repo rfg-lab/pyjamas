@@ -178,6 +178,9 @@ class PyJAMAS(QtCore.QObject):
         # Load annotations.
         self.addMenuItem(self.menuIO, 'Load annotations ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_L,
                          self.io.cbLoadAnnotations)
+        
+        self.addMenuItem(self.menuIO, 'Add annotations ...', None,
+                         lambda: self.io.cbLoadAnnotations(replace = False))
 
         # Save annotations.
         self.addMenuItem(self.menuIO, 'Save annotations ...', QtCore.Qt.Key_A,
@@ -208,6 +211,10 @@ class PyJAMAS(QtCore.QObject):
         # Import SIESTA annotations.
         self.addMenuItem(self.menuIO, 'Import SIESTA annotations ...', None,
                          self.io.cbImportSIESTAAnnotations)
+
+        # Add SIESTA annotations.
+        self.addMenuItem(self.menuIO, 'Add SIESTA annotations ...', None,
+                         lambda: self.io.cbImportSIESTAAnnotations(replace = False))
 
         # Export SIESTA annotations.
         self.addMenuItem(self.menuIO, 'Export SIESTA annotations ...', None,
@@ -957,6 +964,9 @@ class PyJAMAS(QtCore.QObject):
         return True
 
     def file_dropped(self, l: list) -> bool:
+        pjfiles = []
+        siestafiles = []
+        
         for file_name in l:
             if os.path.exists(file_name):
                 file_name_str = str(file_name).lower()
@@ -965,12 +975,17 @@ class PyJAMAS(QtCore.QObject):
                 if extension in rimcore.rimage.image_extensions:
                     self.io.cbLoadTimeSeries(file_name_str)
                 elif extension == PyJAMAS.data_extension:
-                    self.io.cbLoadAnnotations(file_name_str)
+                    pjfiles.append(file_name_str)
                 elif extension == PyJAMAS.matlab_extension:
-                    self.io.cbImportSIESTAAnnotations(file_name_str)
+                    siestafiles.append(file_name_str)
 
             else:
                 return False
+            
+        if len(pjfiles) > 0:
+            self.io.cbLoadAnnotations(pjfiles, replace = True)
+        elif len(siestafiles) > 0:
+            self.io.cbImportSIESTAAnnotations(siestafiles, replace = True)
 
         return True
 
