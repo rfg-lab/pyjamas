@@ -963,10 +963,16 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def file_dropped(self, l: list) -> bool:
+    def file_dropped(self, l: list, kb: QtCore.Qt.KeyboardModifier) -> bool:
         pjfiles = []
         siestafiles = []
-        
+        replace_flag: bool = True
+
+        if kb == QtCore.Qt.AltModifier:
+            replace_flag = False
+        else:
+            replace_flag = True
+
         for file_name in l:
             if os.path.exists(file_name):
                 file_name_str = str(file_name).lower()
@@ -983,9 +989,9 @@ class PyJAMAS(QtCore.QObject):
                 return False
             
         if len(pjfiles) > 0:
-            self.io.cbLoadAnnotations(pjfiles, replace = True)
+            self.io.cbLoadAnnotations(pjfiles, replace=replace_flag)
         elif len(siestafiles) > 0:
-            self.io.cbImportSIESTAAnnotations(siestafiles, replace = True)
+            self.io.cbImportSIESTAAnnotations(siestafiles, replace=replace_flag)
 
         return True
 
