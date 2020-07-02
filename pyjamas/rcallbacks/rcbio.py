@@ -844,7 +844,7 @@ class RCBIO(RCallback):
             filename = os.path.join(self.pjs.cwd, fname)
 
         # Modify current path.
-        self.pjs.cwd = filename[0:filename.rfind(os.sep)]
+        self.pjs.cwd = os.path.dirname(filename)
 
         # Find max number of fiducials and polygons in any frame.
         rnfiducials = numpy.zeros(self.pjs.n_frames, dtype=numpy.float)
