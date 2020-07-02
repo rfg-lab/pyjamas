@@ -611,7 +611,7 @@ class RCBIO(RCallback):
             return False
 
         # Modify current path.
-        self.pjs.cwd = filename[0:filename.rfind(os.sep)]
+        self.pjs.cwd = os.path.dirname(filename)
 
         self.pjs.statusbar.showMessage(f"Classifier {filename} loaded.")
 
