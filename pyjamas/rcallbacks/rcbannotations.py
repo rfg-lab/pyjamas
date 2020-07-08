@@ -167,10 +167,7 @@ class RCBAnnotations(RCallback):
             ui = dialogs.timepoints.TimePointsDialog()
 
             firstSlice = self.pjs.curslice + 1
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
 
             ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice)
             dialog.exec_()
@@ -182,7 +179,6 @@ class RCBAnnotations(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice}
             continue_flag = True
@@ -273,8 +269,8 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.fiducials = [[] for i in range(0, self.pjs.n_frames)]
-        self.pjs.polylines = [[] for i in range(0, self.pjs.n_frames)]
+        self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
+        self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
 
         self.pjs.repaint()
 

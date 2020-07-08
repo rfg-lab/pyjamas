@@ -192,7 +192,7 @@ class RCBIO(RCallback):
         
         return True
 
-    def cbSaveTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
+    def cbSaveTimeSeries(self, filename: str = None) -> bool:
         '''
         Save the current image (pjs.slices) as a grayscale, multi-page TIFF.
 
@@ -205,8 +205,8 @@ class RCBIO(RCallback):
             fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
                                                           filter='TIFF files (*.tif *.tiff)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
-            if filename == '':
-                return False
+        if filename == '':
+            return False
 
         # Save image.
         rimutils.write_stack(filename, self.pjs.slices)
@@ -450,7 +450,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveAnnotationsXML(self, filename: str = None) -> bool:  # Handle IO errors.
+    def cbSaveAnnotationsXML(self, filename: str = None) -> bool:
         """
         Save annotations in XML format. These annotations CANNOT be opened with PyJAMAS.
 
@@ -482,14 +482,17 @@ class RCBIO(RCallback):
         writer.verified = False
 
         theframepolylines = self.pjs.polylines[self.pjs.curslice]
+
+        label = 'cell'
+        difficult = 0
+
         for ipoly, thepolyline in enumerate(theframepolylines):
-            points = []
+            points = [
+                [thepoint.x(), thepoint.y()]
+                for ipnt, thepoint in enumerate(thepolyline)
+            ]
 
-            for ipnt, thepoint in enumerate(thepolyline):
-                points.append([thepoint.x(), thepoint.y()])
 
-            label = 'cell'
-            difficult = 0
             bndbox = RCBIO.convertPoints2BndBox(points)
 
             writer.addBndBox(bndbox[0], bndbox[1], bndbox[2], bndbox[3], label, difficult)
@@ -679,7 +682,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportAllPolylineAnnotations(self, folder_name: str = None) -> bool:  # Handle IO errors.
+    def cbExportAllPolylineAnnotations(self, folder_name: str = None) -> bool:
         """
         Exports each polyline in the image containing a fiducial into a single PyJAMAS annotation file - including polylines containing the same fiducial in other slices.
 
@@ -689,9 +692,9 @@ class RCBIO(RCallback):
         if folder_name == '' or folder_name is False or folder_name is None: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             folder_name = QtWidgets.QFileDialog.getExistingDirectory(None, 'Export files to folder ...', self.pjs.cwd)
 
-            # If cancel ...
-            if folder_name == '':
-                return False
+        # If cancel ...
+        if folder_name == '':
+            return False
 
         if os.path.exists(folder_name):
             self.pjs.cwd = os.path.abspath(folder_name)
@@ -721,7 +724,7 @@ class RCBIO(RCallback):
             dialog.exec_()
 
             filenames = dialog.selectedFiles()
-            if filenames == None or filenames == [] or filenames[0] == '':
+            if filenames is None or filenames == [] or filenames[0] == '':
                 return False
 
         allfiducials = None
@@ -750,7 +753,7 @@ class RCBIO(RCallback):
             if len(fiducials) != 0:
                 if allfiducials is None:
                     allfiducials = [[] for i in range(self.pjs.n_frames)]
-                
+
                 for i in range(len(fiducials)):
                     if i < self.pjs.n_frames:
                         allfiducials[i].extend(fiducials[i])
@@ -758,7 +761,7 @@ class RCBIO(RCallback):
             if len(polyline_list) != 0:
                 if allpolylines is None:
                     allpolylines = [[] for i in range(self.pjs.n_frames)]
-                
+
                 for i in range(len(allpolylines)):
                     if i < self.pjs.n_frames:
                         allpolylines[i].extend(polyline_list[i])
@@ -883,11 +886,12 @@ class RCBIO(RCallback):
         imsize = [numpy.float(self.pjs.width), numpy.float(self.pjs.height), numpy.float(self.pjs.n_frames)]
 
         # Build dictionary with the variables. Dictionaries are converted to structs
-        ud = {}
-        ud['rfiducials'] = rfiducials
-        ud['rpolygons'] = rpolylines
-        ud['rnfiducials'] = rnfiducials
-        ud['imsize'] = imsize
+        ud = {
+            'rfiducials': rfiducials,
+            'rpolygons': rpolylines,
+            'rnfiducials': rnfiducials,
+            'imsize': imsize,
+        }
 
         # Open file name and save annotations.
         try:
