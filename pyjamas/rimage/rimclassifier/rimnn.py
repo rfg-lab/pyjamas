@@ -94,12 +94,12 @@ class LeNet(rimclassifier):
 
         n_iter = (row_ims * col_ims) // self.classifier.mini_batch_size
 
-        for theiter in range(n_iter):
+        for _ in range(n_iter):
             im_batch = []
             rows = []
             cols = []
 
-            for i in range(self.classifier.mini_batch_size):
+            for _ in range(self.classifier.mini_batch_size):
                 asubim, row, col = next(subimages)
                 self.fc.calculate_features(asubim)
                 im_batch.append(self.fc.gimme_features().squeeze())

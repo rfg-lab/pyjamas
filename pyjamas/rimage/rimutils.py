@@ -917,7 +917,9 @@ class rimutils:
                 aContour = aContour[0]
 
                 # Add polygon only if not touching edge.
-                if border_objects or (not border_objects and not rimutils.border_object(aContour, labeled_image.shape[0], labeled_image.shape[1])):
+                if border_objects or not rimutils.border_object(
+                    aContour, labeled_image.shape[0], labeled_image.shape[1]
+                ):
                     aContour = (numpy.asarray(aContour)[:, ::-1]).tolist()
                     contour_list.append(aContour)
 
@@ -1004,10 +1006,9 @@ class rimutils:
 
         reference_fiducials = coordinates[reference_slice_index]
 
-        n_fiducials_for_registration = 0
-        for a_fiducial in reference_fiducials:
-            if a_fiducial[0] != -1:
-                n_fiducials_for_registration += 1
+        n_fiducials_for_registration = sum(
+            1 for a_fiducial in reference_fiducials if a_fiducial[0] != -1
+        )
 
         for a_slice_index in range(image.shape[0]):
             target_fiducials = coordinates[a_slice_index]
@@ -1050,7 +1051,7 @@ class rimutils:
             for slice_index, a_slice in enumerate(image):
                 registered_image[slice_index] = cls.shift_image(a_slice, d[slice_index])
 
-        elif method == cls.RegistrationMethod.PIV or method == cls.RegistrationMethod.FLOW:
+        elif method in [cls.RegistrationMethod.PIV, cls.RegistrationMethod.FLOW]:
             print("Registration method not implemented yet.")
             registered_image = image.copy()
 
@@ -1075,9 +1076,7 @@ class rimutils:
 
         cropped_image: numpy.ndarray = image[:, miny:(maxy + 1), minx:(maxx + 1)].copy()
 
-        thekymo = numpy.hstack(cropped_image)
-
-        return thekymo
+        return numpy.hstack(cropped_image)
 
     @classmethod
     def mode(cls, image: numpy.ndarray) -> int:
