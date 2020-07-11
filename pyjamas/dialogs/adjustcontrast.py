@@ -250,13 +250,10 @@ class AdjustContrastDialog(object):
 
         v = self.sbmin.value()
 
-        if self.sbmax.value() >= v:
-            self.minSlider.setValue(v)
-
-        else:
+        if self.sbmax.value() < v:
             self.sbmax.setValue(v)
             self.maxSlider.setValue(v)
-            self.minSlider.setValue(v)
+        self.minSlider.setValue(v)
 
         self.minSlider.valueChanged.connect(self._update_min_slider)
         self.maxSlider.valueChanged.connect(self._update_max_slider)
@@ -278,13 +275,10 @@ class AdjustContrastDialog(object):
 
         v = self.sbmax.value()
 
-        if self.sbmin.value() <= v:
-            self.maxSlider.setValue(v)
-
-        else:
+        if self.sbmin.value() > v:
             self.sbmin.setValue(v)
             self.minSlider.setValue(v)
-            self.maxSlider.setValue(v)
+        self.maxSlider.setValue(v)
 
         self.minSlider.valueChanged.connect(self._update_max_slider)
         self.maxSlider.valueChanged.connect(self._update_max_slider)
@@ -364,10 +358,8 @@ class AdjustContrastDialog(object):
         # AdjustContrastDialog.min_pix_percentile = self.sbmin.value()
         # AdjustContrastDialog.max_pix_percentile = self.sbmax.value()
 
-        theparameters = {'min_percentile': self.sbmin.value(),
+        return {'min_percentile': self.sbmin.value(),
                          'max_percentile': self.sbmax.value()}
-
-        return theparameters
 
     def update_curslice(self) -> bool:
         parameters = self.parameters()

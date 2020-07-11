@@ -206,14 +206,13 @@ class LeNetDialog(ClassifierDialogABC):
         LeNetDialog.learning_rate = float(self.lnEta.text())
         LeNetDialog.mini_batch_size = int(self.lnBatchSz.text())
 
-        theparameters = {'positive_training_folder': LeNetDialog.positive_training_folder,
-                         'negative_training_folder': LeNetDialog.negative_training_folder,
-                         'hard_negative_training_folder': LeNetDialog.hard_negative_training_folder,
-                         'train_image_size': LeNetDialog.train_image_size,
-                         'step_sz': LeNetDialog.step_sz,
-                         'epochs': LeNetDialog.epochs,
-                         'learning_rate': LeNetDialog.learning_rate,
-                         'mini_batch_size': LeNetDialog.mini_batch_size
-                         }
-
-        return theparameters
+        return {
+            'positive_training_folder': LeNetDialog.positive_training_folder,
+            'negative_training_folder': LeNetDialog.negative_training_folder,
+            'hard_negative_training_folder': LeNetDialog.hard_negative_training_folder,
+            'train_image_size': LeNetDialog.train_image_size,
+            'step_sz': LeNetDialog.step_sz,
+            'epochs': LeNetDialog.epochs,
+            'learning_rate': LeNetDialog.learning_rate,
+            'mini_batch_size': LeNetDialog.mini_batch_size,
+        }

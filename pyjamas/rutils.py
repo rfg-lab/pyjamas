@@ -71,9 +71,7 @@ class RUtils:
 
         qpointf_list = list(aqpolygonf)
 
-        point_list = [[qpointf.x(), qpointf.y()] for qpointf in qpointf_list]
-
-        return point_list
+        return [[qpointf.x(), qpointf.y()] for qpointf in qpointf_list]
 
     @classmethod
     def qpolygonf2ndarray(cls, aqpolygonf: QtGui.QPolygonF) -> numpy.ndarray:
@@ -173,7 +171,7 @@ class RUtils:
         delaunay_triang = Delaunay(point_array)
         simplices = delaunay_triang.simplices  # indices of the points forming the triangles.
 
-        hull_edges = list()
+        hull_edges = []
 
         for thetriangle in simplices:
             radius_circumcircle = cls.circumcircle_radius(point_array, thetriangle)

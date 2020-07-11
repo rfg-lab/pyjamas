@@ -188,12 +188,12 @@ class LRDialog(ClassifierDialogABC):
         LRDialog.misclass_penalty_C = float(self.lnC.text())
         LRDialog.step_sz = (int(self.lnRow.text()), int(self.lnColumn.text()))
 
-        theparameters = {'positive_training_folder': LRDialog.positive_training_folder,
-                         'negative_training_folder': LRDialog.negative_training_folder,
-                         'hard_negative_training_folder': LRDialog.hard_negative_training_folder,
-                         'histogram_of_gradients': LRDialog.histogram_of_gradients,
-                         'train_image_size': LRDialog.train_image_size,
-                         'step_sz': LRDialog.step_sz,
-                         'misclass_penalty_C': LRDialog.misclass_penalty_C}
-
-        return theparameters
+        return {
+            'positive_training_folder': LRDialog.positive_training_folder,
+            'negative_training_folder': LRDialog.negative_training_folder,
+            'hard_negative_training_folder': LRDialog.hard_negative_training_folder,
+            'histogram_of_gradients': LRDialog.histogram_of_gradients,
+            'train_image_size': LRDialog.train_image_size,
+            'step_sz': LRDialog.step_sz,
+            'misclass_penalty_C': LRDialog.misclass_penalty_C,
+        }

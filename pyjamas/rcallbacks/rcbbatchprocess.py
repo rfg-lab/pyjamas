@@ -310,29 +310,28 @@ class RCBBatchProcess(RCallback):
 
     @classmethod
     def _default_batchmeasure_parameters(cls) -> dict:
-        theparameters = {'folder1': RCBBatchProcess.DIRS1_BM,
-                         'folder2': RCBBatchProcess.DIRS2_BM,
-                         'analyze_flag': RCBBatchProcess.ANALYZE_FLAG_BM,
-                         'analysis_filename_appendix': RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM,
-                         'analysis_extension': RCBBatchProcess.ANALYSIS_EXTENSION_BM,
-                         'save_results': RCBBatchProcess.SAVE_RESULTS,
-                         'results_folder': RCBBatchProcess.RESULTS_FOLDER,
-                         'script_filename_appendix': RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM,
-                         'intensity_flag': RCBBatchProcess.INTENSITY_FLAG_BM,
-                         'image_extension': RCBBatchProcess.IMAGE_EXTENSION_BM,
-                         'normalize_intensity_flag': RCBBatchProcess.NORMALIZE_INTENSITY_FLAG_BM,
-                         't_res': RCBBatchProcess.T_RES_BM,
-                         'xy_res': RCBBatchProcess.XY_RES_BM,
-                         'index_time_zero': RCBBatchProcess.INDEX_TIME_ZERO_BM,
-                         'plot_flag': RCBBatchProcess.PLOT_FLAG_BM,
-                         'name1': RCBBatchProcess.GROUP_LABELS_BM[0],
-                         'name2': RCBBatchProcess.GROUP_LABELS_BM[1],
-                         'err_style_value': RCBBatchProcess.ERR_STYLE_VALUE_BM,
-                         'plot_style_value': RCBBatchProcess.PLOT_STYLE_VALUE_BM,
-                         'brush_sz': RCBBatchProcess.BRUSH_SZ_BM
-                         }
-
-        return theparameters
+        return {
+            'folder1': RCBBatchProcess.DIRS1_BM,
+            'folder2': RCBBatchProcess.DIRS2_BM,
+            'analyze_flag': RCBBatchProcess.ANALYZE_FLAG_BM,
+            'analysis_filename_appendix': RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM,
+            'analysis_extension': RCBBatchProcess.ANALYSIS_EXTENSION_BM,
+            'save_results': RCBBatchProcess.SAVE_RESULTS,
+            'results_folder': RCBBatchProcess.RESULTS_FOLDER,
+            'script_filename_appendix': RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM,
+            'intensity_flag': RCBBatchProcess.INTENSITY_FLAG_BM,
+            'image_extension': RCBBatchProcess.IMAGE_EXTENSION_BM,
+            'normalize_intensity_flag': RCBBatchProcess.NORMALIZE_INTENSITY_FLAG_BM,
+            't_res': RCBBatchProcess.T_RES_BM,
+            'xy_res': RCBBatchProcess.XY_RES_BM,
+            'index_time_zero': RCBBatchProcess.INDEX_TIME_ZERO_BM,
+            'plot_flag': RCBBatchProcess.PLOT_FLAG_BM,
+            'name1': RCBBatchProcess.GROUP_LABELS_BM[0],
+            'name2': RCBBatchProcess.GROUP_LABELS_BM[1],
+            'err_style_value': RCBBatchProcess.ERR_STYLE_VALUE_BM,
+            'plot_style_value': RCBBatchProcess.PLOT_STYLE_VALUE_BM,
+            'brush_sz': RCBBatchProcess.BRUSH_SZ_BM,
+        }
 
     def _read_parameters(self, parameters: dict) -> bool:
         self.folder1: str = parameters.get('folder1', RCBBatchProcess.DIRS1_BM)
@@ -429,10 +428,7 @@ class RCBBatchProcess(RCallback):
                             image_file_path = os.path.join(file_path, folder_name + '_' + self.image_extension)
                             if not os.path.exists(image_file_path):
                                 thefiles = [f for f in os.listdir(file_path) if f.endswith(self.image_extension)]
-                                if len(thefiles) > 0:
-                                    image_file_path = os.path.join(file_path, thefiles[0])
-                                else:
-                                    image_file_path = ''
+                                image_file_path = os.path.join(file_path, thefiles[0]) if thefiles else ''
 
                 # Load annotation file (and image if intensity measurements are happening).
                 if os.path.isfile(annotations_file) and ext == PyJAMAS.data_extension:
@@ -458,11 +454,6 @@ class RCBBatchProcess(RCallback):
                         last -= 1
                     else:
                         break
-
-                # Index of last time point before treatment.
-                # cut_t: int = index_time_zero - first - 1
-                # if cut_t < 0:
-                #    cut_t = 0
 
                 self.pjs.measurements.cbMeasurePoly(first + 1, last + 1, measurement_flags, full_analysis_file_name)
 

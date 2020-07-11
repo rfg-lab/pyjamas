@@ -31,17 +31,10 @@ class TimePointsDialog(object):
         super().__init__()
 
     def setupUi(self, Dialog, firstslice: int = None, lastslice: int = None):
-        # Parameter error control.
-        if firstslice < 1 and TimePointsDialog.firstSlice >= 1:
-            firstslice = TimePointsDialog.firstSlice
-        elif firstslice < 1 and TimePointsDialog.firstSlice < 1:
-            firstslice = 1
-
-        if lastslice < 1 and TimePointsDialog.lastSlice >= 1:
-            lastslice = TimePointsDialog.lastSlice
-        elif lastslice < 1 and TimePointsDialog.lastSlice < 1:
-            lastslice = 1
-
+        if firstslice < 1:
+            firstslice = max(TimePointsDialog.firstSlice, 1)
+        if lastslice < 1:
+            lastslice = max(TimePointsDialog.lastSlice, 1)
         Dialog.setObjectName("Dialog")
         Dialog.resize(210, 178)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)

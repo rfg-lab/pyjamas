@@ -136,11 +136,9 @@ class NonMaxDialog(object):
         NonMaxDialog.prob_threshold = self.prob_threshold_dial.value()/100.
         NonMaxDialog.iou_threshold = self.iou_threshold_dial.value()/100.
 
-        theparameters = {'max_num_objects': NonMaxDialog.max_num_objects,
-                         'prob_threshold': NonMaxDialog.prob_threshold,
-                         'iou_threshold': NonMaxDialog.iou_threshold}
-
-        return theparameters
+        return {'max_num_objects': NonMaxDialog.max_num_objects,
+                'prob_threshold': NonMaxDialog.prob_threshold,
+                'iou_threshold': NonMaxDialog.iou_threshold}
 
     def update_curslice(self) -> bool:
         curslice = self.pjs.curslice

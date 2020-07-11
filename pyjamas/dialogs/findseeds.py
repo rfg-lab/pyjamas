@@ -56,17 +56,10 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
                 mindist=None, preview_flag=None):
         import pyjamas.rcallbacks as rcallbacks
 
-        # Parameter error control.
-        if FindSeedsDialog.firstSlice < 0 and firstslice:
-            FindSeedsDialog.firstSlice = firstslice
-        elif FindSeedsDialog.firstSlice < 0:
-            FindSeedsDialog.firstSlice = 0
-
-        if FindSeedsDialog.lastSlice < 0 and lastslice:
-            FindSeedsDialog.lastSlice = lastslice
-        elif FindSeedsDialog.lastSlice < 0:
-            FindSeedsDialog.lastSlice = 1
-
+        if FindSeedsDialog.firstSlice < 0:
+            FindSeedsDialog.firstSlice = firstslice if firstslice else 0
+        if FindSeedsDialog.lastSlice < 0:
+            FindSeedsDialog.lastSlice = lastslice if lastslice else 1
         if FindSeedsDialog.gaussianSigma < 0:
             FindSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
         else:
@@ -215,14 +208,15 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         FindSeedsDialog.min_distance_transform = self.sbMinDT.value()
         FindSeedsDialog.preview = self.previewCB.isChecked()
 
-        theparameters = {'first': FindSeedsDialog.firstSlice, 'last': FindSeedsDialog.lastSlice,
-                         'sigma': FindSeedsDialog.gaussianSigma,
-                         'window_size': FindSeedsDialog.window_size,
-                         'binary_dilation_number': FindSeedsDialog.binary_dilation_number,
-                         'min_distance_transform': FindSeedsDialog.min_distance_transform,
-                         'preview': FindSeedsDialog.preview}
-
-        return theparameters
+        return {
+            'first': FindSeedsDialog.firstSlice,
+            'last': FindSeedsDialog.lastSlice,
+            'sigma': FindSeedsDialog.gaussianSigma,
+            'window_size': FindSeedsDialog.window_size,
+            'binary_dilation_number': FindSeedsDialog.binary_dilation_number,
+            'min_distance_transform': FindSeedsDialog.min_distance_transform,
+            'preview': FindSeedsDialog.preview,
+        }
 
     def preview_state_changed(self) -> bool:
         self.preview = self.previewCB.isChecked()

@@ -38,17 +38,10 @@ class PropagateSeedsDialog(object):
     def setupUi(self, Dialog, firstslice=None, lastslice=None, xcorrwinsz=None):
         import pyjamas.rcallbacks as rcallbacks
 
-        # Parameter error control.
-        if PropagateSeedsDialog.firstSlice < 0 and firstslice:
-            PropagateSeedsDialog.firstSlice = firstslice
-        elif PropagateSeedsDialog.firstSlice < 0:
-            PropagateSeedsDialog.firstSlice = 0
-
-        if PropagateSeedsDialog.lastSlice < 0 and lastslice:
-            PropagateSeedsDialog.lastSlice = lastslice
-        elif PropagateSeedsDialog.lastSlice < 0:
-            PropagateSeedsDialog.lastSlice = 1
-
+        if PropagateSeedsDialog.firstSlice < 0:
+            PropagateSeedsDialog.firstSlice = firstslice if firstslice else 0
+        if PropagateSeedsDialog.lastSlice < 0:
+            PropagateSeedsDialog.lastSlice = lastslice if lastslice else 1
         if PropagateSeedsDialog.window_size < 0:
             PropagateSeedsDialog.window_size = rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ
         else:
@@ -119,6 +112,8 @@ class PropagateSeedsDialog(object):
         PropagateSeedsDialog.lastSlice = self.sbLast.value()
         PropagateSeedsDialog.window_size = self.sbXcorrWindowSz.value()
 
-        theparameters = {'first': PropagateSeedsDialog.firstSlice, 'last': PropagateSeedsDialog.lastSlice, 'xcorr_win_sz': PropagateSeedsDialog.window_size}
-
-        return theparameters
+        return {
+            'first': PropagateSeedsDialog.firstSlice,
+            'last': PropagateSeedsDialog.lastSlice,
+            'xcorr_win_sz': PropagateSeedsDialog.window_size,
+        }

@@ -435,29 +435,28 @@ class BatchMeasureDialog(object):
         BatchMeasureDialog.plot_style_value: str = self.cbPlotStyle.currentText()
         BatchMeasureDialog.brush_sz: int = int(self.cbBrushSz.currentText())
 
-        theparameters = {'folder1': BatchMeasureDialog.dirs1,
-                         'folder2': BatchMeasureDialog.dirs2,
-                         'analyze_flag': BatchMeasureDialog.analyze_flag,
-                         'analysis_filename_appendix': BatchMeasureDialog.analysis_filename_appendix,
-                         'analysis_extension': BatchMeasureDialog.analysis_extension,
-                         'save_results': BatchMeasureDialog.save_results,
-                         'script_filename_appendix': BatchMeasureDialog.script_filename_appendix,
-                         'results_folder': BatchMeasureDialog.results_folder,
-                         'intensity_flag': BatchMeasureDialog.intensity_flag,
-                         'image_extension': BatchMeasureDialog.image_extension,
-                         'normalize_intensity_flag': BatchMeasureDialog.normalize_intensity_flag,
-                         't_res': BatchMeasureDialog.t_res,
-                         'xy_res': BatchMeasureDialog.xy_res,
-                         'index_time_zero': BatchMeasureDialog.index_time_zero,
-                         'plot_flag': BatchMeasureDialog.plot_flag,
-                         'name1': BatchMeasureDialog.group_labels[0],
-                         'name2': BatchMeasureDialog.group_labels[1],
-                         'err_style_value': BatchMeasureDialog.err_style_value,
-                         'plot_style_value': BatchMeasureDialog.plot_style_value,
-                         'brush_sz': BatchMeasureDialog.brush_sz
-                         }
-
-        return theparameters
+        return {
+            'folder1': BatchMeasureDialog.dirs1,
+            'folder2': BatchMeasureDialog.dirs2,
+            'analyze_flag': BatchMeasureDialog.analyze_flag,
+            'analysis_filename_appendix': BatchMeasureDialog.analysis_filename_appendix,
+            'analysis_extension': BatchMeasureDialog.analysis_extension,
+            'save_results': BatchMeasureDialog.save_results,
+            'script_filename_appendix': BatchMeasureDialog.script_filename_appendix,
+            'results_folder': BatchMeasureDialog.results_folder,
+            'intensity_flag': BatchMeasureDialog.intensity_flag,
+            'image_extension': BatchMeasureDialog.image_extension,
+            'normalize_intensity_flag': BatchMeasureDialog.normalize_intensity_flag,
+            't_res': BatchMeasureDialog.t_res,
+            'xy_res': BatchMeasureDialog.xy_res,
+            'index_time_zero': BatchMeasureDialog.index_time_zero,
+            'plot_flag': BatchMeasureDialog.plot_flag,
+            'name1': BatchMeasureDialog.group_labels[0],
+            'name2': BatchMeasureDialog.group_labels[1],
+            'err_style_value': BatchMeasureDialog.err_style_value,
+            'plot_style_value': BatchMeasureDialog.plot_style_value,
+            'brush_sz': BatchMeasureDialog.brush_sz,
+        }
 
     def _open_control_folder_dialog(self) -> bool:
         folder = RUtils.open_folder_dialog(f"{BatchMeasureDialog.group_labels[0]} folder", BatchMeasureDialog.dirs1)

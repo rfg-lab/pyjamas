@@ -32,17 +32,10 @@ class ExpandSeedsDialog(object):
     def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None):
         import pyjamas.rcallbacks as rcallbacks
 
-        # Parameter error control.
-        if ExpandSeedsDialog.firstSlice < 0 and firstslice:
-            ExpandSeedsDialog.firstSlice = firstslice
-        elif ExpandSeedsDialog.firstSlice < 0:
-            ExpandSeedsDialog.firstSlice = 0
-
-        if ExpandSeedsDialog.lastSlice < 0 and lastslice:
-            ExpandSeedsDialog.lastSlice = lastslice
-        elif ExpandSeedsDialog.lastSlice < 0:
-            ExpandSeedsDialog.lastSlice = 1
-
+        if ExpandSeedsDialog.firstSlice < 0:
+            ExpandSeedsDialog.firstSlice = firstslice if firstslice else 0
+        if ExpandSeedsDialog.lastSlice < 0:
+            ExpandSeedsDialog.lastSlice = lastslice if lastslice else 1
         if ExpandSeedsDialog.gaussianSigma < 0:
             ExpandSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
         else:
@@ -111,7 +104,8 @@ class ExpandSeedsDialog(object):
         ExpandSeedsDialog.lastSlice = self.sbLast.value()
         ExpandSeedsDialog.gaussianSigma = float(self.lineEdit.text())
 
-        theparameters = {'first': ExpandSeedsDialog.firstSlice, 'last': ExpandSeedsDialog.lastSlice,
-                         'sigma': ExpandSeedsDialog.gaussianSigma}
-
-        return theparameters
+        return {
+            'first': ExpandSeedsDialog.firstSlice,
+            'last': ExpandSeedsDialog.lastSlice,
+            'sigma': ExpandSeedsDialog.gaussianSigma,
+        }

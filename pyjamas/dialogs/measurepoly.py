@@ -35,17 +35,10 @@ class MeasurePolyDialog(object):
         super().__init__()
 
     def setupUi(self, Dialog, savepath=None, firstslice=None, lastslice=None):
-        # Parameter error control.
-        if MeasurePolyDialog.firstSlice < 0 and firstslice:
-            MeasurePolyDialog.firstSlice = firstslice
-        elif MeasurePolyDialog.firstSlice < 0:
-            MeasurePolyDialog.firstSlice = 0
-
-        if MeasurePolyDialog.lastSlice < 0 and lastslice:
-            MeasurePolyDialog.lastSlice = lastslice
-        elif MeasurePolyDialog.lastSlice < 0:
-            MeasurePolyDialog.lastSlice = 1
-
+        if MeasurePolyDialog.firstSlice < 0:
+            MeasurePolyDialog.firstSlice = firstslice if firstslice else 0
+        if MeasurePolyDialog.lastSlice < 0:
+            MeasurePolyDialog.lastSlice = lastslice if lastslice else 1
         if MeasurePolyDialog.savepath == '' and savepath:
             MeasurePolyDialog.savepath = savepath
 
@@ -167,9 +160,15 @@ class MeasurePolyDialog(object):
         MeasurePolyDialog.pixels = bool(self.cbPixVal.isChecked())
         MeasurePolyDialog.image = bool(self.cbImStats.isChecked())
 
-        themeasurements = {'path': MeasurePolyDialog.savepath, 'first': MeasurePolyDialog.firstSlice, 'last': MeasurePolyDialog.lastSlice, 'area': MeasurePolyDialog.area, 'perimeter': MeasurePolyDialog.perimeter, 'pixels': MeasurePolyDialog.pixels, 'image': MeasurePolyDialog.image}
-
-        return themeasurements
+        return {
+            'path': MeasurePolyDialog.savepath,
+            'first': MeasurePolyDialog.firstSlice,
+            'last': MeasurePolyDialog.lastSlice,
+            'area': MeasurePolyDialog.area,
+            'perimeter': MeasurePolyDialog.perimeter,
+            'pixels': MeasurePolyDialog.pixels,
+            'image': MeasurePolyDialog.image,
+        }
 
 if __name__ == "__main__":
     import sys
