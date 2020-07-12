@@ -394,10 +394,10 @@ class RCBImage(RCallback):
                 minx = 0
             if miny < 0:
                 miny = 0
-            if maxx > self.pjs.width:
-                maxx = self.pjs.width
-            if maxy > self.pjs.height:
-                maxy = self.pjs.height
+        if maxx > self.pjs.width:
+            maxx = self.pjs.width
+        if maxy > self.pjs.height:
+            maxy = self.pjs.height
 
         return minx, miny, maxx, maxy
 
@@ -567,8 +567,8 @@ class RCBImage(RCallback):
 
         if slice_index < 0:
             slice_index = self.pjs.n_frames + slice_index
-            if slice_index < 0:
-                return False
+        if slice_index < 0:
+            return False
 
         self.pjs.curslice = slice_index
         self.pjs.imagedata = self.pjs.slices[self.pjs.curslice]
@@ -615,11 +615,7 @@ class RCBImage(RCallback):
             bindilation is None or mindist is False or mindist is None or preview is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.findseeds.FindSeedsDialog(self.pjs)
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        gaussian_sigma=dialogs.findseeds.FindSeedsDialog.gaussianSigma,
                        winsz=dialogs.findseeds.FindSeedsDialog.window_size,
@@ -640,7 +636,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'window_size': window_size, 'sigma': sigma,
                              'binary_dilation_number': bindilation,
@@ -694,11 +689,7 @@ class RCBImage(RCallback):
 
             firstSlice = self.pjs.curslice + 1
 
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             dialog = QtWidgets.QDialog()
             ui = dialogs.expandseeds.ExpandSeedsDialog()
 
@@ -712,7 +703,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'sigma': sigma}
             continue_flag = True
@@ -759,11 +749,7 @@ class RCBImage(RCallback):
                 firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.propagateseeds.PropagateSeedsDialog()
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        xcorrwinsz=dialogs.propagateseeds.PropagateSeedsDialog.window_size)
             dialog.exec_()
@@ -774,7 +760,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'xcorr_win_sz': xcorrWindowSize}
             continue_flag = True
@@ -822,11 +807,7 @@ class RCBImage(RCallback):
             ui = dialogs.timepoints.TimePointsDialog()
 
             firstSlice = self.pjs.curslice + 1
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice)
             dialog.exec_()
             dialog.show()
@@ -837,7 +818,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice}
             continue_flag = True
@@ -890,11 +870,7 @@ class RCBImage(RCallback):
 
             firstSlice = self.pjs.curslice + 1
 
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice,
                        gaussian_sigma=dialogs.expandseeds.ExpandSeedsDialog.gaussianSigma)
             dialog.exec_()
@@ -905,7 +881,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'sigma': sigma}
             continue_flag = True
@@ -956,11 +931,7 @@ class RCBImage(RCallback):
                 and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog()
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        gaussian_sigma=dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog.gaussianSigma,
                        xcorrwinsz=dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog.window_size)
@@ -972,7 +943,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'sigma': sigma, 'xcorr_win_sz': xcorrWindowSize}
             continue_flag = True

@@ -337,25 +337,19 @@ class RPolyline(rannotation.RAnnotation):
         x = numpy.asarray([])
         y = numpy.asarray([])
 
-        if dx > dy:
-            for ii in range(-hw, hw + 1):
+        for ii in range(-hw, hw + 1):
+            if dx > dy:
                 y1new = y1 + ii
                 y2new = y2 + ii
                 tmpx, tmpy, _ = numpy.int16(cls.bresenham_singlepix_line3d(numpy.asarray([x1, y1new, 0]),
                                                                numpy.asarray([x2, y2new, 0])))
-                x = numpy.append(x, tmpx)
-                y = numpy.append(y, tmpy)
-        else:
-            for ii in range(-hw, hw + 1):
+            else:
                 x1new = x1 + ii
                 x2new = x2 + ii
                 tmpx, tmpy, _ = numpy.int16(cls.bresenham_singlepix_line3d(numpy.asarray([x1new, y1, 0]),
                                                                numpy.asarray([x2new, y2, 0])))
-                x = numpy.append(x, tmpx)
-                y = numpy.append(y, tmpy)
-
-        # print(x, y)
-
+            x = numpy.append(x, tmpx)
+            y = numpy.append(y, tmpy)
         return x, y
 
     def tomask(self, imshape: numpy.ndarray, brushsz: numpy.uint8) -> (numpy.ndarray, numpy.ndarray):

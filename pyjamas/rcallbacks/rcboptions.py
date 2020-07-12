@@ -107,9 +107,9 @@ class RCBOptions(RCallback):
         if folder_name == '' or folder_name is False or folder_name is None: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             folder_name = QtWidgets.QFileDialog.getExistingDirectory(None, 'Set working folder to ...', self.pjs.cwd)
 
-            # If cancel ...
-            if folder_name == '':
-                return False
+        # If cancel ...
+        if folder_name == '':
+            return False
 
         if os.path.exists(folder_name):
             self.pjs.cwd = os.path.abspath(folder_name)

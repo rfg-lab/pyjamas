@@ -180,7 +180,7 @@ class RCBClassifiers(RCallback):
         else:
             return False
 
-    def cbApplyClassifier(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+    def cbApplyClassifier(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:    # Handle IO errors.
         """
         Apply the current classifier to detect objects in the open image.
 
@@ -193,11 +193,7 @@ class RCBClassifiers(RCallback):
             dialog = QtWidgets.QDialog()
             ui = dialogs.timepoints.TimePointsDialog()
 
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice)
 
             dialog.exec_()
