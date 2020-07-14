@@ -1366,3 +1366,4 @@ class RCBImage(RCallback):
             return True
 
         return False
+
