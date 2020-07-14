@@ -869,7 +869,7 @@ class RCBImage(RCallback):
         return continue_flag
 
     def cbExpandSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
-                      includeBorder: bool = False, wait_for_thread: bool = False) -> bool:
+                      wait_for_thread: bool = False) -> bool:
         """
         Expand fiducials using the watershed algorithm.
 
@@ -907,7 +907,7 @@ class RCBImage(RCallback):
 
         # Otherwise, continue with the supplied parameters.
         else:
-            theparameters = {'first': firstSlice, 'last': lastSlice, 'sigma': sigma, 'border': includeBorder}
+            theparameters = {'first': firstSlice, 'last': lastSlice, 'sigma': sigma}
             continue_flag = True
 
         # When you have the input parameters:
@@ -1225,8 +1225,7 @@ class RCBImage(RCallback):
             theimage = self.pjs.slices[theslices[i]].copy()
             theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
             # Expand the seeds in the image.
-            contour_list = rimutils.waterseed(theimage, numpy.asarray(self.pjs.fiducials[theslices[i]]),
-                                              border_objects=parameters['border'])
+            contour_list = rimutils.waterseed(theimage, numpy.asarray(self.pjs.fiducials[theslices[i]]))
             # Or for gradient-based segmentation:
             # import skimage.filters
             # contour_list = rimutils.waterseed(skimage.filters.sobel(self.pjs.slices[theslices[i]]),
@@ -1367,4 +1366,3 @@ class RCBImage(RCallback):
             return True
 
         return False
-
