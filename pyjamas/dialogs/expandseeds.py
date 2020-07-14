@@ -25,11 +25,12 @@ class ExpandSeedsDialog(object):
     firstSlice = -1
     lastSlice = -1
     gaussianSigma = -1.
+    includeBorder = False
 
     def __init__(self):
         super().__init__()
 
-    def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None):
+    def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, include_border=False):
         import pyjamas.rcallbacks as rcallbacks
 
         # Parameter error control.
@@ -48,15 +49,17 @@ class ExpandSeedsDialog(object):
         else:
             ExpandSeedsDialog.gaussianSigma = gaussian_sigma
 
+        ExpandSeedsDialog.includeBorder = include_border
+
         Dialog.setObjectName("Dialog")
-        Dialog.resize(210, 260)
+        Dialog.resize(210, 320)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(Dialog.sizePolicy().hasHeightForWidth())
         Dialog.setSizePolicy(sizePolicy)
         self.buttonBox = QtWidgets.QDialogButtonBox(Dialog)
-        self.buttonBox.setGeometry(QtCore.QRect(-160, 210, 341, 32))
+        self.buttonBox.setGeometry(QtCore.QRect(-150, 280, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
         self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
@@ -91,6 +94,16 @@ class ExpandSeedsDialog(object):
         self.lineEdit.setGeometry(QtCore.QRect(96, 27, 41, 21))
         self.lineEdit.setObjectName("lineEdit")
         self.lineEdit.setText(str(ExpandSeedsDialog.gaussianSigma))
+        self.groupBox_4 = QtWidgets.QGroupBox(Dialog)
+        self.groupBox_4.setGeometry(QtCore.QRect(20, 200, 171, 61))
+        self.groupBox_4.setObjectName("groupBox_4")
+        self.label_4 = QtWidgets.QLabel(self.groupBox_4)
+        self.label_4.setGeometry(QtCore.QRect(7, 25, 81, 24))
+        self.label_4.setObjectName("label_4")
+        self.checkBox = QtWidgets.QCheckBox(self.groupBox_4)
+        self.checkBox.setGeometry(QtCore.QRect(96, 27, 41, 21))
+        self.checkBox.setObjectName("checkBox")
+        self.checkBox.setChecked(self.includeBorder)
 
         self.retranslateUi(Dialog)
         self.buttonBox.rejected.connect(Dialog.reject)
@@ -105,13 +118,16 @@ class ExpandSeedsDialog(object):
         self.label.setText(_translate("Dialog", "first slice"))
         self.groupBox_3.setTitle(_translate("Dialog", "Parameters"))
         self.label_3.setText(_translate("Dialog", "smoothing σ"))
+        self.groupBox_4.setTitle(_translate("Dialog","Preferences"))
+        self.label_4.setText(_translate("Dialog", "include border objects"))
 
     def parameters(self):
         ExpandSeedsDialog.firstSlice = self.sbFirst.value()
         ExpandSeedsDialog.lastSlice = self.sbLast.value()
         ExpandSeedsDialog.gaussianSigma = float(self.lineEdit.text())
+        ExpandSeedsDialog.includeBorder = self.checkBox.checkState()
 
         theparameters = {'first': ExpandSeedsDialog.firstSlice, 'last': ExpandSeedsDialog.lastSlice,
-                         'sigma': ExpandSeedsDialog.gaussianSigma}
+                         'sigma': ExpandSeedsDialog.gaussianSigma, 'border': ExpandSeedsDialog.includeBorder}
 
         return theparameters
