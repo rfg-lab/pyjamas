@@ -118,7 +118,7 @@ class rimutils:
         # Calculate distance transform.
         distance_im = ndimage.distance_transform_edt(thresholded_im_final)
 
-        # Extract the local minima from the distance transform.
+        # Extract the local maxima from the distance transform.
         max_dist_im = distance_im >= min_distance_edge
         max_dist_im = label(dilation(max_dist_im, square(5)))
         properties_msr = regionprops(max_dist_im)
