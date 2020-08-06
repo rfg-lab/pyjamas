@@ -79,26 +79,34 @@ class NonMaxDialog(object):
         self.label_10 = QtWidgets.QLabel(self.Dialog)
         self.label_10.setGeometry(QtCore.QRect(13, 144, 181, 24))
         self.label_10.setObjectName("label_10")
-        self.label_numobj = QtWidgets.QLabel(self.Dialog)
-        self.label_numobj.setGeometry(QtCore.QRect(250, 26, 181, 24))
-        self.label_numobj.setObjectName("label_8")
-        self.label_numobj.setText(str(self.max_num_objects_dial.value()))
-        self.label_prob = QtWidgets.QLabel(self.Dialog)
-        self.label_prob.setGeometry(QtCore.QRect(250, 86, 181, 24))
-        self.label_prob.setObjectName("label_9")
-        self.label_prob.setText(str(self.prob_threshold_dial.value() / 100.))
-        self.label_iou = QtWidgets.QLabel(self.Dialog)
-        self.label_iou.setGeometry(QtCore.QRect(250, 146, 181, 24))
-        self.label_iou.setObjectName("label_10")
-        self.label_iou.setText(str(self.iou_threshold_dial.value() / 100.))
-
+        self.sb_numobj = QtWidgets.QSpinBox(self.Dialog)
+        self.sb_numobj.setGeometry(QtCore.QRect(250, 26, 50, 24))
+        self.sb_numobj.setMinimum(self.max_num_objects_dial.minimum())
+        self.sb_numobj.setMaximum(self.max_num_objects_dial.maximum())
+        self.sb_numobj.setObjectName("sb_1")
+        self.sb_numobj.setValue(self.max_num_objects_dial.value())
+        self.sb_prob = QtWidgets.QSpinBox(self.Dialog)
+        self.sb_prob.setGeometry(QtCore.QRect(250, 86, 50, 24))
+        self.sb_prob.setMinimum(self.prob_threshold_dial.minimum())
+        self.sb_prob.setMaximum(self.prob_threshold_dial.maximum())
+        self.sb_prob.setObjectName("sb_2")
+        self.sb_prob.setValue(self.prob_threshold_dial.value())
+        self.sb_iou = QtWidgets.QSpinBox(self.Dialog)
+        self.sb_iou.setGeometry(QtCore.QRect(250, 146, 50, 24))
+        self.sb_iou.setMinimum(self.iou_threshold_dial.minimum())
+        self.sb_iou.setMaximum(self.iou_threshold_dial.maximum())
+        self.sb_iou.setObjectName("sb_3")
+        self.sb_iou.setValue(self.iou_threshold_dial.value())
 
         self.retranslateUi()
         self.buttonBox.accepted.connect(self.Dialog.accept)
         self.buttonBox.rejected.connect(self.Dialog.reject)
-        self.max_num_objects_dial.valueChanged.connect(self._update_numobj)
-        self.prob_threshold_dial.valueChanged.connect(self._update_prob)
-        self.iou_threshold_dial.valueChanged.connect(self._update_iou)
+        self.sb_numobj.valueChanged.connect(self._update_numobj_sb)
+        self.max_num_objects_dial.valueChanged.connect(self._update_numobj_dial)
+        self.sb_prob.valueChanged.connect(self._update_prob_sb)
+        self.prob_threshold_dial.valueChanged.connect(self._update_prob_dial)
+        self.sb_iou.valueChanged.connect(self._update_iou_sb)
+        self.iou_threshold_dial.valueChanged.connect(self._update_iou_dial)
         QtCore.QMetaObject.connectSlotsByName(self.Dialog)
 
         self.update_curslice()
@@ -110,25 +118,37 @@ class NonMaxDialog(object):
         self.label_9.setText(_translate("Dialog", "minimum object probability"))
         self.label_10.setText(_translate("Dialog", "maximum intersection/union"))
 
-    def _update_numobj(self) -> bool:
-        self.label_numobj.setText(str(self.max_num_objects_dial.value()))
+    def _update_numobj_dial(self) -> bool:
+        self.sb_numobj.setValue(self.max_num_objects_dial.value())
         self.update_curslice()
         self.Dialog.raise_()
         self.Dialog.activateWindow()
         return True
 
-    def _update_prob(self) -> bool:
-        self.label_prob.setText(str(self.prob_threshold_dial.value()/100.))
+    def _update_numobj_sb(self) -> bool:
+        self.max_num_objects_dial.setValue(self.sb_numobj.value())
+        return True
+
+    def _update_prob_dial(self) -> bool:
+        self.sb_prob.setValue(self.prob_threshold_dial.value())
         self.update_curslice()
         self.Dialog.raise_()
         self.Dialog.activateWindow()
         return True
 
-    def _update_iou(self) -> bool:
-        self.label_iou.setText(str(self.iou_threshold_dial.value()/100.))
+    def _update_prob_sb(self) -> bool:
+        self.prob_threshold_dial.setValue(self.sb_prob.value())
+        return True
+
+    def _update_iou_dial(self) -> bool:
+        self.sb_iou.setValue(self.iou_threshold_dial.value())
         self.update_curslice()
         self.Dialog.raise_()
         self.Dialog.activateWindow()
+        return True
+
+    def _update_iou_sb(self) -> bool:
+        self.iou_threshold_dial.setValue(self.sb_iou.value())
         return True
 
     def parameters(self) -> dict:
