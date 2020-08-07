@@ -1104,7 +1104,7 @@ class RCBImage(RCallback):
                 theindex += 1
                 # This code borrowed from rcbcrop.cbCrop. Places a seed at the center of the bounding box.
                 # Because most classifiers will "detect" objects using rectangles, this works well. here.
-                if aroi != [] and aroi.count() == 4:
+                if aroi != [] and aroi.count() == 5 and aroi[0] == aroi[-1]:
                     minx, miny, maxx, maxy = aroi.boundingRect().getCoords()
                     minx, miny, maxx, maxy = numpy.uint((minx, miny, maxx, maxy))
                 else:
