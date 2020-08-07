@@ -55,7 +55,10 @@ class PJSEventFilter(QtCore.QObject):
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
                 thepoint = self.pjs.gView.mapToScene(event.x(), event.y())
 
-                self.x, self.y = (int(numpy.round(thepoint.x())), int(numpy.round(thepoint.y())))
+                # The mouse position is determined as the floor of the current floating point position
+                # (using int would shift the coordinate to the one below or to the right before moving the
+                # mouse into that pixel).
+                self.x, self.y = (int(numpy.floor(thepoint.x())), int(numpy.floor(thepoint.y())))
 
                 # Check for boundaries.
                 if self.x < 0:
@@ -74,9 +77,14 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs.statusbar.showMessage(
                         str(self.pjs.curslice + 1) + '/' + str(self.pjs.n_frames) + '\t(' + str(self.x) + ', ' + str(
                             self.y) + '): ' + str(self.pjs.imagedata[self.y, self.x]))
+            
+            # Orthogonal views tracker. 
+            if self.pjs.slicetracker is not None and event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton:
+                self.pjs.slicetracker = (self.x, self.y)
+                self.pjs.orthogonal_views.reloadViews()
 
             # Fiducials: add and remove.
-            if self.pjs.annotation_mode == PyJAMAS.fiducials and event.type() == QtCore.QEvent.MouseButtonPress:
+            elif self.pjs.annotation_mode == PyJAMAS.fiducials and event.type() == QtCore.QEvent.MouseButtonPress:
                 if event.buttons() == QtCore.Qt.LeftButton:
                     self.pjs.addFiducial(self.x, self.y, self.pjs.curslice)
 
@@ -127,7 +135,7 @@ class PJSEventFilter(QtCore.QObject):
                         y1 = y0
                         y0 = dummy
 
-                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0]], self.pjs.curslice)
+                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice)
                     self.pjs._poly_ = []
 
             # Polylines.
@@ -171,12 +179,19 @@ class PJSEventFilter(QtCore.QObject):
                     if self.pjs._agraphicsitem_:
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
-                    # Polylines need to have at least three points.
-                    if len(self.pjs._poly_) <= 2:
+                    # Polylines need to have at least two points.
+                    if len(self.pjs._poly_) <= 1:
                         self.pjs._poly_ = []
                         return False
 
-                    self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice)
+                    apoly = self.pjs._poly_.copy()
+
+                    # If shift is not pressed, go back to origin.
+                    modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+                    if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                        apoly.append([self.pjs._poly_[0][0], self.pjs._poly_[0][1]])
+
+                    self.pjs.addPolyline(apoly, self.pjs.curslice)
                     self.pjs._poly_ = []
 
             # Delete fiducials outside polyline.
@@ -275,11 +290,15 @@ class PJSEventFilter(QtCore.QObject):
                             self.pjs._poly_ = []
                             return False
 
-                        thesource = self.pjs._poly_[-1][::-1]
-                        thedest = self.pjs._poly_[0][::-1]
-                        thepoints = rimage.rimcore.rimage(self.pjs.imagedata).livewire(thesource, thedest,
-                                                                                       PyJAMAS.livewire_margin, xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
-                        self.pjs._poly_.extend(thepoints)
+                        # If shift is not pressed, go back to origin.
+                        modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+                        if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                            thesource = self.pjs._poly_[-1][::-1]
+                            thedest = self.pjs._poly_[0][::-1]
+                            thepoints = rimage.rimcore.rimage(self.pjs.imagedata).livewire(thesource, thedest,
+                                                                                           PyJAMAS.livewire_margin, xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
+                            self.pjs._poly_.extend(thepoints)
+
                         self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice)
                         self.pjs._poly_ = []
 
@@ -349,6 +368,10 @@ class PJSEventFilter(QtCore.QObject):
             elif event.type() == QtCore.QEvent.Resize:
                 self.pjs.timeSlider.setGeometry(
                     QtCore.QRect(0, self.pjs.MainWindow.height() - 43, self.pjs.MainWindow.width(), 22))
+            
+            # Select polyline for cropping & process.
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop and event.type() == QtCore.QEvent.MouseButtonPress:
+                self.process_polyline_crop(event)
 
             # Store current position as previous (for mouse tracking).
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
@@ -427,4 +450,23 @@ class PJSEventFilter(QtCore.QObject):
                                    int(pos.y() + PyJAMAS.fiducial_radius / 2)]
 
                 self.pjs.io.export_polyline_annotations(fiducial_coords[0], fiducial_coords[1])
+        return True
+
+    def process_polyline_crop(self, event):
+        if event.type() == QtCore.QEvent.MouseButtonPress:
+            item_index = self.pjs.find_clicked_polyline(self.x, self.y)
+
+            # ItemIndex of -1 means no polyline found, in which case, exit
+            if item_index == -1:
+                return False
+            else:
+                if self.pjs.crop_tracked_polyline:  # Crop tracked polyline, input index to cbCrop
+                    coords = numpy.array([item_index])
+                    self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
+                else:  # Crop polyline on this slice, input min and max coordinates to cbCrop
+                    thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
+                    minx, miny, maxx, maxy = thepolyline.getCoords()
+                    coords = numpy.array([[minx, miny], [maxx, maxy]])
+                    self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
+
         return True

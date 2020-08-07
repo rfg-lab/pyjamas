@@ -64,6 +64,7 @@ class PyJAMAS(QtCore.QObject):
     delete_fiducials_outside_polyline: int = 7
     delete_fiducials_inside_polyline: int = 8
     copy_polyline: int = 9
+    select_polyline_crop: int = 10
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -72,8 +73,9 @@ class PyJAMAS(QtCore.QObject):
     plugin_extension: str = '.py'
 
     # Plotting constants.
-    fiducial_color = QtCore.Qt.red
+    fiducial_color = QtCore.Qt.magenta
     polyline_color = QtCore.Qt.green
+    trajectory_color = QtCore.Qt.cyan
     fiducial_radius: int = 6
     fiducial_brush_style: QtGui.QBrush = QtGui.QBrush()  # No fill for fiducials (open circles).
     polyline_brush_style: QtGui.QBrush = QtGui.QBrush()
@@ -86,7 +88,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 5
 
     # Read version.
-    __version__: str = '2020.3.10'
+    __version__: str = '2020.7.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -113,8 +115,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.gView = QtWidgets.QGraphicsView(self.gScene)
         self.gView.setObjectName('gView')
-        self.gView.setMouseTracking(
-            True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
+        self.gView.setMouseTracking(True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
         self.filter = pjseventfilter.PJSEventFilter(self)
         self.gView.viewport().installEventFilter(self.filter)  # Capture mouse, but not keypress events.
         self.gView.installEventFilter(self.filter) # Captures key press events but not mouse ones.
@@ -124,6 +125,8 @@ class PyJAMAS(QtCore.QObject):
         self.timeSlider.setGeometry(QtCore.QRect(0, 0, 1183, 22))
         self.timeSlider.setOrientation(QtCore.Qt.Horizontal)
         self.timeSlider.setObjectName("timeSlider")
+
+        self.darktheme = False
 
         self.menubar = QtWidgets.QMenuBar(self.MainWindow)
         self.menubar.setGeometry(QtCore.QRect(0, 0, 1183, 22))
@@ -175,6 +178,9 @@ class PyJAMAS(QtCore.QObject):
         # Load annotations.
         self.addMenuItem(self.menuIO, 'Load annotations ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_L,
                          self.io.cbLoadAnnotations)
+        
+        self.addMenuItem(self.menuIO, 'Load annotations (additive) ...', QtCore.Qt.ALT + QtCore.Qt.SHIFT + QtCore.Qt.Key_L,
+                         lambda: self.io.cbLoadAnnotations(replace = False))
 
         # Save annotations.
         self.addMenuItem(self.menuIO, 'Save annotations ...', QtCore.Qt.Key_A,
@@ -206,6 +212,10 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuIO, 'Import SIESTA annotations ...', None,
                          self.io.cbImportSIESTAAnnotations)
 
+        # Add SIESTA annotations.
+        self.addMenuItem(self.menuIO, 'Import SIESTA annotations (additive) ...', None,
+                         lambda: self.io.cbImportSIESTAAnnotations(replace = False))
+
         # Export SIESTA annotations.
         self.addMenuItem(self.menuIO, 'Export SIESTA annotations ...', None,
                          self.io.cbExportSIESTAAnnotations)
@@ -234,6 +244,13 @@ class PyJAMAS(QtCore.QObject):
                          self.options.cbFramesPerSec)
 
         self.addMenuItem(self.menuOptions, 'Set working folder ...', None, self.options.cbSetCWD)
+
+        self.addMenuItem(self.menuOptions, 'Set crop margins ...', None, self.options.cbSetMarginSize)
+
+        self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline ...', None, self.options.cbToggleCropTracked)
+
+        self.addMenuItem(self.menuOptions, 'Dark/light display theme', None,
+                         self.options.cbChangeDisplayTheme)
 
         self.menubar.addMenu(self.menuOptions)
 
@@ -301,9 +318,13 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self.image.cbZoom)
 
         # Crop action.
-        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, self.image.cbCrop)
+        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, polyline=None))
 
+        # Kymograph.
         self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
+
+        # Orthogonal views.
+        self.addMenuItem(self.menuImage, 'Orthogonal views', QtCore.Qt.Key_O, self.image.cbOrthogonalViews)
 
         self.menuImage.addSeparator()
 
@@ -335,8 +356,8 @@ class PyJAMAS(QtCore.QObject):
                          self.classifiers.cbCreateLR)
         self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None,
                          self.classifiers.cbCreateSVM)
-        self.addMenuItem(self.menuClassifiers, 'Create and train multilayer perceptron (simple neural net) ...', None,
-                         self.classifiers.cbCreateNNMLP)
+        self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network - LeNet architecture ...', None,
+                         self.classifiers.cbCreateLeNet)
 
         # -- Decision Trees
 
@@ -362,6 +383,11 @@ class PyJAMAS(QtCore.QObject):
         # Beginning and end actions
         self.addMenuItem(self.menuImage, 'Go to beginning', QtCore.Qt.Key_1, partial(self.image.cbGoTo, slice_index=0))
         self.addMenuItem(self.menuImage, 'Go to end', QtCore.Qt.Key_0, partial(self.image.cbGoTo, slice_index=-1))
+
+        self.menuImage.addSeparator()
+
+        # Display info.
+        self.addMenuItem(self.menuImage, 'Display info', QtCore.Qt.ControlModifier + QtCore.Qt.Key_I, self.image.cbDisplayInfo)
 
         self.menubar.addMenu(self.menuImage)
 
@@ -405,6 +431,10 @@ class PyJAMAS(QtCore.QObject):
                          self.annotations.cbTrackFiducials)
 
         self.menuAnnotations.addSeparator()
+
+        # Delete polylines on the current image.
+        self.addMenuItem(self.menuAnnotations, 'Delete polylines on current frame', QtCore.Qt.Key_Backspace,
+                         self.annotations.cbDeleteSlicePoly)
 
         # Delete annotations on the current image.
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', QtCore.Qt.Key_Minus,
@@ -492,6 +522,8 @@ class PyJAMAS(QtCore.QObject):
         self.brush_size: int = 3  # brush size to paint polylines
         self.show_annotations: bool = True  # display or not annotations.
         self.display_fiducial_ids: bool = False  # display an identifier next to each fiducial
+        self.margin_size: int = 0  # margin size for cropping
+        self.crop_tracked_polyline: bool = False  # crop function takes polyline on one slice or all slices
         self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie.
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchClassifier = None
@@ -534,6 +566,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
+        self.slicetracker : tuple = None
 
         # Make sure to continue to store the classifier in memory.
         if self.batch_classifier is not None:
@@ -543,8 +576,8 @@ class PyJAMAS(QtCore.QObject):
 
         # Resizing the window.
         self.gScene.setSceneRect(0, 0, self.width, self.height)
-        self.MainWindow.resize(self.width * self.zoom_factors[self.zoom_index],
-                               self.height * self.zoom_factors[self.zoom_index] + 60)
+        self.MainWindow.resize(int(self.width * self.zoom_factors[self.zoom_index]),
+                               int(self.height * self.zoom_factors[self.zoom_index] + 60))
         self.timeSlider.setGeometry(QtCore.QRect(0, self.height + 18, self.MainWindow.width(), 22))
 
         self.timeSlider.valueChanged.disconnect()
@@ -626,6 +659,9 @@ class PyJAMAS(QtCore.QObject):
 
         if self.show_annotations:
             self.paintAnnotations()
+        
+        if self.slicetracker is not None:
+            self.paintTracker()
 
         self.statusbar.showMessage(str(self.curslice + 1) + '/' + str(self.n_frames))
 
@@ -659,33 +695,38 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def findGraphicItem(self, x, y, class_type,
+    def findGraphicItem(self, x, y, class_type_or_tuple,
                         radius=fiducial_radius):  # Substitute in removeFiducial, removePolygon and movepolyline.
+
         theItems = self.gScene.items(
             QtCore.QRectF(x - radius / 4, y - radius / 4, radius / 2, radius / 2))
 
         # Because there are layers, if a rectangle was drawn on the ellipse, the rectangle will come first. So we look for the ellipse.
         for theClickedItem in theItems:
-            if isinstance(theClickedItem, class_type):
+            if isinstance(theClickedItem, class_type_or_tuple):
                 return theClickedItem
 
         return None
 
     def find_clicked_polyline(self, x: int, y: int) -> int:
-        self._agraphicsitem_ = self.findGraphicItem(x, y, QtWidgets.QGraphicsPolygonItem)
+        polyline_class_tuple: Tuple = (QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsPathItem)
+        self._agraphicsitem_ = self.findGraphicItem(x, y, polyline_class_tuple)
 
         if isinstance(self._agraphicsitem_, QtWidgets.QGraphicsPolygonItem):
             theClickedPolygon = self._agraphicsitem_.polygon()
-
-            try:
-                index = self.polylines[self.curslice].index(theClickedPolygon)
-            except LookupError:
-                return -1
-            else:
-                self._poly_ = self.polylines[self.curslice][index]
-                return index
+        elif isinstance(self._agraphicsitem_, QtWidgets.QGraphicsPathItem):
+            # Extract polyline from the path using toFillPolygon. Need to remove the last point, though, as it closes the polygon so that it can be filled.
+            theClickedPolygon = (self._agraphicsitem_.path().toFillPolygon())[:-1]
         else:
             return -1
+
+        try:
+            index = self.polylines[self.curslice].index(theClickedPolygon)
+        except LookupError:
+            return -1
+        else:
+            self._poly_ = self.polylines[self.curslice][index]
+            return index
 
     def removeFiducial(self, x, y, z):
         # Grab items within a small square around the click point.
@@ -774,7 +815,14 @@ class PyJAMAS(QtCore.QObject):
         pen.setWidth(self.brush_size)
         pen.setColor(PyJAMAS.polyline_color)
 
-        theItem = self.gScene.addPolygon(aQPolygonF, pen, PyJAMAS.polyline_brush_style)
+        if aQPolygonF.isClosed():
+            pen.setColor(PyJAMAS.polyline_color)
+            theItem = self.gScene.addPolygon(aQPolygonF, pen, PyJAMAS.polyline_brush_style)
+        else:
+            aPath = QtGui.QPainterPath()
+            aPath.addPolygon(aQPolygonF)
+            pen.setColor(PyJAMAS.trajectory_color)
+            theItem = self.gScene.addPath(aPath, pen, PyJAMAS.polyline_brush_style)
 
         return theItem
 
@@ -854,28 +902,33 @@ class PyJAMAS(QtCore.QObject):
 
         for i in allItems:
             if isinstance(i,
-                          (QtWidgets.QGraphicsEllipseItem, QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsTextItem)
+                          (QtWidgets.QGraphicsEllipseItem, QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsTextItem,
+                           QtWidgets.QGraphicsPathItem, QtWidgets.QGraphicsLineItem)
                           ):
                 self.gScene.removeItem(i)
 
         return True
 
     def paintAnnotations(self):
-        pen = QtGui.QPen()
-        pen.setWidth(self.brush_size)
-        pen.setColor(PyJAMAS.polyline_color)
+        #pen = QtGui.QPen()
+        #pen.setWidth(self.brush_size)
+        #pen.setColor(PyJAMAS.polyline_color)
 
         for i, thepoly in enumerate(self.polylines[self.curslice]):
             if thepoly == [] or list(thepoly) == []:
                 continue
 
-            self.gScene.addPolygon(thepoly, pen, PyJAMAS.polyline_brush_style)
+            self.drawPolyline(thepoly)
+            #self.gScene.addPolygon(thepoly, pen, PyJAMAS.polyline_brush_style)
 
             if self.display_fiducial_ids:
                 polygon = RUtils.qpolygonf2polygon(thepoly)
                 theItem = self.gScene.addText(str(i + 1), PyJAMAS.fiducial_font)
                 theItem.setPos(polygon.centroid.x, polygon.centroid.y)
-                theItem.setDefaultTextColor(self.polyline_color)
+                if thepoly.isClosed():
+                    theItem.setDefaultTextColor(self.polyline_color)
+                else:
+                    theItem.setDefaultTextColor(self.trajectory_color)
 
         # Paint fiducials after polylines so that polylines are in the foreground.
         for i, thefiducial in enumerate(self.fiducials[self.curslice]):
@@ -897,14 +950,29 @@ class PyJAMAS(QtCore.QObject):
         self.MainWindow.activateWindow()
 
         return True
+    
+    def paintTracker(self):
+        self.gScene.addLine(0, self.slicetracker[1], self.width, self.slicetracker[1],  QtCore.Qt.yellow)
+        self.gScene.addLine(self.slicetracker[0], 0, self.slicetracker[0], self.height, QtCore.Qt.yellow)
 
     def repaint(self):
         self.eraseAnnotations()
         self.paintAnnotations()
+        if self.slicetracker is not None:
+            self.paintTracker()
 
         return True
 
-    def file_dropped(self, l: list) -> bool:
+    def file_dropped(self, l: list, kb: QtCore.Qt.KeyboardModifier) -> bool:
+        pjfiles = []
+        siestafiles = []
+        replace_flag: bool = True
+
+        if kb == QtCore.Qt.AltModifier:
+            replace_flag = False
+        else:
+            replace_flag = True
+
         for file_name in l:
             if os.path.exists(file_name):
                 file_name_str = str(file_name).lower()
@@ -913,12 +981,17 @@ class PyJAMAS(QtCore.QObject):
                 if extension in rimcore.rimage.image_extensions:
                     self.io.cbLoadTimeSeries(file_name_str)
                 elif extension == PyJAMAS.data_extension:
-                    self.io.cbLoadAnnotations(file_name_str)
+                    pjfiles.append(file_name_str)
                 elif extension == PyJAMAS.matlab_extension:
-                    self.io.cbImportSIESTAAnnotations(file_name_str)
+                    siestafiles.append(file_name_str)
 
             else:
                 return False
+            
+        if len(pjfiles) > 0:
+            self.io.cbLoadAnnotations(pjfiles, replace=replace_flag)
+        elif len(siestafiles) > 0:
+            self.io.cbImportSIESTAAnnotations(siestafiles, replace=replace_flag)
 
         return True
 
@@ -947,6 +1020,19 @@ class PyJAMAS(QtCore.QObject):
                 setattr(newone, k, v)
 
         return newone
+
+    def __str__(self) -> str:
+        the_string: str = f"file name: {self.filename}\n" \
+                          f"size (width, height, slices): ({self.width}, {self.height}, {self.n_frames})\n" \
+                          f"display percentiles (min, max): ({self.min_pix_percentile}, {self.max_pix_percentile})\n" \
+                          f"zoom: {self.zoom_factors[self.zoom_index]}x\n" \
+                          f"brush size (pixels): {self.brush_size}\n" \
+                          f"frames per second: {self.fps}\n" \
+                          f"current slice: {self.curslice+1}\n" \
+                          f"\tnumber of fiducials: {len(self.fiducials[self.curslice])}\n" \
+                          f"\tnumber of polylines: {len(self.polylines[self.curslice])}"
+
+        return the_string
 
 
 def main():

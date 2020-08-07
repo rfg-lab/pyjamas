@@ -17,7 +17,7 @@ Installation
 
    .. code-block:: bash
 
-    $ python3 -m pip install --no-cache-dir pyjamas-rfglab
+    $ python3 -m pip install --no-cache-dir -U pyjamas-rfglab
 
    pip_ is a package manager for Python. pip_ is typically installed with Python_, but you can also install pip_ following these `instructions. <https://pip.pypa.io/en/stable/installing/>`_.
 
@@ -25,23 +25,9 @@ Installation
 
    .. code-block:: bash
 
-    $ python3 –m pip install –upgrade pip
+    $ python3 –m pip install –U pip
 
    substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **python** in Windows).
-
-   If you have a previous install of PyJAMAS_, it is recommended to uninstall it before reinstalling PyJAMAS_ again, or to upgrade PyJAMAS_ instead of installing it.
-
-   To uninstall PyJAMAS_, type:
-
-   .. code-block:: bash
-
-    $ python3 –m pip uninstall pyjamas-rfglab
-
-   To upgrade PyJAMAS_, type:
-
-   .. code-block:: bash
-
-    python3 –m pip install --upgrade --no-cache-dir pyjamas-rfglab
 
    **NOTE FOR WINDOWS USERS**
 
@@ -59,13 +45,15 @@ Installation
 
    substituting the downloaded file name as appropriate.
 
-   **NOTE FOR LINUX USERS**
+   **NOTES FOR LINUX USERS**
+
+   For Linux users, we strongly suggest using the most recent version of Python 3.8, which solves incompatibilities with Theano, a machine learning package used in PyJAMAS_.
 
    In Linux systems, you will need permissions to install PyJAMAS_ globally. To restrict the PyJAMAS_ installation to the current user, install it with:
 
    .. code-block:: bash
 
-    python3 –m pip install --user --no-cache-dir pyjamas-rfglab
+    python3 –m pip install --user --no-cache-dir -U pyjamas-rfglab
 
 #. To run PyJAMAS_, open a terminal and type:
 

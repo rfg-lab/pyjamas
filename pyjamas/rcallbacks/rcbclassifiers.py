@@ -24,7 +24,7 @@ from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
 import pyjamas.rimage.rimclassifier.rimlr as rimlr
-import pyjamas.rimage.rimclassifier.rimnn as rimnnn
+import pyjamas.rimage.rimclassifier.rimnn as rimnn
 import pyjamas.rimage.rimclassifier.rimsvm as rimsvm
 
 
@@ -78,11 +78,11 @@ class RCBClassifiers(RCallback):
         else:
             return False
 
-    def cbCreateNNMLP(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+    def cbCreateLeNet(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
         """
-        Create a neural network-multilayer perceptron classifier using an lbfgs solver.
+        Create a convolutional neural network with LeNet architecture.
 
-        :param parameters: dictionary containing the parameters to create a logistic regression classifier; a dialog opens if this parameter is set to None; keys are:
+        :param parameters: dictionary containing the parameters to create a LeNet; a dialog opens if this parameter is set to None; keys are (see pyjamas.rimage.rimclassifier.rimnn.LeNet.__init__ for undocumented keys):
 
             ``positive_training_folder``:
                 path to the folder containing positive training images, formatted as a string
@@ -90,24 +90,16 @@ class RCBClassifiers(RCallback):
                 path to the folder containing negative training images, formatted as a string
             ``hard_negative_training_folder``:
                 path to the folder containing hard negative training images, formatted as a string
-            ``histogram_of_gradients``:
-                use the distribution of gradient orientations as image features, True or False
             ``train_image_size``:
                 the number of rows and columns in the positive and negative training images, formatted as a tuple of two integers
             ``step_sz``:
                 number of pixel rows and columns to skip when scanning test images for target structures, formatted as a tuple of two integers
-            ``n_hidden``:
-                number of hidden neurons, a tuple in which the ith element represents the number of neurons in the ith hidden layer
-            ``l2``:
-                regularization term, as a float
+            ``mini_batch_size``:
+                size of mini-batches for stochastic optimizers, as an int
             ``epochs``:
-                maximum number of interations, as an int; the solver iterates until convergence or this number of iterations
-            ``eta``:
-                initial learning rate, as a float, controls the step size when updating the weights (this parameter is ignored with an lbfgs solver)
-            ``shuffle``:
-                boolean indicating whether to shuffle samples in each iteration (this parameter is ignored with an lbfgs solver)
-            ``minibatch_size``:
-                size of minibatches for stochastic optimizers, as a string -can use 'auto' to select min(200, n_samples)- (this parameter is ignored with an lbfgs solver)
+                maximum number of iterations over the training data, as an int
+            ``learning_rate``:
+                step size when updating the weights, as a float
         :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
         :return: True if the classifier was successfully created, False otherwise.
         """
@@ -115,7 +107,7 @@ class RCBClassifiers(RCallback):
 
         if parameters is None or parameters is False:
             dialog = QtWidgets.QDialog()
-            ui = dialogs.nnmlp.NNMLPDialog()
+            ui = dialogs.cnn.LeNetDialog()
             ui.setupUi(dialog)
 
             dialog.exec_()
@@ -127,7 +119,7 @@ class RCBClassifiers(RCallback):
             dialog.close()
 
         if continue_flag:
-            self.pjs.batch_classifier.image_classifier = rimnnn.nnmlp(parameters)
+            self.pjs.batch_classifier.image_classifier = rimnn.LeNet(parameters)
             self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
                                stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
 
@@ -258,7 +250,7 @@ class RCBClassifiers(RCallback):
         for aBox in boxes:
             # Boxes stored as [minrow, mincol, maxrow, maxcol]
             self.pjs.addPolyline([[aBox[1], aBox[0]], [aBox[3], aBox[0]], [aBox[3], aBox[2]],
-                                  [aBox[1], aBox[2]]], slice_index, paint=paint)
+                                  [aBox[1], aBox[2]], [aBox[1], aBox[0]]], slice_index, paint=paint)
 
         return True
 

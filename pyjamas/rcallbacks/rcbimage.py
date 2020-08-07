@@ -21,7 +21,7 @@
 
 from enum import IntEnum
 import time
-from typing import List
+from typing import List, Tuple
 
 import numpy
 from PyQt5 import QtCore, QtWidgets, QtGui
@@ -31,6 +31,7 @@ from scipy.spatial import ConvexHull
 import skimage.filters
 
 import pyjamas.dialogs as dialogs
+from pyjamas.dialogs.textdialog import TextDialog
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjsthreads import Thread
 from pyjamas.pjsthreads import ThreadSignals
@@ -38,6 +39,7 @@ from pyjamas.rannotations.rpolyline import RPolyline
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
+import pyjamas.orthogonalviewswindow as orthogonalViews
 
 class projection_types(IntEnum):
     MAX: int = 0
@@ -117,7 +119,7 @@ class RCBImage(RCallback):
 
     def cbRotateImage(self, direction: int = CW) -> bool:
         """
-        Rotate image by 90 degrees.
+        Rotate image and image annotations by 90 degrees.
 
         :param direction: one of pjs.image.CW (clockwise) or pjs.image.CCW (counterclockwise).
         :return: True.
@@ -127,7 +129,7 @@ class RCBImage(RCallback):
         if direction == self.CW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x, -1) for x in self.pjs.slices]) # An order of magnitude slower than below.
             transform.rotate(90)
-            transform.translate(0,-self.pjs.height)
+            transform.translate(0, -self.pjs.height)
             self.pjs.slices = numpy.rot90(self.pjs.slices, -1, (1, 2))
         elif direction == self.CCW:
             # self.pjs.slices = numpy.asarray([numpy.rot90(x) for x in self.pjs.slices]) # An order of magnitude slower than below.
@@ -135,17 +137,17 @@ class RCBImage(RCallback):
             transform.translate(-self.pjs.width, 0)
             self.pjs.slices = numpy.rot90(self.pjs.slices, 1, (1, 2))
 
-        new_fiducials, new_polylines = self.transform_annotations(transform)
+        new_fiducials, new_polylines = self.transform_annotations(transform, (self.pjs.height, self.pjs.width))
         self.pjs.initImage()
         self.pjs.polylines = new_polylines
         self.pjs.fiducials = new_fiducials
-        self.pjs.displayData()
+        self.pjs.repaint()
 
         return True
 
     def cbFlipImage(self, direction: int = LEFT_RIGHT) -> bool:
         """
-        Flip image left/right or up/down.
+        Flip image and image annotations left/right or up/down.
 
         :param direction: one of pjs.image.LEFT_RIGHT or pjs.image.UP_DOWN.
         :return: True.
@@ -168,7 +170,7 @@ class RCBImage(RCallback):
         self.pjs.initImage()
         self.pjs.polylines = new_polylines
         self.pjs.fiducials = new_fiducials
-        self.pjs.displayData()
+        self.pjs.repaint()
 
         return True
 
@@ -324,23 +326,56 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbCrop(self, coordinates: numpy.ndarray = None, new_window: bool = False) -> bool:
+    def cbCrop(self, polyline: numpy.ndarray = None, margin_size: int = 0, new_window: bool = False) -> bool:
         """
         Crop image.
 
-        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop; if not provided, the function will attempt to use the first polyline drawn on the current slice.
+        :param polyline: ndarray with two columns containing the x, y coordinates of the region to crop; if cropping with a tracked polyline, ndarray with one element corresponding to the polyline index; if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
         :param new_window: set to False.
+        :param margin_size: margin size in pixels for cropping around the polyline
         :return: True if the image is cropped, False otherwise.
+
         """
-        if (not coordinates) | (coordinates is None) | (coordinates == []):
+
+        if (polyline is None) | (polyline == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines != [] and thepolylines[0] != []:
-                thepolyline = thepolylines[0].boundingRect()
-                minx, miny, maxx, maxy = thepolyline.getCoords()
+                # prompt user to select polyline
+                self.pjs.statusbar.showMessage('Select polygon for cropping.')
+                self.pjs.annotation_mode = PyJAMAS.select_polyline_crop
+                return True
 
             else:
                 return False
+
+        minx, miny, maxx, maxy = self.get_crop_bounds(coordinates=polyline, margin_size=margin_size)
+
+        self.perform_crop(minx=minx, miny=miny, maxx=maxx, maxy=maxy, new_window=new_window)
+
+        # return to previous annotation mode
+        self.pjs.annotation_mode = self.pjs.no_annotations
+
+        return True
+
+    def get_crop_bounds(self, coordinates: numpy.ndarray = None, margin_size: int = 0):
+
+        if coordinates.size == 1:
+            index = numpy.min(coordinates, axis=0)
+            index = numpy.int(index)
+            minx, maxx, miny, maxy = None, None, None, None
+            for slice_num in range(self.pjs.n_frames):
+                if (self.pjs.polylines[slice_num] != []) and (len(self.pjs.polylines[slice_num]) > index):
+                    polygon = self.pjs.polylines[slice_num][index]
+                    bound = polygon.boundingRect()
+                    if (minx is None) or (bound.topLeft().x() < minx):
+                        minx = bound.topLeft().x()
+                    if (miny is None) or (bound.topLeft().y() < miny):
+                        miny = bound.topLeft().y()
+                    if (maxy is None) or (bound.bottomRight().y() > maxy):
+                        maxy = bound.bottomRight().y()
+                    if (maxx is None) or (bound.bottomRight().x() > maxx):
+                        maxx = bound.bottomRight().x()
 
         else:
             # This is here mainly to crop around non-rectangular polylines.
@@ -349,7 +384,32 @@ class RCBImage(RCallback):
 
         # Make sure you are working with integers to prevent errors when slicing the original image.
         minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
+
+        # Adjust for margin
+        minx, miny, maxx, maxy = minx - margin_size, miny - margin_size, maxx + margin_size, maxy + margin_size
+
+        # Check if within the image bounds, and set to max/min possible value if not
+        if (maxx > self.pjs.width) or (maxy > self.pjs.height) or (min(minx, miny) < 0):
+            if minx < 0:
+                minx = 0
+            if miny < 0:
+                miny = 0
+            if maxx > self.pjs.width:
+                maxx = self.pjs.width
+            if maxy > self.pjs.height:
+                maxy = self.pjs.height
+
+        return minx, miny, maxx, maxy
+
+    def perform_crop(self, minx: int = 0, miny: int = 0, maxx: int = 0, maxy: int = 0, new_window: bool = False):
+        # Get cropped image
         cropped_image = self.pjs.slices[:, miny:(maxy + 1), minx:(maxx + 1)]
+
+        # Keep fiducials/polylines within crop region
+        transform = QtGui.QTransform()
+        transform.translate(-minx, -miny)
+
+        new_fiducials, new_polylines = self.transform_annotations(transform, (cropped_image.shape[2], cropped_image.shape[1]))
 
         # Open in current window or new window?
         if not new_window:
@@ -357,11 +417,19 @@ class RCBImage(RCallback):
 
             # Crop.
             self.pjs.io.cbLoadArray(cropped_image)
+            # apply transformed fiducials/polylines
+            self.pjs.fiducials = new_fiducials
+            self.pjs.polylines = new_polylines
+            self.pjs.repaint()
 
         else:
             # Create new pyjamas and crop.
             new_pjs: PyJAMAS = PyJAMAS()
             new_pjs.io.cbLoadArray(cropped_image)
+            # apply transformed fiducials/polylines
+            new_pjs.fiducials = new_fiducials
+            new_pjs.polylines = new_polylines
+            new_pjs.repaint()
 
         return True
 
@@ -414,6 +482,13 @@ class RCBImage(RCallback):
         :param zoom_index: index into a tuple of possible zoom factors (PyJAMAS.zoom_factors).
         :return:
         """
+
+        # When callbacks are assigned with addMenuItem, if no parameter values are provided
+        # (using partial), they are set to False if the callback is triggered by pressing on the menu option,
+        # and to the default value if using the quick key. This here ensures that zoom_index is not False.
+        if zoom_index is False:
+            zoom_index = -1
+
         self.pjs.gView.scale(1. / PyJAMAS.zoom_factors[self.pjs.zoom_index],
                              1. / PyJAMAS.zoom_factors[self.pjs.zoom_index])
 
@@ -500,6 +575,18 @@ class RCBImage(RCallback):
         self.pjs.timeSlider.setValue(slice_index + 1)
 
         self.pjs.displayData()
+
+        return True
+
+    def cbDisplayInfo(self) -> bool:
+        """
+        Displays information related to the image currently open in PyJAMAS.
+
+        :return: True.
+        """
+
+        dialog = TextDialog(str(self.pjs), "Info")
+        dialog.show()
 
         return True
 
@@ -1225,10 +1312,15 @@ class RCBImage(RCallback):
 
         return True
 
-    def transform_annotations(self, transform: QtGui.QTransform) -> (List, List):
+    def transform_annotations(self, transform: QtGui.QTransform, im_dimensions: Tuple[int, int] = None) -> (List, List):
+        if im_dimensions is None or im_dimensions is False:
+            im_dimensions = (self.pjs.width, self.pjs.height)
 
         new_fiducials = [[] for ii in range(self.pjs.n_frames)]
         new_polylines = [[] for ii in range(self.pjs.n_frames)]
+
+        # A box around the entire image.
+        im_box: QtCore.QRectF = QtCore.QRectF(0, 0, im_dimensions[0], im_dimensions[1])
 
         for ii in range(self.pjs.n_frames):
             currFids = self.pjs.fiducials[ii]
@@ -1237,9 +1329,41 @@ class RCBImage(RCallback):
                 fp = QtCore.QPointF(aFid[0], aFid[1])
                 nf = transform.map(fp)
                 new_fid = [int(nf.x()), int(nf.y())]
-                new_fiducials[ii].append(new_fid)
+
+                if im_box.contains(new_fid[0], new_fid[1]):
+                    new_fiducials[ii].append(new_fid)
+
             for aPol in currPols:
                 np = transform.map(aPol)
-                new_polylines[ii].append(np)
+                if im_box.contains(np.boundingRect()):
+                    new_polylines[ii].append(np)
 
         return new_fiducials, new_polylines
+
+    def cbOrthogonalViews(self):
+        """
+        Display the XZ and YZ planes of a stack at a given point in the 3D image. The XZ and YZ viewers will update automatically as the lines in the main window are moved.
+
+        :return: True if the viewers were successfully opened, False otherwise.
+        """
+
+        if self.pjs.slicetracker is None:
+            self.pjs.annotations.cbNoAnn()
+            
+            xWindow = orthogonalViews.MyWidget(self.pjs)
+            yWindow = orthogonalViews.MyWidget(self.pjs)
+            
+            self.pjs.orthogonal_views = orthogonalViews.OrthogonalViewsWindow(self.pjs)
+            self.pjs.orthogonal_views.setupUI(xWindow, yWindow)
+
+            xWindow.show()
+            yWindow.show()
+
+            self.pjs.slicetracker = (int(self.pjs.width / 2), int(self.pjs.height / 2))
+            
+            self.pjs.orthogonal_views.reloadViews()
+
+            return True
+
+        return False
+

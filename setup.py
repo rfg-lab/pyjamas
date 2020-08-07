@@ -64,6 +64,7 @@ description = "PyJAMAS is Just A More Awesome SIESTA"
 version = PyJAMAS.__version__
 
 # Build pyjamas.
+# changes in install_requires should also be updated in docs/conf.py
 setuptools.setup(
     name=name,
     version=version,
@@ -80,10 +81,10 @@ setuptools.setup(
         "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
         "Operating System :: OS Independent",
     ],
-    install_requires=["joblib==0.11", "lxml>=4.2.5", "matplotlib==3.1.1", "nbformat>=4.4.0", "networkx==2.1",
+    install_requires=["joblib==0.11", "lxml>=4.2.5", "matplotlib>3.1.1", "nbformat>=4.4.0", "networkx==2.1",
                       "numpy>=1.16.1", "opencv-python-headless>=3.4.5.20",
-                      "pandas==0.25.1", "PyQt5==5.13.1", "scikit-image>=0.15.0", "scikit-learn>=0.22.1",
-                      "scipy==1.4.1", "seaborn==0.9.0", "setuptools==41.4.0", "shapely>=1.6.0"],
+                      "pandas>0.25.1", "PyQt5==5.13.1", "scikit-image>=0.15.0", "scikit-learn>=0.22.1",
+                      "scipy==1.4.1", "seaborn==0.9.0", "setuptools==41.4.0", "shapely>=1.6.0", "theano>=1.0.4"],
     python_requires='>=3.6',
     entry_points={
         'console_scripts': [

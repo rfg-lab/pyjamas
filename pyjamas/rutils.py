@@ -58,6 +58,10 @@ class RUtils:
 
         point_list = [[qpointf.x(), qpointf.y()] for qpointf in qpointf_list]
 
+        # If only two points were provided, duplicate the last point.
+        if len(point_list) < 3:
+            point_list.append(point_list[-1].copy())
+
         return shapely.geometry.Polygon(point_list)
 
     @classmethod

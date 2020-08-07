@@ -36,7 +36,8 @@ from PIL import Image
 from skimage import io
 from skimage.filters import threshold_local
 from skimage.measure import find_contours, regionprops
-from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square, watershed
+from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square
+from skimage.segmentation import watershed
 from skimage.transform import warp, EuclideanTransform
 import skimage.util
 import warnings
@@ -141,6 +142,48 @@ class rimutils:
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
     @classmethod
+    def find_seeds_gwdt(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
+                   binary_dilation_radius: int = 0,
+                   min_distance_edge: float = 0.0) -> (numpy.ndarray, numpy.ndarray):
+        """
+        Find seeds using a gradient-weighted distance transform instead of the regular distance transform.
+
+        :param im:
+        :param window_size:
+        :param binary_dilation_radius:
+        :param min_distance_edge:
+        :return:
+        """
+        if im is None or im is False:
+            return numpy.empty((0))
+
+        # Calculate distance transform.
+        distance_im, thresholded_im = rimutils.distance_transform_gradient_weighted(im, window_size, binary_dilation_radius)
+        # Extract the local maxima from the distance transform.
+        #cls.write_stack(f"/Users/rodrigo/Documents/WORK/SHUTDOWN/Delete/{str(binary_dilation_radius)}.tif", distance_im)
+        max_dist_im = distance_im >= min_distance_edge
+        max_dist_im = label(dilation(max_dist_im, square(5)))
+        properties_msr = regionprops(max_dist_im)
+
+        coords_maxima = numpy.asarray(
+            [[seed_props.centroid[0], seed_props.centroid[1]] for seed_props in properties_msr], dtype=numpy.int16)
+        seed_im_bool = numpy.zeros(max_dist_im.shape, dtype=bool)
+
+        try:
+            seed_im_bool[coords_maxima[:, 0], coords_maxima[:, 1]] = True
+        except IndexError:
+            pass
+
+        seed_im = label(seed_im_bool)
+
+        """if output_intermediate:
+            #fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
+            fig, ax = rimutils.figdisplay(((thresholded_im.astype(int), distance_im), (im, im)), image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
+            ax[1, 1].imshow(dilation(maxima_im, square(5)), cmap='jet', alpha=.5)
+            plt.show()"""
+        return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
+
+    @classmethod
     def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str] = None, color_map: str = 'gray',
                    display: bool = True, font_size: int = 8) -> (Figure, Axes):
         """
@@ -179,7 +222,7 @@ class rimutils:
         else:
             return ()
 
-        fig, ax = plt.subplots(rows, columns, figsize=(columns * 1.5, rows * 1.5))
+        fig, ax = plt.subplots(rows, columns, constrained_layout=True)
 
         for ii in range(rows):
             image_row = numpy.asarray(images[ii])
@@ -374,13 +417,15 @@ class rimutils:
              min_normxcorr: numpy.double = 0.0) -> \
             (numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray):
         """
-        Calculates the flow field between firstslice and secondslice.
+        Calculates the flow field between firstslice and secondslice using local cross-correlation (PIV).
 
         :param firstslice: source image (numpy.ndarray).
         :param secondslice: target image (numpy.ndarray).
-        :param desired_step_sz: final desired resolution (pixel distance) of the vector field [row, col]. Interpolation
-        will be used if desired_step_sz < window_sz. Alternatively, this parameter can be a two-column array specifying
-        the (row, col) coordinates where the vector field will be interpolated (numpy.ndarray).
+        :param desired_step_sz: determines the points where the final vector field will be calculated.
+        Can take one of three data types:
+        (1) numbers.Number: single number indicating the grid spacing; applies to both rows and columns.
+        (2) tuple: two-element tuple indicating row- and column- grid spacing.
+        (3) numpy.ndarray: points in the grid in row, column coordinates.
         :param window_sz: initial window size (row, col) to calculate cross-correlation between source and target
         images. If the calculated cross-correlation is smaller than min_normxcorr, then the target window size will be
         doubled until the correlation is greater than min_normxcorr or the window size is greater than the image size
@@ -866,12 +911,15 @@ class rimutils:
             bin_mask = numpy.asarray(labeled_image == aLabel,
                                      dtype=int)  # skimage.segmentation.find_boundaries can also be used for this.
             aContour = find_contours(bin_mask, 0)
-            aContour = aContour[0]
 
-            # Add polygon only if not touching edge.
-            if border_objects or (not border_objects and not rimutils.border_object(aContour, labeled_image.shape[0], labeled_image.shape[1])):
-                aContour = (numpy.asarray(aContour)[:, ::-1]).tolist()
-                contour_list.append(aContour)
+            if len(aContour) == 1:  # if find_contours returns more than one contour, the seed has spilled over and filled the background, and find_contours is returning boundaries inside, not outside, the object.
+
+                aContour = aContour[0]
+
+                # Add polygon only if not touching edge.
+                if border_objects or (not border_objects and not rimutils.border_object(aContour, labeled_image.shape[0], labeled_image.shape[1])):
+                    aContour = (numpy.asarray(aContour)[:, ::-1]).tolist()
+                    contour_list.append(aContour)
 
         return contour_list
 
@@ -1061,3 +1109,22 @@ class rimutils:
 
         return f
 
+    @classmethod
+    def distance_transform_gradient_weighted(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0, sigma: float = GRADMAG_DEFAULT_SIGMA) -> (numpy.ndarray, numpy.ndarray):
+        if im is None or im is False:
+            return numpy.empty((0))
+
+        _, thresholded_im, thresholded_im_final = cls.local_threshold(im, window_size, binary_dilation_radius)
+
+        # Calculate distance transform.
+        distance_im = ndimage.distance_transform_edt(thresholded_im_final)
+
+        # Calculate gradient image.
+        gradient_im = ndimage.gaussian_gradient_magnitude(im, sigma)
+
+        grad_min = gradient_im.min()
+        grad_max = gradient_im.max()
+
+        weighted_distance_im = distance_im * numpy.exp(1. - (gradient_im-grad_min) / (grad_max-grad_min))
+
+        return weighted_distance_im, thresholded_im

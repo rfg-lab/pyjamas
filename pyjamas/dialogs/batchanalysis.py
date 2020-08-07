@@ -344,7 +344,7 @@ class BatchMeasureDialog(object):
 
     def retranslateUi(self, Dialog):
         _translate = QtCore.QCoreApplication.translate
-        Dialog.setWindowTitle(_translate("Dialog", "Dialog"))
+        Dialog.setWindowTitle(_translate("Dialog", "Measure"))
         self.label.setText(_translate("Dialog", "experiment folder 1"))
         self.leFolderControl.setText(BatchMeasureDialog.dirs1)
         self.label_2.setText(_translate("Dialog", "experiment folder 2"))

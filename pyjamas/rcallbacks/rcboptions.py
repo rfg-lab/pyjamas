@@ -17,7 +17,8 @@
 """
 
 import os
-
+import matplotlib.pyplot as plt
+import matplotlib as mpl
 from PyQt5 import QtWidgets
 
 from pyjamas.rcallbacks.rcallback import RCallback
@@ -118,3 +119,99 @@ class RCBOptions(RCallback):
 
         else:
             return False
+
+    def cbSetMarginSize(self, margin_size: int = None) -> bool:
+        """
+        Set the size of margins used for cropping.
+
+        :param margin_size: size of margins in pixels.
+        :return: True if margin size was changed, False otherwise.
+        """
+        themargin: int = 0
+        ok_flag: bool = True
+
+        if margin_size is None or not margin_size:
+            # Read user input for margin size.
+            themargin, ok_flag = QtWidgets.QInputDialog.getInt(None, 'Set margin size: ',
+                                                               'Enter new size: ', self.pjs.margin_size, 0,
+                                                               min(self.pjs.height, self.pjs.width))
+        else:
+            themargin = margin_size
+            ok_flag = True
+
+        if ok_flag and (themargin >= 0):
+            self.pjs.margin_size = themargin
+            return True
+        else:
+            return False
+
+    def cbToggleCropTracked(self):
+        """
+        Toggles cropping with tracked polylines on or off.
+
+        :return: True if margin size was changed, False otherwise.
+        """
+
+        self.pjs.crop_tracked_polyline = not self.pjs.crop_tracked_polyline
+
+        if self.pjs.crop_tracked_polyline:
+            self.pjs.statusbar.showMessage('Crop tracked polyline turned ON')
+        else:
+            self.pjs.statusbar.showMessage('Crop tracked polyline turned OFF')
+
+        return True
+
+    def cbChangeDisplayTheme(self) -> bool:
+        """
+        Toggles display between light theme and dark theme.
+
+        :return: True.
+        """
+        
+        if self.pjs.darktheme is False:
+            self.pjs.app.setStyleSheet("""
+                QMainWindow{
+                    background-color: #242424;
+                }
+                QMenuBar {
+                    background-color: #242424;
+                    color: white;
+                }
+                QMenuBar::item::selected {
+                    background-color: #6e6e6e;
+                    color: white;
+                }
+                QMenu {
+                    background-color: #242424;
+                    color: white;
+                }
+                QMenu::item::selected{
+                    background-color: #6e6e6e;
+                    color: white;
+                }
+                QWidget{
+                    background: #242424;
+                    color: white;
+                }
+                QPushButton{
+                    background-color: #6e6e6e;
+                }
+                QPushButton:pressed{
+                    background-color: #575757;
+                }
+                QLabel{
+                    background-color: transparent;
+                }
+            """)
+            plt.style.use('dark_background')
+            mpl.rc('figure', facecolor = '#242424', edgecolor = 'white')
+            mpl.rc('axes', facecolor = '#242424', edgecolor = 'white')
+            self.pjs.darktheme = True
+
+        else:
+            self.pjs.app.setStyleSheet("")
+            plt.style.use('default')
+            mpl.rcdefaults()
+            self.pjs.darktheme = False
+        
+        return True

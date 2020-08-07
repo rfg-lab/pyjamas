@@ -20,12 +20,17 @@ from PyQt5 import QtCore, QtWidgets
 
 
 class TextDialog(object):
-    def __init__(self):
+    def __init__(self, text: str = '', title: str = ''):
         super().__init__()
+        self.dialog = QtWidgets.QDialog()
+        self.setupUi(self.dialog)
+        self.textBrowser.setText(text)
+        self.dialog.setWindowTitle(title)
 
     def setupUi(self, Dialog):
         Dialog.setObjectName("Dialog")
         Dialog.resize(653, 459)
+        Dialog.setWindowFlags(QtCore.Qt.CustomizeWindowHint)  # Disable maximize, minimize, close buttons - this last one can block mouse interaction with the main window.
         self.okButton = QtWidgets.QPushButton(Dialog)
         self.okButton.setGeometry(QtCore.QRect(520, 420, 113, 32))
         self.okButton.setObjectName("okButton")
@@ -42,3 +47,9 @@ class TextDialog(object):
         Dialog.setWindowTitle(_translate("Dialog", "Dialog"))
         self.okButton.setText(_translate("Dialog", "Cool!"))
 
+    def show(self):
+        self.dialog.exec_()
+        self.dialog.show()
+
+    def resize(self, w: int, h: int):
+        self.dialog.resize(w, h)

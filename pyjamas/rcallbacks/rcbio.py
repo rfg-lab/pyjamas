@@ -27,7 +27,6 @@ from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
-from sklearn.neural_network import MLPClassifier
 
 from pyjamas.external import pascal_voc_io
 from pyjamas.pjscore import PyJAMAS
@@ -37,7 +36,8 @@ from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimclassifier.rimlr import lr
 from pyjamas.rimage.rimclassifier.rimsvm import svm
-from pyjamas.rimage.rimclassifier.rimnn import nnmlp
+from pyjamas.rimage.rimclassifier.rimnn import LeNet
+from pyjamas.rimage.rimclassifier.nn.cnn import Network
 from pyjamas.rutils import RUtils
 
 
@@ -97,52 +97,69 @@ class RCBIO(RCallback):
 
         self.pjs.initImage()
 
-    def cbLoadAnnotations(self, filename: str = None, image_file: str = None) -> bool:  # Handle IO errors
+    def cbLoadAnnotations(self, filenames: list = None, image_file: str = None, replace: bool = True) -> bool:  # Handle IO errors
         """
-        Load a PyJAMAS annotation file.
+        Loads PyJAMAS annotation files.
 
-        :param filename: path to the file containing the annotations.
+        :param filenames: paths to the files containing the annotations.
         :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded. '' to create an empty image.
         :return: True if the annotation file was loaded, False otherwise.
         """
 
         # Get file name.
-        if filename is None or filename is False or filename == '': # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load classifier ...', self.pjs.cwd,
-                                                          filter='PyJAMAS data (*' + PyJAMAS.data_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
-            filename = fname[0]
-            if filename == '':
+        if filenames is None or filenames is False or filenames == []: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+            dialog = QtWidgets.QFileDialog(None, "Load annotations ...")
+            dialog.setFileMode(QtWidgets.QFileDialog.ExistingFiles)
+            dialog.setDirectory(self.pjs.cwd)
+            dialog.setNameFilter('PyJAMAS data (*' + PyJAMAS.data_extension + ')')
+            dialog.exec_()
+
+            filenames = dialog.selectedFiles()
+            if filenames == None or filenames == [] or filenames[0] == '':
                 return False
-
-        # Open file name and read annotations.
+                 
+        filenames.sort(key=RUtils.natural_sort)
+        
+        # # Open file names and read annotations.
         fh = None
+        allfiducials = []
+        allpolylines = []
 
-        try:
-            fh = gzip.open(filename, "rb")
-            fiducials = pickle.load(fh)
-            polyline_list = pickle.load(fh)
+        for fname in filenames:
+            try:
+                fh = gzip.open(fname, "rb")
+                curfiducials = pickle.load(fh)
+                curpolylines = pickle.load(fh)
 
-        except (IOError, OSError) as ex:
-            if fh is not None:
-                fh.close()
+                if allfiducials == []:
+                    allfiducials = curfiducials
+                    allpolylines = curpolylines
 
-            print(ex)
-            return False
+                else:                   
+                    for i in range(len(allfiducials)):
+                        allfiducials[i].extend(curfiducials[i])
+                        allpolylines[i].extend(curpolylines[i])
+
+            except (IOError, OSError) as ex:
+                if fh is not None:
+                    fh.close()
+                print(ex)
+                return False
 
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
-            maxz = len(fiducials)
+            maxz = len(allfiducials)
             maxx = 0
             maxy = 0
 
             # Fiducials and polylines are stored as (x, y) coordinates.
             # numpy.ndarrays are created with (slices, rows, cols).
-            for slice_fiducials in fiducials:
+            for slice_fiducials in allfiducials:
                 for afiducial in slice_fiducials:
                     maxx = max(maxx, afiducial[0])
                     maxy = max(maxy, afiducial[1])
 
-            for slice_polylines in polyline_list:
+            for slice_polylines in allpolylines:
                 for apolyline in slice_polylines:
                     for afiducial in apolyline:
                         maxx = max(maxx, afiducial[0])
@@ -154,10 +171,14 @@ class RCBIO(RCallback):
         elif image_file is not False and image_file is not None:
             self.pjs.io.cbLoadTimeSeries(image_file)
 
-        self.pjs.fiducials = fiducials
+        if replace:
+            self.pjs.fiducials = allfiducials
+            self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
+        else:
+            for i in range(len(allfiducials)):
+                self.pjs.fiducials[i].extend(allfiducials[i])
 
-        self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
-        for i, theframepolylines in enumerate(polyline_list):
+        for i, theframepolylines in enumerate(allpolylines):
             for j, thepolyline in enumerate(theframepolylines):
                 if thepolyline != [[]]:
                     self.pjs.polylines[i].append(QtGui.QPolygonF())
@@ -167,8 +188,8 @@ class RCBIO(RCallback):
         self.pjs.repaint()
 
         # Modify current path.
-        self.pjs.cwd = filename[0:filename.rfind(os.sep)]
-
+        self.pjs.cwd = os.path.dirname(filenames[0])
+        
         return True
 
     def cbSaveTimeSeries(self, filename: str = None) -> bool:  # function cancel = cbLoadTimeSeries(fig, filename, in)
@@ -200,7 +221,7 @@ class RCBIO(RCallback):
         """
         Save a subregion of the image currently open (pjs.slices).
 
-        :param filename: '' for automated naming based on coordinates. If None, a dialog will open.
+        :param filename: '' for automated naming based on coordinates. If None, a dialog will open. Make sure to provide an extension (defaults to PyJAMAS.image_extensions[0]).
         :param x_range: tuple containing the min and max X values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image width.
         :param y_range: tuple containing the min and max Y values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image height.
         :param z_range: tuple containing the min and max Z values to save. If False, use just the current Z.
@@ -238,7 +259,12 @@ class RCBIO(RCallback):
         elif filename == '':
             _, fname = os.path.split(self.pjs.filename)
             filename = os.path.join(self.pjs.cwd, fname + '_X' + str(x_range[0]) + '_' + str(x_range[1]-1) + '_Y' + str(y_range[0]) + \
-                       '_' + str(y_range[1]-1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]-1) + '.tif')
+                       '_' + str(y_range[1]-1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]-1) + PyJAMAS.image_extensions[0])
+
+        # Make sure the file name has an extension (this is important to determine the image format in rimutils.write_stack.
+        _, fext = os.path.splitext(filename)
+        if fext == '':
+            filename = RUtils.set_extension(filename, PyJAMAS.image_extensions[0])
 
         # Save image.
         rimutils.write_stack(filename,
@@ -578,14 +604,14 @@ class RCBIO(RCallback):
             self.pjs.batch_classifier.image_classifier = svm(theparameters)
         elif type(theclassifier) is LogisticRegression:
             self.pjs.batch_classifier.image_classifier = lr(theparameters)
-        elif type(theclassifier) is MLPClassifier:
-            self.pjs.batch_classifier.image_classifier = nnmlp(theparameters)
+        elif type(theclassifier) is Network:
+            self.pjs.batch_classifier.image_classifier = LeNet(theparameters)
         else:
             self.pjs.statusbar.showMessage(f"Wrong classifier type.")
             return False
 
         # Modify current path.
-        self.pjs.cwd = filename[0:filename.rfind(os.sep)]
+        self.pjs.cwd = os.path.dirname(filename)
 
         self.pjs.statusbar.showMessage(f"Classifier {filename} loaded.")
 
@@ -677,33 +703,65 @@ class RCBIO(RCallback):
 
         else:
             return False
-    def cbImportSIESTAAnnotations(self, filename: str = None, image_file: str = None) -> bool:
+
+    def cbImportSIESTAAnnotations(self, filenames: list = None, image_file: str = None, replace = True) -> bool:
         """
         Read Matlab-based annotations into PyJAMAS..
 
-        :param filename: path to the file that will contain the Matlab-based annotations.
+        :param filenames: path to the files that will contain the Matlab-based annotations.
         :param image_file: path to an image that can be loaded with the Matlab-based annotations. '' to use an empty image.
         :return: True if the annotation file was properly loaded, False otherwise.
         """
         # Get file name.
-        if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Import SIESTA annotations ...', self.pjs.cwd,
-                                                          filter='SIESTA annotations (*.mat)')  # fname[0] is the full filename, fname[1] is the filter used.
-            filename = fname[0]
-            if filename == '':
+        if filenames is None or filenames is False or filenames == []: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+            dialog = QtWidgets.QFileDialog(None, "Load annotations ...")
+            dialog.setFileMode(QtWidgets.QFileDialog.ExistingFiles)
+            dialog.setDirectory(self.pjs.cwd)
+            dialog.setNameFilter('SIESTA annotations (*.mat)')
+            dialog.exec_()
+
+            filenames = dialog.selectedFiles()
+            if filenames == None or filenames == [] or filenames[0] == '':
                 return False
 
+        allfiducials = None
+        allpolylines = None
+
         # Open file name and read annotations.
-        try:
-            matlabVars = scipy.io.loadmat(filename, struct_as_record=False)
-        except (IOError, OSError) as ex:
-            print(ex)
-            return False
+        for filename in filenames:
+            try:
+                matlabVars = scipy.io.loadmat(filename, struct_as_record=False)
+            except (IOError, OSError) as ex:
+                print(ex)
+                return False
 
-        ud = matlabVars['ud'][0][0]
+            ud = matlabVars['ud'][0][0]
 
-        fiducials = numpy.transpose(ud.rfiducials, [2, 0, 1])
-        polyline_list = numpy.transpose(ud.rpolygons, [2, 0, 1])
+            if ud.rfiducials.size > 0:
+                fiducials = numpy.transpose(ud.rfiducials, [2, 0, 1])
+            else:
+                fiducials = [[] for i in range(self.pjs.n_frames)]
+
+            if ud.rpolygons.size > 0:
+                polyline_list = numpy.transpose(ud.rpolygons, [2, 0, 1])
+            else:
+                polyline_list = [[] for i in range(self.pjs.n_frames)]
+
+            if len(fiducials) != 0:
+                if allfiducials is None:
+                    allfiducials = [[] for i in range(self.pjs.n_frames)]
+                
+                for i in range(len(fiducials)):
+                    if i < self.pjs.n_frames:
+                        allfiducials[i].extend(fiducials[i])
+
+            if len(polyline_list) != 0:
+                if allpolylines is None:
+                    allpolylines = [[] for i in range(self.pjs.n_frames)]
+                
+                for i in range(len(allpolylines)):
+                    if i < self.pjs.n_frames:
+                        allpolylines[i].extend(polyline_list[i])
 
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
@@ -713,12 +771,12 @@ class RCBIO(RCallback):
 
             # Fiducials and polylines are stored as (x, y) coordinates.
             # numpy.ndarrays are created with (slices, rows, cols).
-            for slice_fiducials in fiducials:
+            for slice_fiducials in allfiducials:
                 for afiducial in slice_fiducials:
                     maxx = max(maxx, afiducial[0])
                     maxy = max(maxy, afiducial[1])
 
-            for slice_polylines in polyline_list:
+            for slice_polylines in allpolylines:
                 for apolyline in slice_polylines:
                     # For some reason, loadmat puts the polygons within a list.
                     if len(apolyline) == 1:
@@ -733,29 +791,32 @@ class RCBIO(RCallback):
         elif image_file is not False and image_file is not None:
             self.pjs.io.cbLoadTimeSeries(image_file)
 
-        self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
+        if replace:
+            self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
+            self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
 
-        for slice_fiducials in fiducials:
+        for slice_fiducials in allfiducials:
             for afiducial in slice_fiducials:
                 if afiducial[-1] >= 0:
                     self.pjs.addFiducial(int(afiducial[0]), int(afiducial[1]), int(afiducial[2]))
 
-        self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
-
-        for z, slice_polylines in enumerate(polyline_list):
+        for z, slice_polylines in enumerate(allpolylines):
             for apolyline in slice_polylines:
                 # For some reason, loadmat puts the polygons within a list.
                 if len(apolyline[0]) > 1:
-                    self.pjs.addPolyline(apolyline[0].tolist(), z)
+                    apolyline_list = apolyline[0].tolist()
+                    apolyline_list.append([apolyline_list[0][0], apolyline_list[0][1]])
+                    self.pjs.addPolyline(apolyline_list, z)
 
         self.pjs.repaint()
 
         # Modify current path.
-        self.pjs.cwd = filename[0:filename.rfind(os.sep)]
+        self.pjs.cwd = os.path.dirname(filenames[0])
 
         self.pjs.statusbar.showMessage(f'Imported annotations in {filename}.')
 
         return True
+
 
     def cbExportSIESTAAnnotations(self, filename: str = None) -> bool:
         """
@@ -783,7 +844,7 @@ class RCBIO(RCallback):
             filename = os.path.join(self.pjs.cwd, fname)
 
         # Modify current path.
-        self.pjs.cwd = filename[0:filename.rfind(os.sep)]
+        self.pjs.cwd = os.path.dirname(filename)
 
         # Find max number of fiducials and polygons in any frame.
         rnfiducials = numpy.zeros(self.pjs.n_frames, dtype=numpy.float)
