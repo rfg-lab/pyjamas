@@ -436,9 +436,9 @@ class RCBBatchProcess(RCallback):
 
                 # Load annotation file (and image if intensity measurements are happening).
                 if os.path.isfile(annotations_file) and ext == PyJAMAS.data_extension:
-                    self.pjs.io.cbLoadAnnotations(annotations_file, image_file=image_file_path)
+                    self.pjs.io.cbLoadAnnotations([annotations_file], image_file=image_file_path)
                 elif os.path.isfile(annotations_file) and ext == PyJAMAS.matlab_extension:
-                    self.pjs.io.cbImportSIESTAAnnotations(annotations_file, image_file=image_file_path)
+                    self.pjs.io.cbImportSIESTAAnnotations([annotations_file], image_file=image_file_path)
                 else:
                     continue
 
