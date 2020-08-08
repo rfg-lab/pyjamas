@@ -145,19 +145,19 @@ class RCBOptions(RCallback):
         else:
             return False
 
-    def cbToggleCropTracked(self):
+    def cbCropTracked(self):
         """
         Toggles cropping with tracked polylines on or off.
 
-        :return: True if margin size was changed, False otherwise.
+        :return: True.
         """
 
         self.pjs.crop_tracked_polyline = not self.pjs.crop_tracked_polyline
 
         if self.pjs.crop_tracked_polyline:
-            self.pjs.statusbar.showMessage('Crop tracked polyline turned ON')
+            self.pjs.statusbar.showMessage('Crop tracked polyline turned ON.')
         else:
-            self.pjs.statusbar.showMessage('Crop tracked polyline turned OFF')
+            self.pjs.statusbar.showMessage('Crop tracked polyline turned OFF.')
 
         return True
 
@@ -215,3 +215,20 @@ class RCBOptions(RCallback):
             self.pjs.darktheme = False
         
         return True
+
+    def cbCloseAllPolylines(self):
+        """
+        Toggles closing all polylines loaded from file ON/OFF.
+
+        :return: True.
+        """
+
+        self.pjs.close_all_polylines = not self.pjs.close_all_polylines
+
+        if self.pjs.close_all_polylines:
+            self.pjs.statusbar.showMessage('Close all polylines turned ON.')
+        else:
+            self.pjs.statusbar.showMessage('Close all polylines turned OFF.')
+
+        return True
+

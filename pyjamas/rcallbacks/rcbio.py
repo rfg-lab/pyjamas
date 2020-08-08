@@ -103,6 +103,7 @@ class RCBIO(RCallback):
 
         :param filenames: paths to the files containing the annotations.
         :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded. '' to create an empty image.
+        :param replace: True if loaded annotations should replace existing ones, False if this is an additive load.
         :return: True if the annotation file was loaded, False otherwise.
         """
 
@@ -184,6 +185,9 @@ class RCBIO(RCallback):
                     self.pjs.polylines[i].append(QtGui.QPolygonF())
                     for thepoint in thepolyline:
                         self.pjs.polylines[i][-1].append(QtCore.QPointF(thepoint[0], thepoint[1]))
+
+                    if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
+                        self.pjs.polylines[i][-1].append(QtCore.QPointF(thepolyline[0][0], thepolyline[0][1]))
 
         self.pjs.repaint()
 
@@ -704,12 +708,13 @@ class RCBIO(RCallback):
         else:
             return False
 
-    def cbImportSIESTAAnnotations(self, filenames: list = None, image_file: str = None, replace = True) -> bool:
+    def cbImportSIESTAAnnotations(self, filenames: list = None, image_file: str = None, replace: bool = True) -> bool:
         """
         Read Matlab-based annotations into PyJAMAS..
 
         :param filenames: path to the files that will contain the Matlab-based annotations.
         :param image_file: path to an image that can be loaded with the Matlab-based annotations. '' to use an empty image.
+        :param replace: True if loaded annotations should replace existing ones, False if this is an additive load.
         :return: True if the annotation file was properly loaded, False otherwise.
         """
         # Get file name.
@@ -805,7 +810,10 @@ class RCBIO(RCallback):
                 # For some reason, loadmat puts the polygons within a list.
                 if len(apolyline[0]) > 1:
                     apolyline_list = apolyline[0].tolist()
-                    apolyline_list.append([apolyline_list[0][0], apolyline_list[0][1]])
+
+                    if self.pjs.close_all_polylines and apolyline_list[0] != apolyline_list[-1]:
+                        apolyline_list.append([apolyline_list[0][0], apolyline_list[0][1]])
+
                     self.pjs.addPolyline(apolyline_list, z)
 
         self.pjs.repaint()
@@ -874,9 +882,6 @@ class RCBIO(RCallback):
             if thepolylines:
                 for iPoly, thePoly in enumerate(thepolylines):
                     theintpoly = [[numpy.float(pnt.x()), numpy.float(pnt.y())] for pnt in thePoly]
-
-                    if theintpoly != []:
-                        theintpoly.append(theintpoly[0])
 
                     rpolylines[iPoly][0][iSlice] = theintpoly
 

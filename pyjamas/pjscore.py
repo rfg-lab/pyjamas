@@ -237,8 +237,11 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuOptions, 'Set brush size ...', QtCore.Qt.Key_B,
                          self.options.cbSetBrushSize)
 
+        self.addMenuItem(self.menuOptions, 'Close all loaded polylines', None,
+                         self.options.cbCloseAllPolylines)
+
         self.addMenuItem(self.menuOptions, 'Display fiducial and polyline ids', QtCore.Qt.Key_I,
-                         self.options.cbDisplayFiducialIDs)
+                         self.options.cbDisplayFiducialIDs, )
 
         self.addMenuItem(self.menuOptions, 'Set frames per sec ...', None,
                          self.options.cbFramesPerSec)
@@ -247,7 +250,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.addMenuItem(self.menuOptions, 'Set crop margins ...', None, self.options.cbSetMarginSize)
 
-        self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline ...', None, self.options.cbToggleCropTracked)
+        self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline', None, self.options.cbCropTracked)
 
         self.addMenuItem(self.menuOptions, 'Dark/light display theme', None,
                          self.options.cbChangeDisplayTheme)
@@ -524,7 +527,8 @@ class PyJAMAS(QtCore.QObject):
         self.display_fiducial_ids: bool = False  # display an identifier next to each fiducial
         self.margin_size: int = 0  # margin size for cropping
         self.crop_tracked_polyline: bool = False  # crop function takes polyline on one slice or all slices
-        self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie.
+        self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie
+        self.close_all_polylines: bool = False  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchClassifier = None
 
