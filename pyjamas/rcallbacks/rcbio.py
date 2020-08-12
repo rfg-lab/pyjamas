@@ -36,7 +36,7 @@ from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimclassifier.rimlr import lr
 from pyjamas.rimage.rimclassifier.rimsvm import svm
-from pyjamas.rimage.rimclassifier.rimnn import LeNet
+from pyjamas.rimage.rimclassifier.rimnn import DeepCNN_4Conv2D
 from pyjamas.rimage.rimclassifier.nn.cnn import Network
 from pyjamas.rutils import RUtils
 
@@ -608,7 +608,7 @@ class RCBIO(RCallback):
         elif type(theclassifier) is LogisticRegression:
             self.pjs.batch_classifier.image_classifier = lr(theparameters)
         elif type(theclassifier) is Network:
-            self.pjs.batch_classifier.image_classifier = LeNet(theparameters)
+            self.pjs.batch_classifier.image_classifier = DeepCNN_4Conv2D(theparameters)
         else:
             self.pjs.statusbar.showMessage(f"Wrong classifier type.")
             return False

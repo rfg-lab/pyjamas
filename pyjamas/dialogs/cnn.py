@@ -24,9 +24,9 @@ from pyjamas.rutils import RUtils
 
 
 class LeNetDialog(ClassifierDialogABC):
-    epochs: int = rimnn.LeNet.EPOCHS
-    learning_rate: float = rimnn.LeNet.LEARNING_RATE
-    mini_batch_size = rimnn.LeNet.MINI_BATCH_SIZE
+    epochs: int = rimnn.DeepCNN_4Conv2D.EPOCHS
+    learning_rate: float = rimnn.DeepCNN_4Conv2D.LEARNING_RATE
+    mini_batch_size = rimnn.DeepCNN_4Conv2D.MINI_BATCH_SIZE
 
     def __init__(self):
         super().__init__()
@@ -177,7 +177,7 @@ class LeNetDialog(ClassifierDialogABC):
 
     def retranslateUi(self, CNN):
         _translate = QtCore.QCoreApplication.translate
-        CNN.setWindowTitle(_translate("CNN", "Train LeNet network"))
+        CNN.setWindowTitle(_translate("CNN", "Train DeepCNN_4Conv2D network"))
         self.groupBox_2.setTitle(_translate("CNN", "Project files"))
         self.label.setText(_translate("CNN", "positive training folder"))
         self.btnSavePositive.setText(_translate("CNN", "..."))
@@ -188,7 +188,7 @@ class LeNetDialog(ClassifierDialogABC):
         self.groupBox_3.setTitle(_translate("CNN", "Training image size"))
         self.label_4.setText(_translate("CNN", "width"))
         self.label_5.setText(_translate("CNN", "height"))
-        self.groupBox_5.setTitle(_translate("CNN", "LeNet parameters"))
+        self.groupBox_5.setTitle(_translate("CNN", "DeepCNN_4Conv2D parameters"))
         self.label_10.setText(_translate("CNN", "no. of epochs"))
         self.label_11.setText(_translate("CNN", "learning rate"))
         self.groupBox_6.setTitle(_translate("CNN", "Image step size"))
