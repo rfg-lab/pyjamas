@@ -584,9 +584,9 @@ class rimutils:
                     # Yval[ii, jj] = minrows + max_loc[1] - minrowi
                 else:
                     Xval[int(numpy.floor(ii / calculated_step_sz[0])), int(
-                        numpy.floor(jj / calculated_step_sz[1]))] = numpy.nan
+                        numpy.floor(jj / calculated_step_sz[1]))] = 0.0
                     Yval[int(numpy.floor(ii / calculated_step_sz[0])), int(
-                        numpy.floor(jj / calculated_step_sz[1]))] = numpy.nan
+                        numpy.floor(jj / calculated_step_sz[1]))] = 0.0
                     # Xval[ii, jj] = numpy.nan
                     # Yval[ii, jj] = numpy.nan
 
@@ -686,8 +686,11 @@ class rimutils:
         y0 = y0[good_indices]
         x0 = x0[good_indices]
 
+        print("before")
         Xvaldesired = scipy.interpolate.griddata(numpy.vstack((y0, x0)).T, xval, numpy.vstack((Yf, Xf)).T, method='linear', fill_value=0.0)
+        print("mid")
         Yvaldesired = scipy.interpolate.griddata(numpy.vstack((y0, x0)).T, yval, numpy.vstack((Yf, Xf)).T, method='linear', fill_value=0.0)
+        print("after")
 
         #Xvaldesired = RUtils.bicubic_interpolation(Y0[:, 0], X0[0, :], Xval, Yf, Xf)
         #Yvaldesired = RUtils.bicubic_interpolation(Y0[:, 0], X0[0, :], Yval, Yf, Xf)
@@ -704,6 +707,123 @@ class rimutils:
             plt.show()
 
         return Xvaldesired, Yvaldesired, Xf, Yf
+
+    @classmethod
+    def flow_at_points(cls, firstslice: numpy.ndarray, secondslice: numpy.ndarray, point_array: numpy.ndarray,
+             window_sz: numpy.ndarray = numpy.array([64, 64]), plots: bool = False, gradient_flag: bool = False,
+             min_normxcorr: numpy.double = 0.0) -> numpy.ndarray:
+        """
+        Calculates the flow field between firstslice and secondslice using local cross-correlation (PIV).
+
+        :param firstslice: source image (numpy.ndarray).
+        :param secondslice: target image (numpy.ndarray).
+        :param point_array: points in the grid where flow will be calculated, in row, column coordinates.
+        :param window_sz: initial window size (row, col) to calculate cross-correlation between source and target
+        images. If the calculated cross-correlation is smaller than min_normxcorr, then the target window size will be
+        doubled until the correlation is greater than min_normxcorr or the window size is greater than the image size
+        (numpy.ndarray).
+        :param plots: plot the vector field or not (bool).
+        :param gradient_flag: use the gradient magnitude or the pixel values for the cross-correlation calculations.
+        :param min_normxcorr: minimum acceptable cross-correlation value (numpy.double).
+        :rtype: numpy.ndarray
+        :return: flow_vectors
+        flow_vectors: [row, col] ([Y, X]) components of the flow at point_array points (numpy.ndarray).
+        """
+
+        if isinstance(window_sz, numbers.Number):
+            window_sz = numpy.array([window_sz, window_sz])
+
+        if gradient_flag:
+            firstimage = ndimage.gaussian_gradient_magnitude(firstslice, sigma=rimutils.GRADMAG_DEFAULT_SIGMA)
+            secondimage = ndimage.gaussian_gradient_magnitude(secondslice, sigma=rimutils.GRADMAG_DEFAULT_SIGMA)
+        else:
+            firstimage = firstslice
+            secondimage = secondslice
+
+        sz = firstimage.shape
+
+        ws0 = window_sz  # Store the original window size in case the pyramidal approach is used.
+
+        flow_vectors: numpy.ndarray = numpy.zeros(point_array.shape)  # Flow vector components.
+
+        for point_index, apoint in enumerate(point_array):
+            ii = apoint[0]  # rows
+            jj = apoint[1]  # cols
+
+            # Ideally, what follows would be a do ... while ... end loop. Alas, Python (like Matlab) does not have
+            # that conditional loop, and that forces me to do some pretty unelegant things ...
+
+            # Initialize to -1 to go into the while loop at least once per pixel.
+            max_normxcorr: numpy.double = -1.0
+
+            # The first thing done in the while loop is to double the window size (in case) we come from a previous
+            # iteration where the window size was not enough. So before going into the loop, I divide the window
+            # size by two. This also needs the 2*window_sz in the condition in the while loop.
+            window_sz = ws0 / 2.
+
+            # If the minimum cross-correlations has not been attained and the window size still is small enough ...
+            while max_normxcorr < min_normxcorr and 2 * window_sz[0] < sz[0] and 2 * window_sz[1] < sz[1]:
+                # Double interrogation window size.
+                window_sz = window_sz * 2.
+
+                # Search window size is twice the size of the interrogation window (+1 so that there is a central
+                # pixel).
+                search_ws = 2 * window_sz + 1
+
+                # Interrogation window (aka. the template).
+                minrowi = int(max(0, ii - numpy.floor(window_sz[0] / 2)))
+                maxrowi = int(min(sz[0] - 1, ii + numpy.floor(window_sz[0] / 2)))
+                mincoli = int(max(0, jj - numpy.floor(window_sz[1] / 2)))
+                maxcoli = int(min(sz[1] - 1, jj + numpy.floor(window_sz[1] / 2)))
+                im1 = firstimage[minrowi:maxrowi + 1, mincoli:maxcoli + 1]
+
+                # First condition: normxcorr2 in Matlab would crash if all the values in the template were equal.
+                # Second condition:  make sure that at least 50% of the
+                # pixels are non-zero (this happens, for instance, when
+                # the images have been rotated). The results are much
+                # better than without this test.
+                if numpy.unique(im1).size == 1 or numpy.count_nonzero(im1) / numpy.prod(im1.shape) < 0.5:
+                    continue
+
+                # Search window (twice as large as the interrogation window).
+                minrows = int(max(0, ii - numpy.floor(search_ws[0] / 2)))
+                maxrows = int(min(sz[0] - 1, ii + numpy.floor(search_ws[0] / 2)))
+                mincols = int(max(0, jj - numpy.floor(search_ws[1] / 2)))
+                maxcols = int(min(sz[1] - 1, jj + numpy.floor(search_ws[1] / 2)))
+                im2 = secondimage[minrows:maxrows + 1, mincols:maxcols + 1]
+
+                # Calculate and save the crosscorrelation. Converting the images to float32 is a requirement
+                # of cv2.matchTemplate, which will only work with uint8 or float32 images. Even with that
+                # conversion, this is 30X faster than skimage.features.match_template. In fact,
+                # rather than doing a paired cross-correlation, if you simply found im1 in secondimage it would be
+                # three times faster than using skimage with paired cross-correlation ... but ten times slower
+                # than the paired approach implemented in open cv.
+                # I tried all possible comparison methods, and TM_CCOEFF_NORMED provides the greatest dynamic range
+                # to distinguish between high an low correlations.
+                cc = cv2.matchTemplate(im2.astype(numpy.float32), im1.astype(numpy.float32), cv2.TM_CCOEFF_NORMED)
+
+                # Find the maximum cross-correlation. max_loc contains the (x, y) coordinates (not row, col) where
+                # the upper-left corner of the interrogation window maximizes cross-correlation.
+                _, max_normxcorr, _, max_loc = cv2.minMaxLoc(cc)
+
+                # Limit travelled distance: if the maximum cross-correlation is too far (e.g. on one of the corners,
+                # this can happen if there are black pixels in the image introduced when rotating them), repeat with
+                # a larger window size.
+                if numpy.linalg.norm(numpy.array([mincols + max_loc[0] - mincoli, minrows + max_loc[1] - minrowi]),
+                                     2) >= numpy.mean(window_sz) / 2:
+                    max_normxcorr = -1
+
+            # If the cross-correlation was sufficient, ...
+            if max_normxcorr >= min_normxcorr:
+                # We subtract the position of the top left corner of the interrogation window (mincoli, minrowi)
+                # from the position where placing the top-left corner of the interrogation window (with respect
+                # to the search window) produced the maximum cross-correlation
+                # (mincols+max_loc[0], minrows+max_loc[1]).
+                flow_vectors[point_index, :] = numpy.asarray([minrows + max_loc[1] - minrowi, mincols + max_loc[0] - mincoli])
+            else:
+                flow_vectors[point_index, :] = numpy.asarray([0, 0])
+
+        return flow_vectors
 
     @classmethod
     def stretch(cls, image_array: numpy.ndarray, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255) \

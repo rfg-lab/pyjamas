@@ -980,10 +980,6 @@ class RCBImage(RCallback):
     def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray, progress_signal: ThreadSignals = None,
                        stop_signal: ThreadSignals = None) -> bool:
 
-        # Output parameters.
-        Xflow: numpy.ndarray = numpy.empty(0)
-        Yflow: numpy.ndarray = numpy.empty(0)
-
         xcorr_win_sz = parameters.get('xcorr_win_sz', RCBImage.DEFAULT_WINDOW_SZ)
 
         # Make sure that the slices are in a 1D numpy array.
@@ -999,9 +995,15 @@ class RCBImage(RCallback):
         # For every slice ...
         for i in range(num_slices - 1):
             # Calculate the optic flow between consecutive images and interpolate at the fiducials.
-            Xflow, Yflow, _, _ = rimutils.flow(skimage.filters.gaussian(self.pjs.slices[theslices[i]], parameters['sigma'], multichannel=False),
-                                               skimage.filters.gaussian(self.pjs.slices[theslices[i+1]], parameters['sigma'], multichannel=False),
-                                               numpy.array(self.pjs.fiducials[theslices[i]]), xcorr_win_sz)
+            #Xflow, Yflow, _, _ = rimutils.flow(skimage.filters.gaussian(self.pjs.slices[theslices[i]], parameters['sigma'], multichannel=False),
+            #                                   skimage.filters.gaussian(self.pjs.slices[theslices[i+1]], parameters['sigma'], multichannel=False),
+            #                                   numpy.array(self.pjs.fiducials[theslices[i]]), xcorr_win_sz)
+
+            flow_vectors = rimutils.flow_at_points(self.pjs.slices[theslices[i]], self.pjs.slices[theslices[i + 1]],
+                                                   numpy.array(self.pjs.fiducials[theslices[i]])[:, 1::-1], xcorr_win_sz)
+
+            Xflow = flow_vectors[:, 1]
+            Yflow = flow_vectors[:, 0]
 
             # Shift the position of the fiducials in this slice by the flow ... In this case, the coordinates are
             # organized as [x, y], as they come from the fiducial list in PyJAMAS.
