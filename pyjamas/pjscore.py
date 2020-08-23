@@ -88,7 +88,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 5
 
     # Read version.
-    __version__: str = '2020.8.1'
+    __version__: str = '2020.8.2'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -548,6 +548,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)  # Stores images modified by "irreversible" operations (MIP, kymograph, registration, etc.).
 
+        self.slicetracker: tuple = None
 
         return True
 
@@ -570,7 +571,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
-        self.slicetracker : tuple = None
+        self.slicetracker = None
 
         # Make sure to continue to store the classifier in memory.
         if self.batch_classifier is not None:

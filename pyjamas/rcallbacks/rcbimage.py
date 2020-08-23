@@ -156,6 +156,7 @@ class RCBImage(RCallback):
 
         if direction == self.LEFT_RIGHT:
             transform.scale(-1,1)
+            transform.scale(-1,1)
             transform.translate(-self.pjs.width,0)
             # self.pjs.slices = numpy.flip(self.pjs.slices, 2)  # Order or magnitude slower than the code below.
             self.pjs.slices = self.pjs.slices[..., ::-1]
@@ -998,8 +999,8 @@ class RCBImage(RCallback):
         # For every slice ...
         for i in range(num_slices - 1):
             # Calculate the optic flow between consecutive images and interpolate at the fiducials.
-            Xflow, Yflow, _, _ = rimutils.flow(self.pjs.slices[theslices[i]],
-                                               self.pjs.slices[theslices[i + 1]],
+            Xflow, Yflow, _, _ = rimutils.flow(skimage.filters.gaussian(self.pjs.slices[theslices[i]], parameters['sigma'], multichannel=False),
+                                               skimage.filters.gaussian(self.pjs.slices[theslices[i+1]], parameters['sigma'], multichannel=False),
                                                numpy.array(self.pjs.fiducials[theslices[i]]), xcorr_win_sz)
 
             # Shift the position of the fiducials in this slice by the flow ... In this case, the coordinates are
@@ -1260,19 +1261,19 @@ class RCBImage(RCallback):
         # For every slice ...
         for i in range(num_slices - 1):
             # Expand in the current time point.
-            self.expandSeeds(parameters, theslices[i], progress_signal)
+            self.expandSeeds(parameters, theslices[i])
 
             # Center seeds.
             self.centerSeeds(RCBImage.CENTER_SEEDS_CLOSER_TO_THE_EDGE, theslices[i])
 
             # Propagate to the next time point.
-            self.propagateSeeds(parameters, theslices[i:i + 2], progress_signal, stop_signal)
+            self.propagateSeeds(parameters, theslices[i:i + 2])
 
             if progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         # Finally, expand in the last time point and center the seeds.
-        self.expandSeeds(parameters, theslices[-1], progress_signal)
+        self.expandSeeds(parameters, theslices[-1])
 
         # Center seeds.
         self.centerSeeds(RCBImage.CENTER_SEEDS_CLOSER_TO_THE_EDGE, theslices[-1])

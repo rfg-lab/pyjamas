@@ -940,7 +940,7 @@ class RCBBatchProcess(RCallback):
         code = f"thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
-        for a_measurement in self.measurement_list:
+        for a_measurement in self.box_plot_measurements:
             text = f"""{a_measurement}:"""
             nb['cells'].append(nbf.v4.new_markdown_cell(text))
 

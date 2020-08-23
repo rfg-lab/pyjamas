@@ -43,6 +43,7 @@ import skimage.util
 import warnings
 
 from pyjamas.rimage.csgraph import csgraph_from_dense
+from pyjamas.rutils import RUtils
 
 
 class rimutils:
@@ -523,17 +524,13 @@ class rimutils:
 
                     # If the user wants to interpolate the vector field in specific points, and none of those points is
                     # in a given interrogation window, just skip the window by leaving the while loop.
-                    thewindow = mplpth.Path(
-                        numpy.array([[mincoli, minrowi], [mincoli, maxrowi], [maxcoli, maxrowi], [maxcoli, minrowi],
-                                     [mincoli, minrowi]]),
-                        closed=True)
-                    if points_flag and numpy.count_nonzero(thewindow.contains_points(desired_step_sz)) == 0:
-                        max_normxcorr = -1.0
-                        break
-                    # This code block is commented out, as it results in the presence of nans in the vector field,
-                    # and scipy.interpolate.RectBivariateSpline, the superfast method that we use to interpolate the
-                    # vector field, cannot handle nans. interp2d can, but it is much slower.
-
+                    #thewindow = mplpth.Path(
+                    #    numpy.array([[mincoli, minrowi], [mincoli, maxrowi], [maxcoli, maxrowi], [maxcoli, minrowi],
+                    #                 [mincoli, minrowi]]),
+                    #    closed=True)
+                    #if points_flag and numpy.count_nonzero(thewindow.contains_points(desired_step_sz)) == 0:
+                    #    max_normxcorr = -1.0
+                    #    break
                     # Do this only for the windows that we are interested
                     # in (otherwise everything slows down dramatically).
                     # (that may not be true for the opencv implementation, which is FAAAAAAST!)
@@ -670,7 +667,7 @@ class rimutils:
 
         # Generate the origin coordinates for the flow field with the appropriate resolution or use the points given by
         # the user. desired_step_sz == 2 when there is only one row in the size vector.
-        if desired_step_sz.size == 2 and points_flag == False:
+        if desired_step_sz.size == 2 and points_flag is False:
             Xf = numpy.arange(0, sz[1], desired_step_sz[1])
             Yf = numpy.arange(0, sz[0], desired_step_sz[0])
             Xf, Yf = numpy.meshgrid(Xf, Yf, indexing='ij')
@@ -679,24 +676,21 @@ class rimutils:
             Yf = desired_step_sz[:, 0]
 
         xval = Xval.ravel()
-        good_indices = numpy.nonzero(numpy.invert(numpy.isnan(xval)))
-        xval = list(xval[good_indices])
+        good_indices = numpy.nonzero(numpy.invert(numpy.isnan(xval)))[0]
         yval = Yval.ravel()
-        yval = list(yval[good_indices])
         y0 = Y0.ravel()
-        y0 = list(y0[good_indices])
         x0 = X0.ravel()
-        x0 = list(x0[good_indices])
 
-        # Linear interpolation here is marginally better than the default multiquadratic ...
-        # based on limited testing!
-        rbfi_x = scipy.interpolate.Rbf(y0, x0, xval, function='linear')
-        rbfi_y = scipy.interpolate.Rbf(y0, x0, yval, function='linear')
-        interpXfield = rbfi_x(Xf, Yf)
-        interpYfield = rbfi_y(Xf, Yf)
+        xval = xval[good_indices]
+        yval = yval[good_indices]
+        y0 = y0[good_indices]
+        x0 = x0[good_indices]
 
-        Xvaldesired = interpXfield
-        Yvaldesired = interpYfield
+        Xvaldesired = scipy.interpolate.griddata(numpy.vstack((y0, x0)).T, xval, numpy.vstack((Yf, Xf)).T, method='linear', fill_value=0.0)
+        Yvaldesired = scipy.interpolate.griddata(numpy.vstack((y0, x0)).T, yval, numpy.vstack((Yf, Xf)).T, method='linear', fill_value=0.0)
+
+        #Xvaldesired = RUtils.bicubic_interpolation(Y0[:, 0], X0[0, :], Xval, Yf, Xf)
+        #Yvaldesired = RUtils.bicubic_interpolation(Y0[:, 0], X0[0, :], Yval, Yf, Xf)
 
         if plots:
             # Calculate the end point of the flow field vector.
