@@ -40,6 +40,7 @@ class PJSEventFilter(QtCore.QObject):
         self.y: int = -1
 
     def eventFilter(self, source, event: QtCore.QEvent):
+        # sourcery skip: hoist-statement-from-if, merge-nested-ifs
         """
         Returns False for events that should not be processed, and the event itself otherwise.
         :param source:
@@ -462,11 +463,9 @@ class PJSEventFilter(QtCore.QObject):
             else:
                 if self.pjs.crop_tracked_polyline:  # Crop tracked polyline, input index to cbCrop
                     coords = numpy.array([item_index])
-                    self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
                 else:  # Crop polyline on this slice, input min and max coordinates to cbCrop
                     thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
                     minx, miny, maxx, maxy = thepolyline.getCoords()
                     coords = numpy.array([[minx, miny], [maxx, maxy]])
-                    self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
-
+                self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
         return True

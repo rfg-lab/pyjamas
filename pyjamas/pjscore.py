@@ -359,7 +359,7 @@ class PyJAMAS(QtCore.QObject):
                          self.classifiers.cbCreateLR)
         self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None,
                          self.classifiers.cbCreateSVM)
-        self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network - LeNet architecture ...', None,
+        self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network - DeepCNN_4Conv2D architecture ...', None,
                          self.classifiers.cbCreateLeNet)
 
         # -- Decision Trees
@@ -548,6 +548,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)  # Stores images modified by "irreversible" operations (MIP, kymograph, registration, etc.).
 
+        self.slicetracker: tuple = None
 
         return True
 
@@ -570,7 +571,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
-        self.slicetracker : tuple = None
+        self.slicetracker = None
 
         # Make sure to continue to store the classifier in memory.
         if self.batch_classifier is not None:
@@ -773,7 +774,7 @@ class PyJAMAS(QtCore.QObject):
         fiducial_list = self.fiducials[self.curslice].copy()
 
         for thefiducial, is_inside in zip(fiducial_list, inside_poly_flags):
-            if (is_inside and inside_flag) or ((not is_inside) and (not inside_flag)):
+            if (is_inside and inside_flag) or not (is_inside or inside_flag):
                 self.removeFiducial(thefiducial[0], thefiducial[1], self.curslice)
 
         return True
@@ -791,11 +792,9 @@ class PyJAMAS(QtCore.QObject):
         pen.setWidth(self.brush_size)
         pen.setColor(PyJAMAS.polyline_color)
 
-        # thepolyline = QtGui.QPolygonF()
-
-        theItem = self.gScene.addRect(x0, y0, x1 - x0, y1 - y0, pen, PyJAMAS.polyline_brush_style)
-
-        return theItem  # , thepolyline
+        return self.gScene.addRect(
+            x0, y0, x1 - x0, y1 - y0, pen, PyJAMAS.polyline_brush_style
+        )
 
     def drawPath(self, coordinates):
         thepolyline = QtGui.QPolygonF()
@@ -972,10 +971,7 @@ class PyJAMAS(QtCore.QObject):
         siestafiles = []
         replace_flag: bool = True
 
-        if kb == QtCore.Qt.AltModifier:
-            replace_flag = False
-        else:
-            replace_flag = True
+        replace_flag = False if kb == QtCore.Qt.AltModifier else True
 
         for file_name in l:
             if os.path.exists(file_name):
@@ -991,8 +987,8 @@ class PyJAMAS(QtCore.QObject):
 
             else:
                 return False
-            
-        if len(pjfiles) > 0:
+
+        if pjfiles:
             self.io.cbLoadAnnotations(pjfiles, replace=replace_flag)
         elif len(siestafiles) > 0:
             self.io.cbImportSIESTAAnnotations(siestafiles, replace=replace_flag)

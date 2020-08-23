@@ -19,5 +19,5 @@
 from . import rimclassifier, rimlr, rimsvm, rimnn, featurecalculator, featurecalculator_sog, \
     featurecalculator_rowofpixels
 
-__all__ = [rimclassifier.rimclassifier, rimlr.lr, rimsvm.svm, rimnn.LeNet, featurecalculator.FeatureCalculator,
+__all__ = [rimclassifier.rimclassifier, rimlr.lr, rimsvm.svm, rimnn.DeepCNN_4Conv2D, featurecalculator.FeatureCalculator,
            featurecalculator_sog.FeatureCalculatorSOG, featurecalculator_rowofpixels.FeatureCalculatorROP]

@@ -97,11 +97,11 @@ class BatchProjectConcatenateDialog():
         BatchProjectConcatenateDialog.slice_list_str_classvar = self.input_slices.text()
         BatchProjectConcatenateDialog.file_name_classvar = self.input_file_name.text()
 
-        theparameters = {'input_folder': BatchProjectConcatenateDialog.input_folder_name_classvar,
-                         'slice_list': BatchProjectConcatenateDialog.slice_list_str_classvar,
-                         'file_name': BatchProjectConcatenateDialog.file_name_classvar}
-
-        return theparameters
+        return {
+            'input_folder': BatchProjectConcatenateDialog.input_folder_name_classvar,
+            'slice_list': BatchProjectConcatenateDialog.slice_list_str_classvar,
+            'file_name': BatchProjectConcatenateDialog.file_name_classvar,
+        }
 
     def _open_folder_dialog(self) -> bool:
         folder = rutils.RUtils.open_folder_dialog("Input folder", BatchProjectConcatenateDialog.input_folder_name_classvar)

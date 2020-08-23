@@ -156,6 +156,7 @@ class RCBImage(RCallback):
 
         if direction == self.LEFT_RIGHT:
             transform.scale(-1,1)
+            transform.scale(-1,1)
             transform.translate(-self.pjs.width,0)
             # self.pjs.slices = numpy.flip(self.pjs.slices, 2)  # Order or magnitude slower than the code below.
             self.pjs.slices = self.pjs.slices[..., ::-1]
@@ -394,10 +395,10 @@ class RCBImage(RCallback):
                 minx = 0
             if miny < 0:
                 miny = 0
-            if maxx > self.pjs.width:
-                maxx = self.pjs.width
-            if maxy > self.pjs.height:
-                maxy = self.pjs.height
+        if maxx > self.pjs.width:
+            maxx = self.pjs.width
+        if maxy > self.pjs.height:
+            maxy = self.pjs.height
 
         return minx, miny, maxx, maxy
 
@@ -567,8 +568,8 @@ class RCBImage(RCallback):
 
         if slice_index < 0:
             slice_index = self.pjs.n_frames + slice_index
-            if slice_index < 0:
-                return False
+        if slice_index < 0:
+            return False
 
         self.pjs.curslice = slice_index
         self.pjs.imagedata = self.pjs.slices[self.pjs.curslice]
@@ -615,11 +616,7 @@ class RCBImage(RCallback):
             bindilation is None or mindist is False or mindist is None or preview is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.findseeds.FindSeedsDialog(self.pjs)
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        gaussian_sigma=dialogs.findseeds.FindSeedsDialog.gaussianSigma,
                        winsz=dialogs.findseeds.FindSeedsDialog.window_size,
@@ -640,7 +637,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'window_size': window_size, 'sigma': sigma,
                              'binary_dilation_number': bindilation,
@@ -694,11 +690,7 @@ class RCBImage(RCallback):
 
             firstSlice = self.pjs.curslice + 1
 
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             dialog = QtWidgets.QDialog()
             ui = dialogs.expandseeds.ExpandSeedsDialog()
 
@@ -712,7 +704,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'sigma': sigma}
             continue_flag = True
@@ -759,11 +750,7 @@ class RCBImage(RCallback):
                 firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.propagateseeds.PropagateSeedsDialog()
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        xcorrwinsz=dialogs.propagateseeds.PropagateSeedsDialog.window_size)
             dialog.exec_()
@@ -774,7 +761,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'xcorr_win_sz': xcorrWindowSize}
             continue_flag = True
@@ -822,11 +808,7 @@ class RCBImage(RCallback):
             ui = dialogs.timepoints.TimePointsDialog()
 
             firstSlice = self.pjs.curslice + 1
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice)
             dialog.exec_()
             dialog.show()
@@ -837,7 +819,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice}
             continue_flag = True
@@ -890,11 +871,7 @@ class RCBImage(RCallback):
 
             firstSlice = self.pjs.curslice + 1
 
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice,
                        gaussian_sigma=dialogs.expandseeds.ExpandSeedsDialog.gaussianSigma)
             dialog.exec_()
@@ -905,7 +882,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'sigma': sigma}
             continue_flag = True
@@ -956,11 +932,7 @@ class RCBImage(RCallback):
                 and self.pjs is not None:
             dialog = QtWidgets.QDialog()
             ui = dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog()
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        gaussian_sigma=dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog.gaussianSigma,
                        xcorrwinsz=dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog.window_size)
@@ -972,7 +944,6 @@ class RCBImage(RCallback):
 
             dialog.close()
 
-        # Otherwise, continue with the supplied parameters.
         else:
             theparameters = {'first': firstSlice, 'last': lastSlice, 'sigma': sigma, 'xcorr_win_sz': xcorrWindowSize}
             continue_flag = True
@@ -1009,10 +980,6 @@ class RCBImage(RCallback):
     def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray, progress_signal: ThreadSignals = None,
                        stop_signal: ThreadSignals = None) -> bool:
 
-        # Output parameters.
-        Xflow: numpy.ndarray = numpy.empty(0)
-        Yflow: numpy.ndarray = numpy.empty(0)
-
         xcorr_win_sz = parameters.get('xcorr_win_sz', RCBImage.DEFAULT_WINDOW_SZ)
 
         # Make sure that the slices are in a 1D numpy array.
@@ -1028,9 +995,15 @@ class RCBImage(RCallback):
         # For every slice ...
         for i in range(num_slices - 1):
             # Calculate the optic flow between consecutive images and interpolate at the fiducials.
-            Xflow, Yflow, _, _ = rimutils.flow(self.pjs.slices[theslices[i]],
-                                               self.pjs.slices[theslices[i + 1]],
-                                               numpy.array(self.pjs.fiducials[theslices[i]]), xcorr_win_sz)
+            #Xflow, Yflow, _, _ = rimutils.flow(skimage.filters.gaussian(self.pjs.slices[theslices[i]], parameters['sigma'], multichannel=False),
+            #                                   skimage.filters.gaussian(self.pjs.slices[theslices[i+1]], parameters['sigma'], multichannel=False),
+            #                                   numpy.array(self.pjs.fiducials[theslices[i]]), xcorr_win_sz)
+
+            flow_vectors = rimutils.flow_at_points(self.pjs.slices[theslices[i]], self.pjs.slices[theslices[i + 1]],
+                                                   numpy.array(self.pjs.fiducials[theslices[i]])[:, 1::-1], xcorr_win_sz)
+
+            Xflow = flow_vectors[:, 1]
+            Yflow = flow_vectors[:, 0]
 
             # Shift the position of the fiducials in this slice by the flow ... In this case, the coordinates are
             # organized as [x, y], as they come from the fiducial list in PyJAMAS.
@@ -1290,19 +1263,19 @@ class RCBImage(RCallback):
         # For every slice ...
         for i in range(num_slices - 1):
             # Expand in the current time point.
-            self.expandSeeds(parameters, theslices[i], progress_signal)
+            self.expandSeeds(parameters, theslices[i])
 
             # Center seeds.
             self.centerSeeds(RCBImage.CENTER_SEEDS_CLOSER_TO_THE_EDGE, theslices[i])
 
             # Propagate to the next time point.
-            self.propagateSeeds(parameters, theslices[i:i + 2], progress_signal, stop_signal)
+            self.propagateSeeds(parameters, theslices[i:i + 2])
 
             if progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         # Finally, expand in the last time point and center the seeds.
-        self.expandSeeds(parameters, theslices[-1], progress_signal)
+        self.expandSeeds(parameters, theslices[-1])
 
         # Center seeds.
         self.centerSeeds(RCBImage.CENTER_SEEDS_CLOSER_TO_THE_EDGE, theslices[-1])

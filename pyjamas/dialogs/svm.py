@@ -207,13 +207,13 @@ class SVMDialog(ClassifierDialogABC):
         SVMDialog.kernel_type = self.comboKernel.currentIndex()
         SVMDialog.step_sz = (int(self.lnRow.text()), int(self.lnColumn.text()))
 
-        theparameters = {'positive_training_folder': SVMDialog.positive_training_folder,
-                         'negative_training_folder': SVMDialog.negative_training_folder,
-                         'hard_negative_training_folder': SVMDialog.hard_negative_training_folder,
-                         'histogram_of_gradients': SVMDialog.histogram_of_gradients,
-                         'train_image_size': SVMDialog.train_image_size,
-                         'step_sz': SVMDialog.step_sz,
-                         'misclass_penalty_C': SVMDialog.misclass_penalty_C,
-                         'kernel_type': SVMDialog.kernel_type}
-
-        return theparameters
+        return {
+            'positive_training_folder': SVMDialog.positive_training_folder,
+            'negative_training_folder': SVMDialog.negative_training_folder,
+            'hard_negative_training_folder': SVMDialog.hard_negative_training_folder,
+            'histogram_of_gradients': SVMDialog.histogram_of_gradients,
+            'train_image_size': SVMDialog.train_image_size,
+            'step_sz': SVMDialog.step_sz,
+            'misclass_penalty_C': SVMDialog.misclass_penalty_C,
+            'kernel_type': SVMDialog.kernel_type,
+        }

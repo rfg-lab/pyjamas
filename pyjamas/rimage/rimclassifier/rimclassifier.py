@@ -314,9 +314,7 @@ class rimclassifier(ABC):
         area = (x2 - x1 + 1) * (y2 - y1 + 1)
         idxs = y2
 
-        # if probabilities are provided, sort on them instead
-        if prob_array is not None:
-            idxs = prob_array
+        idxs = prob_array
 
         # sort the indexes
         idxs = numpy.argsort(idxs)

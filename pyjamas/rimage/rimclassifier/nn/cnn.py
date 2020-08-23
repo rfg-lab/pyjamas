@@ -81,7 +81,7 @@ class Network(object):
         num_validation_batches = int(size(validation_data) / mini_batch_size)
 
         # define the (regularized) cost function, symbolic gradients, and updates
-        l2_norm_squared = sum([(layer.w ** 2).sum() for layer in self.layers])
+        l2_norm_squared = sum((layer.w ** 2).sum() for layer in self.layers)
         cost = self.layers[-1].cost(self) + \
                0.5 * lmbda * l2_norm_squared / num_training_batches
         grads = T.grad(cost, self.params)

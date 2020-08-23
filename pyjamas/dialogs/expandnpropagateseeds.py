@@ -30,17 +30,10 @@ class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
     def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, xcorrwinsz=None):
         import pyjamas.rcallbacks as rcallbacks
 
-        # Parameter error control.
-        if ExpandNPropagateSeedsDialog.firstSlice < 0 and firstslice:
-            ExpandNPropagateSeedsDialog.firstSlice = firstslice
-        elif ExpandNPropagateSeedsDialog.firstSlice < 0:
-            ExpandNPropagateSeedsDialog.firstSlice = 0
-
-        if ExpandNPropagateSeedsDialog.lastSlice < 0 and lastslice:
-            ExpandNPropagateSeedsDialog.lastSlice = lastslice
-        elif ExpandNPropagateSeedsDialog.lastSlice < 0:
-            ExpandNPropagateSeedsDialog.lastSlice = 1
-
+        if ExpandNPropagateSeedsDialog.firstSlice < 0:
+            ExpandNPropagateSeedsDialog.firstSlice = firstslice if firstslice else 0
+        if ExpandNPropagateSeedsDialog.lastSlice < 0:
+            ExpandNPropagateSeedsDialog.lastSlice = lastslice if lastslice else 1
         if ExpandNPropagateSeedsDialog.gaussianSigma < 0:
             ExpandNPropagateSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
         else:
@@ -126,8 +119,9 @@ class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         ExpandNPropagateSeedsDialog.gaussianSigma = float(self.leGaussianSigma.text())
         ExpandNPropagateSeedsDialog.window_size = self.sbXCorrWinSize.value()
 
-        theparameters = {'first': ExpandNPropagateSeedsDialog.firstSlice, 'last': ExpandNPropagateSeedsDialog.lastSlice,
-                         'sigma': ExpandNPropagateSeedsDialog.gaussianSigma,
-                         'xcorr_win_sz': ExpandNPropagateSeedsDialog.window_size}
-
-        return theparameters
+        return {
+            'first': ExpandNPropagateSeedsDialog.firstSlice,
+            'last': ExpandNPropagateSeedsDialog.lastSlice,
+            'sigma': ExpandNPropagateSeedsDialog.gaussianSigma,
+            'xcorr_win_sz': ExpandNPropagateSeedsDialog.window_size,
+        }

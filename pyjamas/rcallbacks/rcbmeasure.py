@@ -62,11 +62,7 @@ class RCBMeasure(RCallback):
             ui = measurepoly.MeasurePolyDialog()
 
             firstSlice = self.pjs.curslice + 1
-            if self.pjs.n_frames == 1:
-                lastSlice = 1
-            else:
-                lastSlice = self.pjs.slices.shape[0]
-
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, savepath=self.pjs.cwd, firstslice=firstSlice, lastslice=lastSlice)
             dialog.exec_()
             dialog.show()
@@ -124,6 +120,7 @@ class RCBMeasure(RCallback):
 
 
     def measurePolygons(self, measurements: dict, slices: numpy.ndarray) -> pd.DataFrame:
+        # sourcery skip: merge-list-extend
         # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
         # todo: change lists from dictionary into numpy.ndarrays.
 

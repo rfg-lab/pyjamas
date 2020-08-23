@@ -56,8 +56,8 @@ class RCBPlugins(RCallback):
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Install plugin ...', self.pjs.cwd,
                                                           filter='PyJAMAS plugin (*' + pjscore.PyJAMAS.plugin_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
-            if filename == '':
-                return False
+        if filename == '':
+            return False
 
         self.install_plugin(filename)
 
