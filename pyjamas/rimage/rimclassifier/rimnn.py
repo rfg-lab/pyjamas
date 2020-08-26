@@ -29,45 +29,40 @@ import pyjamas.rimage.rimclassifier.nn.cnn as cnn
 
 class DeepCNN_4Conv2D(rimclassifier):
     CONV_FILTER_NUMBER: int = 32
-    FULLY_CONNECTED_NEURON_NUMBER: int = 500
+    FULLY_CONNECTED_NEURON_NUMBER: int = 512
 
     CONV_FILTER_SIZE: List[int] = [5, 5]
     ACTIVATION_FN: Callable = cnn.tanh
     POOL_SIZE: List[int] = [2, 2]
     OUTPUT_CLASSES: int = 2
-    MINI_BATCH_SIZE: int = 16
-    EPOCHS: int = 60
+    MINI_BATCH_SIZE: int = 128
+    EPOCHS: int = 30
     LEARNING_RATE: float = 0.001
     GPU: bool = False
+    MIN_IMAGE_SIZE = (50, 50, 1)
 
     def __init__(self, parameters: dict = None):
         super().__init__(parameters)
 
+        conv_filter_number: int = parameters.get('conv_filter_number', DeepCNN_4Conv2D.CONV_FILTER_NUMBER)
+        fully_connected_neuron_number = parameters.get('fully_connected_neuron_number', DeepCNN_4Conv2D.FULLY_CONNECTED_NEURON_NUMBER)
+
+        conv_filter_size: List[int] = parameters.get('conv_filter_size', DeepCNN_4Conv2D.CONV_FILTER_SIZE)
+        activation_fn: Callable = parameters.get('activation_fn', DeepCNN_4Conv2D.ACTIVATION_FN)
+        pool_size: List[int] = parameters.get('pool_size', DeepCNN_4Conv2D.POOL_SIZE)
+
+        output_classes: int = parameters.get('output_classes', DeepCNN_4Conv2D.OUTPUT_CLASSES)
         mini_batch_size: int = parameters.get('mini_batch_size', DeepCNN_4Conv2D.MINI_BATCH_SIZE)
         epochs: int = parameters.get('epochs', DeepCNN_4Conv2D.EPOCHS)
         learning_rate: float = parameters.get('learning_rate', DeepCNN_4Conv2D.LEARNING_RATE)
-
-        # These parameters have standard values for DeepCNN_4Conv2D and do not need to be modified.
-        # This code is here in case in the future we want to allow changes.
-        conv_filter_size: List[int] = parameters.get('conv_filter_size', DeepCNN_4Conv2D.CONV_FILTER_SIZE)
-        conv_filter_number: List[int] = parameters.get('conv_filter_number', DeepCNN_4Conv2D.CONV_FILTER_NUMBER)
-        activation_fn: Callable = parameters.get('activation_fn', DeepCNN_4Conv2D.ACTIVATION_FN)
-        pool_size: List[int] = parameters.get('pool_size', DeepCNN_4Conv2D.POOL_SIZE)
-        fully_connected_neuron_number = parameters.get('fully_connected_neuron_number', DeepCNN_4Conv2D.FULLY_CONNECTED_NEURON_NUMBER)
-        output_classes: int = parameters.get('output_classes', DeepCNN_4Conv2D.OUTPUT_CLASSES)
         gpu: bool = parameters.get('GPU', DeepCNN_4Conv2D.GPU)
 
-        conv_layer_2_size: List[int] = [(self.train_image_size[0]-conv_filter_size[0]+1)//pool_size[0],
-                                        (self.train_image_size[1]-conv_filter_size[1]+1)//pool_size[1]]
+        self.classifier = parameters.get('classifier', self.get_4conv2D_model(conv_filter_number,
+                                                                              fully_connected_neuron_number,
+                                                                              output_size=output_classes))
 
-        fully_connected_size: List[int] = [(conv_layer_2_size[0]-conv_filter_size[0]+1)//pool_size[0],
-                                           (conv_layer_2_size[1]-conv_filter_size[1]+1)//pool_size[1]]
-
-        self.classifier = parameters.get('classifier', self.get_4conv2D_model(DeepCNN_4Conv2D.CONV_FILTER_NUMBER,
-                                                                              DeepCNN_4Conv2D.FULLY_CONNECTED_NEURON_NUMBER))
-        #HERE RODRIGO!!!! WORK ON CALL TO get_4conv2D_model
-    def get_4conv2D_model(self, numfm: int, numnodes: int, input_shape: Tuple[int] = (28, 28, 1),
-              output_size: int = 10) -> km.Sequential:
+    def get_4conv2D_model(self, numfm: int, numnodes: int, input_shape: Tuple[int] = MIN_IMAGE_SIZE,
+              output_size: int = OUTPUT_CLASSES) -> km.Sequential:
         """
         This function returns a convolutional neural network Keras model,
         with numfm feature maps in the first convolutional layer,

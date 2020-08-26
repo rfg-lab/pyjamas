@@ -109,12 +109,28 @@ class PJSEventFilter(QtCore.QObject):
                     if self.pjs._agraphicsitem_:
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
-                    self.pjs._agraphicsitem_ = self.pjs.drawRectangle(self.pjs._poly_[0], self.pjs._poly_[1], self.x, self.y)
+                    # If shift is not pressed, draw a rectangle, a square if it is pressed.
+                    modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+                    if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                        x = self.x
+                        y = self.y
+                    else:
+                        deltaX = self.x - self.pjs._poly_[0]
+                        deltaY = self.y - self.pjs._poly_[1]
+
+                        if abs(deltaX) >= abs(deltaY):
+                            x = self.x
+                            y = self.pjs._poly_[1] + numpy.sign(deltaY) * abs(deltaX)
+                        else:
+                            y = self.y
+                            x = self.pjs._poly_[0] + numpy.sign(deltaX) * abs(deltaY)
+
+                    self.pjs._agraphicsitem_ = self.pjs.drawRectangle(self.pjs._poly_[0], self.pjs._poly_[1], x, y)
                     self.pjs.statusbar.showMessage(
                         '{0}/{1}\t({2}, {3}) -> w: {4}, h: {5}'.format(str(self.pjs.curslice + 1),
                                                                                            str(self.pjs.n_frames), str(
                                 self.pjs._poly_[0]), str(
-                                self.pjs._poly_[1]), str(abs(self.pjs._poly_[0] - self.x)+1), str(abs(self.pjs._poly_[1] - self.y)+1)))
+                                self.pjs._poly_[1]), str(abs(self.pjs._poly_[0] - x)+1), str(abs(self.pjs._poly_[1] - y)+1)))
 
                 # Add rectangle as mouse button is released.
                 elif event.type() == QtCore.QEvent.MouseButtonRelease and self.pjs._poly_ != []:
@@ -123,8 +139,21 @@ class PJSEventFilter(QtCore.QObject):
 
                     x0 = self.pjs._poly_[0]
                     y0 = self.pjs._poly_[1]
-                    x1 = self.x
-                    y1 = self.y
+
+                    modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+                    if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                        x1 = self.x
+                        y1 = self.y
+                    else:
+                        deltaX = self.x - self.pjs._poly_[0]
+                        deltaY = self.y - self.pjs._poly_[1]
+
+                        if abs(deltaX) >= abs(deltaY):
+                            x1 = self.x
+                            y1 = self.pjs._poly_[1] + numpy.sign(deltaY) * abs(deltaX)
+                        else:
+                            y1 = self.y
+                            x1 = self.pjs._poly_[0] + numpy.sign(deltaX) * abs(deltaY)
 
                     if x0 > x1:
                         dummy = x1
