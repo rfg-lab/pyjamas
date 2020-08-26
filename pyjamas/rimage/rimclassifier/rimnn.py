@@ -20,6 +20,8 @@ from typing import List, Tuple, Callable
 
 import keras.layers as kl
 import keras.models as km
+import keras.optimizers as ko
+import keras.utils as ku
 import numpy
 
 from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
@@ -52,14 +54,18 @@ class DeepCNN_4Conv2D(rimclassifier):
         pool_size: List[int] = parameters.get('pool_size', DeepCNN_4Conv2D.POOL_SIZE)
 
         output_classes: int = parameters.get('output_classes', DeepCNN_4Conv2D.OUTPUT_CLASSES)
-        mini_batch_size: int = parameters.get('mini_batch_size', DeepCNN_4Conv2D.MINI_BATCH_SIZE)
-        epochs: int = parameters.get('epochs', DeepCNN_4Conv2D.EPOCHS)
         learning_rate: float = parameters.get('learning_rate', DeepCNN_4Conv2D.LEARNING_RATE)
         gpu: bool = parameters.get('GPU', DeepCNN_4Conv2D.GPU)
+
+        self.epochs: int = parameters.get('epochs', DeepCNN_4Conv2D.EPOCHS)
+        self.mini_batch_size: int = parameters.get('mini_batch_size', DeepCNN_4Conv2D.MINI_BATCH_SIZE)
 
         self.classifier = parameters.get('classifier', self.get_4conv2D_model(conv_filter_number,
                                                                               fully_connected_neuron_number,
                                                                               output_size=output_classes))
+
+        self.classifier.compile(loss='categorical_crossentropy', optimizer=ko.Adam(learning_rate=learning_rate),
+                                metrics=['accuracy'])
 
     def get_4conv2D_model(self, numfm: int, numnodes: int, input_shape: Tuple[int] = MIN_IMAGE_SIZE,
               output_size: int = OUTPUT_CLASSES) -> km.Sequential:
@@ -132,6 +138,25 @@ class DeepCNN_4Conv2D(rimclassifier):
 
         # Return the model.
         return model
+
+    # overloaded method.
+    def train(self) -> bool:
+        if self.features_positive_array is False or self.features_positive_array is None or \
+                self.features_negative_array is False or self.features_negative_array is None:
+            return False
+
+        features_combined = numpy.vstack((self.features_positive_array, self.features_negative_array))
+        class_combined = numpy.concatenate((numpy.ones((self.features_positive_array.shape[0],), dtype=int),
+                                            numpy.zeros((self.features_negative_array.shape[0],), dtype=int)))
+
+        if self.scaler is not None:
+            self.scaler.fit(features_combined)
+            features_combined = self.scaler.transform(features_combined)  # doctest: +SKIP
+
+        class_combined = ku.to_categorical(class_combined, 2)
+        self.classifier.fit(features_combined, class_combined, epochs=self.epochs, batch_size=self.mini_batch_size, verbose=2)
+
+        return True
 
     def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):
         if self.fc is None or self.fc is False or image is None or image is False:
