@@ -78,11 +78,11 @@ class RCBClassifiers(RCallback):
         else:
             return False
 
-    def cbCreateLeNet(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+    def cbCreateCNN(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
         """
-        Create a convolutional neural network with DeepCNN_4Conv2D architecture.
+        Create a convolutional neural network with DeepCNN architecture.
 
-        :param parameters: dictionary containing the parameters to create a DeepCNN_4Conv2D; a dialog opens if this parameter is set to None; keys are (see pyjamas.rimage.rimclassifier.rimnn.DeepCNN_4Conv2D.__init__ for undocumented keys):
+        :param parameters: dictionary containing the parameters to create a DeepCNN; a dialog opens if this parameter is set to None; keys are (see pyjamas.rimage.rimclassifier.rimnn.DeepCNN.__init__ for undocumented keys):
 
             ``positive_training_folder``:
                 path to the folder containing positive training images, formatted as a string
@@ -107,7 +107,7 @@ class RCBClassifiers(RCallback):
 
         if parameters is None or parameters is False:
             dialog = QtWidgets.QDialog()
-            ui = dialogs.cnn.LeNetDialog()
+            ui = dialogs.cnn.CNNDialog()
             ui.setupUi(dialog)
 
             dialog.exec_()
@@ -119,7 +119,7 @@ class RCBClassifiers(RCallback):
             dialog.close()
 
         if continue_flag:
-            self.pjs.batch_classifier.image_classifier = rimnn.DeepCNN_4Conv2D(parameters)
+            self.pjs.batch_classifier.image_classifier = rimnn.DeepCNN(parameters)
             self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
                                stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
 

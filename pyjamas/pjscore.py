@@ -359,8 +359,8 @@ class PyJAMAS(QtCore.QObject):
                          self.classifiers.cbCreateLR)
         self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None,
                          self.classifiers.cbCreateSVM)
-        self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network - DeepCNN_4Conv2D architecture ...', None,
-                         self.classifiers.cbCreateLeNet)
+        self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network ...', None,
+                         self.classifiers.cbCreateCNN)
 
         # -- Decision Trees
 

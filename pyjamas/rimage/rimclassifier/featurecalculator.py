@@ -31,4 +31,4 @@ class FeatureCalculator(ABC):
         pass
 
     def gimme_features(self) -> numpy.ndarray:
-        return self.feature_array.reshape(1, -1)
+        return self.feature_array

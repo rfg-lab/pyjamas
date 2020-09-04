@@ -129,7 +129,7 @@ class rimclassifier(ABC):
                 image = rimutils.read_stack(thepath)
                 image = numpy.squeeze(image)
 
-                # Calculate hog features and append to the list.
+                # Calculate features and append to the list.
                 self.fc.calculate_features(image)
                 if features is None:
                     features = self.fc.gimme_features()
