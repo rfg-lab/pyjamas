@@ -1041,7 +1041,8 @@ class rimutils:
 
 
     @classmethod
-    def generate_subimages(cls, image: numpy.ndarray, subimage_sz: Tuple[int, int], step_sz: Tuple[int, int]) \
+    def generate_subimages(cls, image: numpy.ndarray, subimage_sz: Tuple[int, int], step_sz: Tuple[int, int],
+                           rowcol: bool = True) \
             -> Tuple[numpy.ndarray, int, int]:
         if image is False or image is None or subimage_sz is False or subimage_sz is None or step_sz is False or \
                 step_sz is None:
@@ -1068,7 +1069,10 @@ class rimutils:
                 if subimage_sz[1] % 2 == 1:
                     maxcol += 1
 
-                yield image[minrow:maxrow, mincol:maxcol], row, col
+                if rowcol:
+                    yield image[minrow:maxrow, mincol:maxcol], row, col
+                else:
+                    yield image[minrow:maxrow, mincol:maxcol]
 
     @classmethod
     def border_object(cls, coordinates: numpy.ndarray, width: int, height: int) -> bool:
