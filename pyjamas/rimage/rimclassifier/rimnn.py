@@ -244,36 +244,37 @@ class DeepCNN(rimclassifier):
 
         self.object_positions: list = []
         self.object_map: numpy.ndarray = numpy.zeros(image.shape)
-        box_list: list = []
-        prob_list: list = []
 
         subimages = rimutils.generate_subimages(image, self.train_image_size, self.step_sz)
 
+        all_images: numpy.ndarray = None
+        all_coords: numpy.ndarray = None
+
         for asubim, row, col in subimages:
             self.fc.calculate_features(asubim)
-            output = self.classifier.predict(self.fc.gimme_features())
+            if all_images is not None:
+                all_images = numpy.vstack((all_images, self.fc.gimme_features()))
+                all_coords = numpy.vstack((all_coords, numpy.asarray((row, col))))
+            else:
+                all_images = self.fc.gimme_features()
+                all_coords = numpy.asarray((row, col))
 
-            theclass = output.argmax()
-            theP = numpy.amax(output)
+        output = self.classifier.predict(all_images)
 
-            if theclass == 1:
-                minrow = row - row_rad
-                maxrow = row + row_rad
-                if self.train_image_size[0] % 2 == 1:
-                    maxrow += 1
+        theclass = output.argmax(axis=1)
+        theP = numpy.amax(output, axis=1)
 
-                mincol = col - col_rad
-                maxcol = col + col_rad
-                if self.train_image_size[1] % 2 == 1:
-                    maxcol += 1
+        hits = numpy.where(theclass==1)[0]
 
-                self.object_positions.append([row, col])
-                self.object_map[row, col] = 1
-                box_list.append([minrow, mincol, maxrow, maxcol])
-                prob_list.append(theP)
-
+        self.object_positions = list(all_coords[hits])
+        self.object_map[all_coords[hits, 0], all_coords[hits, 1]] = 1
+        self.prob_array = theP[hits]
+        box_list: list = [[all_coords[ahit][0]-row_rad, all_coords[ahit][1]-col_rad, all_coords[ahit][0]+row_rad, all_coords[ahit][1]+col_rad] for ahit in hits]
         self.box_array = numpy.asarray(box_list)
-        self.prob_array = numpy.asarray(prob_list)
+        if self.train_image_size[0] % 2 == 1:
+            self.box_array[:, 2] += 1
+        if self.train_image_size[1] % 2 == 1:
+            self.box_array[:, 3] += 1
 
         return self.box_array.copy(), self.prob_array.copy()
 
