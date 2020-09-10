@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import List, Tuple
+from typing import Tuple
 
 import keras.layers as kl
 import keras.models as km
@@ -38,7 +38,6 @@ class DeepCNN(rimclassifier):
     MINI_BATCH_SIZE: int = 32
     EPOCHS: int = 30
     LEARNING_RATE: float = 0.001
-    GPU: bool = False
     MIN_IMAGE_SIZE = (50, 50, 1)
 
     def __init__(self, parameters: dict = None):
