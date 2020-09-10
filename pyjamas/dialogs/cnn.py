@@ -26,7 +26,9 @@ from pyjamas.rutils import RUtils
 class CNNDialog(ClassifierDialogABC):
     epochs: int = rimnn.DeepCNN.EPOCHS
     learning_rate: float = rimnn.DeepCNN.LEARNING_RATE
-    mini_batch_size = rimnn.DeepCNN.MINI_BATCH_SIZE
+    mini_batch_size: int = rimnn.DeepCNN.MINI_BATCH_SIZE
+    conv_filter_number: int = rimnn.DeepCNN.CONV_FILTER_NUMBER
+    fully_connected_neuron_number: int = rimnn.DeepCNN.FULLY_CONNECTED_NEURON_NUMBER
 
     def __init__(self):
         super().__init__()
@@ -42,6 +44,8 @@ class CNNDialog(ClassifierDialogABC):
                 'epochs': CNNDialog.epochs,
                 'learning_rate': CNNDialog.learning_rate,
                 'mini_batch_size': CNNDialog.mini_batch_size,
+                'conv_filter_number': CNNDialog.conv_filter_number,
+                'fully_connected_neuron_number': CNNDialog.fully_connected_neuron_number
             }
 
         CNNDialog.positive_training_folder = parameters.get('positive_training_folder', CNNDialog.positive_training_folder)
@@ -53,11 +57,13 @@ class CNNDialog(ClassifierDialogABC):
         CNNDialog.epochs = parameters.get('epochs', CNNDialog.epochs)
         CNNDialog.learning_rate = parameters.get('learning_rate', CNNDialog.learning_rate)
         CNNDialog.mini_batch_size = parameters.get('mini_batch_size', CNNDialog.mini_batch_size)
+        CNNDialog.conv_filter_number = parameters.get('conv_filter_number', CNNDialog.conv_filter_number)
+        CNNDialog.fully_connected_neuron_number = parameters.get('fully_connected_neuron_number', CNNDialog.fully_connected_neuron_number)
 
         CNN.setObjectName("CNN")
-        CNN.resize(614, 340)
+        CNN.resize(614, 380)
         self.buttonBox = QtWidgets.QDialogButtonBox(CNN)
-        self.buttonBox.setGeometry(QtCore.QRect(240, 290, 341, 32))
+        self.buttonBox.setGeometry(QtCore.QRect(240, 330, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
         self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
@@ -119,7 +125,7 @@ class CNNDialog(ClassifierDialogABC):
         self.lnWidth.raise_()
         self.lnHeight.raise_()
         self.groupBox_5 = QtWidgets.QGroupBox(CNN)
-        self.groupBox_5.setGeometry(QtCore.QRect(30, 226, 551, 60))
+        self.groupBox_5.setGeometry(QtCore.QRect(30, 226, 551, 100))
         self.groupBox_5.setObjectName("groupBox_5")
         self.lnEpochs = QtWidgets.QLineEdit(self.groupBox_5)
         self.lnEpochs.setGeometry(QtCore.QRect(470, 27, 41, 21))
@@ -142,6 +148,20 @@ class CNNDialog(ClassifierDialogABC):
         self.label_14 = QtWidgets.QLabel(self.groupBox_5)
         self.label_14.setGeometry(QtCore.QRect(205, 31, 95, 16))
         self.label_14.setObjectName("label_14")
+        self.label_15 = QtWidgets.QLabel(self.groupBox_5)
+        self.label_15.setGeometry(QtCore.QRect(100, 71, 141, 16))
+        self.label_15.setObjectName("label_15")
+        self.lnFilterNo = QtWidgets.QLineEdit(self.groupBox_5)
+        self.lnFilterNo.setGeometry(QtCore.QRect(160, 67, 46, 21))
+        self.lnFilterNo.setObjectName("lnFilterNo")
+        self.lnFilterNo.setText(str(CNNDialog.conv_filter_number))
+        self.label_16 = QtWidgets.QLabel(self.groupBox_5)
+        self.label_16.setGeometry(QtCore.QRect(275, 71, 200, 16))
+        self.label_16.setObjectName("label_16")
+        self.lnFCNeuronNo = QtWidgets.QLineEdit(self.groupBox_5)
+        self.lnFCNeuronNo.setGeometry(QtCore.QRect(447, 67, 46, 21))
+        self.lnFCNeuronNo.setObjectName("lnFCNeuronNo")
+        self.lnFCNeuronNo.setText(str(CNNDialog.fully_connected_neuron_number))
         self.label_10.raise_()
         self.lnEpochs.raise_()
         self.label_11.raise_()
@@ -195,6 +215,8 @@ class CNNDialog(ClassifierDialogABC):
         self.label_12.setText(_translate("CNN", "rows"))
         self.label_13.setText(_translate("CNN", "columns"))
         self.label_14.setText(_translate("CNN", "mini-batch size"))
+        self.label_15.setText(_translate("CNN", "filter no."))
+        self.label_16.setText(_translate("CNN", "fully connected neuron no."))
 
     def parameters(self) -> dict:
         CNNDialog.positive_training_folder = self.positive_training_folder_edit.text()
@@ -205,6 +227,8 @@ class CNNDialog(ClassifierDialogABC):
         CNNDialog.epochs = int(self.lnEpochs.text())
         CNNDialog.learning_rate = float(self.lnEta.text())
         CNNDialog.mini_batch_size = int(self.lnBatchSz.text())
+        CNNDialog.conv_filter_number = int(self.lnFilterNo.text())
+        CNNDialog.fully_connected_neuron_number = int(self.lnFCNeuronNo.text())
 
         return {
             'positive_training_folder': CNNDialog.positive_training_folder,
@@ -215,4 +239,6 @@ class CNNDialog(ClassifierDialogABC):
             'epochs': CNNDialog.epochs,
             'learning_rate': CNNDialog.learning_rate,
             'mini_batch_size': CNNDialog.mini_batch_size,
+            'conv_filter_number': CNNDialog.conv_filter_number,
+            'fully_connected_neuron_number': CNNDialog.fully_connected_neuron_number
         }

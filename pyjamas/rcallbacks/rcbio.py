@@ -37,7 +37,6 @@ from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimclassifier.rimlr import lr
 from pyjamas.rimage.rimclassifier.rimsvm import svm
 from pyjamas.rimage.rimclassifier.rimnn import DeepCNN
-from pyjamas.rimage.rimclassifier.nn.cnn import Network
 from pyjamas.rutils import RUtils
 
 
