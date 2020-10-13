@@ -24,7 +24,6 @@ from typing import Tuple
 import cv2
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-import matplotlib.path as mplpth
 import matplotlib.pyplot as plt
 from networkx import DiGraph
 from networkx.generators.classic import empty_graph
@@ -43,7 +42,6 @@ import skimage.util
 import warnings
 
 from pyjamas.rimage.csgraph import csgraph_from_dense
-from pyjamas.rutils import RUtils
 
 
 class rimutils:
