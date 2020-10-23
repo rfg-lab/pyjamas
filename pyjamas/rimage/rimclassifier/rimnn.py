@@ -21,6 +21,7 @@ from typing import Tuple
 import keras.layers as kl
 import keras.models as km
 import keras.optimizers as ko
+import keras.preprocessing.image as kpi
 import keras.utils as ku
 import numpy
 
@@ -59,6 +60,7 @@ class DeepCNN(rimclassifier):
         self.epochs: int = parameters.get('epochs', DeepCNN.EPOCHS)
         self.mini_batch_size: int = parameters.get('mini_batch_size', DeepCNN.MINI_BATCH_SIZE)
         self.scaler = None
+        self.data_generator = kpi.ImageDataGenerator()
 
         self.fc = FeatureCalculatorRawImage()
 
