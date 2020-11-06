@@ -35,7 +35,7 @@ class BatchMeasureDialog(object):
     intensity_flag: bool = None  # Run intensity section of the analysis/plots?
     image_extension: str = None
     normalize_intensity_flag: int = None
-    normalization_modes: List[str] = ['none', 'photobleaching (divide by image mean)', 'background and photobleacing (subtract mode and divide by the image mean)']
+    normalization_modes: List[str] = ['none', 'photobleaching (divide by image mean)', 'image background and photobleaching (subtract image mode and divide by image mean)', 'sample background and photobleaching (detect sample, subtract sample mode and divide by sample mean)']
     t_res: float = None  # Time resolution in seconds.
     xy_res: float = None  # Spatial resolution in microns.
     index_time_zero: int = None  # Number of time points before treatment (e.g. number of images before wounding).
@@ -413,7 +413,6 @@ class BatchMeasureDialog(object):
         self.label_38.setText(_translate("Dialog", "|-exp36"))
         self.label_39.setText(_translate("Dialog", "|"))
 
-    #RODRIGO
     def parameters(self) -> dict:
         BatchMeasureDialog.dirs1: str = self.leFolderControl.text()
         BatchMeasureDialog.dirs2: str = self.leFolderTreatment.text()

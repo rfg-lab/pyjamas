@@ -21,6 +21,7 @@ import sys
 import numpy
 import pandas as pd
 from PyQt5 import QtWidgets
+import skimage.filters as skif
 
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
@@ -30,6 +31,8 @@ from pyjamas.rcallbacks.rcallback import RCallback
 
 
 class RCBMeasure(RCallback):
+    GAUSSIAN_SIGMA: float = 10.0
+
     def cbMeasurePoly(self, firstSlice: int = None, lastSlice: int = None, measurements: dict = None, filename: str = None) -> dict:
         """
         Measure polylines.
@@ -47,6 +50,8 @@ class RCBMeasure(RCallback):
             ``pixels``:
                 True|False
             ``image``:
+                True|False
+            ``sample``:
                 True|False
         :param filename: path and file name where the measurement results will be saved; results are saved in .csv format.
         :return: dictionary with measurement results.
@@ -85,7 +90,8 @@ class RCBMeasure(RCallback):
                     'area': True,
                     'perimeter': True,
                     'pixels': True,
-                    'image': True
+                    'image': True,
+                    'sample': False
                 }
 
             else:
@@ -96,7 +102,8 @@ class RCBMeasure(RCallback):
                     'area': measurements.get('area', False),
                     'perimeter': measurements.get('perimeter', False),
                     'pixels': measurements.get('pixels', False),
-                    'image': measurements.get('image', False)
+                    'image': measurements.get('image', False),
+                    'sample': measurements.get('sample', False)
                 }
 
             continue_flag = True
@@ -120,7 +127,6 @@ class RCBMeasure(RCallback):
 
 
     def measurePolygons(self, measurements: dict, slices: numpy.ndarray) -> pd.DataFrame:
-        # sourcery skip: merge-list-extend
         # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
         # todo: change lists from dictionary into numpy.ndarrays.
 
@@ -187,6 +193,13 @@ class RCBMeasure(RCallback):
 
                 # This is way slower than the following: themode = scipy.stats.mode(theimage, axis=None)[0][0]
                 themode = rimutils.mode(theimage)
+                measurement_df.loc['image_mode', i + 1] = themode
+
+            if measurements['sample']:
+                mask = skif.gaussian(numpy.asarray(theimage, dtype=float), RCBMeasure.GAUSSIAN_SIGMA, multichannel=False) > numpy.median(theimage)
+                measurement_df.loc['image_mean', i + 1] = numpy.mean(theimage[mask])
+
+                themode = rimutils.mode(theimage[mask])
                 measurement_df.loc['image_mode', i + 1] = themode
 
         return measurement_df
