@@ -20,6 +20,7 @@ from abc import ABC
 import os
 from typing import List, Tuple
 
+import keras.preprocessing.image as kpi
 import numpy
 from sklearn.preprocessing import StandardScaler
 
@@ -130,10 +131,12 @@ class rimclassifier(ABC):
                 image = numpy.squeeze(image)
 
                 if pad:
-                    n_pad_rows: int = self.train_image_size[0]-image.shape[0]
-                    n_pad_cols: int = self.train_image_size[1]-image.shape[1]
+                    #n_pad_rows: int = self.train_image_size[0]-image.shape[0]
+                    #n_pad_cols: int = self.train_image_size[1]-image.shape[1]
 
-                    image = numpy.pad(image, ((0, n_pad_rows), (0, n_pad_cols)), mode='median')
+                    #image = numpy.pad(image, ((0, n_pad_rows), (0, n_pad_cols)), mode='median')
+                    #image = skit.resize(image, self.train_image_size, mode='wrap', preserve_range=True)
+                    image = kpi.smart_resize(numpy.expand_dims(image, axis=2), self.train_image_size)
 
                 # Calculate features and append to the list.
                 self.fc.calculate_features(image)

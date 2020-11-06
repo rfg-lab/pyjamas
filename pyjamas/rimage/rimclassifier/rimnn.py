@@ -260,6 +260,20 @@ class DeepCNN(rimclassifier):
                 all_images = self.fc.gimme_features()
                 all_coords = numpy.asarray((row, col))
 
+        # Check if image was to small to fill train_image_size, and pad it in that case.
+        if all_images is None:
+            n_pad_rows: int = self.train_image_size[0] - image.shape[0]
+            n_pad_cols: int = self.train_image_size[1] - image.shape[1]
+
+            all_coords = numpy.asarray((int(numpy.floor(image.shape[0]/2)), int(numpy.floor(image.shape[1]/2))))
+            image = numpy.pad(image, ((0, n_pad_rows), (0, n_pad_cols)), mode='median')
+            self.fc.calculate_features(image)
+            all_images = self.fc.gimme_features()
+
+
+        if all_coords.ndim == 1:
+            all_coords = numpy.expand_dims(all_coords, axis=0)
+
         output = self.classifier.predict(all_images)
 
         theclass = output.argmax(axis=1)
