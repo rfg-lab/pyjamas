@@ -16,10 +16,11 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from abc import ABC, abstractmethod
+from abc import ABC
 import os
 from typing import List, Tuple
 
+import keras.preprocessing.image as kpi
 import numpy
 from sklearn.preprocessing import StandardScaler
 
@@ -103,7 +104,7 @@ class rimclassifier(ABC):
 
         return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, rimclassifier.CLASSIFIER_EXTENSION))
 
-    def compute_features(self, folder: str = None) -> numpy.ndarray:
+    def compute_features(self, folder: str = None, pad: bool = False) -> numpy.ndarray:
         if self.fc is None or self.fc is False or not os.path.exists(folder):
             return numpy.empty((1,))
 
@@ -129,7 +130,15 @@ class rimclassifier(ABC):
                 image = rimutils.read_stack(thepath)
                 image = numpy.squeeze(image)
 
-                # Calculate hog features and append to the list.
+                if pad:
+                    #n_pad_rows: int = self.train_image_size[0]-image.shape[0]
+                    #n_pad_cols: int = self.train_image_size[1]-image.shape[1]
+
+                    #image = numpy.pad(image, ((0, n_pad_rows), (0, n_pad_cols)), mode='median')
+                    #image = skit.resize(image, self.train_image_size, mode='wrap', preserve_range=True)
+                    image = kpi.smart_resize(numpy.expand_dims(image, axis=2), self.train_image_size)
+
+                # Calculate features and append to the list.
                 self.fc.calculate_features(image)
                 if features is None:
                     features = self.fc.gimme_features()
@@ -142,8 +151,8 @@ class rimclassifier(ABC):
         if self.fc is None or self.fc is False:
             return False
 
-        self.features_positive_array = self.compute_features(self.positive_training_folder)
-        self.features_negative_array = self.compute_features(self.negative_training_folder)
+        self.features_positive_array = self.compute_features(self.positive_training_folder, True)
+        self.features_negative_array = self.compute_features(self.negative_training_folder, True)
 
         self.train()
         self.hard_negative_mining()
@@ -211,6 +220,7 @@ class rimclassifier(ABC):
         class_combined = numpy.concatenate((numpy.ones((self.features_positive_array.shape[0],), dtype=int),
                                             -1 * numpy.ones((self.features_negative_array.shape[0],), dtype=int)))
 
+        # todo: remove this if block, scaling can be done by the ImageDataGenerator.
         if self.scaler is not None:
             self.scaler.fit(features_combined)
             features_combined = self.scaler.transform(features_combined)  # doctest: +SKIP

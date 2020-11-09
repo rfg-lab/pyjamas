@@ -16,7 +16,20 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from . import cnn
+import numpy
+from pyjamas.rimage.rimclassifier.featurecalculator import FeatureCalculator
 
-__all__ = [cnn.Network, cnn.ConvPoolLayer, cnn.FullyConnectedLayer, cnn.SoftmaxLayer,
-           cnn.size, cnn.dropout_layer, cnn.shared, cnn.linear, cnn.ReLU, cnn.tanh]
+
+class FeatureCalculatorRawImage(FeatureCalculator):
+
+    def __init__(self):
+        super().__init__()
+
+    def calculate_features(self, image: numpy.ndarray) -> bool:
+        self.image = image  # Does not copy, just assigns.
+
+        # Expand dims is necessary below, as predict methods in skimage require a 2D array.
+        self.feature_array = numpy.expand_dims(self.image, axis=0)
+        self.feature_array = numpy.expand_dims(self.feature_array, axis=self.feature_array.ndim)
+
+        return True

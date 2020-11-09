@@ -17,7 +17,8 @@
 """
 
 from . import rimclassifier, rimlr, rimsvm, rimnn, featurecalculator, featurecalculator_sog, \
-    featurecalculator_rowofpixels
+    featurecalculator_rowofpixels, featurecalculator_rawimage
 
-__all__ = [rimclassifier.rimclassifier, rimlr.lr, rimsvm.svm, rimnn.DeepCNN_4Conv2D, featurecalculator.FeatureCalculator,
-           featurecalculator_sog.FeatureCalculatorSOG, featurecalculator_rowofpixels.FeatureCalculatorROP]
+__all__ = [rimclassifier.rimclassifier, rimlr.lr, rimsvm.svm, rimnn.DeepCNN, featurecalculator.FeatureCalculator,
+           featurecalculator_sog.FeatureCalculatorSOG, featurecalculator_rowofpixels.FeatureCalculatorROP,
+           featurecalculator_rawimage.FeatureCalculatorRawImage]

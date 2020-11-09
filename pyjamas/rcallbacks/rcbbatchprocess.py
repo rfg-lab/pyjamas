@@ -48,7 +48,8 @@ class normalization_modes(IntEnum):
     #
     RAW_INTENSITIES: int = 0
     PHOTOBLEACHING: int = 1
-    BACKGROUND_PHOTOBLEACHING_MEAN: int = 2
+    BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE: int = 2
+    BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE: int = 3
 
 
 class RCBBatchProcess(RCallback):
@@ -69,7 +70,7 @@ class RCBBatchProcess(RCallback):
     SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + NOTEBOOK_EXTENSION_BM
     INTENSITY_FLAG_BM: bool = True  # Run intensity section of the analysis/plots?
     IMAGE_EXTENSION_BM: str = '.tif'
-    NORMALIZE_INTENSITY_FLAG_BM: int = normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN
+    NORMALIZE_INTENSITY_FLAG_BM: int = normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE
     T_RES_BM: float = 30  # Time resolution in seconds.
     XY_RES_BM: float = 16 / (60 * 1.5)  # Spatial resolution in microns.
     # INDEX_TIME_ZERO_BM: Number of time points before treatment (e.g. number of images before wounding) if time zero is the time AFTER TREATMENT.
@@ -186,7 +187,8 @@ class RCBBatchProcess(RCallback):
                 determines the procedure to normalize pixel values in time sequences, set to one of pjs.batch.normalization_modes:
                     ``RAW_INTENSITIES`` – no normalization
                     ``PHOTOBLEACHING`` – divide by the image mean
-                    ``BACKGROUND_PHOTOBLEACHING_MEAN`` - subtract the image mode and divide by the image mean
+                    ``BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE`` - subtract the image mode and divide by the image mean
+                    ``BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE`` - detect the sample, subtract the sample mode and divide by the sample mean
             ``analysis_filename_appendix``:
                 suffix to be added to the name of the csv file used to save the analysis results, formatted as a string
             ``analysis_extension``:
@@ -399,10 +401,19 @@ class RCBBatchProcess(RCallback):
         self.pjs.options.cbSetBrushSize(self.brush_sz)
 
         if self.intensity_flag:
-            measurement_flags = None
+            if self.normalize_intensity_flag in [normalization_modes.RAW_INTENSITIES,
+                                                 normalization_modes.PHOTOBLEACHING,
+                                                 normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE]:
+                measurement_flags = {'area': True, 'perimeter': True, 'pixels': True, 'image': True,
+                                     'sample': False}
+            elif self.normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE:
+                measurement_flags = {'area': True, 'perimeter': True, 'pixels': True, 'image': False,
+                                     'sample': True}
             image_file_path = None
         else:
-            measurement_flags = {'area': True, 'perimeter': True, 'pixels': False, 'image': False}
+            measurement_flags = {'area': True, 'perimeter': True, 'pixels': False, 'image': False,
+                                 'sample': False}
+
             image_file_path = ''
 
         for folder_list in [self.dirs1, self.dirs2]:
@@ -614,7 +625,7 @@ class RCBBatchProcess(RCallback):
             all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'] / all_data[
                 'image mean'].values
 
-        elif self.normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN:
+        elif self.normalize_intensity_flag in [normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE, normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE]:
             all_data['normalized pixel values interior'] = (all_data['raw pixel values interior'].values - all_data[
                 'image mode'].values) / all_data['image mean'].values
             all_data['normalized pixel values perimeter'] = (all_data['raw pixel values perimeter'] - all_data[

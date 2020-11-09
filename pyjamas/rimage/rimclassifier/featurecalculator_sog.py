@@ -65,4 +65,6 @@ class FeatureCalculatorSOG(FeatureCalculator):
                                  visualize=self.calculator_parameters['visualize'],
                                  block_norm=self.calculator_parameters['block_norm'])
 
+        self.feature_array = self.feature_array.reshape(1, -1)
+
         return True
