@@ -202,8 +202,12 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuIO.addSeparator()
 
+        # Save binary image roi.
+        self.addMenuItem(self.menuIO, 'Save current ROIs as binary image ...', QtCore.Qt.Key_B,
+                         self.io.cbSaveCurrentAnnotationsBinaryImage)
+
         # Save XML roi.
-        self.addMenuItem(self.menuIO, 'Save XML ROI ...', QtCore.Qt.Key_X,
+        self.addMenuItem(self.menuIO, 'Save all ROIs as XML ...', QtCore.Qt.Key_X,
                          self.io.cbSaveAnnotationsXML)
 
         self.menuIO.addSeparator()
@@ -234,7 +238,7 @@ class PyJAMAS(QtCore.QObject):
         # Set brush size.
         self.options = rcallbacks.rcboptions.RCBOptions(self)
 
-        self.addMenuItem(self.menuOptions, 'Set brush size ...', QtCore.Qt.Key_B,
+        self.addMenuItem(self.menuOptions, 'Set brush size ...', None,
                          self.options.cbSetBrushSize)
 
         self.addMenuItem(self.menuOptions, 'Close all loaded polylines', None,

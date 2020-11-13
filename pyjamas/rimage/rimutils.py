@@ -19,7 +19,7 @@
 from enum import Enum, auto
 from itertools import tee
 import numbers
-from typing import Tuple
+from typing import List, Tuple
 
 import cv2
 from matplotlib.axes import Axes
@@ -41,6 +41,7 @@ from skimage.transform import warp, EuclideanTransform
 import skimage.util
 import warnings
 
+import pyjamas.rannotations.rpolyline as pjsannpol
 from pyjamas.rimage.csgraph import csgraph_from_dense
 
 
@@ -1243,3 +1244,16 @@ class rimutils:
         weighted_distance_im = distance_im * numpy.exp(1. - (gradient_im-grad_min) / (grad_max-grad_min))
 
         return weighted_distance_im, thresholded_im
+
+    @classmethod
+    def mask_from_polylines(cls, imsize: Tuple[int, int], polylines: List, brushsz: int = 3) -> numpy.ndarray:
+        mask_image = numpy.zeros(imsize, dtype=bool)
+
+        for apoly in polylines:
+            # Create a polyline and measure it:
+            thepolyline = pjsannpol.RPolyline(apoly)
+            _, inside_mask = thepolyline.tomask(imsize, brushsz)
+            mask_image[inside_mask[::, 0], inside_mask[::, 1]] = True
+
+        return mask_image
+
