@@ -179,14 +179,15 @@ class RCBIO(RCallback):
                 self.pjs.fiducials[i].extend(allfiducials[i])
 
         for i, theframepolylines in enumerate(allpolylines):
-            for j, thepolyline in enumerate(theframepolylines):
-                if thepolyline != [[]]:
-                    self.pjs.polylines[i].append(QtGui.QPolygonF())
-                    for thepoint in thepolyline:
-                        self.pjs.polylines[i][-1].append(QtCore.QPointF(thepoint[0], thepoint[1]))
+            if i < self.pjs.n_frames:
+                for j, thepolyline in enumerate(theframepolylines):
+                    if thepolyline != [[]]:
+                        self.pjs.polylines[i].append(QtGui.QPolygonF())
+                        for thepoint in thepolyline:
+                            self.pjs.polylines[i][-1].append(QtCore.QPointF(thepoint[0], thepoint[1]))
 
-                    if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
-                        self.pjs.polylines[i][-1].append(QtCore.QPointF(thepolyline[0][0], thepolyline[0][1]))
+                        if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
+                            self.pjs.polylines[i][-1].append(QtCore.QPointF(thepolyline[0][0], thepolyline[0][1]))
 
         self.pjs.repaint()
 
