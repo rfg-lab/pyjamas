@@ -88,7 +88,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 5
 
     # Read version.
-    __version__: str = '2020.11.0'
+    __version__: str = '2020.12.2'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -363,8 +363,8 @@ class PyJAMAS(QtCore.QObject):
                          self.classifiers.cbCreateLR)
         self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None,
                          self.classifiers.cbCreateSVM)
-        self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network ...', None,
-                         self.classifiers.cbCreateCNN)
+        #self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network ...', None,
+        #                 self.classifiers.cbCreateCNN)
 
         # -- Decision Trees
 
