@@ -179,14 +179,15 @@ class RCBIO(RCallback):
                 self.pjs.fiducials[i].extend(allfiducials[i])
 
         for i, theframepolylines in enumerate(allpolylines):
-            for j, thepolyline in enumerate(theframepolylines):
-                if thepolyline != [[]]:
-                    self.pjs.polylines[i].append(QtGui.QPolygonF())
-                    for thepoint in thepolyline:
-                        self.pjs.polylines[i][-1].append(QtCore.QPointF(thepoint[0], thepoint[1]))
+            if i < self.pjs.n_frames:
+                for j, thepolyline in enumerate(theframepolylines):
+                    if thepolyline != [[]]:
+                        self.pjs.polylines[i].append(QtGui.QPolygonF())
+                        for thepoint in thepolyline:
+                            self.pjs.polylines[i][-1].append(QtCore.QPointF(thepoint[0], thepoint[1]))
 
-                    if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
-                        self.pjs.polylines[i][-1].append(QtCore.QPointF(thepolyline[0][0], thepolyline[0][1]))
+                        if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
+                            self.pjs.polylines[i][-1].append(QtCore.QPointF(thepolyline[0][0], thepolyline[0][1]))
 
         self.pjs.repaint()
 
@@ -496,7 +497,7 @@ class RCBIO(RCallback):
             ]
 
 
-            bndbox = RCBIO.convertPoints2BndBox(points)
+            bndbox = RUtils.convertPoints2BndBox(points)
 
             writer.addBndBox(bndbox[0], bndbox[1], bndbox[2], bndbox[3], label, difficult)
 
@@ -508,30 +509,41 @@ class RCBIO(RCallback):
 
         return True
 
-    @classmethod
-    def convertPoints2BndBox(cls, points: numpy.ndarray) -> Tuple[int, int, int, int]:
-        xmin = float('inf')
-        ymin = float('inf')
-        xmax = float('-inf')
-        ymax = float('-inf')
-        for p in points:
-            x = p[0]
-            y = p[1]
-            xmin = min(x, xmin)
-            ymin = min(y, ymin)
-            xmax = max(x, xmax)
-            ymax = max(y, ymax)
+    def cbSaveCurrentAnnotationsBinaryImage(self, filename: str = None) -> bool:
+        """
+        Save current slice annotations as a binary image displaying one mask per object.
 
-        # Martin Kersner, 2015/11/12
-        # 0-valued coordinates of BB caused an error while
-        # training faster-rcnn object detector.
-        if xmin < 1:
-            xmin = 1
+        :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :return:
+        """
+        # Get file name.
+        if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...',
+                                                          self.pjs.cwd,
+                                                          filter='image file (*' + PyJAMAS.image_extensions[0] + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
-        if ymin < 1:
-            ymin = 1
+            # If cancel ...
+            filename = fname[0]
+            if filename == '':
+                return False
 
-        return (int(xmin), int(ymin), int(xmax), int(ymax))
+        elif filename == '':
+            _, fname = os.path.split(self.pjs.filename)
+            filename = os.path.join(self.pjs.cwd, fname)
+
+        self.pjs.cwd = os.path.dirname(filename)
+
+        if filename[-4:] != PyJAMAS.image_extensions:
+            filename = RUtils.set_extension(filename, PyJAMAS.image_extensions[0])
+
+        mask_image = rimutils.mask_from_polylines(self.pjs.imagedata.shape, self.pjs.polylines[self.pjs.curslice], self.pjs.brush_size)
+        rimutils.write_stack(filename, mask_image)
+
+        self.pjs.cwd = os.path.dirname(filename)
+
+        self.pjs.statusbar.showMessage(f"Saved {filename}.")
+
+        return True
 
     def cbSaveClassifier(self, filename: str = None, theclassifier: rimclassifier = None) -> bool:  # Handle IO errors.
         """

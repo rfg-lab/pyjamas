@@ -45,7 +45,7 @@ import os
 import setuptools
 import sys
 
-#from sphinx.setup_command import BuildDoc
+# from sphinx.setup_command import BuildDoc
 
 from pyjamas.pjscore import PyJAMAS
 
