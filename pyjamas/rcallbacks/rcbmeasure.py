@@ -33,7 +33,8 @@ from pyjamas.rcallbacks.rcallback import RCallback
 class RCBMeasure(RCallback):
     GAUSSIAN_SIGMA: float = 10.0
 
-    def cbMeasurePoly(self, firstSlice: int = None, lastSlice: int = None, measurements: dict = None, filename: str = None) -> dict:
+    def cbMeasurePoly(self, firstSlice: int = None, lastSlice: int = None, measurements: dict = None,
+                      filename: str = None) -> dict:
         """
         Measure polylines.
 
@@ -115,8 +116,8 @@ class RCBMeasure(RCallback):
 
             # If a file name was entered, save the data.
             if themeasurements["path"] != '':
-                #RUtils.write_dict_csv(filename, theresults)
-                #results_df = pd.DataFrame(theresults)
+                # RUtils.write_dict_csv(filename, theresults)
+                # results_df = pd.DataFrame(theresults)
                 theresults.to_csv(themeasurements['path'])
 
             else:
@@ -124,7 +125,6 @@ class RCBMeasure(RCallback):
                     print(theresults)
 
         return theresults
-
 
     def measurePolygons(self, measurements: dict, slices: numpy.ndarray) -> pd.DataFrame:
         # todo: add other measurements: heterogeneity, shape factor, edge-to-centre distance profile, etc.
@@ -145,20 +145,21 @@ class RCBMeasure(RCallback):
             max_n_polylines = max(max_n_polylines, len(polygon_slice))
 
         row_names = ['slice_number', 'image_mean', 'image_mode']
-        row_names.extend(['area_' + str(i) for i in range(1, max_n_polylines+1)])
-        row_names.extend(['perimeter_' + str(i) for i in range(1, max_n_polylines+1)])
-        row_names.extend(['pixel_values_perimeter_' + str(i) for i in range(1, max_n_polylines+1)])
-        row_names.extend(['pixel_values_interior_' + str(i) for i in range(1, max_n_polylines+1)])
+        row_names.extend(['area_' + str(i) for i in range(1, max_n_polylines + 1)])
+        row_names.extend(['perimeter_' + str(i) for i in range(1, max_n_polylines + 1)])
+        row_names.extend(['pixel_values_perimeter_' + str(i) for i in range(1, max_n_polylines + 1)])
+        row_names.extend(['pixel_values_interior_' + str(i) for i in range(1, max_n_polylines + 1)])
 
         rows: int = n_image_metrics + n_polyline_metrics * max_n_polylines
         columns: int = slices.shape[0]
 
-        measurement_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((rows, columns)), columns=slices+1, index=row_names)
+        measurement_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((rows, columns)), columns=slices + 1,
+                                                    index=row_names)
 
         # For every slice ...
         for i in slices:
             # When indexing a DataFrame, the i+1 is the name of the column, not an index.
-            measurement_df.loc['slice_number', i + 1] = i+1
+            measurement_df.loc['slice_number', i + 1] = i + 1
 
             theimage = self.pjs.slices[i]
 
@@ -175,17 +176,17 @@ class RCBMeasure(RCallback):
                 # Areas.
                 if measurements['area']:
                     # Create a polyline and calculate the area.
-                    measurement_df.loc['area_' + str(j+1), i + 1] = thepolyline.area()
+                    measurement_df.loc['area_' + str(j + 1), i + 1] = thepolyline.area()
 
                 # Perimeters.
                 if measurements['perimeter']:
-                    measurement_df.loc['perimeter_' + str(j+1), i + 1] = thepolyline.perimeter()
+                    measurement_df.loc['perimeter_' + str(j + 1), i + 1] = thepolyline.perimeter()
 
                 # Pixel values.
                 if measurements['pixels']:
                     intensities = thepolyline.pixel_values(theimage, self.pjs.brush_size)
-                    measurement_df.loc['pixel_values_perimeter_' + str(j+1), i + 1] = intensities[0]
-                    measurement_df.loc['pixel_values_interior_' + str(j+1), i + 1] = intensities[1]
+                    measurement_df.loc['pixel_values_perimeter_' + str(j + 1), i + 1] = intensities[0]
+                    measurement_df.loc['pixel_values_interior_' + str(j + 1), i + 1] = intensities[1]
 
             # Image statistics.
             if measurements['image']:
@@ -196,7 +197,9 @@ class RCBMeasure(RCallback):
                 measurement_df.loc['image_mode', i + 1] = themode
 
             if measurements['sample']:
-                mask = skif.gaussian(numpy.asarray(theimage, dtype=float), RCBMeasure.GAUSSIAN_SIGMA, multichannel=False) > numpy.median(theimage)  # also tested the mode here, but the results are very noisy.
+                mask = skif.gaussian(numpy.asarray(theimage, dtype=float), RCBMeasure.GAUSSIAN_SIGMA,
+                                     multichannel=False) > numpy.median(
+                    theimage)  # also tested the mode here, but the results are very noisy.
                 measurement_df.loc['image_mean', i + 1] = numpy.mean(theimage[mask])
 
                 themode = rimutils.mode(theimage[mask])
