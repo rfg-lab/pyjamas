@@ -76,7 +76,7 @@ class RCBBatchProcess(RCallback):
     # INDEX_TIME_ZERO_BM: Number of time points before treatment (e.g. number of images before wounding) if time zero is the time AFTER TREATMENT.
     # INDEX_TIME_ZERO_BM: Number of time points before treatment - 1 if time zero is the time BEFORE applying the treatment.
     INDEX_TIME_ZERO_BM: int = 4
-    PLOT_FLAG_BM: bool = True  # Generate and display plots.
+    PLOT_FLAG_BM: bool = False  # Generate and display plots.
     GROUP_LABELS_BM: List[str] = ['group 1', 'group 2']
     ERR_STYLE_VALUE_BM: str = 'band'
     PLOT_STYLE_VALUE_BM: str = 'box'
@@ -90,14 +90,16 @@ class RCBBatchProcess(RCallback):
     MEASUREMENTS_ABS = ['area (\u03BCm\u00B2)', 'perimeter (\u03BCm)', 'circularity (dimensionless)',
                         'raw pixel values interior', 'raw pixel values perimeter', 'image mean', 'image mode',
                         'normalized pixel values interior', 'normalized pixel values perimeter',
-                        'total normalized pixel values interior', 'total normalized pixel values perimeter']
+                        'total normalized pixel values interior', 'total normalized pixel values perimeter',
+                        'scaled normalized pixel values interior', 'scaled normalized pixel values perimeter']
     MEASUREMENTS_PCTG = ['area (%)', 'perimeter (%)', 'circularity (%)', 'raw pixel values interior (%)',
                          'raw pixel values perimeter (%)', ]
     MEASUREMENTS_PCT_CHANGE = ['area (% change)', 'perimeter (% change)', 'circularity (% change)',
                                'normalized pixel values interior (% change)',
                                'normalized pixel values perimeter (% change)',
                                'total normalized pixel values interior (% change)',
-                               'total normalized pixel values perimeter (% change)']
+                               'total normalized pixel values perimeter (% change)',
+                               ]
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
     BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)'] + MEASUREMENTS_PCT_CHANGE
     COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index',
@@ -295,15 +297,13 @@ class RCBBatchProcess(RCallback):
             self._measure_data(parameters)
 
         if self.compile_data_flag:
-            data_path: str = ''
-
             all_data = self._combine_measured_data()
 
             if self.plot_flag:
                 self._plot_data(all_data)
 
             if self.save_results:
-                data_path = self._save_data(all_data, parameters)
+                data_path: str = self._save_data(all_data, parameters)
                 self._save_notebook(parameters, data_path)
 
         self.pjs.statusbar.showMessage(f"Analysis results stored in {parameters.get('results_folder')}.")
@@ -660,6 +660,14 @@ class RCBBatchProcess(RCallback):
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data['time (min)'].notna()), 'normalized pixel values perimeter (% change)'] = 100. * (
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
+
+            values_image = the_group['image mean'].values
+            mean_image_beg: float = numpy.mean(values_image[0:self.index_time_zero])
+
+            all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
+                all_data['time (min)'].notna()), 'scaled normalized pixel values interior'] = mean_image_beg * values_interior
+            all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
+                all_data['time (min)'].notna()), 'scaled normalized pixel values perimeter'] = mean_image_beg * values_perimeter
 
             values_interior = the_group['total normalized pixel values interior'].values
             mean_interior_beg = numpy.mean(values_interior[0:self.index_time_zero])
