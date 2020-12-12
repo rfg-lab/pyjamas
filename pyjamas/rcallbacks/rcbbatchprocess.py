@@ -64,7 +64,7 @@ class RCBBatchProcess(RCallback):
     ANALYSIS_FILENAME_APPENDIX_BM: str = '_analysis'
     ANALYSIS_EXTENSION_BM: str = '.csv'
     SAVE_RESULTS: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
-    RESULTS_FOLDER: str = '.'
+    RESULTS_FOLDER: str = ''
     SCRIPT_EXTENSION_BM = '.py'
     NOTEBOOK_EXTENSION_BM = '.ipynb'
     SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + NOTEBOOK_EXTENSION_BM
@@ -216,7 +216,7 @@ class RCBBatchProcess(RCallback):
 
         if parameters is None or parameters is False:
             dialog = QtWidgets.QDialog()
-            ui = BatchMeasureDialog()  # Replace with ui = dialogs.batchmeasure.BatchMeasureDialog()
+            ui = BatchMeasureDialog()
             ui.setupUi(dialog)
 
             dialog.exec_()
