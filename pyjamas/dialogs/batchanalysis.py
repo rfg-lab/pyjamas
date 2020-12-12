@@ -457,7 +457,8 @@ class BatchMeasureDialog(object):
         }
 
     def _open_control_folder_dialog(self) -> bool:
-        folder = RUtils.open_folder_dialog(f"{BatchMeasureDialog.group_labels[0]} folder", BatchMeasureDialog.dirs1)
+        start_folder = self.leFolderControl.text() if self.leFolderControl.text() != '' else BatchMeasureDialog.dirs1
+        folder = RUtils.open_folder_dialog(f"{BatchMeasureDialog.group_labels[0]} folder", start_folder)
 
         if folder == '' or folder is False:
             return False
@@ -467,7 +468,8 @@ class BatchMeasureDialog(object):
         return True
 
     def _open_treatment_folder_dialog(self) -> bool:
-        folder = RUtils.open_folder_dialog(f"{BatchMeasureDialog.group_labels[1]} folder", BatchMeasureDialog.dirs2)
+        start_folder = self.leFolderTreatment.text() if self.leFolderTreatment.text() != '' else BatchMeasureDialog.dirs2
+        folder = RUtils.open_folder_dialog(f"{BatchMeasureDialog.group_labels[1]} folder", start_folder)
 
         if folder == '' or folder is False:
             return False
@@ -477,7 +479,8 @@ class BatchMeasureDialog(object):
         return True
 
     def _open_results_folder_dialog(self) -> bool:
-        folder = RUtils.open_folder_dialog(f"Results folder", BatchMeasureDialog.results_folder)
+        start_folder = self.leFolderResults.text() if self.leFolderResults.text() != '' else BatchMeasureDialog.results_folder
+        folder = RUtils.open_folder_dialog(f"Results folder", start_folder)
 
         if folder == '' or folder is False:
             return False
