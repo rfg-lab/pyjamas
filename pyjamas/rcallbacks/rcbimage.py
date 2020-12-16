@@ -21,7 +21,7 @@
 
 from enum import IntEnum
 import time
-from typing import List, Tuple
+from typing import List
 
 import numpy
 from PyQt5 import QtCore, QtWidgets, QtGui
@@ -350,7 +350,7 @@ class RCBImage(RCallback):
             else:
                 return False
 
-        minx, miny, maxx, maxy = self.get_crop_bounds(coordinates=polyline, margin_size=margin_size)
+        minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline, margin_size=margin_size)
 
         self.perform_crop(minx=minx, miny=miny, maxx=maxx, maxy=maxy, new_window=new_window)
 
@@ -358,49 +358,6 @@ class RCBImage(RCallback):
         self.pjs.annotation_mode = self.pjs.no_annotations
 
         return True
-
-    def get_crop_bounds(self, coordinates: numpy.ndarray = None, margin_size: int = 0):
-
-        if coordinates.size == 1:
-            index = numpy.min(coordinates, axis=0)
-            index = numpy.int(index)
-            minx, maxx, miny, maxy = None, None, None, None
-            for slice_num in range(self.pjs.n_frames):
-                if (self.pjs.polylines[slice_num] != []) and (len(self.pjs.polylines[slice_num]) > index):
-                    polygon = self.pjs.polylines[slice_num][index]
-                    bound = polygon.boundingRect()
-                    if (minx is None) or (bound.topLeft().x() < minx):
-                        minx = bound.topLeft().x()
-                    if (miny is None) or (bound.topLeft().y() < miny):
-                        miny = bound.topLeft().y()
-                    if (maxy is None) or (bound.bottomRight().y() > maxy):
-                        maxy = bound.bottomRight().y()
-                    if (maxx is None) or (bound.bottomRight().x() > maxx):
-                        maxx = bound.bottomRight().x()
-
-        else:
-            # This is here mainly to crop around non-rectangular polylines.
-            minx, miny = numpy.min(coordinates, axis=0)
-            maxx, maxy = numpy.max(coordinates, axis=0)
-
-        # Make sure you are working with integers to prevent errors when slicing the original image.
-        minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
-
-        # Adjust for margin
-        minx, miny, maxx, maxy = minx - margin_size, miny - margin_size, maxx + margin_size, maxy + margin_size
-
-        # Check if within the image bounds, and set to max/min possible value if not
-        if (maxx > self.pjs.width) or (maxy > self.pjs.height) or (min(minx, miny) < 0):
-            if minx < 0:
-                minx = 0
-            if miny < 0:
-                miny = 0
-        if maxx > self.pjs.width:
-            maxx = self.pjs.width
-        if maxy > self.pjs.height:
-            maxy = self.pjs.height
-
-        return minx, miny, maxx, maxy
 
     def perform_crop(self, minx: int = 0, miny: int = 0, maxx: int = 0, maxy: int = 0, new_window: bool = False):
         # Get cropped image
@@ -1105,7 +1062,7 @@ class RCBImage(RCallback):
             # For every ROI ...
             for aroi in therois:
                 theindex += 1
-                # This code borrowed from rcbcrop.cbCrop. Places a seed at the center of the bounding box.
+                # This code borrowed from cbCrop. Places a seed at the center of the bounding box.
                 # Because most classifiers will "detect" objects using rectangles, this works well. here.
                 if aroi != [] and aroi.count() == 5 and aroi[0] == aroi[-1]:
                     minx, miny, maxx, maxy = aroi.boundingRect().getCoords()
@@ -1284,34 +1241,6 @@ class RCBImage(RCallback):
             progress_signal.emit(int(100))
 
         return True
-
-    def transform_annotations(self, transform: QtGui.QTransform, im_dimensions: Tuple[int, int] = None) -> (List, List):
-        if im_dimensions is None or im_dimensions is False:
-            im_dimensions = (self.pjs.width, self.pjs.height)
-
-        new_fiducials = [[] for ii in range(self.pjs.n_frames)]
-        new_polylines = [[] for ii in range(self.pjs.n_frames)]
-
-        # A box around the entire image.
-        im_box: QtCore.QRectF = QtCore.QRectF(0, 0, im_dimensions[0], im_dimensions[1])
-
-        for ii in range(self.pjs.n_frames):
-            currFids = self.pjs.fiducials[ii]
-            currPols = self.pjs.polylines[ii]
-            for aFid in currFids:
-                fp = QtCore.QPointF(aFid[0], aFid[1])
-                nf = transform.map(fp)
-                new_fid = [int(nf.x()), int(nf.y())]
-
-                if im_box.contains(new_fid[0], new_fid[1]):
-                    new_fiducials[ii].append(new_fid)
-
-            for aPol in currPols:
-                np = transform.map(aPol)
-                if im_box.contains(np.boundingRect()):
-                    new_polylines[ii].append(np)
-
-        return new_fiducials, new_polylines
 
     def cbOrthogonalViews(self):
         """

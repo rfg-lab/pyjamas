@@ -65,6 +65,7 @@ class PyJAMAS(QtCore.QObject):
     delete_fiducials_inside_polyline: int = 8
     copy_polyline: int = 9
     select_polyline_crop: int = 10
+    select_polyline_exportroi: int = 11
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -202,13 +203,17 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuIO.addSeparator()
 
-        # Save binary image roi.
-        self.addMenuItem(self.menuIO, 'Save current ROIs as binary image ...', QtCore.Qt.Key_B,
-                         self.io.cbSaveCurrentAnnotationsBinaryImage)
+        # Export roi and  masks.
+        self.addMenuItem(self.menuIO, 'Export ROI and binary masks ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_M,
+                         partial(self.io.cbExportROIAndMasks, polyline=None))
 
-        # Save XML roi.
-        self.addMenuItem(self.menuIO, 'Save all ROIs as XML ...', QtCore.Qt.Key_X,
-                         self.io.cbSaveAnnotationsXML)
+        # Export binary image roi.
+        self.addMenuItem(self.menuIO, 'Export current ROIs as binary image ...', QtCore.Qt.Key_B,
+                         self.io.cbExportCurrentAnnotationsBinaryImage)
+
+        # Export XML roi.
+        self.addMenuItem(self.menuIO, 'Export all ROIs as XML ...', QtCore.Qt.Key_X,
+                         self.io.cbExportAnnotationsXML)
 
         self.menuIO.addSeparator()
 

@@ -221,6 +221,46 @@ class RCBIO(RCallback):
 
         return True
 
+    def cbExportROIAndMasks(self, polyline: numpy.ndarray = None) -> bool:
+        """
+        Save the image within an ROI, plus a second image containing a binary mask of any polylines within the ROI.
+
+        :param polyline: ndarray with two columns containing the x, y coordinates of the ROI; if using a tracked polyline, ndarray with one element corresponding to the polyline index; if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
+        :return: True if the image is cropped, False otherwise.
+
+        """
+        if (polyline is None) | (polyline == []):
+            thepolylines = self.pjs.polylines[self.pjs.curslice]
+
+            if thepolylines != [] and thepolylines[0] != []:
+                # prompt user to select polyline
+                self.pjs.statusbar.showMessage('Select polygon.')
+                self.pjs.annotation_mode = PyJAMAS.select_polyline_exportroi
+
+                return True
+
+            else:
+                return False
+
+        minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline)
+
+        # Where to save?
+        filenameext = self.generate_ROI_filename((minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice+1), PyJAMAS.image_extensions[0], relative=True)
+        filename, _ = os.path.splitext(filenameext)
+        path_to_image: str = os.path.join(self.pjs.cwd, filename, "image", filenameext)
+        path_to_mask: str = os.path.join(self.pjs.cwd, filename, "mask", filenameext)
+
+        # Save image.
+        self.pjs.io.cbSaveROI(path_to_image, (minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice+1))
+
+        # Export mask.
+        self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, polyline)
+
+        # return to previous annotation mode
+        self.pjs.annotation_mode = self.pjs.no_annotations
+
+        return True
+
     def cbSaveROI(self, filename: str = None, x_range: Tuple[int, int] = False, y_range: Tuple[int, int] = False, z_range: Tuple[int, int] = False) -> bool:
         """
         Save a subregion of the image currently open (pjs.slices).
@@ -261,10 +301,7 @@ class RCBIO(RCallback):
                 return False
 
         elif filename == '':
-            _, fname = os.path.split(self.pjs.filename)
-            filename = os.path.join(self.pjs.cwd, fname + '_X' + str(x_range[0]) + '_' + str(x_range[1]-1) + '_Y' + str(y_range[0]) + \
-                       '_' + str(y_range[1]-1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]-1) + PyJAMAS.image_extensions[0])
-
+            filename = self.generate_ROI_filename(x_range, y_range, z_range, PyJAMAS.image_extensions[0])
         # Make sure the file name has an extension (this is important to determine the image format in rimutils.write_stack.
         _, fext = os.path.splitext(filename)
         if fext == '':
@@ -454,9 +491,9 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveAnnotationsXML(self, filename: str = None) -> bool:
+    def cbExportAnnotationsXML(self, filename: str = None) -> bool:
         """
-        Save annotations in XML format. These annotations CANNOT be opened with PyJAMAS.
+        Export annotations in XML format. These annotations CANNOT be opened with PyJAMAS.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :return:
@@ -509,12 +546,12 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveCurrentAnnotationsBinaryImage(self, filename: str = None) -> bool:
+    def cbExportCurrentAnnotationsBinaryImage(self, filename: str = None, polyline: numpy.ndarray = None) -> bool:
         """
         Save current slice annotations as a binary image displaying one mask per object.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
-        :return:
+        :param polyline: ndarray with two columns containing the x, y coordinates of the ROI; if None or empty array, use the entire image as ROI.        :return:
         """
         # Get file name.
         if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
@@ -536,10 +573,26 @@ class RCBIO(RCallback):
         if filename[-4:] != PyJAMAS.image_extensions:
             filename = RUtils.set_extension(filename, PyJAMAS.image_extensions[0])
 
-        mask_image = rimutils.mask_from_polylines(self.pjs.imagedata.shape, self.pjs.polylines[self.pjs.curslice], self.pjs.brush_size)
-        rimutils.write_stack(filename, mask_image)
+        if (polyline is None) | (polyline == []):
+            minx = 0
+            miny = 0
+            maxx = self.pjs.width-1
+            maxy = self.pjs.height-1
+        else:
+            minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline)
 
-        self.pjs.cwd = os.path.dirname(filename)
+        # Transform annotations to export only the ones within the ROI (but not the ROI itself!).
+        transform = QtGui.QTransform()
+        transform.translate(-minx, -miny)
+
+        # Transform using a smaller image size such that the polyline thaat determines the ROI (if there was one)
+        # is not included in the regions within the image.
+        _, new_polylines = self.transform_annotations(transform, (maxx-minx-1, maxy-miny-1))
+
+        thepolylines = new_polylines[self.pjs.curslice]
+
+        mask_image = rimutils.mask_from_polylines((maxy-miny+1, maxx-minx+1), thepolylines, self.pjs.brush_size)
+        rimutils.write_stack(filename, mask_image)
 
         self.pjs.statusbar.showMessage(f"Saved {filename}.")
 
