@@ -262,6 +262,31 @@ class RCBAnnotations(RCallback):
 
         return True
 
+    def cbUndoAnnotation(self) -> bool:
+        undoInfo = self.pjs.undo_stack_annotations.pop()
+        if undoInfo is None:
+            return False
+        changetype, frame, index, details = undoInfo
+
+        if changetype == 0:
+            self.pjs.fiducials[frame].pop(index)
+        elif changetype == 1:
+            self.pjs.fiducials[frame].insert(index, details)
+        elif changetype == 2:
+            self.pjs.polylines[frame].pop(index)
+        elif changetype == 3:
+            self.pjs.polylines[frame].insert(index, details)
+        else:
+            curcoords = self.pjs.polylines[frame][index][0]
+            shift = QtCore.QPointF(details.x() - curcoords.x(), details.y() - curcoords.y())
+            for i in range(self.pjs.polylines[frame][index].size()):
+                self.pjs.polylines[frame][index][i] += shift   
+
+        if frame == self.pjs.curslice:
+            self.pjs.repaint()
+            
+        return True
+
     def cbDeleteAllAnn(self) -> bool:
         """
         Delete annotations from all image slices.

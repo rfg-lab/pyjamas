@@ -22,7 +22,6 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 from pyjamas.pjscore import PyJAMAS
 import pyjamas.rimage as rimage
 
-
 class PJSEventFilter(QtCore.QObject):
     POLYLINE_MOVE_STEP = 1
 
@@ -344,6 +343,7 @@ class PJSEventFilter(QtCore.QObject):
 
                     if index < 0:
                         return False
+                    self.pjs.undo_stack_annotations.push((4,self.pjs.curslice, index, self.pjs._poly_[0]))
 
                 # Move with the mouse.
                 # Redraw polyline as the user moves the cursor.
