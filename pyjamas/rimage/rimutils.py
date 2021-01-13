@@ -985,6 +985,7 @@ class rimutils:
 
         :param image: image to segment (numpy.ndarray).
         :param seeds: (X, Y) coordinates of the seed points (numpy.ndarray).
+        :param border_objects: True if border objects need to be preserved, False if deleted.
         :return: list of contours determined by the watershed lines (list). Only polygons not touching the image
         borders are returned.
         """

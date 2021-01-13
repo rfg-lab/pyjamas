@@ -19,7 +19,7 @@
 import numpy
 from skimage.feature import hog
 
-from pyjamas.rimage.rimclassifier.featurecalculator import FeatureCalculator
+from pyjamas.rimage.rimml.featurecalculator import FeatureCalculator
 
 
 class FeatureCalculatorSOG(FeatureCalculator):

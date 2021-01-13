@@ -19,7 +19,7 @@
 from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
-import pyjamas.rimage.rimclassifier.rimlr as rimlr
+import pyjamas.rimage.rimml.rimlr as rimlr
 
 
 class LRDialog(ClassifierDialogABC):

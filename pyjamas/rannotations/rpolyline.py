@@ -99,27 +99,32 @@ class RPolyline(rannotation.RAnnotation):
 
         return self._perimeter
 
-    def pixel_values(self, image: numpy.ndarray, line_width: numpy.uint8 = 3) -> (numpy.double, numpy.double):
+    def pixel_values(self, image: numpy.ndarray, line_width: numpy.uint8 = 3) -> \
+            (numpy.double, numpy.double, numpy.double, numpy.double):
         """
-        Calculate the mean pixel value under a polygon and inside the same polygon, and return as a tuple.
+        Calculate the mean and standard deviation of the pixel values under a polygon and inside the same polygon,
+        and return as a tuple (perimeter_mean, interior_mean, perimeter_std, interior_std).
 
         :param image: numpy.ndarray
         :param line_width: brush size used to calculate boundary and interior, numpy.uint8 = 3
-        :return: (numpy.double, numpy.double)
+        :return: (numpy.double, numpy.double, numpy.double, numpy.double)
         """
-        perimeter_intensity = numpy.nan
-        interior_intensity = numpy.nan
+        perimeter_mean = numpy.nan
+        perimeter_std = numpy.nan
+        interior_mean = numpy.nan
+        interior_std = numpy.nan
 
         # Find points under the annotation and calculate their mean intensity.
         edge_mask, inside_mask = self.tomask(image.shape,
                                              line_width)  # RPolyline.bresenham_wide_line2d(self.points, line_width)
         if edge_mask.size > 0:
-            perimeter_intensity = numpy.mean(image[edge_mask[::, 0], edge_mask[::, 1]]) # image is indexed like this: image[(rows), (cols)]
-
+            perimeter_mean = numpy.mean(image[edge_mask[::, 0], edge_mask[::, 1]]) # image is indexed like this: image[(rows), (cols)]
+            perimeter_std = numpy.std(image[edge_mask[::, 0], edge_mask[::, 1]])
         if inside_mask.size > 0:
-            interior_intensity = numpy.mean(image[inside_mask[::, 0], inside_mask[::, 1]])
+            interior_mean = numpy.mean(image[inside_mask[::, 0], inside_mask[::, 1]])
+            interior_std = numpy.std(image[inside_mask[::, 0], inside_mask[::, 1]])
 
-        return perimeter_intensity, interior_intensity
+        return perimeter_mean, interior_mean, perimeter_std, interior_std
 
     @classmethod
     def bresenham_singlepix_line3d(cls, p1: numpy.ndarray, p2: numpy.ndarray, precision: numpy.double = 0.) -> (

@@ -19,12 +19,13 @@
 import numpy
 
 from pyjamas.pjsthreads import ThreadSignals
-from pyjamas.rimage.rimclassifier import rimclassifier
+from pyjamas.rimage.rimml.batchml import BatchML
+from pyjamas.rimage.rimml.rimclassifier import rimclassifier
 
 
-class BatchClassifier(object):
+class BatchClassifier(BatchML):
     def __init__(self, n_frames: int, classifier: rimclassifier = None):
-        self.n_frames = n_frames
+        super().__init__(n_frames)
 
         self.prob_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
         self.box_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
@@ -32,8 +33,6 @@ class BatchClassifier(object):
 
         if classifier is not None:
             self.image_classifier: rimclassifier = classifier
-        else:
-            self.image_classifier: rimclassifier = None
 
     def fit(self, stop_signal: ThreadSignals = None) -> bool:
         if self.image_classifier is None:
@@ -41,7 +40,6 @@ class BatchClassifier(object):
 
         if stop_signal is not None:
             stop_signal.emit('Launching classifier training ...')
-
 
         self.image_classifier.fit()
 
@@ -83,10 +81,3 @@ class BatchClassifier(object):
             )
 
         return True
-
-    def load_batch_classifier(self):
-        pass
-
-    def save_batch_classifier(self):
-        pass
-

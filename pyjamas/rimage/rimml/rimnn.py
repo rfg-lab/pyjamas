@@ -18,15 +18,17 @@
 
 from typing import Tuple
 
-import keras.layers as kl
-import keras.models as km
-import keras.optimizers as ko
-import keras.preprocessing.image as kpi
-import keras.utils as ku
+import tensorflow as tf
+import tensorflow.keras.backend as kb
+import tensorflow.keras.layers as kl
+import tensorflow.keras.models as km
+import tensorflow.keras.optimizers as ko
+import tensorflow.keras.preprocessing.image as kpi
+import tensorflow.keras.utils as ku
 import numpy
 
-from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
-from pyjamas.rimage.rimclassifier.featurecalculator_rawimage import FeatureCalculatorRawImage
+from pyjamas.rimage.rimml.rimclassifier import rimclassifier
+from pyjamas.rimage.rimml.featurecalculator_rawimage import FeatureCalculatorRawImage
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
 
@@ -77,6 +79,7 @@ class DeepCNN(rimclassifier):
         # For pretrained models.
         if type(classifier_representation) is list:
             self.classifier.set_weights(classifier_representation)
+
 
     def get_4conv2D_model(self, numfm: int, numnodes: int, input_shape: Tuple[int] = MIN_IMAGE_SIZE,
               output_size: int = OUTPUT_CLASSES) -> km.Sequential:
@@ -293,7 +296,7 @@ class DeepCNN(rimclassifier):
 
         return self.box_array.copy(), self.prob_array.copy()
 
-    def save_classifier(self, filename: str) -> bool:
+    def save(self, filename: str) -> bool:
         classifier = self.classifier.get_weights() if self.classifier.weights else self.classifier
 
         theclassifier = {

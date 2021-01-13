@@ -88,8 +88,11 @@ class RCBBatchProcess(RCallback):
 
     # Keep time as the first measurements here.
     MEASUREMENTS_ABS = ['area (\u03BCm\u00B2)', 'perimeter (\u03BCm)', 'circularity (dimensionless)',
-                        'raw pixel values interior', 'raw pixel values perimeter', 'image mean', 'image mode',
+                        'raw pixel values interior', 'raw pixel values perimeter',
+                        'image mean', 'image mode',
                         'normalized pixel values interior', 'normalized pixel values perimeter',
+                        'std interior', 'std perimeter',
+                        'heterogeneity interior', 'heterogeneity perimeter',
                         'total normalized pixel values interior', 'total normalized pixel values perimeter',
                         'scaled normalized pixel values interior', 'scaled normalized pixel values perimeter']
     MEASUREMENTS_PCTG = ['area (%)', 'perimeter (%)', 'circularity (%)', 'raw pixel values interior (%)',
@@ -99,6 +102,8 @@ class RCBBatchProcess(RCallback):
                                'normalized pixel values perimeter (% change)',
                                'total normalized pixel values interior (% change)',
                                'total normalized pixel values perimeter (% change)',
+                               'heterogeneity interior (% change)',
+                               'heterogeneity perimeter (% change)'
                                ]
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
     BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)'] + MEASUREMENTS_PCT_CHANGE
@@ -609,6 +614,11 @@ class RCBBatchProcess(RCallback):
                 msr_df.loc['pixel_values_perimeter_1']) / numpy.mean(
                 numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])[0:self.index_time_zero])
 
+            all_data['std interior'].values[min_ind + index_list] = numpy.asarray(
+                msr_df.loc['std_interior_1'])
+            all_data['std perimeter'].values[min_ind + index_list] = numpy.asarray(
+                msr_df.loc['std_perimeter_1'])
+
             all_data['image mean'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mean'])
             all_data['image mode'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mode'])
 
@@ -639,6 +649,11 @@ class RCBBatchProcess(RCallback):
             'perimeter (\u03BCm)'].values
         all_data['total normalized pixel values interior'] = all_data['normalized pixel values interior'] * all_data[
             'area (\u03BCm\u00B2)'].values
+
+        all_data['heterogeneity interior'] = all_data['std interior'].values / all_data[
+            'normalized pixel values interior'].values
+        all_data['heterogeneity perimeter'] = all_data['std perimeter'].values / all_data[
+            'normalized pixel values perimeter'].values
 
         # Percent change in pixel values calculated here.
         thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False)
@@ -682,6 +697,21 @@ class RCBBatchProcess(RCallback):
                     mean_interior_end - mean_interior_beg) / mean_interior_beg
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data['time (min)'].notna()), 'total normalized pixel values perimeter (% change)'] = 100. * (
+                    mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
+
+            values_interior = the_group['heterogeneity interior'].values
+            mean_interior_beg = numpy.mean(values_interior[0:self.index_time_zero])
+            mean_interior_end = numpy.mean(values_interior[-self.index_time_zero:])
+
+            values_perimeter = the_group['heterogeneity perimeter'].values
+            mean_perimeter_beg = numpy.mean(values_perimeter[0:self.index_time_zero])
+            mean_perimeter_end = numpy.mean(values_perimeter[-self.index_time_zero:])
+
+            all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
+                all_data['time (min)'].notna()), 'heterogeneity interior (% change)'] = 100. * (
+                    mean_interior_end - mean_interior_beg) / mean_interior_beg
+            all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
+                all_data['time (min)'].notna()), 'heterogeneity perimeter (% change)'] = 100. * (
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
         return all_data

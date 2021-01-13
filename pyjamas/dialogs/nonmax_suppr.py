@@ -19,7 +19,7 @@
 from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.pjscore import PyJAMAS
-from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
+from pyjamas.rimage.rimml.rimclassifier import rimclassifier
 
 
 class NonMaxDialog(object):

@@ -22,10 +22,11 @@ from PyQt5 import QtWidgets
 import pyjamas.dialogs as dialogs
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rcallbacks.rcallback import RCallback
-from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
-import pyjamas.rimage.rimclassifier.rimlr as rimlr
-import pyjamas.rimage.rimclassifier.rimnn as rimnn
-import pyjamas.rimage.rimclassifier.rimsvm as rimsvm
+from pyjamas.rimage.rimml.rimclassifier import rimclassifier
+import pyjamas.rimage.rimml.rimlr as rimlr
+import pyjamas.rimage.rimml.rimnn as rimnn
+import pyjamas.rimage.rimml.rimsvm as rimsvm
+import pyjamas.rimage.rimml.rimunet as rimunet
 
 
 
@@ -122,6 +123,59 @@ class RCBClassifiers(RCallback):
             self.pjs.batch_classifier.image_classifier = rimnn.DeepCNN(parameters)
             self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
                                stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
+
+            return True
+
+        else:
+            return False
+
+    def cbCreateUNet(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+        """
+        Create a convolutional neural network with UNet architecture.
+
+        :param parameters: dictionary containing the parameters to create a UNet; a dialog opens if this parameter is set to None; keys are:
+
+            ``positive_training_folder``:
+                path to the folder containing positive training images, formatted as a string
+            ``train_image_size``:
+                the number of rows and columns in the network input, train images will be scaled to this size, formatted as a tuple of two integers
+            ``step_sz``:
+                number of pixel rows and columns to divide test images into, each subimage will be scaled to the network input size and processed, formatted as a tuple of two integers
+            ``epochs``:
+                maximum number of iterations over the training data, as an int
+            ``learning_rate``:
+                step size when updating the weights, as a float
+            ``mini_batch_size``:
+                size of mini batches, as an int
+            ``erosion_width``:
+                width of the erosion kernel to apply to the labeled image produced by the UNet, to separate touching objects, as an int
+            ``generate_notebook``:
+                whether a Jupyter notebook to create and train the UNet (e.g. in Google Colab) should be generated, as a bool (if True, the UNet will NOT be trained)
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if the classifier was successfully created, False otherwise.
+        """
+        continue_flag = True
+
+        if parameters is None or parameters is False:
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.neuralnet.NeuralNetDialog()
+            ui.setupUi(dialog)
+
+            dialog.exec_()
+            dialog.show()
+
+            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            parameters = ui.parameters()
+
+            dialog.close()
+
+        if continue_flag:
+            print(parameters)
+            self.pjs.batch_classifier.image_classifier = rimunet.UNet(parameters)
+
+            if not parameters.get('generate_notebook'):
+                self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
+                                   stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
 
             return True
 
@@ -232,7 +286,25 @@ class RCBClassifiers(RCallback):
 
         # For every slice ...
         for index in theslices:
-            self.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index], index, False)
+            if type(self.pjs.batch_classifier.image_classifier) in [rimlr.lr, rimsvm.svm]:
+                self.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index], index, False)
+            elif type(self.pjs.batch_classifier.image_classifier) is rimunet.UNet:
+                self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index], index, False)
+            else:
+                self.pjs.statusbar.showMessage(f"Wrong classifier type.")
+                return False
+
+        return True
+
+    def add_neuralnet_polylines(self, polylines: numpy.ndarray = None, slice_index: int = None, paint: bool = True) -> bool:  # The first slice_index should be 0.
+        if polylines is None or polylines is False or polylines == []:
+            return False
+
+        if slice_index is None or slice_index is False:
+            slice_index = self.pjs.curslice
+
+        for aPoly in polylines:
+            self.pjs.addPolyline(aPoly, slice_index, paint=paint)
 
         return True
 

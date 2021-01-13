@@ -27,16 +27,17 @@ from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
+from tensorflow.keras.models import Model
 
 from pyjamas.external import pascal_voc_io
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rcallbacks.rcallback import RCallback
-from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
+from pyjamas.rimage.rimml.rimclassifier import rimclassifier
 from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
-from pyjamas.rimage.rimclassifier.rimlr import lr
-from pyjamas.rimage.rimclassifier.rimsvm import svm
-from pyjamas.rimage.rimclassifier.rimnn import DeepCNN
+from pyjamas.rimage.rimml.rimlr import lr
+from pyjamas.rimage.rimml.rimsvm import svm
+from pyjamas.rimage.rimml.rimunet import UNet
 from pyjamas.rutils import RUtils
 
 
@@ -234,7 +235,7 @@ class RCBIO(RCallback):
 
             if thepolylines != [] and thepolylines[0] != []:
                 # prompt user to select polyline
-                self.pjs.statusbar.showMessage('Select polygon.')
+                self.pjs.statusbar.showMessage('Select polygons.')
                 self.pjs.annotation_mode = PyJAMAS.select_polyline_exportroi
 
                 return True
@@ -249,6 +250,7 @@ class RCBIO(RCallback):
         filename, _ = os.path.splitext(filenameext)
         path_to_image: str = os.path.join(self.pjs.cwd, filename, "image", filenameext)
         path_to_mask: str = os.path.join(self.pjs.cwd, filename, "mask", filenameext)
+        cwd = self.pjs.cwd
 
         # Save image.
         self.pjs.io.cbSaveROI(path_to_image, (minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice+1))
@@ -256,8 +258,8 @@ class RCBIO(RCallback):
         # Export mask.
         self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, polyline)
 
-        # return to previous annotation mode
-        self.pjs.annotation_mode = self.pjs.no_annotations
+        # Important, as cbSaveROI and cbExportCurrentAnnotationsBinaryImage may affect the cwd.
+        self.pjs.cwd = cwd
 
         return True
 
@@ -632,7 +634,7 @@ class RCBIO(RCallback):
 
         self.pjs.cwd = os.path.dirname(filename)
 
-        theclassifier.save_classifier(filename)
+        theclassifier.save(filename)
 
         self.pjs.statusbar.showMessage(f'Saved classifier {filename}.')
 
@@ -661,6 +663,7 @@ class RCBIO(RCallback):
         try:
             fh = gzip.open(filename, "rb")
             theparameters = pickle.load(fh)
+            fh.close()
 
         except (IOError, OSError) as ex:
             if fh is not None:
@@ -675,8 +678,8 @@ class RCBIO(RCallback):
             self.pjs.batch_classifier.image_classifier = svm(theparameters)
         elif type(theclassifier) is LogisticRegression:
             self.pjs.batch_classifier.image_classifier = lr(theparameters)
-        elif type(theclassifier) in [list, DeepCNN]:
-            self.pjs.batch_classifier.image_classifier = DeepCNN(theparameters)
+        elif type(theclassifier) in [list, Model]:
+            self.pjs.batch_classifier.image_classifier = UNet(theparameters)
         else:
             self.pjs.statusbar.showMessage(f"Wrong classifier type.")
             return False

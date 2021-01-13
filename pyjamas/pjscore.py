@@ -26,8 +26,13 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 from skimage.measure import points_in_poly
 
 from pyjamas.dragdropmainwindow import DragDropMainWindow
-from pyjamas.rimage.rimclassifier.batchclassifier import BatchClassifier
 import pyjamas.rimage.rimcore as rimcore
+from pyjamas.rimage.rimml.batchml import BatchML
+from pyjamas.rimage.rimml.batchclassifier import BatchClassifier
+from pyjamas.rimage.rimml.batchneuralnet import BatchNeuralNet
+import pyjamas.rimage.rimml.rimlr as rimlr
+import pyjamas.rimage.rimml.rimsvm as rimsvm
+import pyjamas.rimage.rimml.rimunet as rimunet
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils, SizedStack
 
@@ -116,10 +121,11 @@ class PyJAMAS(QtCore.QObject):
 
         self.gView = QtWidgets.QGraphicsView(self.gScene)
         self.gView.setObjectName('gView')
-        self.gView.setMouseTracking(True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
+        self.gView.setMouseTracking(
+            True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
         self.filter = pjseventfilter.PJSEventFilter(self)
         self.gView.viewport().installEventFilter(self.filter)  # Capture mouse, but not keypress events.
-        self.gView.installEventFilter(self.filter) # Captures key press events but not mouse ones.
+        self.gView.installEventFilter(self.filter)  # Captures key press events but not mouse ones.
         self.MainWindow.setCentralWidget(self.gView)
 
         self.timeSlider = QtWidgets.QSlider(self.MainWindow)
@@ -157,7 +163,7 @@ class PyJAMAS(QtCore.QObject):
         self.MainWindow.setStatusBar(self.statusbar)
 
         self.threadpool = QtCore.QThreadPool()
-        #print("Multithreading with maximum %d threads" % self.threadpool.maxThreadCount())
+        # print("Multithreading with maximum %d threads" % self.threadpool.maxThreadCount())
 
         # IO MENU ----------------------------------------------------------------------
         # Load image action
@@ -179,9 +185,10 @@ class PyJAMAS(QtCore.QObject):
         # Load annotations.
         self.addMenuItem(self.menuIO, 'Load annotations ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_L,
                          self.io.cbLoadAnnotations)
-        
-        self.addMenuItem(self.menuIO, 'Load annotations (additive) ...', QtCore.Qt.ALT + QtCore.Qt.SHIFT + QtCore.Qt.Key_L,
-                         lambda: self.io.cbLoadAnnotations(replace = False))
+
+        self.addMenuItem(self.menuIO, 'Load annotations (additive) ...',
+                         QtCore.Qt.ALT + QtCore.Qt.SHIFT + QtCore.Qt.Key_L,
+                         lambda: self.io.cbLoadAnnotations(replace=False))
 
         # Save annotations.
         self.addMenuItem(self.menuIO, 'Save annotations ...', QtCore.Qt.Key_A,
@@ -223,7 +230,7 @@ class PyJAMAS(QtCore.QObject):
 
         # Add SIESTA annotations.
         self.addMenuItem(self.menuIO, 'Import SIESTA annotations (additive) ...', None,
-                         lambda: self.io.cbImportSIESTAAnnotations(replace = False))
+                         lambda: self.io.cbImportSIESTAAnnotations(replace=False))
 
         # Export SIESTA annotations.
         self.addMenuItem(self.menuIO, 'Export SIESTA annotations ...', None,
@@ -270,12 +277,14 @@ class PyJAMAS(QtCore.QObject):
         self.image = rcallbacks.rcbimage.RCBImage(self)
 
         # Undo
-        self.addMenuItem(self.menuImage, 'Undo image operation ...', QtCore.Qt.ControlModifier + QtCore.Qt.Key_Z, self.image.cbUndo)
+        self.addMenuItem(self.menuImage, 'Undo image operation ...', QtCore.Qt.ControlModifier + QtCore.Qt.Key_Z,
+                         self.image.cbUndo)
 
         self.menuImage.addSeparator()
 
         # Adjust contrast
-        self.addMenuItem(self.menuImage, 'Adjust contrast ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_C, self.image.cbAdjustContrast)
+        self.addMenuItem(self.menuImage, 'Adjust contrast ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_C,
+                         self.image.cbAdjustContrast)
 
         self.menuImage.addSeparator()
 
@@ -323,14 +332,16 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuImage.addSeparator()
 
-        self.addMenuItem(self.menuImage, 'Register image', QtCore.Qt.SHIFT + QtCore.Qt.Key_R, self.image.cbRegisterImage)
+        self.addMenuItem(self.menuImage, 'Register image', QtCore.Qt.SHIFT + QtCore.Qt.Key_R,
+                         self.image.cbRegisterImage)
 
         self.menuImage.addSeparator()
         # Zoom action.
         self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self.image.cbZoom)
 
         # Crop action.
-        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P, partial(self.image.cbCrop, polyline=None))
+        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.SHIFT + QtCore.Qt.Key_P,
+                         partial(self.image.cbCrop, polyline=None))
 
         # Kymograph.
         self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
@@ -368,8 +379,10 @@ class PyJAMAS(QtCore.QObject):
                          self.classifiers.cbCreateLR)
         self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None,
                          self.classifiers.cbCreateSVM)
-        #self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network ...', None,
+        # self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network ...', None,
         #                 self.classifiers.cbCreateCNN)
+        self.addMenuItem(self.menuClassifiers, 'Create and train UNet ...', None,
+                        self.classifiers.cbCreateUNet)
 
         # -- Decision Trees
 
@@ -382,7 +395,8 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuClassifiers, 'Non-maximum suppression ...', None,
                          self.classifiers.cbNonMaxSuppression)
 
-        self.addMenuItem(self.menuClassifiers, 'Segment detected objects ...', None, self.image.cbSegmentDetectedObjects)
+        self.addMenuItem(self.menuClassifiers, 'Segment detected objects ...', None,
+                         self.image.cbSegmentDetectedObjects)
 
         self.menuImage.addSeparator()
 
@@ -399,13 +413,13 @@ class PyJAMAS(QtCore.QObject):
         self.menuImage.addSeparator()
 
         # Display info.
-        self.addMenuItem(self.menuImage, 'Display info', QtCore.Qt.ControlModifier + QtCore.Qt.Key_I, self.image.cbDisplayInfo)
+        self.addMenuItem(self.menuImage, 'Display info', QtCore.Qt.ControlModifier + QtCore.Qt.Key_I,
+                         self.image.cbDisplayInfo)
 
         self.menubar.addMenu(self.menuImage)
 
         # Time slider
         self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
-
 
         # ANNOTATIONS MENU ----------------------------------------------------------------------
         # No annotations.
@@ -527,7 +541,6 @@ class PyJAMAS(QtCore.QObject):
         self.gView.show()
         self.MainWindow.show()
 
-
     def initData(self) -> bool:
         self._imageItem = None  # pixmap containing the image currently being displayed.
         self.zoom_index = 0  # index into PyJAMAS.zoom_factors to establish the zoom level.
@@ -539,7 +552,7 @@ class PyJAMAS(QtCore.QObject):
         self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie
         self.close_all_polylines: bool = False  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
         self.annotation_mode = PyJAMAS.no_annotations
-        self.batch_classifier: BatchClassifier = None
+        self.batch_classifier: BatchML = None
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
@@ -555,7 +568,8 @@ class PyJAMAS(QtCore.QObject):
         self._copied_poly_ = None  # Stores copied polyline to be pasted.
         self._agraphicsitem_ = None  # Stores a graphicsitem transiently (e.g. a rectangle as it is being dragged).
 
-        self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)  # Stores images modified by "irreversible" operations (MIP, kymograph, registration, etc.).
+        self.undo_stack: SizedStack = SizedStack(
+            PyJAMAS.undo_stack_size)  # Stores images modified by "irreversible" operations (MIP, kymograph, registration, etc.).
 
         self.slicetracker: tuple = None
 
@@ -584,7 +598,10 @@ class PyJAMAS(QtCore.QObject):
 
         # Make sure to continue to store the classifier in memory.
         if self.batch_classifier is not None:
-            self.batch_classifier = BatchClassifier(self.n_frames, self.batch_classifier.image_classifier)
+            if type(self.batch_classifier.image_classifier) in [rimlr.lr, rimsvm.svm]:
+                self.batch_classifier = BatchClassifier(self.n_frames, self.batch_classifier.image_classifier)
+            elif type(self.batch_classifier.image_classifier) is rimunet.UNet:
+                self.batch_classifier = BatchNeuralNet(self.n_frames, self.batch_classifier.image_classifier)
         else:
             self.batch_classifier = BatchClassifier(self.n_frames)
 
@@ -601,7 +618,6 @@ class PyJAMAS(QtCore.QObject):
         self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
 
         self.displayData()
-
 
     def retranslateUi(self):
         _translate = QtCore.QCoreApplication.translate
@@ -669,11 +685,11 @@ class PyJAMAS(QtCore.QObject):
 
         self._imageItem = QtWidgets.QGraphicsPixmapItem(pixmap)
         self.gScene.addItem(self._imageItem)
-        #self.gView.fitInView(self._imageItem, QtCore.Qt.KeepAspectRatio)
+        # self.gView.fitInView(self._imageItem, QtCore.Qt.KeepAspectRatio)
 
         if self.show_annotations:
             self.paintAnnotations()
-        
+
         if self.slicetracker is not None:
             self.paintTracker()
 
@@ -922,16 +938,16 @@ class PyJAMAS(QtCore.QObject):
         return True
 
     def paintAnnotations(self):
-        #pen = QtGui.QPen()
-        #pen.setWidth(self.brush_size)
-        #pen.setColor(PyJAMAS.polyline_color)
+        # pen = QtGui.QPen()
+        # pen.setWidth(self.brush_size)
+        # pen.setColor(PyJAMAS.polyline_color)
 
         for i, thepoly in enumerate(self.polylines[self.curslice]):
             if thepoly == [] or list(thepoly) == []:
                 continue
 
             self.drawPolyline(thepoly)
-            #self.gScene.addPolygon(thepoly, pen, PyJAMAS.polyline_brush_style)
+            # self.gScene.addPolygon(thepoly, pen, PyJAMAS.polyline_brush_style)
 
             if self.display_fiducial_ids:
                 polygon = RUtils.qpolygonf2polygon(thepoly)
@@ -962,9 +978,9 @@ class PyJAMAS(QtCore.QObject):
         self.MainWindow.activateWindow()
 
         return True
-    
+
     def paintTracker(self):
-        self.gScene.addLine(0, self.slicetracker[1], self.width, self.slicetracker[1],  QtCore.Qt.yellow)
+        self.gScene.addLine(0, self.slicetracker[1], self.width, self.slicetracker[1], QtCore.Qt.yellow)
         self.gScene.addLine(self.slicetracker[0], 0, self.slicetracker[0], self.height, QtCore.Qt.yellow)
 
     def repaint(self):
@@ -1037,7 +1053,7 @@ class PyJAMAS(QtCore.QObject):
                           f"zoom: {self.zoom_factors[self.zoom_index]}x\n" \
                           f"brush size (pixels): {self.brush_size}\n" \
                           f"frames per second: {self.fps}\n" \
-                          f"current slice: {self.curslice+1}\n" \
+                          f"current slice: {self.curslice + 1}\n" \
                           f"\tnumber of fiducials: {len(self.fiducials[self.curslice])}\n" \
                           f"\tnumber of polylines: {len(self.polylines[self.curslice])}"
 
@@ -1045,7 +1061,7 @@ class PyJAMAS(QtCore.QObject):
 
 
 def main():
-    #app = QtWidgets.QApplication(sys.argv)
+    # app = QtWidgets.QApplication(sys.argv)
 
     aPyJAMA: PyJAMAS = PyJAMAS()
     sys.exit(aPyJAMA.app.exec_())

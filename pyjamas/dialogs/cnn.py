@@ -19,7 +19,7 @@
 from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
-import pyjamas.rimage.rimclassifier.rimnn as rimnn
+import pyjamas.rimage.rimml.rimnn as rimnn
 from pyjamas.rutils import RUtils
 
 
@@ -60,7 +60,7 @@ class CNNDialog(ClassifierDialogABC):
         CNNDialog.conv_filter_number = parameters.get('conv_filter_number', CNNDialog.conv_filter_number)
         CNNDialog.fully_connected_neuron_number = parameters.get('fully_connected_neuron_number', CNNDialog.fully_connected_neuron_number)
 
-        CNN.setObjectName("CNN")
+        CNN.setObjectName("NNet")
         CNN.resize(614, 380)
         self.buttonBox = QtWidgets.QDialogButtonBox(CNN)
         self.buttonBox.setGeometry(QtCore.QRect(240, 330, 341, 32))
@@ -153,7 +153,7 @@ class CNNDialog(ClassifierDialogABC):
         self.label_15.setObjectName("label_15")
         self.lnFilterNo = QtWidgets.QLineEdit(self.groupBox_5)
         self.lnFilterNo.setGeometry(QtCore.QRect(160, 67, 46, 21))
-        self.lnFilterNo.setObjectName("lnFilterNo")
+        self.lnFilterNo.setObjectName("lnErosionWidth")
         self.lnFilterNo.setText(str(CNNDialog.conv_filter_number))
         self.label_16 = QtWidgets.QLabel(self.groupBox_5)
         self.label_16.setGeometry(QtCore.QRect(275, 71, 200, 16))
@@ -197,26 +197,26 @@ class CNNDialog(ClassifierDialogABC):
 
     def retranslateUi(self, CNN):
         _translate = QtCore.QCoreApplication.translate
-        CNN.setWindowTitle(_translate("CNN", "Train DeepCNN network"))
-        self.groupBox_2.setTitle(_translate("CNN", "Project files"))
-        self.label.setText(_translate("CNN", "positive training folder"))
-        self.btnSavePositive.setText(_translate("CNN", "..."))
-        self.label_2.setText(_translate("CNN", "negative training folder"))
-        self.btnSaveNegative.setText(_translate("CNN", "..."))
-        self.label_3.setText(_translate("CNN", "hard negative training folder"))
-        self.btnSaveHard.setText(_translate("CNN", "..."))
-        self.groupBox_3.setTitle(_translate("CNN", "Training image size"))
-        self.label_4.setText(_translate("CNN", "width"))
-        self.label_5.setText(_translate("CNN", "height"))
-        self.groupBox_5.setTitle(_translate("CNN", "DeepCNN parameters"))
-        self.label_10.setText(_translate("CNN", "no. of epochs"))
-        self.label_11.setText(_translate("CNN", "learning rate"))
-        self.groupBox_6.setTitle(_translate("CNN", "Image step size"))
-        self.label_12.setText(_translate("CNN", "rows"))
-        self.label_13.setText(_translate("CNN", "columns"))
-        self.label_14.setText(_translate("CNN", "mini-batch size"))
-        self.label_15.setText(_translate("CNN", "filter no."))
-        self.label_16.setText(_translate("CNN", "fully connected neuron no."))
+        CNN.setWindowTitle(_translate("NNet", "Train DeepCNN network"))
+        self.groupBox_2.setTitle(_translate("NNet", "Project files"))
+        self.label.setText(_translate("NNet", "positive training folder"))
+        self.btnSavePositive.setText(_translate("NNet", "..."))
+        self.label_2.setText(_translate("NNet", "negative training folder"))
+        self.btnSaveNegative.setText(_translate("NNet", "..."))
+        self.label_3.setText(_translate("NNet", "hard negative training folder"))
+        self.btnSaveHard.setText(_translate("NNet", "..."))
+        self.groupBox_3.setTitle(_translate("NNet", "Training image size"))
+        self.label_4.setText(_translate("NNet", "width"))
+        self.label_5.setText(_translate("NNet", "height"))
+        self.groupBox_5.setTitle(_translate("NNet", "DeepCNN parameters"))
+        self.label_10.setText(_translate("NNet", "no. of epochs"))
+        self.label_11.setText(_translate("NNet", "learning rate"))
+        self.groupBox_6.setTitle(_translate("NNet", "Image step size"))
+        self.label_12.setText(_translate("NNet", "rows"))
+        self.label_13.setText(_translate("NNet", "columns"))
+        self.label_14.setText(_translate("NNet", "mini-batch size"))
+        self.label_15.setText(_translate("NNet", "filter no."))
+        self.label_16.setText(_translate("NNet", "fully connected neuron no."))
 
     def parameters(self) -> dict:
         CNNDialog.positive_training_folder = self.positive_training_folder_edit.text()
