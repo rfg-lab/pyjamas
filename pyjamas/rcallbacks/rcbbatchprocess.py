@@ -92,6 +92,7 @@ class RCBBatchProcess(RCallback):
                         'image mean', 'image mode',
                         'normalized pixel values interior', 'normalized pixel values perimeter',
                         'std interior', 'std perimeter',
+                        'normalized std interior', 'normalized std perimeter',
                         'heterogeneity interior', 'heterogeneity perimeter',
                         'total normalized pixel values interior', 'total normalized pixel values perimeter',
                         'scaled normalized pixel values interior', 'scaled normalized pixel values perimeter']
@@ -628,12 +629,16 @@ class RCBBatchProcess(RCallback):
         if self.normalize_intensity_flag == normalization_modes.RAW_INTENSITIES:
             all_data['normalized pixel values interior'] = all_data['raw pixel values interior'].values
             all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'].values
+            all_data['normalized std interior'] = all_data['std interior'].values
+            all_data['normalized std perimeter'] = all_data['std perimeter'].values
 
         elif self.normalize_intensity_flag == normalization_modes.PHOTOBLEACHING:
             all_data['normalized pixel values interior'] = all_data['raw pixel values interior'].values / all_data[
                 'image mean'].values
             all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'] / all_data[
                 'image mean'].values
+            all_data['normalized std interior'] = all_data['std interior'].values / all_data['image mean'].values
+            all_data['normalized std perimeter'] = all_data['std perimeter'].values / all_data['image mean'].values
 
         elif self.normalize_intensity_flag in [normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE, normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE]:
             all_data['normalized pixel values interior'] = (all_data['raw pixel values interior'].values - all_data[
@@ -643,16 +648,20 @@ class RCBBatchProcess(RCallback):
                                                             all_data['image mean'].values
             # Clip intensities at zero. Use .loc here to avoid "SettingWithCopyWarning" -> see https://www.dataquest.io/blog/settingwithcopywarning.
             all_data.loc[all_data['normalized pixel values interior'] < 0, 'normalized pixel values interior'] = 0.0
+            all_data.loc[all_data['normalized pixel values perimeter'] < 0, 'normalized pixel values perimeter'] = 0.0
             print(f"WARNING: some intensities were clipped at zero.")
+
+            all_data['normalized std interior'] = all_data['std interior'].values / all_data['image mean'].values
+            all_data['normalized std perimeter'] = all_data['std perimeter'].values / all_data['image mean'].values
 
         all_data['total normalized pixel values perimeter'] = all_data['normalized pixel values perimeter'] * all_data[
             'perimeter (\u03BCm)'].values
         all_data['total normalized pixel values interior'] = all_data['normalized pixel values interior'] * all_data[
             'area (\u03BCm\u00B2)'].values
 
-        all_data['heterogeneity interior'] = all_data['std interior'].values / all_data[
+        all_data['heterogeneity interior'] = all_data['normalized std interior'].values / all_data[
             'normalized pixel values interior'].values
-        all_data['heterogeneity perimeter'] = all_data['std perimeter'].values / all_data[
+        all_data['heterogeneity perimeter'] = all_data['normalized std perimeter'].values / all_data[
             'normalized pixel values perimeter'].values
 
         # Percent change in pixel values calculated here.

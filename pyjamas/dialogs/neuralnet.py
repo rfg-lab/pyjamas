@@ -30,6 +30,7 @@ class NeuralNetDialog(ClassifierDialogABC):
     mini_batch_size: int = UNet.BATCH_SIZE
     erosion_width: int = UNet.EROSION_WIDTH
     generate_notebook: bool = True
+    notebook_path: str = './notebook.ipynb'
     step_sz: Tuple[int, int] = UNet.STEP_SIZE
 
 
@@ -47,6 +48,7 @@ class NeuralNetDialog(ClassifierDialogABC):
                 'mini_batch_size': NeuralNetDialog.mini_batch_size,
                 'generate_notebook': NeuralNetDialog.generate_notebook,
                 'erosion_width': NeuralNetDialog.erosion_width,
+                'notebook_path': NeuralNetDialog.notebook_path,
             }
 
         NeuralNetDialog.positive_training_folder = parameters.get('positive_training_folder', NeuralNetDialog.positive_training_folder)
@@ -57,6 +59,7 @@ class NeuralNetDialog(ClassifierDialogABC):
         NeuralNetDialog.mini_batch_size = parameters.get('mini_batch_size', NeuralNetDialog.mini_batch_size)
         NeuralNetDialog.generate_notebook = parameters.get('generate_notebook', NeuralNetDialog.generate_notebook)
         NeuralNetDialog.erosion_width = parameters.get('erosion_width', NeuralNetDialog.erosion_width)
+        NeuralNetDialog.notebook_path = parameters.get('notebook_path', NeuralNetDialog.notebook_path)
 
         NNet.setObjectName("NNet")
         NNet.resize(614, 325)
@@ -104,37 +107,46 @@ class NeuralNetDialog(ClassifierDialogABC):
         self.groupBox_5.setGeometry(QtCore.QRect(30, 171, 551, 100))
         self.groupBox_5.setObjectName("groupBox_5")
         self.lnEpochs = QtWidgets.QLineEdit(self.groupBox_5)
-        self.lnEpochs.setGeometry(QtCore.QRect(470, 27, 41, 21))
+        self.lnEpochs.setGeometry(QtCore.QRect(344, 27, 41, 21))
         self.lnEpochs.setObjectName("lnEpochs")
         self.lnEpochs.setText(str(NeuralNetDialog.epochs))
         self.label_10 = QtWidgets.QLabel(self.groupBox_5)
-        self.label_10.setGeometry(QtCore.QRect(380, 31, 91, 16))
+        self.label_10.setGeometry(QtCore.QRect(293, 31, 45, 16))
         self.label_10.setObjectName("label_10")
         self.lnEta = QtWidgets.QLineEdit(self.groupBox_5)
-        self.lnEta.setGeometry(QtCore.QRect(120, 27, 46, 21))
+        self.lnEta.setGeometry(QtCore.QRect(96, 27, 46, 21))
         self.lnEta.setObjectName("lnEta")
         self.lnEta.setText(str(NeuralNetDialog.learning_rate))
         self.label_11 = QtWidgets.QLabel(self.groupBox_5)
-        self.label_11.setGeometry(QtCore.QRect(34, 31, 141, 16))
+        self.label_11.setGeometry(QtCore.QRect(10, 31, 141, 16))
         self.label_11.setObjectName("label_11")
         self.lnBatchSz = QtWidgets.QLineEdit(self.groupBox_5)
-        self.lnBatchSz.setGeometry(QtCore.QRect(305, 27, 36, 21))
+        self.lnBatchSz.setGeometry(QtCore.QRect(231, 27, 36, 21))
         self.lnBatchSz.setObjectName("lnBatchSz")
         self.lnBatchSz.setText(str(NeuralNetDialog.mini_batch_size))
         self.label_14 = QtWidgets.QLabel(self.groupBox_5)
-        self.label_14.setGeometry(QtCore.QRect(205, 31, 95, 16))
+        self.label_14.setGeometry(QtCore.QRect(161, 31, 95, 16))
         self.label_14.setObjectName("label_14")
         self.label_15 = QtWidgets.QLabel(self.groupBox_5)
-        self.label_15.setGeometry(QtCore.QRect(100, 71, 141, 16))
+        self.label_15.setGeometry(QtCore.QRect(406, 31, 141, 16))
         self.label_15.setObjectName("label_15")
         self.lnErosionWidth = QtWidgets.QLineEdit(self.groupBox_5)
-        self.lnErosionWidth.setGeometry(QtCore.QRect(190, 67, 46, 21))
+        self.lnErosionWidth.setGeometry(QtCore.QRect(496, 27, 46, 21))
         self.lnErosionWidth.setObjectName("lnErosionWidth")
         self.lnErosionWidth.setText(str(NeuralNetDialog.erosion_width))
         self.cbGenerateNotebook = QtWidgets.QCheckBox(self.groupBox_5)
-        self.cbGenerateNotebook.setGeometry(QtCore.QRect(275, 71, 200, 16))
+        self.cbGenerateNotebook.setGeometry(QtCore.QRect(10, 71, 200, 16))
         self.cbGenerateNotebook.setObjectName("cbGenerateNotebook")
         self.cbGenerateNotebook.setChecked(NeuralNetDialog.generate_notebook)
+        self.notebook_path_edit = QtWidgets.QLineEdit(self.groupBox_5)
+        self.notebook_path_edit.setGeometry(QtCore.QRect(220, 66, 261, 21))
+        self.notebook_path_edit.setObjectName("notebook_path_edit")
+        self.notebook_path_edit.setText(NeuralNetDialog.notebook_path)
+        self.btnSaveNotebook = QtWidgets.QToolButton(self.groupBox_5)
+        self.btnSaveNotebook.setGeometry(QtCore.QRect(490, 66, 26, 22))
+        self.btnSaveNotebook.setObjectName("btnSaveNotebook")
+        self.btnSaveNotebook.clicked.connect(self._open_notebook_path_dialog)
+
         self.label_10.raise_()
         self.lnEpochs.raise_()
         self.label_11.raise_()
@@ -178,7 +190,7 @@ class NeuralNetDialog(ClassifierDialogABC):
         self.label_4.setText(_translate("NNet", "width"))
         self.label_5.setText(_translate("NNet", "height"))
         self.groupBox_5.setTitle(_translate("NNet", "Other parameters"))
-        self.label_10.setText(_translate("NNet", "no. of epochs"))
+        self.label_10.setText(_translate("NNet", "epochs"))
         self.label_11.setText(_translate("NNet", "learning rate"))
         self.groupBox_6.setTitle(_translate("NNet", "Subimage size (testing)"))
         self.label_12.setText(_translate("NNet", "rows"))
@@ -186,6 +198,7 @@ class NeuralNetDialog(ClassifierDialogABC):
         self.label_14.setText(_translate("NNet", "batch size"))
         self.label_15.setText(_translate("NNet", "erosion width"))
         self.cbGenerateNotebook.setText(_translate("NNet", "generate training notebook"))
+        self.btnSaveNotebook.setText(_translate("NNet", "..."))
 
     def parameters(self) -> dict:
         NeuralNetDialog.positive_training_folder = self.positive_training_folder_edit.text()
@@ -196,6 +209,7 @@ class NeuralNetDialog(ClassifierDialogABC):
         NeuralNetDialog.mini_batch_size = int(self.lnBatchSz.text())
         NeuralNetDialog.erosion_width = int(self.lnErosionWidth.text())
         NeuralNetDialog.generate_notebook = self.cbGenerateNotebook.isChecked()
+        NeuralNetDialog.notebook_path = self.notebook_path_edit.text()
 
         return {
             'positive_training_folder': NeuralNetDialog.positive_training_folder,
@@ -205,5 +219,14 @@ class NeuralNetDialog(ClassifierDialogABC):
             'learning_rate': NeuralNetDialog.learning_rate,
             'mini_batch_size': NeuralNetDialog.mini_batch_size,
             'erosion_width': NeuralNetDialog.erosion_width,
-            'generate_notebook': NeuralNetDialog.generate_notebook
+            'generate_notebook': NeuralNetDialog.generate_notebook,
+            'notebook_path': NeuralNetDialog.notebook_path
         }
+
+    def _open_notebook_path_dialog(self) -> bool:
+        fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save notebook ...', NeuralNetDialog.notebook_path,
+                                                      filter='Notebook (*.ipynb)')
+
+        self.notebook_path_edit.setText(fname[0])
+
+        return True

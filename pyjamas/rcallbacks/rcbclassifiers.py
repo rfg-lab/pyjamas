@@ -151,6 +151,8 @@ class RCBClassifiers(RCallback):
                 width of the erosion kernel to apply to the labeled image produced by the UNet, to separate touching objects, as an int
             ``generate_notebook``:
                 whether a Jupyter notebook to create and train the UNet (e.g. in Google Colab) should be generated, as a bool (if True, the UNet will NOT be trained)
+            ``notebook_path``:
+                where to store the Jupyter notebook if it must be created
         :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
         :return: True if the classifier was successfully created, False otherwise.
         """
@@ -176,11 +178,17 @@ class RCBClassifiers(RCallback):
             if not parameters.get('generate_notebook'):
                 self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
                                    stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
+            else:
+                self.generate_unet_notebook(parameters.get('notebook_path'))
 
             return True
 
         else:
             return False
+
+    def generate_unet_notebook(self, path: str) -> bool:
+        print(path)
+        return True
 
     def cbCreateSVM(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
         """
