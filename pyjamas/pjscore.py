@@ -554,7 +554,7 @@ class PyJAMAS(QtCore.QObject):
         self._agraphicsitem_ = None  # Stores a graphicsitem transiently (e.g. a rectangle as it is being dragged).
 
         self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)  # Stores images modified by "irreversible" operations (MIP, kymograph, registration, etc.).
-        self.undo_stack_annotations: SizedStack = SizedStack(50)
+        self.undo_stack_annotations: SizedStack = SizedStack(1000)
 
         self.slicetracker: tuple = None
 

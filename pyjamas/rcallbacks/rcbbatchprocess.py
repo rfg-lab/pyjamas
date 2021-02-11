@@ -837,7 +837,7 @@ class RCBBatchProcess(RCallback):
 
         fname = RUtils.set_extension(data_path, RCBBatchProcess.NOTEBOOK_EXTENSION_BM)
 
-        with open(fname, 'w') as f:
+        with open(fname, 'w', encoding="utf-8") as f:
             nbf.write(nb, f)
 
         return True
