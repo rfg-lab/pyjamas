@@ -66,8 +66,7 @@ class RCBBatchProcess(RCallback):
     SAVE_RESULTS: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
     RESULTS_FOLDER: str = ''
     SCRIPT_EXTENSION_BM = '.py'
-    NOTEBOOK_EXTENSION_BM = '.ipynb'
-    SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + NOTEBOOK_EXTENSION_BM
+    SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + PyJAMAS.notebook_extension
     INTENSITY_FLAG_BM: bool = True  # Run intensity section of the analysis/plots?
     IMAGE_EXTENSION_BM: str = '.tif'
     NORMALIZE_INTENSITY_FLAG_BM: int = normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE
@@ -874,7 +873,7 @@ class RCBBatchProcess(RCallback):
 
         nb['metadata'].update({'language_info': {'name': 'python'}})
 
-        fname = RUtils.set_extension(data_path, RCBBatchProcess.NOTEBOOK_EXTENSION_BM)
+        fname = RUtils.set_extension(data_path, PyJAMAS.notebook_extension)
 
         with open(fname, 'w') as f:
             nbf.write(nb, f)

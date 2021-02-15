@@ -32,6 +32,7 @@ import tensorflow.keras.optimizers as ko
 import tensorflow.keras.utils as ku
 import numpy
 
+import pyjamas.pjscore
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
 from pyjamas.rutils import RUtils
@@ -308,8 +309,8 @@ class UNet(rimneuralnet):
             'epochs': self.epochs,
             'mini_batch_size': self.mini_batch_size,
             'learning_rate': kb.eval(self.classifier.optimizer.lr),
-            'classifier': classifier,
+            'classifier': classifier.get_weights(),
             'step_sz': self.step_sz
         }
 
-        return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, UNet.CLASSIFIER_EXTENSION))
+        return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, pyjamas.pjscore.PyJAMAS.classifier_extension))

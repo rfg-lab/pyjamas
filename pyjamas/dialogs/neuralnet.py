@@ -22,6 +22,7 @@ from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
 from pyjamas.rimage.rimml.rimunet import UNet
+from pyjamas.rutils import RUtils
 
 
 class NeuralNetDialog(ClassifierDialogABC):
@@ -30,7 +31,7 @@ class NeuralNetDialog(ClassifierDialogABC):
     mini_batch_size: int = UNet.BATCH_SIZE
     erosion_width: int = UNet.EROSION_WIDTH
     generate_notebook: bool = True
-    notebook_path: str = './notebook.ipynb'
+    notebook_path: str = ''
     step_sz: Tuple[int, int] = UNet.STEP_SIZE
 
 
@@ -182,7 +183,7 @@ class NeuralNetDialog(ClassifierDialogABC):
 
     def retranslateUi(self, CNN):
         _translate = QtCore.QCoreApplication.translate
-        CNN.setWindowTitle(_translate("NNet", "Train DeepCNN network"))
+        CNN.setWindowTitle(_translate("NNet", "Train network"))
         self.groupBox_2.setTitle(_translate("NNet", "Project files"))
         self.label.setText(_translate("NNet", "training image folder"))
         self.btnSavePositive.setText(_translate("NNet", "..."))
@@ -224,9 +225,12 @@ class NeuralNetDialog(ClassifierDialogABC):
         }
 
     def _open_notebook_path_dialog(self) -> bool:
-        fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save notebook ...', NeuralNetDialog.notebook_path,
-                                                      filter='Notebook (*.ipynb)')
+        start_folder = self.notebook_path_edit.text() if self.notebook_path_edit.text() != '' else self.positive_training_folder_edit.text() if self.positive_training_folder_edit.text() != '' else NeuralNetDialog.notebook_path
+        folder = RUtils.open_folder_dialog(f"Results folder", start_folder)
 
-        self.notebook_path_edit.setText(fname[0])
+        if folder == '' or folder is False:
+            return False
+
+        self.notebook_path_edit.setText(folder)
 
         return True

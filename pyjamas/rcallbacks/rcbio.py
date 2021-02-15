@@ -27,6 +27,7 @@ from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
+import tensorflow as tf
 from tensorflow.keras.models import Model
 
 from pyjamas.external import pascal_voc_io
@@ -618,7 +619,7 @@ class RCBIO(RCallback):
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save classifier ...', self.pjs.cwd,
-                                                          filter='PyJAMAS classifier (*' + rimclassifier.CLASSIFIER_EXTENSION + ')')  # fname[0] is the full filename, fname[1] is the filter used.
+                                                          filter='PyJAMAS classifier (*' + PyJAMAS.classifier_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
             # If cancel ...
             filename = fname[0]
@@ -629,8 +630,8 @@ class RCBIO(RCallback):
             _, fname = os.path.split(self.pjs.filename)
             filename = os.path.join(self.pjs.cwd, fname)
 
-        if filename[-4:] != rimclassifier.CLASSIFIER_EXTENSION:
-            filename = RUtils.set_extension(filename, rimclassifier.CLASSIFIER_EXTENSION)
+        if filename[-4:] != PyJAMAS.classifier_extension:
+            filename = RUtils.set_extension(filename, PyJAMAS.classifier_extension)
 
         self.pjs.cwd = os.path.dirname(filename)
 
@@ -651,7 +652,7 @@ class RCBIO(RCallback):
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load classifier ...', self.pjs.cwd,
-                                                          filter='PyJAMAS classifier (*' + rimclassifier.CLASSIFIER_EXTENSION + ')')  # fname[0] is the full filename, fname[1] is the filter used.
+                                                          filter='PyJAMAS classifier (*' + PyJAMAS.classifier_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
                 return False

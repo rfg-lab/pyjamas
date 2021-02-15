@@ -23,6 +23,7 @@ import keras.preprocessing.image as kpi
 import numpy
 from sklearn.preprocessing import StandardScaler
 
+import pyjamas.pjscore
 from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimml import rimml
@@ -96,7 +97,7 @@ class rimclassifier(rimml):
             'features_negative_array': self.features_negative_array,
         }
 
-        return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, rimclassifier.CLASSIFIER_EXTENSION))
+        return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, pyjamas.pjscore.PyJAMAS.classifier_extension))
 
     def compute_features(self, folder: str = None, pad: bool = False) -> numpy.ndarray:
         if self.fc is None or self.fc is False or not os.path.exists(folder):

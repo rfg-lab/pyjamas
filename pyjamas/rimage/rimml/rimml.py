@@ -25,8 +25,6 @@ class rimml(ABC):
     DEFAULT_SEED: int = 1
     TRAIN_IMAGE_SIZE = (192, 192, 1)  # (rows, cols, channels)
 
-    CLASSIFIER_EXTENSION: str = '.cfr'
-
     def __init__(self, parameters: dict = None):
         # Classifier: SVC, DecisionTreeClassifier, etc.
         self.classifier = None
