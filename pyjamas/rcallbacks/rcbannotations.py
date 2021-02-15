@@ -263,27 +263,36 @@ class RCBAnnotations(RCallback):
         return True
 
     def cbUndoAnnotation(self) -> bool:
+        print(self.pjs.undo_stack_annotations)
         undoInfo = self.pjs.undo_stack_annotations.pop()
         if undoInfo is None:
             return False
+
         changetype, frame, index, details = undoInfo
 
-        if changetype == 0:
-            self.pjs.fiducials[frame].pop(index)
-        elif changetype == 1:
-            self.pjs.fiducials[frame].insert(index, details)
-        elif changetype == 2:
-            self.pjs.polylines[frame].pop(index)
-        elif changetype == 3:
-            self.pjs.polylines[frame].insert(index, details)
-        else:
-            curcoords = self.pjs.polylines[frame][index][0]
-            shift = QtCore.QPointF(details.x() - curcoords.x(), details.y() - curcoords.y())
-            for i in range(self.pjs.polylines[frame][index].size()):
-                self.pjs.polylines[frame][index][i] += shift   
+        try: 
+            if changetype == 0: #fiducial added
+                self.pjs.fiducials[frame].pop(index)
+            elif changetype == 1: #fiducial removed
+                self.pjs.fiducials[frame].insert(index, details)
+            elif changetype == 2: #poly added
+                self.pjs.polylines[frame].pop(index)
+            elif changetype == 3: #poly removed 
+                self.pjs.polylines[frame].insert(index, details)
+            elif changetype == 4: #poly moved 
+                curcoords = self.pjs.polylines[frame][index][0]
+                shift = QtCore.QPointF(details.x() - curcoords.x(), details.y() - curcoords.y())
+                for i in range(self.pjs.polylines[frame][index].size()):
+                    self.pjs.polylines[frame][index][i] += shift
+            else: #changetype == 5, multiple changes to many slices (indicated by range frame[0] to frame[1])
+                self.pjs.fiducials[frame[0]:frame[1]] = details[0]
+                self.pjs.polylines[frame[0]:frame[1]] = details[1]
+            
+            if changetype == 5 or frame == self.pjs.curslice:
+                self.pjs.repaint()
 
-        if frame == self.pjs.curslice:
-            self.pjs.repaint()
+        except Exception:
+            print("Error: Something went wrong with the undo function. The function you are trying to undo likely didn't push to the undo stack.")
             
         return True
 

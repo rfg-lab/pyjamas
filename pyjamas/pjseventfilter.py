@@ -86,10 +86,10 @@ class PJSEventFilter(QtCore.QObject):
             # Fiducials: add and remove.
             elif self.pjs.annotation_mode == PyJAMAS.fiducials and event.type() == QtCore.QEvent.MouseButtonPress:
                 if event.buttons() == QtCore.Qt.LeftButton:
-                    self.pjs.addFiducial(self.x, self.y, self.pjs.curslice)
+                    self.pjs.addFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
 
                 elif event.buttons() == QtCore.Qt.RightButton:
-                    self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice)
+                    self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
 
             # Rectangles.
             elif self.pjs.annotation_mode == PyJAMAS.rectangles:
@@ -101,7 +101,7 @@ class PJSEventFilter(QtCore.QObject):
                     # ... or delete polygon if right click.
                     elif event.buttons() == QtCore.Qt.RightButton:
                         self.pjs.removePolyline(self.x, self.y,
-                                                self.pjs.curslice)  # CAN WE JUST HAVE ONE removeAnnotationItem function?
+                                                self.pjs.curslice, pushundo=True)  # CAN WE JUST HAVE ONE removeAnnotationItem function?
 
                 # Redraw rectangle as the user drags the cursor.
                 elif event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton:  # Mouse move events will occur only when a mouse button is pressed down, unless mouse tracking has been enabled with QWidget.setMouseTracking()
@@ -164,7 +164,7 @@ class PJSEventFilter(QtCore.QObject):
                         y1 = y0
                         y0 = dummy
 
-                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice)
+                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice, pushundo=True)
                     self.pjs._poly_ = []
 
             # Polylines.
@@ -191,7 +191,7 @@ class PJSEventFilter(QtCore.QObject):
                             self.pjs._agraphicsitem_, _ = self.pjs.drawPath(apoly)
                     # ... or delete polygon if right click.
                     elif event.buttons() == QtCore.Qt.RightButton:
-                        self.pjs.removePolyline(self.x, self.y, self.pjs.curslice)
+                        self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
 
                 # Redraw polyline as the user moves the cursor.
                 elif event.type() == QtCore.QEvent.MouseMove and self.pjs._poly_ != []:
@@ -220,7 +220,7 @@ class PJSEventFilter(QtCore.QObject):
                     if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
                         apoly.append([self.pjs._poly_[0][0], self.pjs._poly_[0][1]])
 
-                    self.pjs.addPolyline(apoly, self.pjs.curslice)
+                    self.pjs.addPolyline(apoly, self.pjs.curslice, pushundo=True)
                     self.pjs._poly_ = []
 
             # Delete fiducials outside polyline.
@@ -291,7 +291,7 @@ class PJSEventFilter(QtCore.QObject):
                                 self.pjs._agraphicsitem_, _ = self.pjs.drawPath(apoly)
                         # ... or delete polygon if right click.
                         elif event.buttons() == QtCore.Qt.RightButton:
-                            self.pjs.removePolyline(self.x, self.y, self.pjs.curslice)
+                            self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
 
                     # Redraw polyline as the user moves the cursor.
                     elif event.type() == QtCore.QEvent.MouseMove and self.pjs._poly_ != []:
@@ -328,7 +328,7 @@ class PJSEventFilter(QtCore.QObject):
                                                                                            PyJAMAS.livewire_margin, xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
                             self.pjs._poly_.extend(thepoints)
 
-                        self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice)
+                        self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
                         self.pjs._poly_ = []
 
                 else:
@@ -340,10 +340,9 @@ class PJSEventFilter(QtCore.QObject):
                 # Select polyline with the mouse.
                 if event.type() == QtCore.QEvent.MouseButtonPress:
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
-
                     if index < 0:
                         return False
-                    self.pjs.undo_stack_annotations.push((4,self.pjs.curslice, index, self.pjs._poly_[0]))
+                    self.pjs.undo_stack_annotations.push((4,self.pjs.curslice, index, self.pjs._poly_[0])) #push pre-move position to the stack
 
                 # Move with the mouse.
                 # Redraw polyline as the user moves the cursor.
