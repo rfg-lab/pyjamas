@@ -141,8 +141,7 @@ class UNet(rimneuralnet):
         c11 = kl.Lambda(lambda x: kb.log(x))(c11)
         weighted_sm = kl.multiply([c11, weight_ip])
 
-        model = km.Model(inputs=[ip, weight_ip], outputs=[weighted_sm])
-        return model
+        return km.Model(inputs=[ip, weight_ip], outputs=[weighted_sm])
 
     def pixelwise_loss(self, target, output):
         """

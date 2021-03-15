@@ -27,7 +27,6 @@ from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
-import tensorflow as tf
 from tensorflow.keras.models import Model
 
 from pyjamas.external import pascal_voc_io
@@ -43,8 +42,9 @@ from pyjamas.rutils import RUtils
 
 
 class RCBIO(RCallback):
-    FILENAME_BASE = "cell_"
-    FILENAME_FIDUCIAL_LENGTH = 5
+    FILENAME_BASE: str = "cell_"
+    FILENAME_FIDUCIAL_LENGTH: int = 5
+    DEFAULT_PICKLE_PROTOCOL: int = 3
 
     def cbLoadTimeSeries(self, filename: str = None) -> bool:
         """
@@ -428,13 +428,14 @@ class RCBIO(RCallback):
 
         return qimage_list
 
-    def cbSaveAnnotations(self, filename: str = None, polylines: list = None, fiducials: list = None) -> bool:  # Handle IO errors.
+    def cbSaveAnnotations(self, filename: str = None, polylines: list = None, fiducials: list = None, pickle_protocol: int = DEFAULT_PICKLE_PROTOCOL) -> bool:  # Handle IO errors.
         """
         Save annotations on the current image in pjs format (pickled). These annotations CAN BE opened by PyJAMAS.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :param polylines: list of polylines to save (one slice per time point, one QtGui.QPolygonF per polyline).
         :param fiducials: list of fiducials to save (one slice per time point, one row with [x, y] coordinates per fiducial (int)).
+        :param pickle_protocol: integer indicating the pickle protocol to use for saving (defaults to RCBIO.DEFAULT_PICKLE_PROTOCOL).
         :return: True if the annotations were saved, False otherwise.
         """
 
@@ -478,8 +479,8 @@ class RCBIO(RCallback):
 
         try:
             fh = gzip.open(filename, "wb")
-            pickle.dump(fiducials, fh, pickle.HIGHEST_PROTOCOL)
-            pickle.dump(polyline_list, fh, pickle.HIGHEST_PROTOCOL)
+            pickle.dump(fiducials, fh, protocol=pickle_protocol)
+            pickle.dump(polyline_list, fh, protocol=pickle_protocol)
 
         except (IOError, OSError) as ex:
             if fh is not None:
