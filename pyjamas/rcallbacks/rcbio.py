@@ -27,22 +27,24 @@ from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
+from tensorflow.keras.models import Model
 
 from pyjamas.external import pascal_voc_io
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rcallbacks.rcallback import RCallback
-from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
+from pyjamas.rimage.rimml.rimclassifier import rimclassifier
 from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
-from pyjamas.rimage.rimclassifier.rimlr import lr
-from pyjamas.rimage.rimclassifier.rimsvm import svm
-from pyjamas.rimage.rimclassifier.rimnn import DeepCNN
+from pyjamas.rimage.rimml.rimlr import lr
+from pyjamas.rimage.rimml.rimsvm import svm
+from pyjamas.rimage.rimml.rimunet import UNet
 from pyjamas.rutils import RUtils
 
 
 class RCBIO(RCallback):
-    FILENAME_BASE = "cell_"
-    FILENAME_FIDUCIAL_LENGTH = 5
+    FILENAME_BASE: str = "cell_"
+    FILENAME_FIDUCIAL_LENGTH: int = 5
+    DEFAULT_PICKLE_PROTOCOL: int = 3
 
     def cbLoadTimeSeries(self, filename: str = None) -> bool:
         """
@@ -221,6 +223,47 @@ class RCBIO(RCallback):
 
         return True
 
+    def cbExportROIAndMasks(self, polyline: numpy.ndarray = None) -> bool:
+        """
+        Save the image within an ROI, plus a second image containing a binary mask of any polylines within the ROI.
+
+        :param polyline: ndarray with two columns containing the x, y coordinates of the ROI; if using a tracked polyline, ndarray with one element corresponding to the polyline index; if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
+        :return: True if the image is cropped, False otherwise.
+
+        """
+        if (polyline is None) | (polyline == []):
+            thepolylines = self.pjs.polylines[self.pjs.curslice]
+
+            if thepolylines != [] and thepolylines[0] != []:
+                # prompt user to select polyline
+                self.pjs.statusbar.showMessage('Select polygons.')
+                self.pjs.annotation_mode = PyJAMAS.select_polyline_exportroi
+
+                return True
+
+            else:
+                return False
+
+        minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline)
+
+        # Where to save?
+        filenameext = self.generate_ROI_filename((minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice+1), PyJAMAS.image_extensions[0], relative=True)
+        filename, _ = os.path.splitext(filenameext)
+        path_to_image: str = os.path.join(self.pjs.cwd, filename, "image", filenameext)
+        path_to_mask: str = os.path.join(self.pjs.cwd, filename, "mask", filenameext)
+        cwd = self.pjs.cwd
+
+        # Save image.
+        self.pjs.io.cbSaveROI(path_to_image, (minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice+1))
+
+        # Export mask.
+        self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, polyline)
+
+        # Important, as cbSaveROI and cbExportCurrentAnnotationsBinaryImage may affect the cwd.
+        self.pjs.cwd = cwd
+
+        return True
+
     def cbSaveROI(self, filename: str = None, x_range: Tuple[int, int] = False, y_range: Tuple[int, int] = False, z_range: Tuple[int, int] = False) -> bool:
         """
         Save a subregion of the image currently open (pjs.slices).
@@ -261,10 +304,7 @@ class RCBIO(RCallback):
                 return False
 
         elif filename == '':
-            _, fname = os.path.split(self.pjs.filename)
-            filename = os.path.join(self.pjs.cwd, fname + '_X' + str(x_range[0]) + '_' + str(x_range[1]-1) + '_Y' + str(y_range[0]) + \
-                       '_' + str(y_range[1]-1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]-1) + PyJAMAS.image_extensions[0])
-
+            filename = self.generate_ROI_filename(x_range, y_range, z_range, PyJAMAS.image_extensions[0])
         # Make sure the file name has an extension (this is important to determine the image format in rimutils.write_stack.
         _, fext = os.path.splitext(filename)
         if fext == '':
@@ -388,13 +428,14 @@ class RCBIO(RCallback):
 
         return qimage_list
 
-    def cbSaveAnnotations(self, filename: str = None, polylines: list = None, fiducials: list = None) -> bool:  # Handle IO errors.
+    def cbSaveAnnotations(self, filename: str = None, polylines: list = None, fiducials: list = None, pickle_protocol: int = DEFAULT_PICKLE_PROTOCOL) -> bool:  # Handle IO errors.
         """
         Save annotations on the current image in pjs format (pickled). These annotations CAN BE opened by PyJAMAS.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :param polylines: list of polylines to save (one slice per time point, one QtGui.QPolygonF per polyline).
         :param fiducials: list of fiducials to save (one slice per time point, one row with [x, y] coordinates per fiducial (int)).
+        :param pickle_protocol: integer indicating the pickle protocol to use for saving (defaults to RCBIO.DEFAULT_PICKLE_PROTOCOL).
         :return: True if the annotations were saved, False otherwise.
         """
 
@@ -438,8 +479,8 @@ class RCBIO(RCallback):
 
         try:
             fh = gzip.open(filename, "wb")
-            pickle.dump(fiducials, fh, pickle.HIGHEST_PROTOCOL)
-            pickle.dump(polyline_list, fh, pickle.HIGHEST_PROTOCOL)
+            pickle.dump(fiducials, fh, protocol=pickle_protocol)
+            pickle.dump(polyline_list, fh, protocol=pickle_protocol)
 
         except (IOError, OSError) as ex:
             if fh is not None:
@@ -454,9 +495,9 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveAnnotationsXML(self, filename: str = None) -> bool:
+    def cbExportAnnotationsXML(self, filename: str = None) -> bool:
         """
-        Save annotations in XML format. These annotations CANNOT be opened with PyJAMAS.
+        Export annotations in XML format. These annotations CANNOT be opened with PyJAMAS.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :return:
@@ -509,12 +550,12 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveCurrentAnnotationsBinaryImage(self, filename: str = None) -> bool:
+    def cbExportCurrentAnnotationsBinaryImage(self, filename: str = None, polyline: numpy.ndarray = None) -> bool:
         """
         Save current slice annotations as a binary image displaying one mask per object.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
-        :return:
+        :param polyline: ndarray with two columns containing the x, y coordinates of the ROI; if None or empty array, use the entire image as ROI.        :return:
         """
         # Get file name.
         if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
@@ -536,10 +577,26 @@ class RCBIO(RCallback):
         if filename[-4:] != PyJAMAS.image_extensions:
             filename = RUtils.set_extension(filename, PyJAMAS.image_extensions[0])
 
-        mask_image = rimutils.mask_from_polylines(self.pjs.imagedata.shape, self.pjs.polylines[self.pjs.curslice], self.pjs.brush_size)
-        rimutils.write_stack(filename, mask_image)
+        if (polyline is None) | (polyline == []):
+            minx = 0
+            miny = 0
+            maxx = self.pjs.width-1
+            maxy = self.pjs.height-1
+        else:
+            minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline)
 
-        self.pjs.cwd = os.path.dirname(filename)
+        # Transform annotations to export only the ones within the ROI (but not the ROI itself!).
+        transform = QtGui.QTransform()
+        transform.translate(-minx, -miny)
+
+        # Transform using a smaller image size such that the polyline thaat determines the ROI (if there was one)
+        # is not included in the regions within the image.
+        _, new_polylines = self.transform_annotations(transform, (maxx-minx-1, maxy-miny-1))
+
+        thepolylines = new_polylines[self.pjs.curslice]
+
+        mask_image = rimutils.mask_from_polylines((maxy-miny+1, maxx-minx+1), thepolylines, self.pjs.brush_size)
+        rimutils.write_stack(filename, mask_image)
 
         self.pjs.statusbar.showMessage(f"Saved {filename}.")
 
@@ -563,7 +620,7 @@ class RCBIO(RCallback):
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save classifier ...', self.pjs.cwd,
-                                                          filter='PyJAMAS classifier (*' + rimclassifier.CLASSIFIER_EXTENSION + ')')  # fname[0] is the full filename, fname[1] is the filter used.
+                                                          filter='PyJAMAS classifier (*' + PyJAMAS.classifier_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
             # If cancel ...
             filename = fname[0]
@@ -574,12 +631,12 @@ class RCBIO(RCallback):
             _, fname = os.path.split(self.pjs.filename)
             filename = os.path.join(self.pjs.cwd, fname)
 
-        if filename[-4:] != rimclassifier.CLASSIFIER_EXTENSION:
-            filename = RUtils.set_extension(filename, rimclassifier.CLASSIFIER_EXTENSION)
+        if filename[-4:] != PyJAMAS.classifier_extension:
+            filename = RUtils.set_extension(filename, PyJAMAS.classifier_extension)
 
         self.pjs.cwd = os.path.dirname(filename)
 
-        theclassifier.save_classifier(filename)
+        theclassifier.save(filename)
 
         self.pjs.statusbar.showMessage(f'Saved classifier {filename}.')
 
@@ -596,7 +653,7 @@ class RCBIO(RCallback):
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load classifier ...', self.pjs.cwd,
-                                                          filter='PyJAMAS classifier (*' + rimclassifier.CLASSIFIER_EXTENSION + ')')  # fname[0] is the full filename, fname[1] is the filter used.
+                                                          filter='PyJAMAS classifier (*' + PyJAMAS.classifier_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
                 return False
@@ -608,6 +665,7 @@ class RCBIO(RCallback):
         try:
             fh = gzip.open(filename, "rb")
             theparameters = pickle.load(fh)
+            fh.close()
 
         except (IOError, OSError) as ex:
             if fh is not None:
@@ -622,8 +680,8 @@ class RCBIO(RCallback):
             self.pjs.batch_classifier.image_classifier = svm(theparameters)
         elif type(theclassifier) is LogisticRegression:
             self.pjs.batch_classifier.image_classifier = lr(theparameters)
-        elif type(theclassifier) in [list, DeepCNN]:
-            self.pjs.batch_classifier.image_classifier = DeepCNN(theparameters)
+        elif type(theclassifier) in [list, Model]:
+            self.pjs.batch_classifier.image_classifier = UNet(theparameters)
         else:
             self.pjs.statusbar.showMessage(f"Wrong classifier type.")
             return False

@@ -19,7 +19,7 @@
 from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
-import pyjamas.rimage.rimclassifier.rimsvm as rimsvm
+import pyjamas.rimage.rimml.rimsvm as rimsvm
 
 
 class SVMDialog(ClassifierDialogABC):

@@ -16,7 +16,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from abc import ABC
 import os
 from typing import List, Tuple
 
@@ -24,16 +23,17 @@ import keras.preprocessing.image as kpi
 import numpy
 from sklearn.preprocessing import StandardScaler
 
+import pyjamas.pjscore
 from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
-from pyjamas.rimage import rimclassifier
-from pyjamas.rimage.rimclassifier.featurecalculator import FeatureCalculator
-from pyjamas.rimage.rimclassifier.featurecalculator_sog import FeatureCalculatorSOG
-from pyjamas.rimage.rimclassifier.featurecalculator_rowofpixels import FeatureCalculatorROP
+from pyjamas.rimage.rimml.rimml import rimml
+from pyjamas.rimage.rimml.featurecalculator import FeatureCalculator
+from pyjamas.rimage.rimml.featurecalculator_sog import FeatureCalculatorSOG
+from pyjamas.rimage.rimml.featurecalculator_rowofpixels import FeatureCalculatorROP
 from pyjamas.rutils import RUtils
 
 
-class rimclassifier(ABC):
+class rimclassifier(rimml):
     DEFAULT_STEP_SZ: Tuple[int, int] = (5, 5)  # For SVM at least, when this parameter equals 1 more objects are
     # recognized than when it equals 5.
 
@@ -43,17 +43,15 @@ class rimclassifier(ABC):
     DEFAULT_PROB_THRESHOLD: float = .95
     DEFAULT_MAX_NUM_OBJECTS: int = 200
 
-    DEFAULT_SEED: int = 1
-
-    CLASSIFIER_EXTENSION: str = '.cfr'
-
     def __init__(self, parameters: dict = None):
+        super().__init__(parameters)
+
         self.positive_training_folder: str = parameters.get('positive_training_folder')
         self.negative_training_folder: str = parameters.get('negative_training_folder')
         self.hard_negative_training_folder: str = parameters.get('hard_negative_training_folder', '')
 
         # Size of training images (rows, columns).
-        self.train_image_size: Tuple[int, int] = parameters.get('train_image_size')
+        self.train_image_size: Tuple[int, int] = parameters.get('train_image_size', rimclassifier.TRAIN_IMAGE_SIZE[0:2])
 
         # Feature calculator.
         self.fc: FeatureCalculator = parameters.get('fc', None)
@@ -61,9 +59,6 @@ class rimclassifier(ABC):
             self.fc = FeatureCalculatorSOG() if parameters.get('histogram_of_gradients') else FeatureCalculatorROP()
 
         self.scaler: StandardScaler = parameters.get('scaler', StandardScaler())
-
-        # Classifier: SVC, DecisionTreeClassifier, etc.
-        self.classifier = None
 
         # Scanning parameters.
         self.step_sz: Tuple[int, int] = parameters.get('step_sz', rimclassifier.DEFAULT_STEP_SZ)  # For SVM at least, when this parameter equals 1 more objects are recognized than when it equals 5.
@@ -85,7 +80,7 @@ class rimclassifier(ABC):
         self.box_array: numpy.ndarray = None
         self.prob_array: numpy.ndarray = None
 
-    def save_classifier(self, filename: str) -> bool:
+    def save(self, filename: str) -> bool:
         theclassifier = {
             'positive_training_folder': self.positive_training_folder,
             'negative_training_folder': self.negative_training_folder,
@@ -102,7 +97,7 @@ class rimclassifier(ABC):
             'features_negative_array': self.features_negative_array,
         }
 
-        return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, rimclassifier.CLASSIFIER_EXTENSION))
+        return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, pyjamas.pjscore.PyJAMAS.classifier_extension))
 
     def compute_features(self, folder: str = None, pad: bool = False) -> numpy.ndarray:
         if self.fc is None or self.fc is False or not os.path.exists(folder):

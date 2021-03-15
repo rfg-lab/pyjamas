@@ -19,6 +19,7 @@
 from enum import Enum, auto
 from itertools import tee
 import numbers
+import os
 from typing import List, Tuple
 
 import cv2
@@ -96,6 +97,9 @@ class rimutils:
         # is low. This bit supresses the warning (https://github.com/scikit-image/scikit-image/issues/543).
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
+            thefolder, thefile = os.path.split(filename)
+            if not os.path.exists(thefolder):
+                os.makedirs(thefolder)
             io.imsave(filename, im)
 
     @classmethod
@@ -981,6 +985,7 @@ class rimutils:
 
         :param image: image to segment (numpy.ndarray).
         :param seeds: (X, Y) coordinates of the seed points (numpy.ndarray).
+        :param border_objects: True if border objects need to be preserved, False if deleted.
         :return: list of contours determined by the watershed lines (list). Only polygons not touching the image
         borders are returned.
         """
