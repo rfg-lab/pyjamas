@@ -254,7 +254,7 @@ class RCBIO(RCallback):
         cwd = self.pjs.cwd
 
         # Save image.
-        self.pjs.io.cbSaveROI(path_to_image, (minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice+1))
+        self.pjs.io.cbSaveROI(path_to_image, (minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice))
 
         # Export mask.
         self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, polyline)
@@ -277,13 +277,13 @@ class RCBIO(RCallback):
 
         # Check X, Y, and Z parameters or assign default values.
         if z_range is False:
-            z_range = tuple([self.pjs.curslice, self.pjs.curslice+1])
+            z_range = tuple([self.pjs.curslice, self.pjs.curslice])
 
         if x_range is False:
             thepolylines = self.pjs.polylines[self.pjs.curslice]
             if thepolylines != [] and thepolylines[0] != []:
                 thepolyline = self.pjs.polylines[self.pjs.curslice][0].boundingRect()
-                x_range = tuple([int(thepolyline.x()), int(thepolyline.x()+thepolyline.width()+1)])
+                x_range = tuple([int(thepolyline.x()), int(thepolyline.x()+thepolyline.width())])
             else:
                 return False
 
@@ -291,7 +291,7 @@ class RCBIO(RCallback):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
             if thepolylines != [] and thepolylines[0] != []:
                 thepolyline = self.pjs.polylines[self.pjs.curslice][0].boundingRect()
-                y_range = tuple([int(thepolyline.y()), int(thepolyline.y() + thepolyline.height() + 1)])
+                y_range = tuple([int(thepolyline.y()), int(thepolyline.y() + thepolyline.height())])
             else:
                 return False
 
@@ -312,7 +312,7 @@ class RCBIO(RCallback):
 
         # Save image.
         rimutils.write_stack(filename,
-                             self.pjs.slices[z_range[0]:z_range[1], y_range[0]:y_range[1], x_range[0]:x_range[1]])
+                             self.pjs.slices[z_range[0]:z_range[1]+1, y_range[0]:y_range[1]+1, x_range[0]:x_range[1]+1])
         self.pjs.statusbar.showMessage('Image saved: ' + filename)
 
         self.pjs.cwd = os.path.dirname(filename)  # Path of loaded image.
