@@ -267,6 +267,7 @@ class RCBClassifiers(RCallback):
                 f"TRAIN_PATH = '/content/train/'\n" \
                 f"TEST_PATH = '/content/test/'\n" \
                 f"MODEL_FILE_NAME = '{RUtils.set_extension(filename, PyJAMAS.classifier_extension)}'\n" \
+                f"PICKLE_PROTOCOL = {RUtils.DEFAULT_PICKLE_PROTOCOL}\n" \
                 f"warnings.filterwarnings('ignore', category=UserWarning, module='skimage')\n" \
                 f"seed = 42\n" \
                 f"random.seed(seed)\n" \
@@ -510,7 +511,7 @@ def make_weighted_loss_unet(input_shape, n_classes):
 
 try:
     fh = gzip.open('/content/'+MODEL_FILE_NAME, "wb")
-    pickle.dump(theclassifier, fh, pickle.HIGHEST_PROTOCOL)
+    pickle.dump(theclassifier, fh, PICKLE_PROTOCOL)
 
 except (IOError, OSError) as ex:
     if fh is not None:

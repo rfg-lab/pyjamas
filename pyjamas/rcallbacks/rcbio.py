@@ -44,7 +44,7 @@ from pyjamas.rutils import RUtils
 class RCBIO(RCallback):
     FILENAME_BASE: str = "cell_"
     FILENAME_FIDUCIAL_LENGTH: int = 5
-    DEFAULT_PICKLE_PROTOCOL: int = 3
+    DEFAULT_PICKLE_PROTOCOL: int = RUtils.DEFAULT_PICKLE_PROTOCOL
 
     def cbLoadTimeSeries(self, filename: str = None) -> bool:
         """
