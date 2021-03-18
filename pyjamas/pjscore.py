@@ -78,7 +78,6 @@ class PyJAMAS(QtCore.QObject):
     image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg')
     plugin_extension: str = '.py'
     notebook_extension: str = '.ipynb'
-    colab_model_extension: str = '.h5'
     classifier_extension: str = '.cfr'
 
     # Plotting constants.
