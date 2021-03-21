@@ -996,12 +996,14 @@ class PyJAMAS(QtCore.QObject):
     def file_dropped(self, l: list, kb: QtCore.Qt.KeyboardModifier) -> bool:
         pjfiles = []
         siestafiles = []
-        replace_flag: bool = True
 
-        replace_flag = False if kb == QtCore.Qt.AltModifier else True
+        replace_flag: bool = False if kb == QtCore.Qt.AltModifier else True
 
         for file_name in l:
-            if os.path.exists(file_name):
+            if not os.path.exists(file_name):
+                return False
+
+            else:
                 file_name_str = str(file_name).lower()
                 _, extension = os.path.splitext(file_name_str)
 
@@ -1011,9 +1013,8 @@ class PyJAMAS(QtCore.QObject):
                     pjfiles.append(file_name_str)
                 elif extension == PyJAMAS.matlab_extension:
                     siestafiles.append(file_name_str)
-
-            else:
-                return False
+                elif extension == PyJAMAS.classifier_extension:
+                    self.io.cbLoadClassifier(file_name_str)
 
         if pjfiles:
             self.io.cbLoadAnnotations(pjfiles, replace=replace_flag)
