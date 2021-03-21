@@ -78,7 +78,6 @@ class PyJAMAS(QtCore.QObject):
     image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg')
     plugin_extension: str = '.py'
     notebook_extension: str = '.ipynb'
-    colab_model_extension: str = '.h5'
     classifier_extension: str = '.cfr'
 
     # Plotting constants.
@@ -97,7 +96,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 5
 
     # Read version.
-    __version__: str = '2021.3.0'
+    __version__: str = '2021.3.2'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -848,14 +847,12 @@ class PyJAMAS(QtCore.QObject):
 
         if aQPolygonF.isClosed():
             pen.setColor(PyJAMAS.polyline_color)
-            theItem = self.gScene.addPolygon(aQPolygonF, pen, PyJAMAS.polyline_brush_style)
+            return self.gScene.addPolygon(aQPolygonF, pen, PyJAMAS.polyline_brush_style)
         else:
             aPath = QtGui.QPainterPath()
             aPath.addPolygon(aQPolygonF)
             pen.setColor(PyJAMAS.trajectory_color)
-            theItem = self.gScene.addPath(aPath, pen, PyJAMAS.polyline_brush_style)
-
-        return theItem
+            return self.gScene.addPath(aPath, pen, PyJAMAS.polyline_brush_style)
 
     def addPolyline(self, coordinates: list, z: int, paint: bool = True) -> bool:
         thepolyline = QtGui.QPolygonF()
@@ -997,24 +994,24 @@ class PyJAMAS(QtCore.QObject):
     def file_dropped(self, l: list, kb: QtCore.Qt.KeyboardModifier) -> bool:
         pjfiles = []
         siestafiles = []
-        replace_flag: bool = True
 
-        replace_flag = False if kb == QtCore.Qt.AltModifier else True
+        replace_flag: bool = kb != QtCore.Qt.AltModifier
 
         for file_name in l:
-            if os.path.exists(file_name):
-                file_name_str = str(file_name).lower()
-                _, extension = os.path.splitext(file_name_str)
-
-                if extension in rimcore.rimage.image_extensions:
-                    self.io.cbLoadTimeSeries(file_name_str)
-                elif extension == PyJAMAS.data_extension:
-                    pjfiles.append(file_name_str)
-                elif extension == PyJAMAS.matlab_extension:
-                    siestafiles.append(file_name_str)
-
-            else:
+            if not os.path.exists(file_name):
                 return False
+
+            file_name_str = str(file_name).lower()
+            _, extension = os.path.splitext(file_name_str)
+
+            if extension in rimcore.rimage.image_extensions:
+                self.io.cbLoadTimeSeries(file_name_str)
+            elif extension == PyJAMAS.data_extension:
+                pjfiles.append(file_name_str)
+            elif extension == PyJAMAS.matlab_extension:
+                siestafiles.append(file_name_str)
+            elif extension == PyJAMAS.classifier_extension:
+                self.io.cbLoadClassifier(file_name_str)
 
         if pjfiles:
             self.io.cbLoadAnnotations(pjfiles, replace=replace_flag)

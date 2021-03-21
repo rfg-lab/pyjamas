@@ -32,6 +32,8 @@ from tensorflow.keras.models import Model
 from pyjamas.external import pascal_voc_io
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rcallbacks.rcallback import RCallback
+from pyjamas.rimage.rimml.batchclassifier import BatchClassifier
+from pyjamas.rimage.rimml.batchneuralnet import BatchNeuralNet
 from pyjamas.rimage.rimml.rimclassifier import rimclassifier
 from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
@@ -44,7 +46,7 @@ from pyjamas.rutils import RUtils
 class RCBIO(RCallback):
     FILENAME_BASE: str = "cell_"
     FILENAME_FIDUCIAL_LENGTH: int = 5
-    DEFAULT_PICKLE_PROTOCOL: int = 3
+    DEFAULT_PICKLE_PROTOCOL: int = RUtils.DEFAULT_PICKLE_PROTOCOL
 
     def cbLoadTimeSeries(self, filename: str = None) -> bool:
         """
@@ -234,15 +236,14 @@ class RCBIO(RCallback):
         if (polyline is None) | (polyline == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
-            if thepolylines != [] and thepolylines[0] != []:
-                # prompt user to select polyline
-                self.pjs.statusbar.showMessage('Select polygons.')
-                self.pjs.annotation_mode = PyJAMAS.select_polyline_exportroi
-
-                return True
-
-            else:
+            if thepolylines == [] or thepolylines[0] == []:
                 return False
+
+            # prompt user to select polyline
+            self.pjs.statusbar.showMessage('Select polygons.')
+            self.pjs.annotation_mode = PyJAMAS.select_polyline_exportroi
+
+            return True
 
         minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline)
 
@@ -254,7 +255,7 @@ class RCBIO(RCallback):
         cwd = self.pjs.cwd
 
         # Save image.
-        self.pjs.io.cbSaveROI(path_to_image, (minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice+1))
+        self.pjs.io.cbSaveROI(path_to_image, (minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice))
 
         # Export mask.
         self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, polyline)
@@ -277,24 +278,22 @@ class RCBIO(RCallback):
 
         # Check X, Y, and Z parameters or assign default values.
         if z_range is False:
-            z_range = tuple([self.pjs.curslice, self.pjs.curslice+1])
+            z_range = tuple([self.pjs.curslice, self.pjs.curslice])
 
         if x_range is False:
             thepolylines = self.pjs.polylines[self.pjs.curslice]
-            if thepolylines != [] and thepolylines[0] != []:
-                thepolyline = self.pjs.polylines[self.pjs.curslice][0].boundingRect()
-                x_range = tuple([int(thepolyline.x()), int(thepolyline.x()+thepolyline.width()+1)])
-            else:
+            if thepolylines == [] or thepolylines[0] == []:
                 return False
 
+            thepolyline = self.pjs.polylines[self.pjs.curslice][0].boundingRect()
+            x_range = tuple([int(thepolyline.x()), int(thepolyline.x()+thepolyline.width())])
         if y_range is False and thepolylines != [] and thepolylines[0] != []:
             thepolylines = self.pjs.polylines[self.pjs.curslice]
-            if thepolylines != [] and thepolylines[0] != []:
-                thepolyline = self.pjs.polylines[self.pjs.curslice][0].boundingRect()
-                y_range = tuple([int(thepolyline.y()), int(thepolyline.y() + thepolyline.height() + 1)])
-            else:
+            if thepolylines == [] or thepolylines[0] == []:
                 return False
 
+            thepolyline = self.pjs.polylines[self.pjs.curslice][0].boundingRect()
+            y_range = tuple([int(thepolyline.y()), int(thepolyline.y() + thepolyline.height())])
         # Get file name.
         if filename is None or filename is False:
             fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
@@ -312,7 +311,7 @@ class RCBIO(RCallback):
 
         # Save image.
         rimutils.write_stack(filename,
-                             self.pjs.slices[z_range[0]:z_range[1], y_range[0]:y_range[1], x_range[0]:x_range[1]])
+                             self.pjs.slices[z_range[0]:z_range[1]+1, y_range[0]:y_range[1]+1, x_range[0]:x_range[1]+1])
         self.pjs.statusbar.showMessage('Image saved: ' + filename)
 
         self.pjs.cwd = os.path.dirname(filename)  # Path of loaded image.
@@ -677,11 +676,11 @@ class RCBIO(RCallback):
         theclassifier = theparameters.get('classifier', None)
 
         if type(theclassifier) is SVC:
-            self.pjs.batch_classifier.image_classifier = svm(theparameters)
+            self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, svm(theparameters))
         elif type(theclassifier) is LogisticRegression:
-            self.pjs.batch_classifier.image_classifier = lr(theparameters)
+            self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
         elif type(theclassifier) in [list, Model]:
-            self.pjs.batch_classifier.image_classifier = UNet(theparameters)
+            self.pjs.batch_classifier = BatchNeuralNet(self.pjs.n_frames, UNet(theparameters))
         else:
             self.pjs.statusbar.showMessage(f"Wrong classifier type.")
             return False

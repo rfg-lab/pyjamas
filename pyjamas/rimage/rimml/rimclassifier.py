@@ -132,6 +132,7 @@ class rimclassifier(rimml):
                     #image = numpy.pad(image, ((0, n_pad_rows), (0, n_pad_cols)), mode='median')
                     #image = skit.resize(image, self.train_image_size, mode='wrap', preserve_range=True)
                     image = kpi.smart_resize(numpy.expand_dims(image, axis=2), self.train_image_size)
+                    image = numpy.squeeze(image)
 
                 # Calculate features and append to the list.
                 self.fc.calculate_features(image)

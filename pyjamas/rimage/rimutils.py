@@ -1129,8 +1129,9 @@ class rimutils:
         reference_fiducials = coordinates[reference_slice_index]
 
         n_fiducials_for_registration = sum(
-            1 for a_fiducial in reference_fiducials if a_fiducial[0] != -1
+            a_fiducial[0] != -1 for a_fiducial in reference_fiducials
         )
+
 
         for a_slice_index in range(image.shape[0]):
             target_fiducials = coordinates[a_slice_index]

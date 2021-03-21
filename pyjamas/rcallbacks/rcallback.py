@@ -125,14 +125,10 @@ class RCallback:
 
         # Check if within the image bounds, and set to max/min possible value if not
         if (maxx > self.pjs.width) or (maxy > self.pjs.height) or (min(minx, miny) < 0):
-            if minx < 0:
-                minx = 0
-            if miny < 0:
-                miny = 0
-        if maxx > self.pjs.width:
-            maxx = self.pjs.width
-        if maxy > self.pjs.height:
-            maxy = self.pjs.height
+            minx = max(minx, 0)
+            miny = max(miny, 0)
+        maxx = min(maxx, self.pjs.width)
+        maxy = min(maxy, self.pjs.height)
 
         return minx, miny, maxx, maxy
 
@@ -170,10 +166,5 @@ class RCallback:
 
         fname += '_X' + str(x_range[0]) + '_' + str(x_range[1] - 1) + '_Y' + str(y_range[0]) + '_' + str(y_range[1] - 1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1] - 1) + extension
 
-        if not relative:
-            filename = os.path.join(self.pjs.cwd, fname)
-        else:
-            filename = fname
-
-        return filename
+        return os.path.join(self.pjs.cwd, fname) if not relative else fname
 

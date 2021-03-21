@@ -267,6 +267,7 @@ class RCBClassifiers(RCallback):
                 f"TRAIN_PATH = '/content/train/'\n" \
                 f"TEST_PATH = '/content/test/'\n" \
                 f"MODEL_FILE_NAME = '{RUtils.set_extension(filename, PyJAMAS.classifier_extension)}'\n" \
+                f"PICKLE_PROTOCOL = {RUtils.DEFAULT_PICKLE_PROTOCOL}\n" \
                 f"warnings.filterwarnings('ignore', category=UserWarning, module='skimage')\n" \
                 f"seed = 42\n" \
                 f"random.seed(seed)\n" \
@@ -510,7 +511,7 @@ def make_weighted_loss_unet(input_shape, n_classes):
 
 try:
     fh = gzip.open('/content/'+MODEL_FILE_NAME, "wb")
-    pickle.dump(theclassifier, fh, pickle.HIGHEST_PROTOCOL)
+    pickle.dump(theclassifier, fh, PICKLE_PROTOCOL)
 
 except (IOError, OSError) as ex:
     if fh is not None:
@@ -704,6 +705,11 @@ files.download('/content/'+MODEL_FILE_NAME)"""
         :param lastSlice: slice number for the last slice to use; a dialog will open if this parameter is None.
         :return: True if non-maximum suppression is applied, False if the process is cancelled.
         """
+
+        if self.pjs.batch_classifier is None or type(self.pjs.batch_classifier.image_classifier) is rimunet.UNet:
+
+            return False
+
         continue_flag = True
 
         if parameters is None or parameters is False:
@@ -720,44 +726,43 @@ files.download('/content/'+MODEL_FILE_NAME)"""
 
             dialog.close()
 
-        if continue_flag:
-            if (firstSlice is None or firstSlice is False) and (lastSlice is None or lastSlice is False):
-                dialog = QtWidgets.QDialog()
-                ui = dialogs.timepoints.TimePointsDialog()
-                ui.setupUi(dialog, dialogs.timepoints.TimePointsDialog.firstSlice,
-                           dialogs.timepoints.TimePointsDialog.lastSlice)
-
-                dialog.exec_()
-                dialog.show()
-
-                continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
-
-                if continue_flag:
-                    firstSlice, lastSlice = ui.parameters()
-
-                dialog.close()
-
-            if firstSlice <= lastSlice:
-                theslicenumbers = numpy.arange(firstSlice - 1, lastSlice, dtype=int)
-            else:
-                theslicenumbers = numpy.arange(lastSlice - 1, firstSlice, dtype=int)
-
-            self.pjs.batch_classifier.non_max_suppression(
-                parameters.get('prob_threshold', rimclassifier.DEFAULT_PROB_THRESHOLD),
-                parameters.get('iou_threshold', rimclassifier.DEFAULT_IOU_THRESHOLD),
-                parameters.get('max_num_objects', rimclassifier.DEFAULT_MAX_NUM_OBJECTS),
-                theslicenumbers
-            )
-
-            for index in theslicenumbers:
-                self.pjs.annotations.cbDeleteSliceAnn(index)
-                self.pjs.classifiers.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index][self.pjs.batch_classifier.good_box_indices[index]], index, True)
-
-            self.pjs.repaint()
-
-            return True
-
-        else:
+        if not continue_flag:
             return False
+
+        if (firstSlice is None or firstSlice is False) and (lastSlice is None or lastSlice is False):
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.timepoints.TimePointsDialog()
+            ui.setupUi(dialog, dialogs.timepoints.TimePointsDialog.firstSlice,
+                       dialogs.timepoints.TimePointsDialog.lastSlice)
+
+            dialog.exec_()
+            dialog.show()
+
+            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+
+            if continue_flag:
+                firstSlice, lastSlice = ui.parameters()
+
+            dialog.close()
+
+        if firstSlice <= lastSlice:
+            theslicenumbers = numpy.arange(firstSlice - 1, lastSlice, dtype=int)
+        else:
+            theslicenumbers = numpy.arange(lastSlice - 1, firstSlice, dtype=int)
+
+        self.pjs.batch_classifier.non_max_suppression(
+            parameters.get('prob_threshold', rimclassifier.DEFAULT_PROB_THRESHOLD),
+            parameters.get('iou_threshold', rimclassifier.DEFAULT_IOU_THRESHOLD),
+            parameters.get('max_num_objects', rimclassifier.DEFAULT_MAX_NUM_OBJECTS),
+            theslicenumbers
+        )
+
+        for index in theslicenumbers:
+            self.pjs.annotations.cbDeleteSliceAnn(index)
+            self.pjs.classifiers.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index][self.pjs.batch_classifier.good_box_indices[index]], index, True)
+
+        self.pjs.repaint()
+
+        return True
 
 
