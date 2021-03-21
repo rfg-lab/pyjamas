@@ -705,6 +705,11 @@ files.download('/content/'+MODEL_FILE_NAME)"""
         :param lastSlice: slice number for the last slice to use; a dialog will open if this parameter is None.
         :return: True if non-maximum suppression is applied, False if the process is cancelled.
         """
+
+        if self.pjs.batch_classifier is None or type(self.pjs.batch_classifier.image_classifier) is rimunet.UNet:
+
+            return False
+
         continue_flag = True
 
         if parameters is None or parameters is False:

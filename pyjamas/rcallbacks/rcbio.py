@@ -32,6 +32,8 @@ from tensorflow.keras.models import Model
 from pyjamas.external import pascal_voc_io
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rcallbacks.rcallback import RCallback
+from pyjamas.rimage.rimml.batchclassifier import BatchClassifier
+from pyjamas.rimage.rimml.batchneuralnet import BatchNeuralNet
 from pyjamas.rimage.rimml.rimclassifier import rimclassifier
 from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
@@ -674,11 +676,11 @@ class RCBIO(RCallback):
         theclassifier = theparameters.get('classifier', None)
 
         if type(theclassifier) is SVC:
-            self.pjs.batch_classifier.image_classifier = svm(theparameters)
+            self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, svm(theparameters))
         elif type(theclassifier) is LogisticRegression:
-            self.pjs.batch_classifier.image_classifier = lr(theparameters)
+            self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
         elif type(theclassifier) in [list, Model]:
-            self.pjs.batch_classifier.image_classifier = UNet(theparameters)
+            self.pjs.batch_classifier = BatchNeuralNet(self.pjs.n_frames, UNet(theparameters))
         else:
             self.pjs.statusbar.showMessage(f"Wrong classifier type.")
             return False
