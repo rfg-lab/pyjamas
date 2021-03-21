@@ -721,44 +721,43 @@ files.download('/content/'+MODEL_FILE_NAME)"""
 
             dialog.close()
 
-        if continue_flag:
-            if (firstSlice is None or firstSlice is False) and (lastSlice is None or lastSlice is False):
-                dialog = QtWidgets.QDialog()
-                ui = dialogs.timepoints.TimePointsDialog()
-                ui.setupUi(dialog, dialogs.timepoints.TimePointsDialog.firstSlice,
-                           dialogs.timepoints.TimePointsDialog.lastSlice)
-
-                dialog.exec_()
-                dialog.show()
-
-                continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
-
-                if continue_flag:
-                    firstSlice, lastSlice = ui.parameters()
-
-                dialog.close()
-
-            if firstSlice <= lastSlice:
-                theslicenumbers = numpy.arange(firstSlice - 1, lastSlice, dtype=int)
-            else:
-                theslicenumbers = numpy.arange(lastSlice - 1, firstSlice, dtype=int)
-
-            self.pjs.batch_classifier.non_max_suppression(
-                parameters.get('prob_threshold', rimclassifier.DEFAULT_PROB_THRESHOLD),
-                parameters.get('iou_threshold', rimclassifier.DEFAULT_IOU_THRESHOLD),
-                parameters.get('max_num_objects', rimclassifier.DEFAULT_MAX_NUM_OBJECTS),
-                theslicenumbers
-            )
-
-            for index in theslicenumbers:
-                self.pjs.annotations.cbDeleteSliceAnn(index)
-                self.pjs.classifiers.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index][self.pjs.batch_classifier.good_box_indices[index]], index, True)
-
-            self.pjs.repaint()
-
-            return True
-
-        else:
+        if not continue_flag:
             return False
+
+        if (firstSlice is None or firstSlice is False) and (lastSlice is None or lastSlice is False):
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.timepoints.TimePointsDialog()
+            ui.setupUi(dialog, dialogs.timepoints.TimePointsDialog.firstSlice,
+                       dialogs.timepoints.TimePointsDialog.lastSlice)
+
+            dialog.exec_()
+            dialog.show()
+
+            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+
+            if continue_flag:
+                firstSlice, lastSlice = ui.parameters()
+
+            dialog.close()
+
+        if firstSlice <= lastSlice:
+            theslicenumbers = numpy.arange(firstSlice - 1, lastSlice, dtype=int)
+        else:
+            theslicenumbers = numpy.arange(lastSlice - 1, firstSlice, dtype=int)
+
+        self.pjs.batch_classifier.non_max_suppression(
+            parameters.get('prob_threshold', rimclassifier.DEFAULT_PROB_THRESHOLD),
+            parameters.get('iou_threshold', rimclassifier.DEFAULT_IOU_THRESHOLD),
+            parameters.get('max_num_objects', rimclassifier.DEFAULT_MAX_NUM_OBJECTS),
+            theslicenumbers
+        )
+
+        for index in theslicenumbers:
+            self.pjs.annotations.cbDeleteSliceAnn(index)
+            self.pjs.classifiers.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index][self.pjs.batch_classifier.good_box_indices[index]], index, True)
+
+        self.pjs.repaint()
+
+        return True
 
 

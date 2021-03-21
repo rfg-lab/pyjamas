@@ -234,15 +234,14 @@ class RCBIO(RCallback):
         if (polyline is None) | (polyline == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
-            if thepolylines != [] and thepolylines[0] != []:
-                # prompt user to select polyline
-                self.pjs.statusbar.showMessage('Select polygons.')
-                self.pjs.annotation_mode = PyJAMAS.select_polyline_exportroi
-
-                return True
-
-            else:
+            if thepolylines == [] or thepolylines[0] == []:
                 return False
+
+            # prompt user to select polyline
+            self.pjs.statusbar.showMessage('Select polygons.')
+            self.pjs.annotation_mode = PyJAMAS.select_polyline_exportroi
+
+            return True
 
         minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline)
 
@@ -281,20 +280,18 @@ class RCBIO(RCallback):
 
         if x_range is False:
             thepolylines = self.pjs.polylines[self.pjs.curslice]
-            if thepolylines != [] and thepolylines[0] != []:
-                thepolyline = self.pjs.polylines[self.pjs.curslice][0].boundingRect()
-                x_range = tuple([int(thepolyline.x()), int(thepolyline.x()+thepolyline.width())])
-            else:
+            if thepolylines == [] or thepolylines[0] == []:
                 return False
 
+            thepolyline = self.pjs.polylines[self.pjs.curslice][0].boundingRect()
+            x_range = tuple([int(thepolyline.x()), int(thepolyline.x()+thepolyline.width())])
         if y_range is False and thepolylines != [] and thepolylines[0] != []:
             thepolylines = self.pjs.polylines[self.pjs.curslice]
-            if thepolylines != [] and thepolylines[0] != []:
-                thepolyline = self.pjs.polylines[self.pjs.curslice][0].boundingRect()
-                y_range = tuple([int(thepolyline.y()), int(thepolyline.y() + thepolyline.height())])
-            else:
+            if thepolylines == [] or thepolylines[0] == []:
                 return False
 
+            thepolyline = self.pjs.polylines[self.pjs.curslice][0].boundingRect()
+            y_range = tuple([int(thepolyline.y()), int(thepolyline.y() + thepolyline.height())])
         # Get file name.
         if filename is None or filename is False:
             fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
