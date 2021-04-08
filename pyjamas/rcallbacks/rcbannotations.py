@@ -134,7 +134,7 @@ class RCBAnnotations(RCallback):
         else:
             copied_poly = RUtils.qpolygonf2list(self.pjs._copied_poly_)
 
-        self.pjs.addPolyline(copied_poly, self.pjs.curslice)
+        self.pjs.addPolyline(copied_poly, self.pjs.curslice, pushundo=True)
 
         return True
 
@@ -264,11 +264,15 @@ class RCBAnnotations(RCallback):
 
     def cbUndoAnnotation(self) -> bool:
         print(self.pjs.undo_stack_annotations)
+        print()
         undoInfo = self.pjs.undo_stack_annotations.pop()
         if undoInfo is None:
             return False
 
-        changetype, frame, index, details = undoInfo
+        changetype = undoInfo["changetype"]
+        frame = undoInfo["frame"]
+        index = undoInfo["index"]
+        details = undoInfo["details"]
 
         try: 
             if changetype == 0: #fiducial added
@@ -285,8 +289,13 @@ class RCBAnnotations(RCallback):
                 for i in range(self.pjs.polylines[frame][index].size()):
                     self.pjs.polylines[frame][index][i] += shift
             else: #changetype == 5, multiple changes to many slices (indicated by range frame[0] to frame[1])
-                self.pjs.fiducials[frame[0]:frame[1]] = details[0]
-                self.pjs.polylines[frame[0]:frame[1]] = details[1]
+                print(frame)
+                print(details)
+                print()
+                if index[0]:
+                    self.pjs.fiducials[frame[0]:frame[1]] = details[0]
+                if index[1]:
+                    self.pjs.polylines[frame[0]:frame[1]] = details[1]
             
             if changetype == 5 or frame == self.pjs.curslice:
                 self.pjs.repaint()

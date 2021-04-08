@@ -342,7 +342,7 @@ class PJSEventFilter(QtCore.QObject):
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index < 0:
                         return False
-                    self.pjs.undo_stack_annotations.push((4,self.pjs.curslice, index, self.pjs._poly_[0])) #push pre-move position to the stack
+                    self.pjs.undo_stack_annotations.push({'changetype':4, 'frame':self.pjs.curslice, 'index':index, 'details':self.pjs._poly_[0]}) #push pre-move position to the stack
 
                 # Move with the mouse.
                 # Redraw polyline as the user moves the cursor.

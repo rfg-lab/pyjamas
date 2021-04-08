@@ -72,6 +72,9 @@ class RCBIO(RCallback):
 
         # MISSING: error checking.
 
+        # Clear annotation undo stack.
+        self.pjs.undo_stack_annotations.ls.clear()
+
         # Store current working directory.
         self.pjs.cwd = os.path.dirname(filename)  # Path of loaded image.
         self.pjs.filename = filename
@@ -177,7 +180,7 @@ class RCBIO(RCallback):
             self.pjs.fiducials = allfiducials
             self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
         else:
-            self.pjs.undo_stack_annotations.push((5, (0, self.pjs.n_frames), None, (copy.deepcopy(self.pjs.fiducials), copy.deepcopy(self.pjs.polylines))))
+            self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), copy.deepcopy(self.pjs.polylines))})
             for i in range(len(allfiducials)):
                 self.pjs.fiducials[i].extend(allfiducials[i])
 
@@ -818,7 +821,7 @@ class RCBIO(RCallback):
             self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
             self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
         else:
-            self.pjs.undo_stack_annotations.push((5, (0, self.pjs.n_frames), None, (copy.deepcopy(self.pjs.fiducials), copy.deepcopy(self.pjs.polylines))))
+            self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), copy.deepcopy(self.pjs.polylines))})
 
         for slice_fiducials in allfiducials:
             for afiducial in slice_fiducials:

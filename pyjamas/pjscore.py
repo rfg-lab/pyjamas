@@ -554,7 +554,7 @@ class PyJAMAS(QtCore.QObject):
         self._agraphicsitem_ = None  # Stores a graphicsitem transiently (e.g. a rectangle as it is being dragged).
 
         self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)  # Stores images modified by "irreversible" operations (MIP, kymograph, registration, etc.).
-        self.undo_stack_annotations: SizedStack = SizedStack(10000)
+        self.undo_stack_annotations: SizedStack = SizedStack(500)
         self.slicetracker: tuple = None
 
         return True
@@ -578,7 +578,6 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
-        self.undo_stack_annotations.ls.clear()
         self.slicetracker = None
 
         # Make sure to continue to store the classifier in memory.
@@ -693,7 +692,7 @@ class PyJAMAS(QtCore.QObject):
         """
         self.fiducials[z].append([x, y])
         if pushundo:
-            self.undo_stack_annotations.push((0, self.curslice, len(self.fiducials[self.curslice])-1, None))
+            self.undo_stack_annotations.push({'changetype':0, 'frame':self.curslice, 'index':len(self.fiducials[self.curslice])-1, 'details':None})
         # print('Fiducials on frame ' + str(self.curslice) + ': ' + self.fiducials[self.curslice].__str__())
 
         # Add ellipse at (0,0). Then move it to the right position. This is important so that scenePos() returns the proper coordinates for the item.
@@ -767,7 +766,7 @@ class PyJAMAS(QtCore.QObject):
                 ind = self.fiducials[z].index(deleteCoords)
                 coords = self.fiducials[z].pop(ind)
                 if pushundo:
-                    self.undo_stack_annotations.push((1, z, ind, coords))
+                    self.undo_stack_annotations.push({'changetype':1, 'frame':z, 'index':ind, 'details':coords})
                 self.gScene.removeItem(theClickedItem)
                 # print('Fiducials on frame ' + str(self.curslice) + ': ' + self.fiducials[self.curslice].__str__())
 
@@ -850,7 +849,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.polylines[z].append(thepolyline)
         if pushundo:
-            self.undo_stack_annotations.push((2, z, len(self.polylines[z])-1, None))
+            self.undo_stack_annotations.push({'changetype':2, 'frame':z, 'index':len(self.polylines[z])-1, 'details':None})
 
         # Draw the polyline if it is being added to the right time point.
         if paint and z == self.curslice:
@@ -906,7 +905,7 @@ class PyJAMAS(QtCore.QObject):
             else:
                 poly = self.polylines[z].pop(index)
                 if pushundo:
-                    self.undo_stack_annotations.push((3, z, index, poly))
+                    self.undo_stack_annotations.push({'changetype':3, 'frame':z, 'index':index, 'details':poly})
                 self.gScene.removeItem(theClickedItem)
 
                 # If ids are on display, repaint them.
