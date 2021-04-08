@@ -578,7 +578,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for i in range(self.n_frames)]
         self.polylines = [[] for i in range(self.n_frames)]
-        self.undo_stack_annotations: SizedStack = SizedStack(10000)
+        self.undo_stack_annotations.ls.clear()
         self.slicetracker = None
 
         # Make sure to continue to store the classifier in memory.

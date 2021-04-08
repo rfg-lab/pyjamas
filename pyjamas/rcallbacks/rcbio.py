@@ -23,6 +23,7 @@ from typing import Tuple
 
 import cv2
 import numpy
+import copy
 from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
@@ -172,9 +173,11 @@ class RCBIO(RCallback):
             self.pjs.io.cbLoadTimeSeries(image_file)
 
         if replace:
+            self.pjs.undo_stack_annotations.ls.clear()
             self.pjs.fiducials = allfiducials
             self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
         else:
+            self.pjs.undo_stack_annotations.push((5, (0, self.pjs.n_frames), None, (copy.deepcopy(self.pjs.fiducials), copy.deepcopy(self.pjs.polylines))))
             for i in range(len(allfiducials)):
                 self.pjs.fiducials[i].extend(allfiducials[i])
 
@@ -811,8 +814,11 @@ class RCBIO(RCallback):
             self.pjs.io.cbLoadTimeSeries(image_file)
 
         if replace:
+            self.pjs.undo_stack_annotations.ls.clear()
             self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
             self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
+        else:
+            self.pjs.undo_stack_annotations.push((5, (0, self.pjs.n_frames), None, (copy.deepcopy(self.pjs.fiducials), copy.deepcopy(self.pjs.polylines))))
 
         for slice_fiducials in allfiducials:
             for afiducial in slice_fiducials:
