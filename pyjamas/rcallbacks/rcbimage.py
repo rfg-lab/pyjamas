@@ -925,7 +925,7 @@ class RCBImage(RCallback):
             """
             start = min(theparameters['first'], theparameters['last'])
             end = max(theparameters['first'], theparameters['last'])
-            self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(start-1, end), 'index':(False, True), 'details':(None, copy.deepcopy(self.pjs.polylines[start-1:end]))})
+            self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(start-1, end), 'index':(False, True), 'details':(None, [tparray.copy() for tparray in self.pjs.polylines[start-1:end]])})
 
             self.launch_thread(self.expandSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
@@ -992,7 +992,7 @@ class RCBImage(RCallback):
             """
             start = min(theparameters['first'], theparameters['last'])
             end = max(theparameters['first'], theparameters['last'])
-            self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(start-1, end), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), copy.deepcopy(self.pjs.polylines[start-1:end]))})            
+            self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(start-1, end), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), [tparray.copy() for tparray in self.pjs.polylines[start-1:end]])})            
 
             self.launch_thread(self.expandNPropagateSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers,

@@ -17,6 +17,7 @@
 """
 
 import numpy
+import copy
 from PyQt5 import QtCore, QtWidgets
 
 import pyjamas.dialogs as dialogs
@@ -311,7 +312,7 @@ class RCBAnnotations(RCallback):
 
         :return: True.
         """
-
+        self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
         self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
         self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
 
@@ -330,6 +331,7 @@ class RCBAnnotations(RCallback):
         if index is None or index is False:
             index = self.pjs.curslice
 
+        self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(index, index+1), 'index':(True, True), 'details':([self.pjs.fiducials[index].copy()], [self.pjs.polylines[index].copy()])})
         self.pjs.fiducials[index] = []
         self.pjs.polylines[index] = []
 
@@ -348,6 +350,7 @@ class RCBAnnotations(RCallback):
         if index is None or index is False:
             index = self.pjs.curslice
 
+        self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(index, index+1), 'index':(False, True), 'details':(None, [self.pjs.polylines[index].copy()])})
         self.pjs.polylines[index] = []
 
         self.pjs.repaint()
