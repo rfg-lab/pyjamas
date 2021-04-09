@@ -264,8 +264,6 @@ class RCBAnnotations(RCallback):
         return True
 
     def cbUndoAnnotation(self) -> bool:
-        print(self.pjs.undo_stack_annotations)
-        print()
         undoInfo = self.pjs.undo_stack_annotations.pop()
         if undoInfo is None:
             return False
@@ -290,9 +288,6 @@ class RCBAnnotations(RCallback):
                 for i in range(self.pjs.polylines[frame][index].size()):
                     self.pjs.polylines[frame][index][i] += shift
             else: #changetype == 5, multiple changes to many slices (indicated by range frame[0] to frame[1])
-                print(frame)
-                print(details)
-                print()
                 if index[0]:
                     self.pjs.fiducials[frame[0]:frame[1]] = details[0]
                 if index[1]:
@@ -302,7 +297,7 @@ class RCBAnnotations(RCallback):
                 self.pjs.repaint()
 
         except Exception:
-            print("Error: Something went wrong with the undo function. The function you are trying to undo likely didn't push to the undo stack.")
+            self.pjs.statusbar.showMessage("Something went wrong with the undo function. The function you are trying to undo likely didn't push to the undo stack.")
             
         return True
 
