@@ -49,6 +49,9 @@ class RUtils:
     def residuals(cls, coeffs, model, y, t)
     def extract_file_paths(cls, folder_name: str, extensions: List[str]) -> List[str]
     """
+
+    DEFAULT_PICKLE_PROTOCOL: int = 3
+
     @classmethod
     def qpolygonf2polygon(cls, aqpolygonf: QtGui.QPolygonF) -> shapely.geometry.Polygon:
         if aqpolygonf is False or type(aqpolygonf) != QtGui.QPolygonF:
@@ -343,7 +346,7 @@ class RUtils:
             return filename
 
     @classmethod
-    def pickle_this(cls, an_object: object, filename: str) -> bool:
+    def pickle_this(cls, an_object: object, filename: str, pickle_protocol = DEFAULT_PICKLE_PROTOCOL) -> bool:
         """
         Saves a python object into a file after zipping.
         Sample use: saving scikit-learn classifiers after they have been trained.
@@ -356,7 +359,7 @@ class RUtils:
 
         try:
             fh = gzip.open(filename, "wb")
-            pickle.dump(an_object, fh, pickle.HIGHEST_PROTOCOL)
+            pickle.dump(an_object, fh, pickle_protocol)
 
         except (IOError, OSError) as ex:
             if fh is not None:

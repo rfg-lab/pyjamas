@@ -21,7 +21,7 @@ from typing import Tuple
 
 from PyQt5 import QtWidgets
 
-from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
+from pyjamas.rimage.rimml.rimclassifier import rimclassifier
 import pyjamas.rutils as rutils
 
 

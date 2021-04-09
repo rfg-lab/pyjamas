@@ -21,6 +21,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 
 from pyjamas.pjscore import PyJAMAS
 import pyjamas.rimage as rimage
+import pyjamas.rutils as rutils
 
 class PJSEventFilter(QtCore.QObject):
     POLYLINE_MOVE_STEP = 1
@@ -404,6 +405,10 @@ class PJSEventFilter(QtCore.QObject):
             elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop and event.type() == QtCore.QEvent.MouseButtonPress:
                 self.process_polyline_crop(event)
 
+            # Select polyline for exporting ROI and masks.
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_exportroi and event.type() == QtCore.QEvent.MouseButtonPress:
+                self.process_polyline_exportroi(event)
+
             # Store current position as previous (for mouse tracking).
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
                 self.x_prev = self.x
@@ -498,4 +503,16 @@ class PJSEventFilter(QtCore.QObject):
                     minx, miny, maxx, maxy = thepolyline.getCoords()
                     coords = numpy.array([[minx, miny], [maxx, maxy]])
                 self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
+        return True
+
+    def process_polyline_exportroi(self, event):
+        if event.type() == QtCore.QEvent.MouseButtonPress:
+            item_index = self.pjs.find_clicked_polyline(self.x, self.y)
+
+            # ItemIndex of -1 means no polyline found, in which case, exit
+            if item_index == -1:
+                return False
+            else:
+                thepolyline = rutils.RUtils.qpolygonf2ndarray(self.pjs.polylines[self.pjs.curslice][item_index])
+                self.pjs.io.cbExportROIAndMasks(polyline=thepolyline)
         return True

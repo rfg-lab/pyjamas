@@ -66,8 +66,7 @@ class RCBBatchProcess(RCallback):
     SAVE_RESULTS: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
     RESULTS_FOLDER: str = ''
     SCRIPT_EXTENSION_BM = '.py'
-    NOTEBOOK_EXTENSION_BM = '.ipynb'
-    SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + NOTEBOOK_EXTENSION_BM
+    SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + PyJAMAS.notebook_extension
     INTENSITY_FLAG_BM: bool = True  # Run intensity section of the analysis/plots?
     IMAGE_EXTENSION_BM: str = '.tif'
     NORMALIZE_INTENSITY_FLAG_BM: int = normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE
@@ -88,8 +87,12 @@ class RCBBatchProcess(RCallback):
 
     # Keep time as the first measurements here.
     MEASUREMENTS_ABS = ['area (\u03BCm\u00B2)', 'perimeter (\u03BCm)', 'circularity (dimensionless)',
-                        'raw pixel values interior', 'raw pixel values perimeter', 'image mean', 'image mode',
+                        'raw pixel values interior', 'raw pixel values perimeter',
+                        'image mean', 'image mode',
                         'normalized pixel values interior', 'normalized pixel values perimeter',
+                        'std interior', 'std perimeter',
+                        'normalized std interior', 'normalized std perimeter',
+                        'heterogeneity interior', 'heterogeneity perimeter',
                         'total normalized pixel values interior', 'total normalized pixel values perimeter',
                         'scaled normalized pixel values interior', 'scaled normalized pixel values perimeter']
     MEASUREMENTS_PCTG = ['area (%)', 'perimeter (%)', 'circularity (%)', 'raw pixel values interior (%)',
@@ -99,6 +102,8 @@ class RCBBatchProcess(RCallback):
                                'normalized pixel values perimeter (% change)',
                                'total normalized pixel values interior (% change)',
                                'total normalized pixel values perimeter (% change)',
+                               'heterogeneity interior (% change)',
+                               'heterogeneity perimeter (% change)'
                                ]
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
     BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)'] + MEASUREMENTS_PCT_CHANGE
@@ -609,6 +614,11 @@ class RCBBatchProcess(RCallback):
                 msr_df.loc['pixel_values_perimeter_1']) / numpy.mean(
                 numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])[0:self.index_time_zero])
 
+            all_data['std interior'].values[min_ind + index_list] = numpy.asarray(
+                msr_df.loc['std_interior_1'])
+            all_data['std perimeter'].values[min_ind + index_list] = numpy.asarray(
+                msr_df.loc['std_perimeter_1'])
+
             all_data['image mean'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mean'])
             all_data['image mode'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mode'])
 
@@ -618,12 +628,16 @@ class RCBBatchProcess(RCallback):
         if self.normalize_intensity_flag == normalization_modes.RAW_INTENSITIES:
             all_data['normalized pixel values interior'] = all_data['raw pixel values interior'].values
             all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'].values
+            all_data['normalized std interior'] = all_data['std interior'].values
+            all_data['normalized std perimeter'] = all_data['std perimeter'].values
 
         elif self.normalize_intensity_flag == normalization_modes.PHOTOBLEACHING:
             all_data['normalized pixel values interior'] = all_data['raw pixel values interior'].values / all_data[
                 'image mean'].values
             all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'] / all_data[
                 'image mean'].values
+            all_data['normalized std interior'] = all_data['std interior'].values / all_data['image mean'].values
+            all_data['normalized std perimeter'] = all_data['std perimeter'].values / all_data['image mean'].values
 
         elif self.normalize_intensity_flag in [normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE, normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE]:
             all_data['normalized pixel values interior'] = (all_data['raw pixel values interior'].values - all_data[
@@ -633,12 +647,21 @@ class RCBBatchProcess(RCallback):
                                                             all_data['image mean'].values
             # Clip intensities at zero. Use .loc here to avoid "SettingWithCopyWarning" -> see https://www.dataquest.io/blog/settingwithcopywarning.
             all_data.loc[all_data['normalized pixel values interior'] < 0, 'normalized pixel values interior'] = 0.0
+            all_data.loc[all_data['normalized pixel values perimeter'] < 0, 'normalized pixel values perimeter'] = 0.0
             print(f"WARNING: some intensities were clipped at zero.")
+
+            all_data['normalized std interior'] = all_data['std interior'].values / all_data['image mean'].values
+            all_data['normalized std perimeter'] = all_data['std perimeter'].values / all_data['image mean'].values
 
         all_data['total normalized pixel values perimeter'] = all_data['normalized pixel values perimeter'] * all_data[
             'perimeter (\u03BCm)'].values
         all_data['total normalized pixel values interior'] = all_data['normalized pixel values interior'] * all_data[
             'area (\u03BCm\u00B2)'].values
+
+        all_data['heterogeneity interior'] = all_data['normalized std interior'].values / all_data[
+            'normalized pixel values interior'].values
+        all_data['heterogeneity perimeter'] = all_data['normalized std perimeter'].values / all_data[
+            'normalized pixel values perimeter'].values
 
         # Percent change in pixel values calculated here.
         thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False)
@@ -682,6 +705,21 @@ class RCBBatchProcess(RCallback):
                     mean_interior_end - mean_interior_beg) / mean_interior_beg
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data['time (min)'].notna()), 'total normalized pixel values perimeter (% change)'] = 100. * (
+                    mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
+
+            values_interior = the_group['heterogeneity interior'].values
+            mean_interior_beg = numpy.mean(values_interior[0:self.index_time_zero])
+            mean_interior_end = numpy.mean(values_interior[-self.index_time_zero:])
+
+            values_perimeter = the_group['heterogeneity perimeter'].values
+            mean_perimeter_beg = numpy.mean(values_perimeter[0:self.index_time_zero])
+            mean_perimeter_end = numpy.mean(values_perimeter[-self.index_time_zero:])
+
+            all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
+                all_data['time (min)'].notna()), 'heterogeneity interior (% change)'] = 100. * (
+                    mean_interior_end - mean_interior_beg) / mean_interior_beg
+            all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
+                all_data['time (min)'].notna()), 'heterogeneity perimeter (% change)'] = 100. * (
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
         return all_data
@@ -835,7 +873,7 @@ class RCBBatchProcess(RCallback):
 
         nb['metadata'].update({'language_info': {'name': 'python'}})
 
-        fname = RUtils.set_extension(data_path, RCBBatchProcess.NOTEBOOK_EXTENSION_BM)
+        fname = RUtils.set_extension(data_path, PyJAMAS.notebook_extension)
 
         with open(fname, 'w', encoding="utf-8") as f:
             nbf.write(nb, f)

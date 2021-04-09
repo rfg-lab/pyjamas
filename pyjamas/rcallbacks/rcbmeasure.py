@@ -137,7 +137,7 @@ class RCBMeasure(RCallback):
 
         # Create dictionary with results.
         n_image_metrics: int = 3
-        n_polyline_metrics: int = 4
+        n_polyline_metrics: int = 6
         # Find the maximum number of polygons in a slice
         max_n_polylines = 0
         for i in slices:
@@ -149,6 +149,8 @@ class RCBMeasure(RCallback):
         row_names.extend(['perimeter_' + str(i) for i in range(1, max_n_polylines + 1)])
         row_names.extend(['pixel_values_perimeter_' + str(i) for i in range(1, max_n_polylines + 1)])
         row_names.extend(['pixel_values_interior_' + str(i) for i in range(1, max_n_polylines + 1)])
+        row_names.extend(['std_perimeter_' + str(i) for i in range(1, max_n_polylines + 1)])
+        row_names.extend(['std_interior_' + str(i) for i in range(1, max_n_polylines + 1)])
 
         rows: int = n_image_metrics + n_polyline_metrics * max_n_polylines
         columns: int = slices.shape[0]
@@ -187,6 +189,8 @@ class RCBMeasure(RCallback):
                     intensities = thepolyline.pixel_values(theimage, self.pjs.brush_size)
                     measurement_df.loc['pixel_values_perimeter_' + str(j + 1), i + 1] = intensities[0]
                     measurement_df.loc['pixel_values_interior_' + str(j + 1), i + 1] = intensities[1]
+                    measurement_df.loc['std_perimeter_' + str(j + 1), i + 1] = intensities[2]
+                    measurement_df.loc['std_interior_' + str(j + 1), i + 1] = intensities[3]
 
             # Image statistics.
             if measurements['image']:

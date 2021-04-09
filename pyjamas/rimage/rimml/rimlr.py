@@ -16,16 +16,12 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from sklearn.svm import SVC
+from sklearn.linear_model import LogisticRegression
 
-from pyjamas.rimage.rimclassifier.rimclassifier import rimclassifier
+from pyjamas.rimage.rimml.rimclassifier import rimclassifier
 
 
-class svm(rimclassifier):
-    KERNEL_TYPES = ('linear', 'rbf')
-
-    DEFAULT_KERNEL_TYPE: int = 1
-
+class lr(rimclassifier):
     # Missed class penalty: small values (0.05) result in some additional nuclei detected and others
     # not. Large values (100) do not seem to change the result with respect to 1.0.
     DEFAULT_C: float = 1.0
@@ -33,11 +29,8 @@ class svm(rimclassifier):
     def __init__(self, parameters: dict = None):
         super().__init__(parameters)
 
-        # SVM-specific parameters.
-        misclass_penalty_C: float = parameters.get('C', svm.DEFAULT_C)
-        kernel_type: int = parameters.get('kernel_type', svm.DEFAULT_KERNEL_TYPE)
-        self.classifier = parameters.get('classifier', SVC(kernel=svm.KERNEL_TYPES[kernel_type],
-                                                           gamma='scale',
-                                                           C=misclass_penalty_C,
-                                                           random_state=rimclassifier.DEFAULT_SEED,
-                                                           probability=True))
+        # LR-specific parameters.
+        misclass_penalty_C: float = parameters.get('C', lr.DEFAULT_C)
+        self.classifier = parameters.get('classifier', LogisticRegression(C=misclass_penalty_C,
+                                                                          solver='liblinear',
+                                                                          random_state=rimclassifier.DEFAULT_SEED))

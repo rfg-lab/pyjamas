@@ -17,10 +17,10 @@
 """
 
 import numpy
-from pyjamas.rimage.rimclassifier.featurecalculator import FeatureCalculator
+from pyjamas.rimage.rimml.featurecalculator import FeatureCalculator
 
 
-class FeatureCalculatorROP(FeatureCalculator):
+class FeatureCalculatorRawImage(FeatureCalculator):
 
     def __init__(self):
         super().__init__()
@@ -29,6 +29,7 @@ class FeatureCalculatorROP(FeatureCalculator):
         self.image = image  # Does not copy, just assigns.
 
         # Expand dims is necessary below, as predict methods in skimage require a 2D array.
-        self.feature_array = image.reshape(1, numpy.prod(image.shape))
+        self.feature_array = numpy.expand_dims(self.image, axis=0)
+        self.feature_array = numpy.expand_dims(self.feature_array, axis=self.feature_array.ndim)
 
         return True

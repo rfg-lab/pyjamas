@@ -16,9 +16,27 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from . import rimclassifier, rimlr, rimsvm, rimnn, featurecalculator, featurecalculator_sog, \
-    featurecalculator_rowofpixels, featurecalculator_rawimage
+from abc import ABC, abstractmethod
 
-__all__ = [rimclassifier.rimclassifier, rimlr.lr, rimsvm.svm, rimnn.DeepCNN, featurecalculator.FeatureCalculator,
-           featurecalculator_sog.FeatureCalculatorSOG, featurecalculator_rowofpixels.FeatureCalculatorROP,
-           featurecalculator_rawimage.FeatureCalculatorRawImage]
+import numpy
+
+
+class rimml(ABC):
+    DEFAULT_SEED: int = 1
+    TRAIN_IMAGE_SIZE = (192, 192, 1)  # (rows, cols, channels)
+
+    def __init__(self, parameters: dict = None):
+        # Classifier: SVC, DecisionTreeClassifier, etc.
+        self.classifier = None
+
+    @abstractmethod
+    def save(self, filename: str) -> bool:
+        pass
+
+    @abstractmethod
+    def fit(self) -> bool:
+        pass
+
+    @abstractmethod
+    def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):
+        pass
