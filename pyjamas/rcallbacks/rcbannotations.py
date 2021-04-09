@@ -298,6 +298,7 @@ class RCBAnnotations(RCallback):
 
         except Exception:
             self.pjs.statusbar.showMessage("Something went wrong with the undo function. The function you are trying to undo likely didn't push to the undo stack.")
+            self.pjs.undo_stack_annotations.ls.clear()
             
         return True
 

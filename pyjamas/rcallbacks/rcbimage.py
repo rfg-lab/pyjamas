@@ -72,6 +72,7 @@ class RCBImage(RCallback):
         """
 
         prev_image = self.pjs.undo_stack.pop()
+        self.pjs.undo_stack_annotations.ls.clear()
 
         if prev_image is not None:
             self.pjs.io.cbLoadArray(prev_image)
