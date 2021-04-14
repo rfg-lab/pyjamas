@@ -38,12 +38,6 @@ If the executable fails to run, you can also try to execute [PyJAMAS](https://bi
 python3 -m pyjamas.pjscore
 ```
 
-Alternatively, if you clone this repository, you can run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) by opening a terminal and navigating to the folder that contains the code using the **cd** command. Once in the folder, type:
-
-```python
-python3 pjscore.py
-```
-
 ### Windows
 Before installing [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), you will need to install  [Shapely](https://pypi.org/project/Shapely/), a package used in [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) to represent geometric objects such as points or polygons. Under Windows, [Shapely](https://pypi.org/project/Shapely/) fails to install with the [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) [PyPi](https://pypi.org/project/pyjamas-rfglab/) package. It is recommended to start by manually installing [Shapely](https://pypi.org/project/Shapely/). To that end, download the appropriate Shapely version from [this link](https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely). For example, use  Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl for a 64-bit machine running Python 3.7. Open a command prompt and navigate to the folder that contains the downloaded .whl file using the **cd** command. Complete the installation of [Shapely](https://pypi.org/project/Shapely/) by typing:
 
@@ -71,10 +65,4 @@ If the executable fails to run, you can also try to execute [PyJAMAS](https://bi
 
 ```python
 python -m pyjamas.pjscore
-```
-
-Alternatively, if you clone this repository, you can run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) by opening a command prompt and navigating to the folder that contains the code using the **cd** command. Once in the folder, type:
-
-```python
-python pjscore.py
 ```

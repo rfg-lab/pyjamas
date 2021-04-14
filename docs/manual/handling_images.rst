@@ -24,6 +24,24 @@ Handling images
         :width: 55%
         :align: center
 
+#. To **display information about the image** (size and display settings, including minimum and maximum percentiles, zoom, brush size, frames per second, current slice and number of annotations), use  *Display info* in the **Image** menu.
+
+    .. image:: ../images/info.gif
+        :width: 75%
+        :align: center
+
+#. To **adjust the image contrast**, use  *Adjust contrast* in the **Image** menu and select the pixel value percentiles to map to black (minimum) and white (maximum).
+
+    .. image:: ../images/adjust_contrast.gif
+        :width: 75%
+        :align: center
+
+#. To **XZ and YZ slices** of three-dimensional images, use  *Orthogonal views* in the **Image** menu.
+
+    .. image:: ../images/orthogonal.gif
+        :width: 75%
+        :align: center
+
 #. PyJAMAS_ provides options to **rotate, flip, invert, and project images, or to play time-lapse sequences**, using the corresponding options under the **Image** menu.
 
     .. image:: ../images/rotate.gif
@@ -45,7 +63,7 @@ Handling images
         :width: 49%
 
 
-#. The option to *Undo image operation ...* reverts back to the previous image. By default, PyJAMAS_ will store the five most recent versions of the image currently open.
+#. The option to *Undo image operation ...* reverts back to the previous image (but annotations will be lost!!!). By default, PyJAMAS_ will store the five most recent versions of the image currently open.
 
     .. image:: ../images/undo.png
         :width: 55%
