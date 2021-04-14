@@ -134,7 +134,7 @@ class UNet(rimneuralnet):
             conv9)
 
         # Add a few non trainable layers to mimic the computation of the crossentropy
-        # loss, so that the actual loss function just has to peform the
+        # loss, so that the actual loss function just has to perform the
         # aggregation.
         c11 = kl.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
         c11 = kl.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
