@@ -418,8 +418,7 @@ class rimutils:
              desired_step_sz: numpy.ndarray = numpy.array([16, 16]),
              window_sz: numpy.ndarray = numpy.array([64, 64]), plots: bool = False, gradient_flag: bool = False,
              border_width: numpy.int = 1, calculated_step_sz=None, filter_output: bool = False,
-             min_normxcorr: numpy.double = 0.0) -> \
-            (numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray):
+             min_normxcorr: numpy.double = 0.0) -> (numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray):
         """
         Calculates the flow field between firstslice and secondslice using local cross-correlation (PIV).
 
@@ -447,10 +446,6 @@ class rimutils:
         Yvaldesired: Y components of the flow field vectors (numpy.ndarray).
         Xf: X coordinates where the flow field was calculated (numpy.ndarray).
         Yf: Y coordinates where the flow field was calculated (numpy.ndarray).
-
-        @todo: Why isn't there downward movement in the center region between the very first two time points (as there is in SIESTA)?
-               Things seem to improve with window size = 32.
-               Try RectBivariateSpline?
         """
 
         if isinstance(window_sz, numbers.Number):
@@ -670,7 +665,7 @@ class rimutils:
 
         # Generate the origin coordinates for the flow field with the appropriate resolution or use the points given by
         # the user. desired_step_sz == 2 when there is only one row in the size vector.
-        if desired_step_sz.size == 2 and points_flag is False:
+        if desired_step_sz.size == 2 and not points_flag:
             Xf = numpy.arange(0, sz[1], desired_step_sz[1])
             Yf = numpy.arange(0, sz[0], desired_step_sz[0])
             Xf, Yf = numpy.meshgrid(Xf, Yf, indexing='ij')
@@ -713,7 +708,7 @@ class rimutils:
 
     @classmethod
     def flow_at_points(cls, firstslice: numpy.ndarray, secondslice: numpy.ndarray, point_array: numpy.ndarray,
-             window_sz: numpy.ndarray = numpy.array([64, 64]), plots: bool = False, gradient_flag: bool = False,
+             window_sz: numpy.ndarray = numpy.array([64, 64]), gradient_flag: bool = False,
              min_normxcorr: numpy.double = 0.0) -> numpy.ndarray:
         """
         Calculates the flow field between firstslice and secondslice using local cross-correlation (PIV).
