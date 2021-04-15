@@ -36,7 +36,7 @@ Handling images
         :width: 75%
         :align: center
 
-#. To **XZ and YZ slices** of three-dimensional images, use  *Orthogonal views* in the **Image** menu.
+#. To **display XZ and YZ slices** of three-dimensional images, use  *Orthogonal views* in the **Image** menu.
 
     .. image:: ../images/orthogonal.gif
         :width: 75%
