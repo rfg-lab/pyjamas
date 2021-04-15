@@ -4,11 +4,13 @@
 
 .. _Colab: https://colab.research.google.com/
 
+.. _U-Net: https://arxiv.org/abs/1505.04597
+
 ================================================
 Object segmentation using deep neural networks
 ================================================
 
-Deep neural networks are supervised machine learning methods amenable for application to complex, non-linear classification tasks. For this reason, training is significantly more computationally expensive than in the case of linear classifiers. PyJAMAS_ implements U-Net, a deep neural network architecture.
+Deep neural networks are supervised machine learning methods amenable for application to complex, non-linear classification tasks. For this reason, training is significantly more computationally expensive than in the case of linear classifiers. PyJAMAS_ implements U-Net_, a deep neural network architecture.
 
 The training dataset consists of a set of images of the structure to be detected (cells, nuclei, etc.) and corresponding binary image masks labelling the objects in the input images. During training, a loss function measures how far the network prediction is from the target segmentation. The loss function is weighed with a map that has greater values at pixels in the proximity of the edges of structures. Increasing the weight of edge pixels penalizes segmentation errors at boundaries and ensures that the network learns to separate structures in close contact.
 
@@ -31,11 +33,11 @@ Creating training sets
 #. Repeat the steps above until you have a collection of images of the structure to be segmented. These images constitute the training set. Make sure that your training set represents the diversity of shapes and intensities of the structure to be detected. In general, the more examples, the better. We typically use 100-300 images in our training sets, but we have obtained classification accuracies greater than 90% using 80 images.
 
 Training a U-Net
-================
+=================
 
 #. Select *Create and train UNet ...* from the **Image**, **Classifiers** menu.
 
-#. Fill in the parameter values to train the U-Net:
+#. Fill in the parameter values to train the U-Net_:
 
    a. **training image folder**: path to the folder containing the training set.
 
@@ -60,9 +62,9 @@ Training a U-Net
 #. Trained networks can be loaded using the *Load classifier ...* option from the **IO** menu.
 
 Using a U-Net
-=============
+==============
 
-#. To detect structures in an image using a U-Net, open the image and make sure to train a network or load a trained network.
+#. To detect structures in an image using a U-Net_, open the image and make sure to train a network or load a trained network.
 
 #. Select *Apply classifier ...* from the **Image**, **Classifiers** menu, and choose the slices to apply the network to.
 
