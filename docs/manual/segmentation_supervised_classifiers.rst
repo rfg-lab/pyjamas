@@ -3,10 +3,15 @@
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 
 ================================================
-Object segmentation using supervised classifiers
+Object segmentation using linear classifiers
 ================================================
 
-Supervised machine learning classifiers can detect cellular or subcellular structures with characteristic shape or intensity features. Supervised classifiers must be “trained” to detect the target structure using sample images. Binary classifiers determine whether the target structure is present or not in an image. The training dataset for supervised, binary classifiers consists of a set of sample images of the structure to be detected (positive training set); and a group of images that does not contain the target structure (negative set). Based on specific features (morphology, brightness, etc.) of the training images, and differences in feature values across the positive and negative datasets, binary classifiers can determine whether the target structure is present or not at each pixel of a test image.
+Supervised machine learning classifiers can detect cellular or subcellular structures with characteristic shape or intensity features. Supervised classifiers must be “trained” to detect the target structure using sample images. Binary classifiers determine whether the target structure is present or not in an image.
+
+The training dataset for supervised, binary classifiers consists of a set of sample images of the structure to be detected (positive training set); and a group of images that does not contain the target structure (negative set). Based on specific features (morphology, brightness, etc.) of the training images, and differences in feature values across the positive and negative datasets, binary classifiers can determine whether the target structure is present or not at each pixel of a test image.
+
+Linear classifiers use linear combinations of features of the structures to be identified to generate a boundary that separates structures belonging to different categories. PyJAMAS_ implements two types of linear classifiers, logistic regression and support vector machines.
+
 
 Creating training sets
 ======================
