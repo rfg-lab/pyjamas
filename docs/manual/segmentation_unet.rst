@@ -33,7 +33,7 @@ Creating training sets
 #. Repeat the steps above until you have a collection of images of the structure to be segmented. These images constitute the training set. Make sure that your training set represents the diversity of shapes and intensities of the structure to be detected. In general, the more examples, the better. We typically use 100-300 images in our training sets, but we have obtained classification accuracies greater than 90% using 80 images.
 
 Training a U-Net
-=================
+================
 
 #. Select *Create and train UNet ...* from the **Image**, **Classifiers** menu.
 
@@ -62,7 +62,7 @@ Training a U-Net
 #. Trained networks can be loaded using the *Load classifier ...* option from the **IO** menu.
 
 Using a U-Net
-==============
+=============
 
 #. To detect structures in an image using a U-Net_, open the image and make sure to train a network or load a trained network.
 
