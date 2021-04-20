@@ -9,9 +9,7 @@
 Installation
 ============
 
-#. Install Python_ 3.6 or above.
-
-   PyJAMAS_ uses type annotations internally to improve code readability. Type annotations provide a syntax to specify the data types of variables in Python_. Type annotations are only available from Python_ 3.6, and thus, PyJAMAS_ will not work with earlier Python_ versions.
+#. Install Python_ 3.7 or above.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
@@ -47,8 +45,6 @@ Installation
 
    **NOTES FOR LINUX USERS**
 
-   For Linux users, we strongly suggest using the most recent version of Python 3.8, which solves incompatibilities with Theano, a machine learning package used in PyJAMAS_.
-
    In Linux systems, you will need permissions to install PyJAMAS_ globally. To restrict the PyJAMAS_ installation to the current user, install it with:
 
    .. code-block:: bash
@@ -63,9 +59,8 @@ Installation
 
 #. The code for PyJAMAS_ can be found in the PyJAMAS_ folder under the Python_ site packages (e.g. /usr/local/lib/python3.7/site-packages in MacOS). The location of the source code is important to extend PyJAMAS_ using `plugins <plugins.html>`_. Alternatively, you can download the PyJAMAS_ source code from: https://bitbucket.org/rfg_lab/pyjamas/src/master/.
 
-#. PyJAMAS can be run from the source code by opening a terminal, navigating to the folder that contains the code, and typing:
+#. PyJAMAS_ can be run from the source code by opening a terminal, navigating to the folder that contains the code, and typing:
 
    .. code-block:: bash
 
-    $ python3 pjscore.py
-
+    $ python3 -m pyjamas.pjscore

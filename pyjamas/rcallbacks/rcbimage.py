@@ -32,7 +32,6 @@ import skimage.filters
 import copy
 
 import pyjamas.dialogs as dialogs
-from pyjamas.dialogs.textdialog import TextDialog
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjsthreads import Thread
 from pyjamas.pjsthreads import ThreadSignals
@@ -549,7 +548,7 @@ class RCBImage(RCallback):
         :return: True.
         """
 
-        dialog = TextDialog(str(self.pjs), "Info")
+        dialog = dialogs.textdialog.TextDialog(str(self.pjs), "Info")
         dialog.show()
 
         return True

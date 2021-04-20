@@ -106,7 +106,7 @@ class PyJAMAS(QtCore.QObject):
     change_multi: int = 5        
 
     # Read version.
-    __version__: str = '2021.3.2'
+    __version__: str = '2021.3.3'
 
     def __init__(self):
         self.initData()  # Initialize object variables.

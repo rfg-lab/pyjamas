@@ -33,6 +33,7 @@ use of PyJAMAS_ in Python programs and scripts.
    manual/image_transformations
    manual/watershed
    manual/segmentation_supervised_classifiers
+   manual/segmentation_unet
    manual/measuring
    manual/plugins
    manual/sampleplugin
