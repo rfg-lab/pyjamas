@@ -268,37 +268,37 @@ class RCBAnnotations(RCallback):
         if undoInfo is None:
             return False
 
-        changetype = undoInfo["changetype"]
-        frame = undoInfo["frame"]
-        index = undoInfo["index"]
-        details = undoInfo["details"]
+        changetype = undoInfo.get("changetype", None)
+        frame = undoInfo.get("frame", None)
+        index = undoInfo.get("index", None)
+        details = undoInfo.get("details", None)
 
         try: 
-            if changetype == 0: #fiducial added
+            if changetype == pjscore.PyJAMAS.change_fiducial_added:
                 self.pjs.fiducials[frame].pop(index)
-            elif changetype == 1: #fiducial removed
+            elif changetype == pjscore.PyJAMAS.change_fiducial_removed: #fiducial removed
                 self.pjs.fiducials[frame].insert(index, details)
-            elif changetype == 2: #poly added
+            elif changetype == pjscore.PyJAMAS.change_polyline_added:
                 self.pjs.polylines[frame].pop(index)
-            elif changetype == 3: #poly removed 
+            elif changetype == pjscore.PyJAMAS.change_polyline_removed:
                 self.pjs.polylines[frame].insert(index, details)
-            elif changetype == 4: #poly moved 
+            elif changetype == pjscore.PyJAMAS.change_polyline_moved:
                 curcoords = self.pjs.polylines[frame][index][0]
                 shift = QtCore.QPointF(details.x() - curcoords.x(), details.y() - curcoords.y())
                 for i in range(self.pjs.polylines[frame][index].size()):
                     self.pjs.polylines[frame][index][i] += shift
-            else: #changetype == 5, multiple changes to many slices (indicated by range frame[0] to frame[1])
+            elif changetype == pjscore.PyJAMAS.change_multi:
                 if index[0]:
                     self.pjs.fiducials[frame[0]:frame[1]] = details[0]
                 if index[1]:
                     self.pjs.polylines[frame[0]:frame[1]] = details[1]
             
-            if changetype == 5 or frame == self.pjs.curslice:
+            if changetype == pjscore.PyJAMAS.change_multi or frame == self.pjs.curslice:
                 self.pjs.repaint()
 
         except Exception:
             self.pjs.statusbar.showMessage("Something went wrong with the undo function. The function you are trying to undo likely didn't push to the undo stack.")
-            self.pjs.undo_stack_annotations.ls.clear()
+            self.pjs.undo_stack_annotations.clear()
             
         return True
 
@@ -308,7 +308,7 @@ class RCBAnnotations(RCallback):
 
         :return: True.
         """
-        self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
+        self.pjs.undo_stack_annotations.push({'changetype':pjscore.PyJAMAS.change_multi, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
         self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
         self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
 
@@ -327,7 +327,7 @@ class RCBAnnotations(RCallback):
         if index is None or index is False:
             index = self.pjs.curslice
 
-        self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(index, index+1), 'index':(True, True), 'details':([self.pjs.fiducials[index].copy()], [self.pjs.polylines[index].copy()])})
+        self.pjs.undo_stack_annotations.push({'changetype':pjscore.PyJAMAS.change_multi, 'frame':(index, index+1), 'index':(True, True), 'details':([self.pjs.fiducials[index].copy()], [self.pjs.polylines[index].copy()])})
         self.pjs.fiducials[index] = []
         self.pjs.polylines[index] = []
 
@@ -346,7 +346,7 @@ class RCBAnnotations(RCallback):
         if index is None or index is False:
             index = self.pjs.curslice
 
-        self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(index, index+1), 'index':(False, True), 'details':(None, [self.pjs.polylines[index].copy()])})
+        self.pjs.undo_stack_annotations.push({'changetype':pjscore.PyJAMAS.change_multi, 'frame':(index, index+1), 'index':(False, True), 'details':(None, [self.pjs.polylines[index].copy()])})
         self.pjs.polylines[index] = []
 
         self.pjs.repaint()

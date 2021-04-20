@@ -230,7 +230,7 @@ class PJSEventFilter(QtCore.QObject):
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index >= 0:
                         # Delete every annotation outside.
-                        self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(curslice, curslice+1), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[curslice:curslice+1]), None)})
+                        self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(curslice, curslice+1), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[curslice:curslice+1]), None)})
                         self.pjs.removeFiducialsPolyline(self.pjs._poly_, False)
                     else:
                         return False
@@ -241,7 +241,7 @@ class PJSEventFilter(QtCore.QObject):
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index >= 0:
                         # Delete every annotation outside.
-                        self.pjs.undo_stack_annotations.push({'changetype':5, 'frame':(curslice, curslice+1), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[curslice:curslice+1]), None)})
+                        self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(curslice, curslice+1), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[curslice:curslice+1]), None)})
                         self.pjs.removeFiducialsPolyline(self.pjs._poly_, True)
                     else:
                         return False
@@ -345,7 +345,7 @@ class PJSEventFilter(QtCore.QObject):
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index < 0:
                         return False
-                    self.pjs.undo_stack_annotations.push({'changetype':4, 'frame':self.pjs.curslice, 'index':index, 'details':self.pjs._poly_[0]}) #push pre-move position to the stack
+                    self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_polyline_moved, 'frame':self.pjs.curslice, 'index':index, 'details':self.pjs._poly_[0]}) #push pre-move position to the stack
 
                 # Move with the mouse.
                 # Redraw polyline as the user moves the cursor.
