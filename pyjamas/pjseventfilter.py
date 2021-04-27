@@ -18,6 +18,7 @@
 
 import numpy
 from PyQt5 import QtCore, QtGui, QtWidgets
+import copy
 
 from pyjamas.pjscore import PyJAMAS
 import pyjamas.rimage as rimage
@@ -230,7 +231,7 @@ class PJSEventFilter(QtCore.QObject):
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index >= 0:
                         # Delete every annotation outside.
-                        self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(curslice, curslice+1), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[curslice:curslice+1]), None)})
+                        self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(self.pjs.curslice, self.pjs.curslice+1), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[self.pjs.curslice:self.pjs.curslice+1]), None)})
                         self.pjs.removeFiducialsPolyline(self.pjs._poly_, False)
                     else:
                         return False
@@ -241,7 +242,7 @@ class PJSEventFilter(QtCore.QObject):
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index >= 0:
                         # Delete every annotation outside.
-                        self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(curslice, curslice+1), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[curslice:curslice+1]), None)})
+                        self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(self.pjs.curslice, self.pjs.curslice+1), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[self.pjs.curslice:self.pjs.curslice+1]), None)})
                         self.pjs.removeFiducialsPolyline(self.pjs._poly_, True)
                     else:
                         return False
