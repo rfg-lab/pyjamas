@@ -136,8 +136,8 @@ class RCallback:
         if im_dimensions is None or im_dimensions is False:
             im_dimensions = (self.pjs.width, self.pjs.height)
 
-        new_fiducials = [[] for ii in range(self.pjs.n_frames)]
-        new_polylines = [[] for ii in range(self.pjs.n_frames)]
+        new_fiducials = [[] for _ in range(self.pjs.n_frames)]
+        new_polylines = [[] for _ in range(self.pjs.n_frames)]
 
         # A box around the entire image.
         im_box: QtCore.QRectF = QtCore.QRectF(0, 0, im_dimensions[0], im_dimensions[1])

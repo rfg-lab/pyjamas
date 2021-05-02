@@ -176,16 +176,16 @@ class RCBMeasure(RCallback):
                 thepolyline = rpolyline.RPolyline(polygon_slice[j])
 
                 # Areas.
-                if measurements['area']:
+                if measurements.get('area'):
                     # Create a polyline and calculate the area.
                     measurement_df.loc['area_' + str(j + 1), i + 1] = thepolyline.area()
 
                 # Perimeters.
-                if measurements['perimeter']:
+                if measurements.get('perimeter'):
                     measurement_df.loc['perimeter_' + str(j + 1), i + 1] = thepolyline.perimeter()
 
                 # Pixel values.
-                if measurements['pixels']:
+                if measurements.get('pixels'):
                     intensities = thepolyline.pixel_values(theimage, self.pjs.brush_size)
                     measurement_df.loc['pixel_values_perimeter_' + str(j + 1), i + 1] = intensities[0]
                     measurement_df.loc['pixel_values_interior_' + str(j + 1), i + 1] = intensities[1]
@@ -193,14 +193,14 @@ class RCBMeasure(RCallback):
                     measurement_df.loc['std_interior_' + str(j + 1), i + 1] = intensities[3]
 
             # Image statistics.
-            if measurements['image']:
+            if measurements.get('image'):
                 measurement_df.loc['image_mean', i + 1] = numpy.mean(theimage)
 
                 # This is way slower than the following: themode = scipy.stats.mode(theimage, axis=None)[0][0]
                 themode = rimutils.mode(theimage)
                 measurement_df.loc['image_mode', i + 1] = themode
 
-            if measurements['sample']:
+            if measurements.get('sample'):
                 mask = skif.gaussian(numpy.asarray(theimage, dtype=float), RCBMeasure.GAUSSIAN_SIGMA,
                                      multichannel=False) > numpy.median(
                     theimage)  # also tested the mode here, but the results are very noisy.
