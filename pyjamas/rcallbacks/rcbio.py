@@ -32,6 +32,7 @@ from tensorflow.keras.models import Model
 
 from pyjamas.external import pascal_voc_io
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.pjscore import undo_modes
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimml.batchclassifier import BatchClassifier
 from pyjamas.rimage.rimml.batchneuralnet import BatchNeuralNet
@@ -184,7 +185,7 @@ class RCBIO(RCallback):
             self.pjs.fiducials = allfiducials
             self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
         else:
-            self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
             for i in range(len(allfiducials)):
                 self.pjs.fiducials[i].extend(allfiducials[i])
 
@@ -878,7 +879,7 @@ class RCBIO(RCallback):
             self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
             self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
         else:
-            self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
 
         for slice_fiducials in allfiducials:
             for afiducial in slice_fiducials:

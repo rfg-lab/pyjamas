@@ -21,7 +21,8 @@ import copy
 from PyQt5 import QtCore, QtWidgets
 
 import pyjamas.dialogs as dialogs
-import pyjamas.pjscore as pjscore
+from pyjamas.pjscore import PyJAMAS
+from pyjamas.pjscore import undo_modes
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rutils import RUtils
@@ -37,7 +38,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = pjscore.PyJAMAS.no_annotations
+        self.pjs.annotation_mode = PyJAMAS.no_annotations
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.ArrowCursor)
 
         return True
@@ -65,7 +66,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = pjscore.PyJAMAS.fiducials
+        self.pjs.annotation_mode = PyJAMAS.fiducials
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
@@ -77,7 +78,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = pjscore.PyJAMAS.rectangles
+        self.pjs.annotation_mode = PyJAMAS.rectangles
         self.pjs._poly_ = []
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
@@ -90,7 +91,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = pjscore.PyJAMAS.polylines
+        self.pjs.annotation_mode = PyJAMAS.polylines
         self.pjs._poly_ = []
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
@@ -103,7 +104,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = pjscore.PyJAMAS.livewire
+        self.pjs.annotation_mode = PyJAMAS.livewire
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
@@ -115,7 +116,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = pjscore.PyJAMAS.copy_polyline
+        self.pjs.annotation_mode = PyJAMAS.copy_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
@@ -146,7 +147,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = pjscore.PyJAMAS.move_polyline
+        self.pjs.annotation_mode = PyJAMAS.move_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
@@ -268,32 +269,32 @@ class RCBAnnotations(RCallback):
         if undoInfo is None:
             return False
 
-        changetype = undoInfo.get("changetype", None)
-        frame = undoInfo.get("frame", None)
-        index = undoInfo.get("index", None)
-        details = undoInfo.get("details", None)
+        changetype = undoInfo.get("changetype")
+        frame = undoInfo.get("frame")
+        index = undoInfo.get("index")
+        details = undoInfo.get("details")
 
         try: 
-            if changetype == pjscore.PyJAMAS.change_fiducial_added:
+            if changetype == undo_modes.FIDUCIAL_ADDED:
                 self.pjs.fiducials[frame].pop(index)
-            elif changetype == pjscore.PyJAMAS.change_fiducial_removed: #fiducial removed
+            elif changetype == undo_modes.FIDUCIAL_DELETED: 
                 self.pjs.fiducials[frame].insert(index, details)
-            elif changetype == pjscore.PyJAMAS.change_polyline_added:
+            elif changetype == undo_modes.POLYLINE_ADDED:
                 self.pjs.polylines[frame].pop(index)
-            elif changetype == pjscore.PyJAMAS.change_polyline_removed:
+            elif changetype == undo_modes.POLYLINE_DELETED:
                 self.pjs.polylines[frame].insert(index, details)
-            elif changetype == pjscore.PyJAMAS.change_polyline_moved:
+            elif changetype == undo_modes.POLYLINE_MOVED:
                 curcoords = self.pjs.polylines[frame][index][0]
                 shift = QtCore.QPointF(details.x() - curcoords.x(), details.y() - curcoords.y())
                 for i in range(self.pjs.polylines[frame][index].size()):
                     self.pjs.polylines[frame][index][i] += shift
-            elif changetype == pjscore.PyJAMAS.change_multi:
+            elif changetype == undo_modes.MULTI:
                 if index[0]:
                     self.pjs.fiducials[frame[0]:frame[1]] = details[0]
                 if index[1]:
                     self.pjs.polylines[frame[0]:frame[1]] = details[1]
             
-            if changetype == pjscore.PyJAMAS.change_multi or frame == self.pjs.curslice:
+            if changetype == undo_modes.MULTI or frame == self.pjs.curslice:
                 self.pjs.repaint()
 
         except Exception:
@@ -308,7 +309,7 @@ class RCBAnnotations(RCallback):
 
         :return: True.
         """
-        self.pjs.undo_stack_annotations.push({'changetype':pjscore.PyJAMAS.change_multi, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
+        self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
         self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
         self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
 
@@ -327,7 +328,7 @@ class RCBAnnotations(RCallback):
         if index is None or index is False:
             index = self.pjs.curslice
 
-        self.pjs.undo_stack_annotations.push({'changetype':pjscore.PyJAMAS.change_multi, 'frame':(index, index+1), 'index':(True, True), 'details':([self.pjs.fiducials[index].copy()], [self.pjs.polylines[index].copy()])})
+        self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(index, index+1), 'index':(True, True), 'details':([self.pjs.fiducials[index].copy()], [self.pjs.polylines[index].copy()])})
         self.pjs.fiducials[index] = []
         self.pjs.polylines[index] = []
 
@@ -346,7 +347,7 @@ class RCBAnnotations(RCallback):
         if index is None or index is False:
             index = self.pjs.curslice
 
-        self.pjs.undo_stack_annotations.push({'changetype':pjscore.PyJAMAS.change_multi, 'frame':(index, index+1), 'index':(False, True), 'details':(None, [self.pjs.polylines[index].copy()])})
+        self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(index, index+1), 'index':(False, True), 'details':(None, [self.pjs.polylines[index].copy()])})
         self.pjs.polylines[index] = []
 
         self.pjs.repaint()
@@ -360,7 +361,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = pjscore.PyJAMAS.delete_fiducials_outside_polyline
+        self.pjs.annotation_mode = PyJAMAS.delete_fiducials_outside_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
@@ -372,7 +373,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = pjscore.PyJAMAS.delete_fiducials_inside_polyline
+        self.pjs.annotation_mode = PyJAMAS.delete_fiducials_inside_polyline
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True

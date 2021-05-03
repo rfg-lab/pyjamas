@@ -37,6 +37,14 @@ import pyjamas.rimage.rimml.rimunet as rimunet
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils, SizedStack
 
+class undo_modes(IntEnum):
+    # Annotation change types.
+    FIDUCIAL_ADDED: int = 0
+    FIDUCIAL_DELETED: int = 1
+    POLYLINE_ADDED: int = 2
+    POLYLINE_DELETED: int = 3
+    POLYLINE_MOVED: int = 4
+    MULTI: int = 5    
 
 class PyJAMAS(QtCore.QObject):
     '''
@@ -95,15 +103,7 @@ class PyJAMAS(QtCore.QObject):
     livewire_margin: int = 5
 
     undo_stack_size: int = 5
-    undo_annotation_stack_size: int = 500
-
-    # Annotation change types.
-    change_fiducial_added: int = 0
-    change_fiducial_removed: int = 1
-    change_polyline_added: int = 2
-    change_polyline_removed: int = 3
-    change_polyline_moved: int = 4
-    change_multi: int = 5        
+    undo_annotation_stack_size: int = 500    
 
     # Read version.
     __version__: str = '2021.3.3'
@@ -724,7 +724,7 @@ class PyJAMAS(QtCore.QObject):
         """
         self.fiducials[z].append([x, y])
         if pushundo:
-            self.undo_stack_annotations.push({'changetype':PyJAMAS.change_fiducial_added, 'frame':self.curslice, 'index':len(self.fiducials[self.curslice])-1, 'details':None})
+            self.undo_stack_annotations.push({'changetype':undo_modes.FIDUCIAL_ADDED, 'frame':self.curslice, 'index':len(self.fiducials[self.curslice])-1, 'details':None})
         # print('Fiducials on frame ' + str(self.curslice) + ': ' + self.fiducials[self.curslice].__str__())
 
         # Add ellipse at (0,0). Then move it to the right position. This is important so that scenePos() returns the proper coordinates for the item.
@@ -797,7 +797,7 @@ class PyJAMAS(QtCore.QObject):
             if deleteCoords in self.fiducials[z]:
                 if pushundo:
                     ind = self.fiducials[z].index(deleteCoords)
-                    self.undo_stack_annotations.push({'changetype':PyJAMAS.change_fiducial_removed, 'frame':z, 'index':ind, 'details':deleteCoords})
+                    self.undo_stack_annotations.push({'changetype':undo_modes.FIDUCIAL_DELETED, 'frame':z, 'index':ind, 'details':deleteCoords})
                 
                 self.fiducials[z].remove(deleteCoords)
                 self.gScene.removeItem(theClickedItem)
@@ -880,7 +880,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.polylines[z].append(thepolyline)
         if pushundo:
-            self.undo_stack_annotations.push({'changetype':PyJAMAS.change_polyline_added, 'frame':z, 'index':len(self.polylines[z])-1, 'details':None})
+            self.undo_stack_annotations.push({'changetype':undo_modes.POLYLINE_ADDED, 'frame':z, 'index':len(self.polylines[z])-1, 'details':None})
 
         # Draw the polyline if it is being added to the right time point.
         if paint and z == self.curslice:
@@ -936,7 +936,7 @@ class PyJAMAS(QtCore.QObject):
             else:
                 poly = self.polylines[z].pop(index)
                 if pushundo:
-                    self.undo_stack_annotations.push({'changetype':PyJAMAS.change_polyline_removed, 'frame':z, 'index':index, 'details':poly})
+                    self.undo_stack_annotations.push({'changetype':undo_modes.POLYLINE_DELETED, 'frame':z, 'index':index, 'details':poly})
                 self.gScene.removeItem(theClickedItem)
 
                 # If ids are on display, repaint them.

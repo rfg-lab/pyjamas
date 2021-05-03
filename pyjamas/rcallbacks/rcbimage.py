@@ -33,6 +33,7 @@ import copy
 
 import pyjamas.dialogs as dialogs
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.pjscore import undo_modes
 from pyjamas.pjsthreads import Thread
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rannotations.rpolyline import RPolyline
@@ -624,7 +625,7 @@ class RCBImage(RCallback):
             """
             start = min(theparameters['first'], theparameters['last'])
             end = max(theparameters['first'], theparameters['last'])
-            self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(start-1, end), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), None)})
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(start-1, end), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), None)})
 
             self.launch_thread(self.findSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
@@ -750,7 +751,7 @@ class RCBImage(RCallback):
 
             start = min(theparameters['first'], theparameters['last'])
             end = max(theparameters['first'], theparameters['last'])
-            self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(start-1, end), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), None)})
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(start-1, end), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), None)})
 
             self.launch_thread(self.propagateSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True,
@@ -815,7 +816,7 @@ class RCBImage(RCallback):
 
             start = min(theparameters['first'], theparameters['last'])
             end = max(theparameters['first'], theparameters['last'])
-            self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(start-1, end), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), None)})
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(start-1, end), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), None)})
 
             self.launch_thread(self.centroidSeeds,
                                {'theslices': theslicenumbers, 'progress': True},
@@ -882,7 +883,7 @@ class RCBImage(RCallback):
             """
             start = min(theparameters['first'], theparameters['last'])
             end = max(theparameters['first'], theparameters['last'])
-            self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(start-1, end), 'index':(False, True), 'details':(None, [tparray.copy() for tparray in self.pjs.polylines[start-1:end]])})
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(start-1, end), 'index':(False, True), 'details':(None, [tparray.copy() for tparray in self.pjs.polylines[start-1:end]])})
 
             self.launch_thread(self.expandSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
@@ -949,7 +950,7 @@ class RCBImage(RCallback):
             """
             start = min(theparameters['first'], theparameters['last'])
             end = max(theparameters['first'], theparameters['last'])
-            self.pjs.undo_stack_annotations.push({'changetype':PyJAMAS.change_multi, 'frame':(start-1, end), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), [tparray.copy() for tparray in self.pjs.polylines[start-1:end]])})            
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(start-1, end), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), [tparray.copy() for tparray in self.pjs.polylines[start-1:end]])})            
 
             self.launch_thread(self.expandNPropagateSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers,
