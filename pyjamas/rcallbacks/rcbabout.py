@@ -31,9 +31,8 @@ class RCBAbout(RCallback):
 
     def __init__(self, ui: PyJAMAS):
         super().__init__(ui)
-
-        exec_path = os.path.dirname(sys.argv[0])
-        self.license_path = os.path.join(exec_path[:exec_path.rfind('pyjamas')], RCBAbout.LICENSE_FILE)
+        file_path: str = __file__
+        self.license_path = os.path.join(file_path[:file_path.rfind('rcallbacks')], RCBAbout.LICENSE_FILE)
 
     def cbAbout(self) -> bool:
         """
