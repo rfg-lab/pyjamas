@@ -21,7 +21,7 @@ import sys
 
 from PyQt5.QtWidgets import QDialog
 
-from pyjamas.pjscore import PyJAMAS
+import pyjamas.pjscore as pjscore
 from pyjamas.dialogs.textdialog import TextDialog
 from .rcallback import RCallback
 
@@ -29,7 +29,7 @@ class RCBAbout(RCallback):
 
     LICENSE_FILE = 'LICENSE'
 
-    def __init__(self, ui: PyJAMAS):
+    def __init__(self, ui: pjscore.PyJAMAS):
         super().__init__(ui)
         file_path: str = __file__
         self.license_path = os.path.join(file_path[:file_path.rfind('rcallbacks')], RCBAbout.LICENSE_FILE)
