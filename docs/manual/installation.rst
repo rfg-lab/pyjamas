@@ -17,7 +17,7 @@ Installation
 
     $ python3 -m pip install --no-cache-dir -U pyjamas-rfglab
 
-   pip_ is a package manager for Python. pip_ is typically installed with Python_, but you can also install pip_ following these `instructions. <https://pip.pypa.io/en/stable/installing/>`_.
+   pip_ is a package manager for Python. pip_ is typically installed with Python_, but you can also install pip_ following these `instructions <https://pip.pypa.io/en/stable/installing/>`_.
 
    After installing pip_, it is good practice to update it. To update pip_, open a terminal and type:
 
