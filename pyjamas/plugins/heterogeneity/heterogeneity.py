@@ -9,7 +9,7 @@ from pyjamas.rplugins.base import PJSPluginABC
 
 class PJSPlugin(PJSPluginABC):
     def name(self) -> str:
-        return "Heterogeneity"
+        return 'Heterogeneity'
 
     def run(self, parameters: dict) -> bool:
         # Array with an index per slice in the image stack.
