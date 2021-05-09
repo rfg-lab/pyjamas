@@ -1,5 +1,7 @@
 .. _heterogeneityplugin:
 
+.. _Matplotlib: https://matplotlib.org/
+.. _Pandas: https://pandas.pydata.org/
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 .. _Zulueta-Coarasa: https://www.nature.com/articles/s41567-018-0111-2.epdf?author_access_token=Qh3YtD4VjxDZ5Jv__LLW69RgN0jAjWel9jnR3ZoTv0NKbuPuAYl9lf8Xc3e6CvDYBqfIR1TYJ35wKDb5vkVOF3Y__4Rq_HlbET4Pnop4bmfOZMCxGTiZmpluzZUvwJvQFK06TQH5igqLKp7Vb5XSfw%3D%3D
 
@@ -8,9 +10,11 @@ A more complex plugin
 =====================
 
 An interesting feature of intensity signals, particularly in fluorescence microscopy, is how uniform or heterogeneous
-they are. See for example (Zulueta-Coarasa_, 2018). This below is a plugin to calculate the heterogeneity of the pixel
+they are. See for example (Zulueta-Coarasa_, 2018). This below is a plugin to measure the heterogeneity of the pixel
 values under a mask, calculated as the ratio of the standard deviation to the mean of the pixel values.
-The thickness of the mask can be adjusted setting the brush size under the **Options** menu in PyJAMAS_.
+The thickness of the mask can be adjusted setting the brush size under the **Options** menu in PyJAMAS_. The plugin
+also introduces some PyJAMAS_ measurement tools, the use of Pandas_ dataframes to store data and Matplotlib_ to display
+results.
 
 .. code-block:: python
 
