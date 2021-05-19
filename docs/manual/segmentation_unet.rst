@@ -61,6 +61,17 @@ Training a U-Net
 
 #. Trained networks can be loaded using the *Load classifier ...* option from the **IO** menu.
 
+Training a U-Net in Colab
+=========================
+
+#. When you create the U-Net, make sure to check **generate training notebook**.
+
+#. In the selected folder, a new file with .ipynb extension (a notebook) will be created.
+
+#. Upload the notebook and both train and test data to Colab_. Make sure that your connection is to a runtime equipped with a GPU (you can validate this with the *Change runtime* option under the **Runtime** menu). The notebook assumes that both train and test data will be uploaded in a zip file named testtrain.zip. But this is easy to edit in the notebook. It is important to store each training image in an independent folder, each of which contains two subfolders, *image* and *mask*, that in turn contain the training image and the binary mask highlighting the objects, respectively.
+
+#. In Colab_, run through the notebook. Training will take some time. When training is done, make sure to download the generated model.
+
 Using a U-Net
 =============
 
