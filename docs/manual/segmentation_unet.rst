@@ -41,7 +41,7 @@ Training a U-Net
 
    a. **training image folder**: path to the folder containing the training set.
 
-   b. **network input size**: the width and height of the images that will be fed into the network. Training images will be rescaled to this size. Smaller input images generate smaller networks with fewer parameters that train faster. However, smaller networks are worse at resolving boundaries between touching structures. 32x32, 64x64, 128x128 or 192x192 are typical values.
+   b. **network input size**: the width and height of the images that will be fed into the network. Training images will be rescaled to this size. Because of the architecture of the network, the selected dimensions must be divisible by 16 (but not necessarily equal to each other). Smaller input images generate smaller networks with fewer parameters that train faster. However, smaller networks are worse at resolving boundaries between touching structures. 32x32, 64x64, 128x128 or 192x192 are typical values.
 
    c. **subimage size (testing)**: number of pixel rows and columns to divide test images into (post training, when the networks is applied to new images). Each subimage will be scaled to the network input size and processed. Decreasing the subimage size leads to increased object detection resolution, at the expense of longer processing times. Increasing the step size accelerates image classification but can reduce its accuracy.
 
@@ -60,6 +60,17 @@ Training a U-Net
 #. Save the trained network using the *Save current classifier ...* option from the **IO** menu. Or run the notebook in Colab_ and download the trained networks.
 
 #. Trained networks can be loaded using the *Load classifier ...* option from the **IO** menu.
+
+Training a U-Net in Colab
+=========================
+
+#. When you create the U-Net, make sure to check **generate training notebook**.
+
+#. In the selected folder, a new file with .ipynb extension (a notebook) will be created.
+
+#. Upload the notebook and both train and test data to Colab_. Make sure that your connection is to a runtime equipped with a GPU (you can validate this with the *Change runtime* option under the **Runtime** menu). The notebook assumes that both train and test data will be uploaded in a zip file named testtrain.zip. But this is easy to edit in the notebook. It is important to store each training image in an independent folder, each of which contains two subfolders, *image* and *mask*, that in turn contain the training image and the binary mask highlighting the objects, respectively.
+
+#. In Colab_, run through the notebook. Training will take some time. When training is done, make sure to download the generated model.
 
 Using a U-Net
 =============

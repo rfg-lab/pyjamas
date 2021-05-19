@@ -61,6 +61,7 @@ class UNet(rimneuralnet):
         else:
             if len(input_size) == 2:
                 input_size = input_size + (1, )
+
             self.classifier = self.make_weighted_loss_unet(input_size, output_classes)
 
         adam = ko.Adam(learning_rate=learning_rate)
@@ -171,7 +172,7 @@ class UNet(rimneuralnet):
         wmap[..., 0] = self.W_train.squeeze()
         wmap[..., 1] = self.W_train.squeeze()
 
-        self.classifier.fit([self.X_train, wmap], ycat, batch_size=UNet.BATCH_SIZE, epochs=UNet.EPOCHS)
+        self.classifier.fit([self.X_train, wmap], ycat, batch_size=self.mini_batch_size, epochs=self.epochs)
 
         return True
 
@@ -233,7 +234,7 @@ class UNet(rimneuralnet):
         train_ids = next(os.walk(self.positive_training_folder))[1]
 
         # Get and resize train images and masks
-        self.X_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], self.train_image_size[2]), dtype=numpy.uint16)
+        self.X_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.uint16)
         self.Y_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.bool)
         self.W_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.float)
         print('Getting and resizing train images and masks ... ')
@@ -308,7 +309,7 @@ class UNet(rimneuralnet):
             'epochs': self.epochs,
             'mini_batch_size': self.mini_batch_size,
             'learning_rate': kb.eval(self.classifier.optimizer.lr),
-            'classifier': classifier.get_weights(),
+            'classifier': self.classifier.get_weights(),
             'step_sz': self.step_sz
         }
 
