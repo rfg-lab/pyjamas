@@ -96,7 +96,7 @@ class RCBClassifiers(RCallback):
             ``positive_training_folder``:
                 path to the folder containing positive training images, formatted as a string
             ``train_image_size``:
-                the number of rows and columns in the network input, train images will be scaled to this size, formatted as a tuple of two integers
+                the number of rows and columns in the network input, train images will be scaled to this size, formatted as a tuple of two integers, both of the integers must be divisible by 16.
             ``step_sz``:
                 number of pixel rows and columns to divide test images into, each subimage will be scaled to the network input size and processed, formatted as a tuple of two integers
             ``epochs``:
@@ -259,9 +259,9 @@ class RCBClassifiers(RCallback):
 
         rows, cols = parameters.get('train_image_size', rimunet.UNet.TRAIN_IMAGE_SIZE[0:2])
         code =  f"BATCH_SIZE = {parameters.get('mini_batch_size', rimunet.UNet.BATCH_SIZE)}\n" \
-                f"EPOCHS = {parameters.get('epochs', rimunet.UNet.EPOCHS)}  # originally 100\n" \
+                f"EPOCHS = {parameters.get('epochs', rimunet.UNet.EPOCHS)}\n" \
                 f"LEARNING_RATE = {parameters.get('learning_rate', rimunet.UNet.LEARNING_RATE)}\n" \
-                f"IMG_WIDTH = {cols}  # IMPORTANT: using 128x128 killed the spaces between cells. Making the image a bit larger increases the dynamic range of the weight loss function and preserve spaces better.\n" \
+                f"IMG_WIDTH = {cols}\n" \
                 f"IMG_HEIGHT = {rows}\n" \
                 f"IMG_CHANNELS = 1\n" \
                 f"TRAIN_PATH = '/content/train/'\n" \

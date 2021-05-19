@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import os
 from typing import Tuple
 
 from PyQt5 import QtCore, QtWidgets
@@ -202,8 +203,15 @@ class NeuralNetDialog(ClassifierDialogABC):
         self.btnSaveNotebook.setText(_translate("NNet", "..."))
 
     def parameters(self) -> dict:
-        NeuralNetDialog.positive_training_folder = self.positive_training_folder_edit.text()
-        NeuralNetDialog.train_image_size = int(self.lnHeight.text()), int(self.lnWidth.text())
+        # os.path.join(NeuralNetDialog.positive_training_folder, '') adds a slash at the end of the filename.
+        NeuralNetDialog.positive_training_folder = os.path.join(self.positive_training_folder_edit.text(), '')
+
+        # Because of the U-Net architecture, input layer dimensions must be divisible by 16 to avoid issues.
+        input_size = (int(self.lnHeight.text()), int(self.lnWidth.text()))
+        height = (input_size[0] // 16) * 16 if input_size[0] % 16 else input_size[0]
+        width = (input_size[1] // 16) * 16 if input_size[1] % 16 else input_size[1]
+        NeuralNetDialog.train_image_size = (height, width)
+
         NeuralNetDialog.step_sz = (int(self.lnRow.text()), int(self.lnColumn.text()))
         NeuralNetDialog.epochs = int(self.lnEpochs.text())
         NeuralNetDialog.learning_rate = float(self.lnEta.text())
