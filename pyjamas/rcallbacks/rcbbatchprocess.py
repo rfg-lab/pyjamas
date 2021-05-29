@@ -866,10 +866,10 @@ class RCBBatchProcess(RCallback):
         return filepath
 
     def _save_notebook(self, parameters: dict, data_path: str) -> bool:
-        nb: NotebookNode = self._save_notebook_setup(data_path, parameters)
-        nb.cells.extend(self._save_notebook_meanplots(parameters).cells)
-        nb.cells.extend(self._save_notebook_singleplots().cells)
-        nb.cells.extend(self._save_notebook_boxplots().cells)
+        nb: NotebookNode = self._save_widget_notebook_setup(data_path, parameters)
+        nb.cells.extend(self._save_widget_notebook_meanplots(parameters).cells)
+        nb.cells.extend(self._save_widget_notebook_singleplots().cells)
+        nb.cells.extend(self._save_widget_notebook_boxplots().cells)
 
         nb['metadata'].update({'language_info': {'name': 'python'}})
 
@@ -934,6 +934,65 @@ class RCBBatchProcess(RCallback):
 
         return nb
 
+    def _save_widget_notebook_setup(self, data_path: str, parameters: dict) -> NotebookNode:
+        nb: NotebookNode = nbf.v4.new_notebook()
+        nb['cells'] = []
+
+        text = f"""# PyJAMAS notebook {data_path[data_path.rfind(os.sep)+1:]}"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        text = """We start by importing the packages necessary to run and plot the analysis. We also create lists that define what we will be plotting."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"import ipywidgets as widgets\n" \
+               f"import matplotlib\n" \
+               f"import matplotlib.pyplot as plt\n" \
+               f"%matplotlib inline\n" \
+               f"import numpy\n" \
+               f"import pandas as pd\n" \
+               f"import seaborn as sns"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        code = f"TIME_PLOTS = {self.measurement_list}\n" \
+               f"BOX_PLOTS = {self.box_plot_measurements}"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """Run the analysis (uncomment the code in this cell; otherwise see below to load analysis results from disk):"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"# import sys\n" \
+               f"# sys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\n" \
+               f"# from pyjamas.pjscore import PyJAMAS\n\n" \
+               f"# a = PyJAMAS()\n\n" \
+               f"# parameters = {str(parameters)}\n\n" \
+               f"# a.batch.cbMeasureBatch(parameters)"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """Or load analysis results from disk:"""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"all_data = pd.read_csv('{RUtils.set_extension(data_path + parameters.get('analysis_filename_appendix', RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM), parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM))}')"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        text = """Plot results: first, set up plots."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"sns.set()\n" \
+               f"sns.set_style(\"white\")\n" \
+               f"plt.rcParams['font.size'] = 14\n" \
+               f"plt.rcParams['font.weight'] = 'bold'\n" \
+               f"plt.rcParams['xtick.labelsize'] = 16\n" \
+               f"plt.rcParams['ytick.labelsize'] = 16\n" \
+               f"plt.rcParams['axes.labelsize'] = 18\n" \
+               f"plt.rcParams['axes.labelweight'] = 'bold'\n" \
+               f"plt.rcParams['legend.fontsize'] = 14\n" \
+               f"plt.rcParams['figure.figsize'] = [8, 6]\n\n" \
+               f"n_groups: int = len(numpy.unique(all_data['experimental group']))\n" \
+               f"a_palette = sns.color_palette('bright', n_groups)"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        return nb
+
     def _save_notebook_meanplots(self, parameters: dict) -> NotebookNode:
         nb: NotebookNode = nbf.v4.new_notebook()
         nb['cells'] = []
@@ -949,6 +1008,23 @@ class RCBBatchProcess(RCallback):
                    f"ax.legend(labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
                    f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        return nb
+
+    def _save_widget_notebook_meanplots(self, parameters: dict) -> NotebookNode:
+        nb: NotebookNode = nbf.v4.new_notebook()
+        nb['cells'] = []
+
+        text = """## Means plots comparing two groups."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"@widgets.interact(metric=TIME_PLOTS)\n" \
+               f"def mean_time_plots(metric):\n" \
+               f"    ax = sns.lineplot(x='time (min)', y=metric, hue='experimental group', data=all_data, ci={parameters.get('ci_value', RCBBatchProcess.CI_VALUE_BM)}, err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend=False, palette=a_palette)\n" \
+               f"    ax.legend(labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
+               f"    sns.despine()\n" \
+               f"    return"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
 
         return nb
 
@@ -983,6 +1059,33 @@ class RCBBatchProcess(RCallback):
 
         return nb
 
+    def _save_widget_notebook_singleplots(self) -> NotebookNode:
+        nb: NotebookNode = nbf.v4.new_notebook()
+        nb['cells'] = []
+
+        text = """## Plot individual curves for each of the experiments."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        code = f"@widgets.interact(metric=TIME_PLOTS)\n" \
+               f"def individual_time_plots(metric):\n" \
+               f"    ax = sns.lineplot(x='time (min)', y=metric, hue='experimental group', data=all_data, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend='full', palette=a_palette)\n" \
+               f"    handles, labels = ax.get_legend_handles_labels()\n" \
+               f"    ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)\n" \
+               f"    sns.despine()\n" \
+               f"    \n" \
+               f"    for a_group in {self.group_labels}:\n" \
+               f"        plt.figure()\n" \
+               f"        thedata = all_data[all_data['experimental group'] == a_group]\n" \
+               f"        n_exp: int = len(numpy.unique(thedata['experiment index']).astype(int))\n" \
+               f"        ax = sns.lineplot(x='time (min)', y=metric, hue='experiment index', data=thedata, estimator=None, units='experiment index', legend=False, lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
+               f"        ax.legend([str(x) for x in range(n_exp)], frameon=False, title=a_group)\n" \
+               f"        sns.despine()\n" \
+               f"    \n" \
+               f"    return"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        return nb
+
     def _save_notebook_boxplots(self) -> NotebookNode:
         nb: NotebookNode = nbf.v4.new_notebook()
         nb['cells'] = []
@@ -1012,5 +1115,34 @@ class RCBBatchProcess(RCallback):
                     f"ax = sns.stripplot(x='experimental group', y='{a_measurement}', data=thedata, color='k', alpha=0.75, size=6, dodge=False, jitter=0.05)\n" \
                     f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        return nb
+
+    def _save_widget_notebook_boxplots(self) -> NotebookNode:
+        nb: NotebookNode = nbf.v4.new_notebook()
+        nb['cells'] = []
+
+        text = """## Box plots for summary metrics."""
+        nb['cells'].append(nbf.v4.new_markdown_cell(text))
+
+        # The rate constant is the same for all the time points of a given image, so we only take the first
+        # value per image.
+        # sort=False is important to preserve the order of the experimental groups, so that labels in the
+        # plots below are correct.
+        code = f"thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
+
+        code = f"@widgets.interact(metric=BOX_PLOTS)\n" \
+               f"def box_plots(metric):\n"
+        if self.plot_style_value == 'box':
+            code += f"    ax = sns.boxplot(x='experimental group', y=metric, data=thedata, hue='experimental group', dodge=False, whis=100000, palette=a_palette)\n"
+        elif self.plot_style_value == 'violin':
+            code += f"    ax = sns.violinplot(x='experimental group', y=metric, data=thedata, hue='experimental group', dodge=False)\n"
+
+        code += f"    ax.legend(frameon=False)\n" \
+                f"    ax = sns.stripplot(x='experimental group', y=metric, data=thedata, color='k', alpha=0.75, size=6, dodge=False, jitter=0.05)\n" \
+                f"    sns.despine()\n" \
+                f"    return"
+        nb['cells'].append(nbf.v4.new_code_cell(code))
 
         return nb
