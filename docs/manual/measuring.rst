@@ -1,5 +1,8 @@
 .. _measuring:
 
+.. _ipywidgets: https://ipywidgets.readthedocs.io/en/latest/user_install.html
+.. _Nodejs: https://nodejs.org/
+.. _Jupyter: https://jupyter.org/
 .. _Pandas: https://pandas.pydata.org/
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 
@@ -47,7 +50,7 @@ Batch measurements
 
    f. **image extension**: the extension of the images in each subfolder.
 
-   g. **intensity normalization**: correct for photobleaching (by dividing by the mean image intensity), background subtraction (subtracting the image mode) and photobleaching correction (as before), or neither.
+   g. **intensity normalization**: correct for photobleaching (by dividing by the mean image intensity), background (subtracting the image mode, or the mode of the region of the image occupied by the sample if there are empty regions) and photobleaching correction (as before, or restricting the calculation of the image mean to the pixels covered by the sample), or no normalization (none).
 
    h. **analysis file name suffix**: suffix to add to the file used to store the analysis results (in csv format).
 
@@ -59,13 +62,32 @@ Batch measurements
 
    l. **run analysis**: if selected, measurements are re-done (slower). Otherwise, previous measurement results are used.
 
-   m. **save results**: if selected, generates and saves a csv file containing the combined results of the analysis of all the images, and a Jupyter notebook that allows reproducing the analysis using the same parameters and generate all the relevant plots. The results will be saved in the results folder. The Jupyter notebook name will consist of the date and time of the analysis followed by notebook name suffix.
+   m. **save analysis results**: if selected, generates and saves a csv file containing the combined results of the analysis of all the images and a Jupyter_ notebook that allows reproducing the analysis and interactively plotting the results. The results will be saved in the **results folder**. The Jupyter_ notebook file name will consist of the date and time when the analysis was conducted, followed by the **notebook suffix**.
 
-   n. **save results**: if selected, generates and saves all figures, a csv file containing the combined results of the analysis of all the images, and a Python script that allows reproducing the analysis using the same parameters. The results will be saved in results folder. The Python script name will consist of the date and time of the analysis followed by script file name suffix.
-
-   o. **plot results**: if selected, generates and saves all figures (slower).
+   n. **plot results**: if selected, generates and saves all figures (slower).
 
 #. The measurements for each annotation file are saved as a CSV file in the folder containing the annotation file. Overall results are saved (in csv, notebook, and/or figure format) in the results folder.
 
 Image annotations and analysis results can be imported into Python for custom analyses and visualization.
+
+**NOTES ON INTERACTIVE JUPYTER NOTEBOOKS**
+
+The analysis of image batches in PyJAMAS_ can generate interactive Jupyter_ notebooks. Interactivity in Jupyter_ notebooks relies on ipywidgets_, a package installed with PyJAMAS_. Please, check the ipywidgets_ documentation if you have issues with interactivity in notebooks (e.g. there are no interactive features). Most often the following steps are sufficient to fix any issues:
+
+a. Download and install the Nodejs_ JavaScript runtime.
+
+b. Open a new terminal and execute the following command for JupyterLab:
+
+    .. code-block:: bash
+
+        $ jupyter labextension install @jupyter-widgets/jupyterlab-manager
+
+  or this one for Jupyter Notebook:
+
+    .. code-block:: bash
+
+        $ jupyter nbextension enable --py widgetsnbextension
+
+c. Reopen your Jupyter_ server.
+
 
