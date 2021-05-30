@@ -1,5 +1,8 @@
 .. _installation:
 
+.. _ipywidgets: https://ipywidgets.readthedocs.io/en/latest/user_install.html
+.. _Jupyter: https://jupyter.org/
+.. _Nodejs: https://nodejs.org/
 .. _pip: https://pip.pypa.io
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 .. _Python: https://www.python.org/downloads/
@@ -27,7 +30,7 @@ Installation
 
    substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **python** in Windows).
 
-   **NOTE FOR WINDOWS USERS**
+   **NOTES FOR WINDOWS USERS**
 
    PyJAMAS_ uses the package Shapely_ to represent geometrical objects, such as points or polygons. Shapely_ is automatically installed with PyJAMAS_ in MacOS and Linux. However, the installation needs to be done manually in Windows, after installing Python_ and pip_, and **before** installing PyJAMAS_.
 
@@ -49,7 +52,25 @@ Installation
 
    .. code-block:: bash
 
-    python3 –m pip install --user --no-cache-dir -U pyjamas-rfglab
+    $ python3 –m pip install --user --no-cache-dir -U pyjamas-rfglab
+
+#. The analysis of image batches in PyJAMAS_ can generate interactive Jupyter_ notebooks. Interactivity in Jupyter_ notebooks relies on ipywidgets_, a package installed with PyJAMAS_. Please, check the ipywidgets_ documentation if you have issues with interactivity in notebooks (e.g. there are no interactive features). Most often the following steps are sufficient to fix any issues:
+
+    a. Download and install the Nodejs_ JavaScript runtime.
+
+    b. Open a new terminal and execute the following command for JupyterLab:
+
+        .. code-block:: bash
+
+            $ jupyter labextension install @jupyter-widgets/jupyterlab-manager
+
+      or this one for Jupyter Notebook:
+
+        .. code-block:: bash
+
+            $ jupyter nbextension enable --py widgetsnbextension
+
+    c. Reopen your Jupyter_ server.
 
 #. To run PyJAMAS_, open a terminal and type:
 
