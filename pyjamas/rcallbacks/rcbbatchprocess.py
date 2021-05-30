@@ -997,7 +997,8 @@ class RCBBatchProcess(RCallback):
         nb: NotebookNode = nbf.v4.new_notebook()
         nb['cells'] = []
 
-        text = """## Means plots comparing two groups."""
+        text = f"""## Means plots comparing two groups.\n""" \
+               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         for a_measurement in self.measurement_list:
@@ -1015,7 +1016,8 @@ class RCBBatchProcess(RCallback):
         nb: NotebookNode = nbf.v4.new_notebook()
         nb['cells'] = []
 
-        text = """## Means plots comparing two groups."""
+        text = f"""## Means plots comparing two groups.\n""" \
+               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         code = f"@widgets.interact(metric=TIME_PLOTS)\n" \
@@ -1032,7 +1034,8 @@ class RCBBatchProcess(RCallback):
         nb: NotebookNode = nbf.v4.new_notebook()
         nb['cells'] = []
 
-        text = """## Plot individual curves for each of the experiments."""
+        text = f"""## Plot individual curves for each of the experiments.\n""" \
+               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         for a_measurement in self.measurement_list:
@@ -1063,7 +1066,8 @@ class RCBBatchProcess(RCallback):
         nb: NotebookNode = nbf.v4.new_notebook()
         nb['cells'] = []
 
-        text = """## Plot individual curves for each of the experiments."""
+        text = f"""## Plot individual curves for each of the experiments.\n""" \
+               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         code = f"@widgets.interact(metric=TIME_PLOTS)\n" \
@@ -1090,7 +1094,8 @@ class RCBBatchProcess(RCallback):
         nb: NotebookNode = nbf.v4.new_notebook()
         nb['cells'] = []
 
-        text = """## Box plots for summary metrics."""
+        text = f"""## Box plots for summary metrics.\n""" \
+               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         # The rate constant is the same for all the time points of a given image, so we only take the first
@@ -1122,7 +1127,8 @@ class RCBBatchProcess(RCallback):
         nb: NotebookNode = nbf.v4.new_notebook()
         nb['cells'] = []
 
-        text = """## Box plots for summary metrics."""
+        text = f"""## Box plots for summary metrics.\n""" \
+               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         # The rate constant is the same for all the time points of a given image, so we only take the first
