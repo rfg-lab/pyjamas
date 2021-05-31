@@ -875,7 +875,7 @@ class RCBBatchProcess(RCallback):
 
         fname = RUtils.set_extension(data_path, PyJAMAS.notebook_extension)
 
-        with open(fname, 'w') as f:
+        with open(fname, 'w', encoding="utf-8") as f:
             nbf.write(nb, f)
 
         return True
