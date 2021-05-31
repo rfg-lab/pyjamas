@@ -846,7 +846,9 @@ class RCBBatchProcess(RCallback):
         thenow = datetime.now()
         filename = thenow.strftime(
             f"{thenow.year:04}{thenow.month:02}{thenow.day:02}_{thenow.hour:02}{thenow.minute:02}{thenow.second:02}")
-        filepath = os.path.join(self.results_folder, filename)
+
+        # This ensures paths that work in both Unix and Windows.
+        filepath = self.results_folder + filename if self.results_folder.endswith('/') else self.results_folder + '/' + filename
 
         # Save DataFrame to folder.
         all_data.to_csv(RUtils.set_extension(filepath + self.analysis_filename_appendix, self.analysis_extension))
@@ -875,7 +877,7 @@ class RCBBatchProcess(RCallback):
 
         fname = RUtils.set_extension(data_path, PyJAMAS.notebook_extension)
 
-        with open(fname, 'w') as f:
+        with open(fname, 'w', encoding="utf-8") as f:
             nbf.write(nb, f)
 
         return True

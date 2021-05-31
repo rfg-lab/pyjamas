@@ -151,14 +151,15 @@ class RCBClassifiers(RCallback):
         thenow = datetime.now()
         filename = thenow.strftime(
             f"{thenow.year:04}{thenow.month:02}{thenow.day:02}_{thenow.hour:02}{thenow.minute:02}{thenow.second:02}")
-        filepath = os.path.join(path, filename)
+        filepath = path + filename if path.endswith('/') else path + '/' + filename
+
         fname = RUtils.set_extension(filepath+RCBClassifiers.COLAB_NOTEBOOK_APPENDIX, PyJAMAS.notebook_extension)
 
         nb: NotebookNode = self._save_unet_notebook(fname, parameters)
 
         nb['metadata'].update({'language_info': {'name': 'python'}})
 
-        with open(fname, 'w') as f:
+        with open(fname, 'w', encoding="utf-8") as f:
             nbf.write(nb, f)
 
         return True
