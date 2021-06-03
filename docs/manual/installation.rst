@@ -12,7 +12,7 @@
 Installation
 ============
 
-#. Install Python_ 3.7 or above.
+#. Install Python_ 3.7 or 3.8.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 

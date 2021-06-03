@@ -82,12 +82,12 @@ setuptools.setup(
         "Operating System :: OS Independent",
     ],
     install_requires=["ipywidgets>=7.6.3",
-                      "joblib==0.11", "keras>=2.3.1", "lxml>=4.2.5", "matplotlib>3.1.1", "nbformat>=4.4.0",
+                      "joblib==0.11", "lxml>=4.2.5", "matplotlib>3.1.1", "nbformat>=4.4.0",
                       "networkx==2.1",
-                      "numpy>=1.16.1", "opencv-python-headless>=3.4.5.20",
+                      "numpy==1.19.2", "opencv-python-headless>=3.4.5.20",
                       "pandas>0.25.1", "PyQt5==5.13.1", "scikit-image>=0.15.0", "scikit-learn==0.22.1",
                       "scipy==1.4.1", "seaborn==0.9.0", "setuptools==41.4.0", "shapely>=1.6.0",
-                      "tensorflow>=2.1.0"],
+                      "tensorflow>=2.4.1"],
     python_requires='>=3.7',
     entry_points={
         'console_scripts': [
