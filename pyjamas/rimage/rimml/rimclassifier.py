@@ -19,7 +19,7 @@
 import os
 from typing import List, Tuple
 
-import keras.preprocessing.image as kpi
+import tensorflow.keras.preprocessing.image as kpi
 import numpy
 from sklearn.preprocessing import StandardScaler
 
