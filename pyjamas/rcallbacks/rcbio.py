@@ -23,6 +23,7 @@ from typing import Tuple
 
 import cv2
 import numpy
+import copy
 from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
@@ -31,6 +32,7 @@ from tensorflow.keras.models import Model
 
 from pyjamas.external import pascal_voc_io
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.pjscore import undo_modes
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimml.batchclassifier import BatchClassifier
 from pyjamas.rimage.rimml.batchneuralnet import BatchNeuralNet
@@ -74,6 +76,9 @@ class RCBIO(RCallback):
         self.pjs.slices = rimutils.read_stack(filename)
 
         # MISSING: error checking.
+
+        # Clear annotation undo stack.
+        self.pjs.undo_stack_annotations.clear()
 
         # Store current working directory.
         self.pjs.cwd = os.path.dirname(filename)  # Path of loaded image.
@@ -176,9 +181,11 @@ class RCBIO(RCallback):
             self.pjs.io.cbLoadTimeSeries(image_file)
 
         if replace:
+            self.pjs.undo_stack_annotations.clear()
             self.pjs.fiducials = allfiducials
             self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
         else:
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
             for i in range(len(allfiducials)):
                 self.pjs.fiducials[i].extend(allfiducials[i])
 
@@ -868,8 +875,11 @@ class RCBIO(RCallback):
             self.pjs.io.cbLoadTimeSeries(image_file)
 
         if replace:
+            self.pjs.undo_stack_annotations.clear()
             self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
             self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
+        else:
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
 
         for slice_fiducials in allfiducials:
             for afiducial in slice_fiducials:

@@ -29,9 +29,11 @@ from shapely.geometry import Point
 from scipy import ndimage
 from scipy.spatial import ConvexHull
 import skimage.filters
+import copy
 
 import pyjamas.dialogs as dialogs
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.pjscore import undo_modes
 from pyjamas.pjsthreads import Thread
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rannotations.rpolyline import RPolyline
@@ -70,6 +72,7 @@ class RCBImage(RCallback):
         """
 
         prev_image = self.pjs.undo_stack.pop()
+        self.pjs.undo_stack_annotations.clear()
 
         if prev_image is not None:
             self.pjs.io.cbLoadArray(prev_image)
@@ -213,6 +216,7 @@ class RCBImage(RCallback):
         self.pjs.image.cbGoTo(0)
 
         self.pjs.undo_stack.push(self.pjs.slices)
+        self.pjs.undo_stack_annotations.clear()
 
         self.pjs.slices = proj_fn(self.pjs.slices[slice_list])
 
@@ -255,6 +259,7 @@ class RCBImage(RCallback):
         :return: True.
         """
         self.pjs.undo_stack.push(self.pjs.slices)
+        self.pjs.undo_stack_annotations.clear()
 
         working_slice = self.pjs.curslice
         self.pjs.slices, distances = rimutils.register(self.pjs.slices,
@@ -371,6 +376,7 @@ class RCBImage(RCallback):
         # Open in current window or new window?
         if not new_window:
             self.pjs.undo_stack.push(self.pjs.slices)
+            self.pjs.undo_stack_annotations.clear()
 
             # Crop.
             self.pjs.io.cbLoadArray(cropped_image)
@@ -423,6 +429,7 @@ class RCBImage(RCallback):
         if not new_window:
             # Save current image.
             self.pjs.undo_stack.push(self.pjs.slices)
+            self.pjs.undo_stack_annotations.clear()
 
             self.pjs.io.cbLoadArray(thekymo)
         else:
@@ -616,6 +623,9 @@ class RCBImage(RCallback):
                 self.findSeeds(theparameters, theslicenumbers)
                 self.pjs.repaint()
             """
+            start = min(theparameters['first'], theparameters['last'])
+            end = max(theparameters['first'], theparameters['last'])
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(start-1, end), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), None)})
 
             self.launch_thread(self.findSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
@@ -738,6 +748,11 @@ class RCBImage(RCallback):
                 self.propagateSeeds(theparameters, theslicenumbers)
                 self.pjs.repaint()
             """
+
+            start = min(theparameters['first'], theparameters['last'])
+            end = max(theparameters['first'], theparameters['last'])
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(start-1, end), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), None)})
+
             self.launch_thread(self.propagateSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True,
                                 'stop': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn,
@@ -798,6 +813,11 @@ class RCBImage(RCallback):
                 self.centroidSeeds(theslicenumbers)
                 self.pjs.repaint()
             """
+
+            start = min(theparameters['first'], theparameters['last'])
+            end = max(theparameters['first'], theparameters['last'])
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(start-1, end), 'index':(True, False), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), None)})
+
             self.launch_thread(self.centroidSeeds,
                                {'theslices': theslicenumbers, 'progress': True},
                                finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn,
@@ -861,6 +881,10 @@ class RCBImage(RCallback):
                 self.expandSeeds(theparameters, theslicenumbers)
                 self.pjs.repaint()
             """
+            start = min(theparameters['first'], theparameters['last'])
+            end = max(theparameters['first'], theparameters['last'])
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(start-1, end), 'index':(False, True), 'details':(None, [tparray.copy() for tparray in self.pjs.polylines[start-1:end]])})
+
             self.launch_thread(self.expandSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
                                finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn,
@@ -924,6 +948,9 @@ class RCBImage(RCallback):
                 self.expandNPropagateSeeds(theparameters, theslicenumbers)
                 self.pjs.repaint()
             """
+            start = min(theparameters['first'], theparameters['last'])
+            end = max(theparameters['first'], theparameters['last'])
+            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(start-1, end), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials[start-1:end]), [tparray.copy() for tparray in self.pjs.polylines[start-1:end]])})            
 
             self.launch_thread(self.expandNPropagateSeeds,
                                {'parameters': theparameters, 'theslices': theslicenumbers,

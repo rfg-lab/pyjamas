@@ -20,6 +20,7 @@ from functools import partial
 import os
 import sys
 from typing import List, Tuple
+from enum import IntEnum
 
 import numpy
 from PyQt5 import QtCore, QtGui, QtWidgets
@@ -36,6 +37,14 @@ import pyjamas.rimage.rimml.rimunet as rimunet
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils, SizedStack
 
+class undo_modes(IntEnum):
+    # Annotation change types.
+    FIDUCIAL_ADDED: int = 0
+    FIDUCIAL_DELETED: int = 1
+    POLYLINE_ADDED: int = 2
+    POLYLINE_DELETED: int = 3
+    POLYLINE_MOVED: int = 4
+    MULTI: int = 5    
 
 class PyJAMAS(QtCore.QObject):
     '''
@@ -94,6 +103,7 @@ class PyJAMAS(QtCore.QObject):
     livewire_margin: int = 5
 
     undo_stack_size: int = 5
+    undo_annotation_stack_size: int = 500    
 
     # Read version.
     __version__: str = '2021.6.2'
@@ -461,6 +471,9 @@ class PyJAMAS(QtCore.QObject):
         self.menuAnnotations.addSeparator()
 
         # Delete polylines on the current image.
+        self.addMenuItem(self.menuAnnotations, 'Undo annotation', QtCore.Qt.ControlModifier + QtCore.Qt.SHIFT + QtCore.Qt.Key_Z,
+                         self.annotations.cbUndoAnnotation)    
+
         self.addMenuItem(self.menuAnnotations, 'Delete polylines on current frame', QtCore.Qt.Key_Backspace,
                          self.annotations.cbDeleteSlicePoly)
 
@@ -570,9 +583,8 @@ class PyJAMAS(QtCore.QObject):
         self._copied_poly_ = None  # Stores copied polyline to be pasted.
         self._agraphicsitem_ = None  # Stores a graphicsitem transiently (e.g. a rectangle as it is being dragged).
 
-        self.undo_stack: SizedStack = SizedStack(
-            PyJAMAS.undo_stack_size)  # Stores images modified by "irreversible" operations (MIP, kymograph, registration, etc.).
-
+        self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)  # Stores images modified by "irreversible" operations (MIP, kymograph, registration, etc.).
+        self.undo_stack_annotations: SizedStack = SizedStack(PyJAMAS.undo_annotation_stack_size)
         self.slicetracker: tuple = None
 
         return True
@@ -701,7 +713,7 @@ class PyJAMAS(QtCore.QObject):
 
     # Perhaps create a class RAnnotations, and a PyJAMAS object has an RAnnotations property, that contains fields fiducials, polylines, etc. Does it contain the GraphicsScene as well? Yes, it is the argument to the constructor.
     # Add and remove methods take on an additional argument, the current slice. Constants are taken from class properties (PyJAMAS.fiducial_color, etc.).
-    def addFiducial(self, x, y, z, paint=True):
+    def addFiducial(self, x, y, z, paint=True, pushundo=False):
         """
 
         :param x:
@@ -711,6 +723,8 @@ class PyJAMAS(QtCore.QObject):
         :return:
         """
         self.fiducials[z].append([x, y])
+        if pushundo:
+            self.undo_stack_annotations.push({'changetype':undo_modes.FIDUCIAL_ADDED, 'frame':self.curslice, 'index':len(self.fiducials[self.curslice])-1, 'details':None})
         # print('Fiducials on frame ' + str(self.curslice) + ': ' + self.fiducials[self.curslice].__str__())
 
         # Add ellipse at (0,0). Then move it to the right position. This is important so that scenePos() returns the proper coordinates for the item.
@@ -760,7 +774,7 @@ class PyJAMAS(QtCore.QObject):
             self._poly_ = self.polylines[self.curslice][index]
             return index
 
-    def removeFiducial(self, x, y, z):
+    def removeFiducial(self, x, y, z, pushundo=False):
         # Grab items within a small square around the click point.
         """theItems = self.gScene.items(
             QtCore.QRectF(x - PyJAMAS.fiducial_radius / 4, y - PyJAMAS.fiducial_radius / 4, PyJAMAS.fiducial_radius / 2,
@@ -781,6 +795,10 @@ class PyJAMAS(QtCore.QObject):
             deleteCoords = [int(pos.x() + PyJAMAS.fiducial_radius / 2), int(pos.y() + PyJAMAS.fiducial_radius / 2)]
 
             if deleteCoords in self.fiducials[z]:
+                if pushundo:
+                    ind = self.fiducials[z].index(deleteCoords)
+                    self.undo_stack_annotations.push({'changetype':undo_modes.FIDUCIAL_DELETED, 'frame':z, 'index':ind, 'details':deleteCoords})
+                
                 self.fiducials[z].remove(deleteCoords)
                 self.gScene.removeItem(theClickedItem)
                 # print('Fiducials on frame ' + str(self.curslice) + ': ' + self.fiducials[self.curslice].__str__())
@@ -854,13 +872,15 @@ class PyJAMAS(QtCore.QObject):
             pen.setColor(PyJAMAS.trajectory_color)
             return self.gScene.addPath(aPath, pen, PyJAMAS.polyline_brush_style)
 
-    def addPolyline(self, coordinates: list, z: int, paint: bool = True) -> bool:
+    def addPolyline(self, coordinates: list, z: int, paint: bool = True, pushundo=False) -> bool:
         thepolyline = QtGui.QPolygonF()
 
         for thepoint in coordinates:
             thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
 
         self.polylines[z].append(thepolyline)
+        if pushundo:
+            self.undo_stack_annotations.push({'changetype':undo_modes.POLYLINE_ADDED, 'frame':z, 'index':len(self.polylines[z])-1, 'details':None})
 
         # Draw the polyline if it is being added to the right time point.
         if paint and z == self.curslice:
@@ -890,7 +910,7 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def removePolyline(self, x, y, z):
+    def removePolyline(self, x, y, z, pushundo=False):
         # Grab items within a small square around the click point.
         """theItems = self.gScene.items(
             QtCore.QRectF(x - PyJAMAS.fiducial_radius / 4, y - PyJAMAS.fiducial_radius / 4, PyJAMAS.fiducial_radius / 2,
@@ -914,7 +934,9 @@ class PyJAMAS(QtCore.QObject):
             except LookupError:
                 return False
             else:
-                self.polylines[z].pop(index)
+                poly = self.polylines[z].pop(index)
+                if pushundo:
+                    self.undo_stack_annotations.push({'changetype':undo_modes.POLYLINE_DELETED, 'frame':z, 'index':index, 'details':poly})
                 self.gScene.removeItem(theClickedItem)
 
                 # If ids are on display, repaint them.

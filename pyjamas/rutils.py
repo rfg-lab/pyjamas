@@ -603,6 +603,9 @@ class SizedStack(object):
             return self.ls.pop()
         else:
             return None
+    
+    def clear(self):
+        self.ls.clear()
 
     def __repr__(self) -> str:
         return self.ls.__repr__()
