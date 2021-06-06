@@ -437,6 +437,11 @@ class PyJAMAS(QtCore.QObject):
         # No annotations.
         self.annotations = rcallbacks.rcbannotations.RCBAnnotations(self)
 
+        self.addMenuItem(self.menuAnnotations, 'Undo annotation', QtCore.Qt.ControlModifier + QtCore.Qt.SHIFT + QtCore.Qt.Key_Z,
+                         self.annotations.cbUndoAnnotation)
+
+        self.menuAnnotations.addSeparator()
+
         self.addMenuItem(self.menuAnnotations, 'No annotations', QtCore.Qt.Key_N, self.annotations.cbNoAnn)
 
         self.addMenuItem(self.menuAnnotations, 'Hide/display annotations', QtCore.Qt.Key_H, self.annotations.cbHideAnn)
@@ -471,9 +476,6 @@ class PyJAMAS(QtCore.QObject):
         self.menuAnnotations.addSeparator()
 
         # Delete polylines on the current image.
-        self.addMenuItem(self.menuAnnotations, 'Undo annotation', QtCore.Qt.ControlModifier + QtCore.Qt.SHIFT + QtCore.Qt.Key_Z,
-                         self.annotations.cbUndoAnnotation)    
-
         self.addMenuItem(self.menuAnnotations, 'Delete polylines on current frame', QtCore.Qt.Key_Backspace,
                          self.annotations.cbDeleteSlicePoly)
 

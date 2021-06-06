@@ -265,6 +265,12 @@ class RCBAnnotations(RCallback):
         return True
 
     def cbUndoAnnotation(self) -> bool:
+        """
+        Undo the most recent annotation: individual fiducials added or deleted; polylines added, deleted or moved; or multiple fiducials or polylines added or deleted simultaneously (e.g. after finding seeds, segmenting cells, or deleting all annotations).
+
+        :return: True if undo finished correctly, False if there was an error.
+        """
+
         undoInfo = self.pjs.undo_stack_annotations.pop()
         if undoInfo is None:
             return False
@@ -297,10 +303,13 @@ class RCBAnnotations(RCallback):
             if changetype == undo_modes.MULTI or frame == self.pjs.curslice:
                 self.pjs.repaint()
 
-        except Exception:
-            self.pjs.statusbar.showMessage("Something went wrong with the undo function. The function you are trying to undo likely didn't push to the undo stack.")
+        except Exception as an_exception:
+            print(an_exception)
             self.pjs.undo_stack_annotations.clear()
-            
+            self.pjs.statusbar.showMessage("Something went wrong with the undo function. Undo stack cleared.")
+
+            return False
+
         return True
 
     def cbDeleteAllAnn(self) -> bool:
