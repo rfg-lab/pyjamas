@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import copy
 from functools import partial
 import os
 import sys
@@ -37,14 +38,17 @@ import pyjamas.rimage.rimml.rimunet as rimunet
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils, SizedStack
 
+
 class undo_modes(IntEnum):
-    # Annotation change types.
+    # Undo change types.
     FIDUCIAL_ADDED: int = 0
     FIDUCIAL_DELETED: int = 1
     POLYLINE_ADDED: int = 2
     POLYLINE_DELETED: int = 3
     POLYLINE_MOVED: int = 4
-    MULTI: int = 5    
+    MULTI: int = 5
+    IMAGE: int = 6
+
 
 class PyJAMAS(QtCore.QObject):
     '''
@@ -102,8 +106,7 @@ class PyJAMAS(QtCore.QObject):
 
     livewire_margin: int = 5
 
-    undo_stack_size: int = 5
-    undo_annotation_stack_size: int = 500    
+    undo_stack_size: int = 500
 
     # Read version.
     __version__: str = '2021.6.3'
@@ -262,6 +265,12 @@ class PyJAMAS(QtCore.QObject):
         # Set brush size.
         self.options = rcallbacks.rcboptions.RCBOptions(self)
 
+        self.addMenuItem(self.menuAnnotations, 'Undo',
+                         QtCore.Qt.ControlModifier + QtCore.Qt.Key_Z,
+                         self.options.cbUndo)
+
+        self.menuAnnotations.addSeparator()
+
         self.addMenuItem(self.menuOptions, 'Set brush size ...', None,
                          self.options.cbSetBrushSize)
 
@@ -287,12 +296,6 @@ class PyJAMAS(QtCore.QObject):
 
         # IMAGE MENU ----------------------------------------------------------------------
         self.image = rcallbacks.rcbimage.RCBImage(self)
-
-        # Undo
-        self.addMenuItem(self.menuImage, 'Undo image operation ...', QtCore.Qt.ControlModifier + QtCore.Qt.Key_Z,
-                         self.image.cbUndo)
-
-        self.menuImage.addSeparator()
 
         # Adjust contrast
         self.addMenuItem(self.menuImage, 'Adjust contrast ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_C,
@@ -394,7 +397,7 @@ class PyJAMAS(QtCore.QObject):
         # self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network ...', None,
         #                 self.classifiers.cbCreateCNN)
         self.addMenuItem(self.menuClassifiers, 'Create and train UNet ...', None,
-                        self.classifiers.cbCreateUNet)
+                         self.classifiers.cbCreateUNet)
 
         # -- Decision Trees
 
@@ -436,11 +439,6 @@ class PyJAMAS(QtCore.QObject):
         # ANNOTATIONS MENU ----------------------------------------------------------------------
         # No annotations.
         self.annotations = rcallbacks.rcbannotations.RCBAnnotations(self)
-
-        self.addMenuItem(self.menuAnnotations, 'Undo annotation', QtCore.Qt.ControlModifier + QtCore.Qt.SHIFT + QtCore.Qt.Key_Z,
-                         self.annotations.cbUndoAnnotation)
-
-        self.menuAnnotations.addSeparator()
 
         self.addMenuItem(self.menuAnnotations, 'No annotations', QtCore.Qt.Key_N, self.annotations.cbNoAnn)
 
@@ -585,8 +583,7 @@ class PyJAMAS(QtCore.QObject):
         self._copied_poly_ = None  # Stores copied polyline to be pasted.
         self._agraphicsitem_ = None  # Stores a graphicsitem transiently (e.g. a rectangle as it is being dragged).
 
-        self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)  # Stores images modified by "irreversible" operations (MIP, kymograph, registration, etc.).
-        self.undo_stack_annotations: SizedStack = SizedStack(PyJAMAS.undo_annotation_stack_size)
+        self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)
         self.slicetracker: tuple = None
 
         return True
@@ -726,7 +723,8 @@ class PyJAMAS(QtCore.QObject):
         """
         self.fiducials[z].append([x, y])
         if pushundo:
-            self.undo_stack_annotations.push({'changetype':undo_modes.FIDUCIAL_ADDED, 'frame':self.curslice, 'index':len(self.fiducials[self.curslice])-1, 'details':None})
+            self.undo_stack.push({'changetype': undo_modes.FIDUCIAL_ADDED, 'frame': self.curslice,
+                                  'index': len(self.fiducials[self.curslice]) - 1, 'details': None})
         # print('Fiducials on frame ' + str(self.curslice) + ': ' + self.fiducials[self.curslice].__str__())
 
         # Add ellipse at (0,0). Then move it to the right position. This is important so that scenePos() returns the proper coordinates for the item.
@@ -799,8 +797,9 @@ class PyJAMAS(QtCore.QObject):
             if deleteCoords in self.fiducials[z]:
                 if pushundo:
                     ind = self.fiducials[z].index(deleteCoords)
-                    self.undo_stack_annotations.push({'changetype':undo_modes.FIDUCIAL_DELETED, 'frame':z, 'index':ind, 'details':deleteCoords})
-                
+                    self.undo_stack.push(
+                        {'changetype': undo_modes.FIDUCIAL_DELETED, 'frame': z, 'index': ind, 'details': deleteCoords})
+
                 self.fiducials[z].remove(deleteCoords)
                 self.gScene.removeItem(theClickedItem)
                 # print('Fiducials on frame ' + str(self.curslice) + ': ' + self.fiducials[self.curslice].__str__())
@@ -882,7 +881,9 @@ class PyJAMAS(QtCore.QObject):
 
         self.polylines[z].append(thepolyline)
         if pushundo:
-            self.undo_stack_annotations.push({'changetype':undo_modes.POLYLINE_ADDED, 'frame':z, 'index':len(self.polylines[z])-1, 'details':None})
+            self.undo_stack.push(
+                {'changetype': undo_modes.POLYLINE_ADDED, 'frame': z, 'index': len(self.polylines[z]) - 1,
+                 'details': None})
 
         # Draw the polyline if it is being added to the right time point.
         if paint and z == self.curslice:
@@ -938,7 +939,8 @@ class PyJAMAS(QtCore.QObject):
             else:
                 poly = self.polylines[z].pop(index)
                 if pushundo:
-                    self.undo_stack_annotations.push({'changetype':undo_modes.POLYLINE_DELETED, 'frame':z, 'index':index, 'details':poly})
+                    self.undo_stack.push(
+                        {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': index, 'details': poly})
                 self.gScene.removeItem(theClickedItem)
 
                 # If ids are on display, repaint them.
@@ -1082,6 +1084,14 @@ class PyJAMAS(QtCore.QObject):
                           f"\tnumber of polylines: {len(self.polylines[self.curslice])}"
 
         return the_string
+
+    def copy_annotations(self, arange: Tuple[int, int] = None) -> Tuple:
+        if not arange:
+            arange = (0, self.n_frames)
+
+        return (copy.deepcopy(self.fiducials[arange[0]:arange[1]]),
+                [[QtGui.QPolygonF(apolyline) for apolyline in atimepoint]
+                 for atimepoint in self.polylines[arange[0]:arange[1]]])
 
 
 def main():
