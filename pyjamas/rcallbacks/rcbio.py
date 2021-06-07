@@ -78,7 +78,7 @@ class RCBIO(RCallback):
         # MISSING: error checking.
 
         # Clear annotation undo stack.
-        self.pjs.undo_stack_annotations.clear()
+        self.pjs.undo_stack.clear()
 
         # Store current working directory.
         self.pjs.cwd = os.path.dirname(filename)  # Path of loaded image.
@@ -181,11 +181,12 @@ class RCBIO(RCallback):
             self.pjs.io.cbLoadTimeSeries(image_file)
 
         if replace:
-            self.pjs.undo_stack_annotations.clear()
+            self.pjs.undo_stack.clear()
             self.pjs.fiducials = allfiducials
             self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
         else:
-            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
+            self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True), 'details': self.pjs.copy_annotations()})
+
             for i in range(len(allfiducials)):
                 self.pjs.fiducials[i].extend(allfiducials[i])
 
@@ -875,11 +876,11 @@ class RCBIO(RCallback):
             self.pjs.io.cbLoadTimeSeries(image_file)
 
         if replace:
-            self.pjs.undo_stack_annotations.clear()
+            self.pjs.undo_stack.clear()
             self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
             self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
         else:
-            self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
+            self.pjs.undo_stack.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details': self.pjs.copy_annotations()})
 
         for slice_fiducials in allfiducials:
             for afiducial in slice_fiducials:

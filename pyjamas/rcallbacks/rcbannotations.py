@@ -18,7 +18,7 @@
 
 import numpy
 import copy
-from PyQt5 import QtCore, QtWidgets
+from PyQt5 import QtCore, QtGui, QtWidgets
 
 import pyjamas.dialogs as dialogs
 from pyjamas.pjscore import PyJAMAS
@@ -264,14 +264,14 @@ class RCBAnnotations(RCallback):
 
         return True
 
-    def cbUndoAnnotation(self) -> bool:
+    def cbUndo(self) -> bool:
         """
-        Undo the most recent annotation: individual fiducials added or deleted; polylines added, deleted or moved; or multiple fiducials or polylines added or deleted simultaneously (e.g. after finding seeds, segmenting cells, or deleting all annotations).
+        Undo the most recent action: individual fiducials added or deleted; polylines added, deleted or moved; or multiple fiducials or polylines added or deleted simultaneously (e.g. after finding seeds, segmenting cells, or deleting all annotations). Also, image projections, gradient, registration, crop or kymograph.
 
         :return: True if undo finished correctly, False if there was an error.
         """
 
-        undoInfo = self.pjs.undo_stack_annotations.pop()
+        undoInfo = self.pjs.undo_stack.pop()
         if undoInfo is None:
             return False
 
@@ -280,10 +280,10 @@ class RCBAnnotations(RCallback):
         index = undoInfo.get("index")
         details = undoInfo.get("details")
 
-        try: 
+        try:
             if changetype == undo_modes.FIDUCIAL_ADDED:
                 self.pjs.fiducials[frame].pop(index)
-            elif changetype == undo_modes.FIDUCIAL_DELETED: 
+            elif changetype == undo_modes.FIDUCIAL_DELETED:
                 self.pjs.fiducials[frame].insert(index, details)
             elif changetype == undo_modes.POLYLINE_ADDED:
                 self.pjs.polylines[frame].pop(index)
@@ -299,13 +299,18 @@ class RCBAnnotations(RCallback):
                     self.pjs.fiducials[frame[0]:frame[1]] = details[0]
                 if index[1]:
                     self.pjs.polylines[frame[0]:frame[1]] = details[1]
-            
-            if changetype == undo_modes.MULTI or frame == self.pjs.curslice:
+            elif changetype == undo_modes.IMAGE:
+                self.pjs.io.cbLoadArray(frame)
+                self.pjs.fiducials = details[0]
+                self.pjs.polylines = details[1]
+                self.pjs.image.cbGoTo(index)
+
+            if changetype == undo_modes.IMAGE or changetype == undo_modes.MULTI or frame == self.pjs.curslice:
                 self.pjs.repaint()
 
         except Exception as an_exception:
             print(an_exception)
-            self.pjs.undo_stack_annotations.clear()
+            self.pjs.undo_stack.clear()
             self.pjs.statusbar.showMessage("Something went wrong with the undo function. Undo stack cleared.")
 
             return False
@@ -318,7 +323,7 @@ class RCBAnnotations(RCallback):
 
         :return: True.
         """
-        self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details':(copy.deepcopy(self.pjs.fiducials), [tparray.copy() for tparray in self.pjs.polylines])})
+        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True), 'details': self.pjs.copy_annotations()})
         self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
         self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
 
@@ -337,7 +342,7 @@ class RCBAnnotations(RCallback):
         if index is None or index is False:
             index = self.pjs.curslice
 
-        self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(index, index+1), 'index':(True, True), 'details':([self.pjs.fiducials[index].copy()], [self.pjs.polylines[index].copy()])})
+        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (index, index + 1), 'index': (True, True), 'details': self.pjs.copy_annotations((index, index+1))})
         self.pjs.fiducials[index] = []
         self.pjs.polylines[index] = []
 
@@ -356,7 +361,7 @@ class RCBAnnotations(RCallback):
         if index is None or index is False:
             index = self.pjs.curslice
 
-        self.pjs.undo_stack_annotations.push({'changetype':undo_modes.MULTI, 'frame':(index, index+1), 'index':(False, True), 'details':(None, [self.pjs.polylines[index].copy()])})
+        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (index, index + 1), 'index': (False, True), 'details': self.pjs.copy_annotations((index, index+1))})
         self.pjs.polylines[index] = []
 
         self.pjs.repaint()
