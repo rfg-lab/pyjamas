@@ -80,6 +80,12 @@ Training a U-Net in Colab
 
 #. In Colab_, run through the notebook. Training will take some time. When training is done, make sure to download the generated model.
 
+        .. image:: ../images/train_unet_colab.gif
+            :width: 75%
+            :align: center
+
+
+
 Using a U-Net
 =============
 
@@ -88,3 +94,8 @@ Using a U-Net
 #. Select *Apply classifier ...* from the **Image**, **Classifiers** menu, and choose the slices to apply the network to.
 
 #. PyJAMAS_ will add a polyline annotation around each of the objects detected by the classifier.
+
+        .. image:: ../images/apply_unet_local.gif
+            :width: 75%
+            :align: center
+
