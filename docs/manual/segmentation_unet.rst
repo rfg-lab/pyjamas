@@ -57,6 +57,10 @@ Training a U-Net
 
 #. Select *OK* and wait for the network to be trained. A message on the status bar will indicate training completion.
 
+        .. image:: ../images/create_unet_local.gif
+            :width: 75%
+            :align: center
+
 #. Save the trained network using the *Save current classifier ...* option from the **IO** menu. Or run the notebook in Colab_ and download the trained networks.
 
 #. Trained networks can be loaded using the *Load classifier ...* option from the **IO** menu.
@@ -68,9 +72,19 @@ Training a U-Net in Colab
 
 #. In the selected folder, a new file with .ipynb extension (a notebook) will be created.
 
+        .. image:: ../images/create_unet_notebook.gif
+            :width: 75%
+            :align: center
+
 #. Upload the notebook and both train and test data to Colab_. Make sure that your connection is to a runtime equipped with a GPU (you can validate this with the *Change runtime* option under the **Runtime** menu). The notebook assumes that both train and test data will be uploaded in a zip file named testtrain.zip. But this is easy to edit in the notebook. It is important to store each training image in an independent folder, each of which contains two subfolders, *image* and *mask*, that in turn contain the training image and the binary mask highlighting the objects, respectively.
 
 #. In Colab_, run through the notebook. Training will take some time. When training is done, make sure to download the generated model.
+
+        .. image:: ../images/train_unet_colab.gif
+            :width: 75%
+            :align: center
+
+
 
 Using a U-Net
 =============
@@ -80,3 +94,8 @@ Using a U-Net
 #. Select *Apply classifier ...* from the **Image**, **Classifiers** menu, and choose the slices to apply the network to.
 
 #. PyJAMAS_ will add a polyline annotation around each of the objects detected by the classifier.
+
+        .. image:: ../images/apply_unet_local.gif
+            :width: 75%
+            :align: center
+
