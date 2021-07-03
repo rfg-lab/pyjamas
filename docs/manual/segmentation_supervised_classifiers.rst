@@ -12,7 +12,6 @@ The training dataset for supervised, binary classifiers consists of a set of sam
 
 Linear classifiers use linear combinations of features of the structures to be identified to generate a boundary that separates structures belonging to different categories. PyJAMAS_ implements two types of linear classifiers, logistic regression and support vector machines.
 
-
 Creating training sets
 ======================
 

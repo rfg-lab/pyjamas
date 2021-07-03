@@ -23,7 +23,6 @@ from typing import Tuple
 
 import cv2
 import numpy
-import copy
 from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
@@ -50,11 +49,13 @@ class RCBIO(RCallback):
     FILENAME_FIDUCIAL_LENGTH: int = 5
     DEFAULT_PICKLE_PROTOCOL: int = RUtils.DEFAULT_PICKLE_PROTOCOL
 
-    def cbLoadTimeSeries(self, filename: str = None) -> bool:
+    def cbLoadTimeSeries(self, filename: str = None, channel_method: rimutils.ChannelMethod = None, index: int = -1) -> bool:
         """
-        Load a grayscale, multi-page TIFF.
+        Load an image from file using rimutils.read_stack.
 
         :param filename: file to open.
+        :param channel_method: for a multi-channel sequence, determines whether to open a channel or a slice.
+        :param index: index of the channel or slice to open (with origin at 0).
         :return: True if the image was loaded with no problems, False otherwise.
         """
 
@@ -73,9 +74,7 @@ class RCBIO(RCallback):
             return False
 
         # Read image.
-        self.pjs.slices = rimutils.read_stack(filename)
-
-        # MISSING: error checking.
+        self.pjs.slices = rimutils.read_stack(filename, channel_method, index)
 
         # Clear annotation undo stack.
         self.pjs.undo_stack.clear()

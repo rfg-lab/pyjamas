@@ -88,7 +88,7 @@ class PyJAMAS(QtCore.QObject):
     # Data file extension.
     data_extension: str = '.pjs'
     matlab_extension: str = '.mat'
-    image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg')
+    image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg', '.jpeg', '.gif', '.png', '.bmp')
     plugin_extension: str = '.py'
     notebook_extension: str = '.ipynb'
     classifier_extension: str = '.cfr'

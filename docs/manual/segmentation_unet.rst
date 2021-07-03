@@ -14,7 +14,6 @@ Deep neural networks are supervised machine learning methods amenable for applic
 
 The training dataset consists of a set of images of the structure to be detected (cells, nuclei, etc.) and corresponding binary image masks labelling the objects in the input images. During training, a loss function measures how far the network prediction is from the target segmentation. The loss function is weighed with a map that has greater values at pixels in the proximity of the edges of structures. Increasing the weight of edge pixels penalizes segmentation errors at boundaries and ensures that the network learns to separate structures in close contact.
 
-
 Creating training sets
 ======================
 
@@ -31,6 +30,10 @@ Creating training sets
 #. Move the rectangle ROI to a different location using the *Move polyline* option from the **Annotations** menu. Click and drag the rectangle to the desired position. The cursors can be used to further refine the position of the rectangle.
 
 #. Repeat the steps above until you have a collection of images of the structure to be segmented. These images constitute the training set. Make sure that your training set represents the diversity of shapes and intensities of the structure to be detected. In general, the more examples, the better. We typically use 100-300 images in our training sets, but we have obtained classification accuracies greater than 90% using 80 images.
+
+        .. image:: ../images/create_unet_training.gif
+            :width: 75%
+            :align: center
 
 Training a U-Net
 ================
@@ -83,8 +86,6 @@ Training a U-Net in Colab
         .. image:: ../images/train_unet_colab.gif
             :width: 75%
             :align: center
-
-
 
 Using a U-Net
 =============
