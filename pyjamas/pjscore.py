@@ -586,6 +586,15 @@ class PyJAMAS(QtCore.QObject):
         self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)
         self.slicetracker: tuple = None
 
+        # GPU initialization (only Windows).
+        if os.name == 'nt':
+            try:
+                os.add_dll_directory(os.environ['CUDA_PATH']+"\\bin")
+            except:
+                print("CUDA not found, no GPU will be used.")
+            else:
+                print(f"CUDA found at {os.environ['CUDA_PATH']}"+"\\bin" + ", GPU initialized.")
+
         return True
 
     def prepare_image(self):

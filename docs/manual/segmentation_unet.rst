@@ -17,7 +17,7 @@ The training dataset consists of a set of images of the structure to be detected
 Creating training sets
 ======================
 
-#. Open a greyscale image or time-lapse sequence that includes examples of the structure to be detected (e.g. cell nuclei).
+#. Open a grayscale image or time-lapse sequence that includes examples of the structure to be detected (e.g. cell nuclei).
 
 #. Set the working folder using *Set working folder ...* under the **Options** menu. Training images will be automatically saved into the working folder.
 

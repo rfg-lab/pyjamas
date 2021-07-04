@@ -6,13 +6,13 @@
 Handling images
 ===============
 
-#. To **open a grayscale image** (including multipage tiff files), use the *Load grayscale image ...* option from the **IO** menu.
+#. To **open an image** (including multipage tiff files, png, jpeg, bmp or gif), use the *Load image ...* option from the **IO** menu.
 
     .. image:: ../images/load_grayscale.png
         :width: 55%
         :align: center
 
-#. To **save the image currently open** (not including annotations, but including any changes to the pixel values), use the *Save grayscale image ...* option from the **IO** menu.
+#. To **save the image currently open** (not including annotations, but including any changes to the pixel values), use the *Save image ...* option from the **IO** menu.
 
     .. image:: ../images/save_grayscale.png
         :width: 55%

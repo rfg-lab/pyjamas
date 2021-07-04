@@ -61,7 +61,7 @@ class RCBIO(RCallback):
 
         # Get file name.
         if filename is None or filename is False:
-            fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load grayscale image ...', self.pjs.cwd,
+            fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load image ...', self.pjs.cwd,
                                                           filter='All files (*)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
