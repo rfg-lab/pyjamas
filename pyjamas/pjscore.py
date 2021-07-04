@@ -184,15 +184,15 @@ class PyJAMAS(QtCore.QObject):
         # Load image action
         self.io = rcallbacks.rcbio.RCBIO(self)
 
-        self.addMenuItem(self.menuIO, 'Load grayscale image ...', QtCore.Qt.Key_T,
+        self.addMenuItem(self.menuIO, 'Load image ...', QtCore.Qt.Key_T,
                          self.io.cbLoadTimeSeries)
 
         # Save time-lapse.
-        self.addMenuItem(self.menuIO, 'Save grayscale image ...', QtCore.Qt.Key_S,
+        self.addMenuItem(self.menuIO, 'Save image ...', QtCore.Qt.Key_S,
                          self.io.cbSaveTimeSeries)
 
         # Save time-lapse, but only ROI inside the polygon.
-        self.addMenuItem(self.menuIO, 'Save grayscale image in polygon to working folder', QtCore.Qt.Key_U,
+        self.addMenuItem(self.menuIO, 'Save image in polygon to working folder', QtCore.Qt.Key_U,
                          partial(self.io.cbSaveROI, filename=''))
 
         self.menuIO.addSeparator()
