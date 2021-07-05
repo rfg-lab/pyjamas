@@ -19,6 +19,17 @@
 import copy
 from functools import partial
 import os
+
+# GPU initialization (Windows only).
+# Needs to be up here to load before tensorflow is imported through pyjamas.
+if os.name == 'nt':
+    try:
+        os.add_dll_directory(os.environ['CUDA_PATH'] + "\\bin")
+    except:
+        print("CUDA not found, no GPU will be used.")
+    else:
+        print(f"CUDA found at {os.environ['CUDA_PATH']}" + "\\bin" + ", GPU initialized.")
+
 import sys
 from typing import List, Tuple
 from enum import IntEnum
@@ -88,7 +99,7 @@ class PyJAMAS(QtCore.QObject):
     # Data file extension.
     data_extension: str = '.pjs'
     matlab_extension: str = '.mat'
-    image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg')
+    image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg', '.jpeg', '.gif', '.png', '.bmp')
     plugin_extension: str = '.py'
     notebook_extension: str = '.ipynb'
     classifier_extension: str = '.cfr'
@@ -109,7 +120,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2021.6.4'
+    __version__: str = '2021.7.4'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -184,15 +195,15 @@ class PyJAMAS(QtCore.QObject):
         # Load image action
         self.io = rcallbacks.rcbio.RCBIO(self)
 
-        self.addMenuItem(self.menuIO, 'Load grayscale image ...', QtCore.Qt.Key_T,
+        self.addMenuItem(self.menuIO, 'Load image ...', QtCore.Qt.Key_T,
                          self.io.cbLoadTimeSeries)
 
         # Save time-lapse.
-        self.addMenuItem(self.menuIO, 'Save grayscale image ...', QtCore.Qt.Key_S,
+        self.addMenuItem(self.menuIO, 'Save image ...', QtCore.Qt.Key_S,
                          self.io.cbSaveTimeSeries)
 
         # Save time-lapse, but only ROI inside the polygon.
-        self.addMenuItem(self.menuIO, 'Save grayscale image in polygon to working folder', QtCore.Qt.Key_U,
+        self.addMenuItem(self.menuIO, 'Save image in polygon to working folder', QtCore.Qt.Key_U,
                          partial(self.io.cbSaveROI, filename=''))
 
         self.menuIO.addSeparator()
@@ -1095,8 +1106,6 @@ class PyJAMAS(QtCore.QObject):
 
 
 def main():
-    # app = QtWidgets.QApplication(sys.argv)
-
     aPyJAMA: PyJAMAS = PyJAMAS()
     sys.exit(aPyJAMA.app.exec_())
 

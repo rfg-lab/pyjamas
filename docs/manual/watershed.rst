@@ -22,13 +22,35 @@ The watershed algorithm is a region-growing method useful to segment touching ob
 
    On the right side of the *Find seeds ...* dialog, the results of smoothing, thresholding, and distance transform calculations are displayed.
 
+    .. image:: ../images/find_seeds_cells.gif
+        :width: 75%
+        :align: center
+
    When *Find seeds ...* is applied to several slices, the seeds on each slice are not necessarily added in the same order, and therefore the fiducial ids for the same object will vary across slices. PyJAMAS_ can be used to track fiducial ids across slices using *Track fiducials ...* in the **Annotations** menu. Alternatively, fiducials identified for one slice can be automatically propagated to other slices using *Propagate seeds ...* or *Expand and propagate seeds ...* from the **Image** menu.
 
+    .. image:: ../images/track_seeds_cells.gif
+        :width: 75%
+        :align: center
+
    *Expand and propagate seeds ...* enables the use of one set of seeds to segment multiple images. After identifying seeds in a single slice (manually or using *Find seeds ...*) and expanding the seeds using the watershed method, the algorithm detects fiducials too close to the boundary of the object they belong to, and moves them to the centroid of the polyline outlining the object. All fiducials are then projected onto the next slice. Seed projection uses the cross-correlation between the source and the target images. Cross-correlation is a mathematical tool to calculate similarity between two signals. Briefly, the source image is divided into windows, and each window is scanned over the target image, multiplying overlapping pixels at each possible position of the source window over the target image. Similarity between the two images will lead to greater values of the sum of pixel products. The window size is determined by the **xcorr window** parameter in the *Expand and propagate seeds ...* dialog. Note that it is also possible to project seeds onto subsequent time points without expanding them, using the *Propagate seeds ...* option in the **Image** menu. In this case, seeds are not centered before projecting them onto the next slice. Seed propagation can be used to automatically generate fiducials for image registration.
+
+    .. image:: ../images/expand_propagate_cells.gif
+        :width: 75%
+        :align: center
+
+    Another alternative to identify a consistent set of seeds is to use *Propagate seeds ...*. After identifying seeds in a single slice (manually or using *Find seeds ...*), seeds are projected onto the next slice using the cross-correlation between the source and the target images. No boundary-proximity correction is applied, as the cells are not segmented.
+
+    .. image:: ../images/propagate_seeds_cells.gif
+        :width: 75%
+        :align: center
 
 #. One fiducial will be added to the image representing each one of the seeds. Fiducials should be edited to ensure the presence of one and only one seed per cell.
 
 #. Select *Expand seeds ...* from the **Image** menu to segment object using the watershed algorithm.
+
+    .. image:: ../images/expand_seeds_cells.gif
+        :width: 75%
+        :align: center
 
 #. Select *Expand and propagate seeds ...* from the **Image** menu to segment objects on the current slice using the watershed algorithm, and to automatically project the seeds onto the next slice. This option integrates object segmentation and tracking, and it ensures that corresponding objects will be annotated with the same fiducial and polyline ids.
 

@@ -39,7 +39,7 @@ class rimage:
     represent points.
     """
 
-    image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg')
+    image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg', '.jpeg', '.gif', '.png', '.bmp')
 
     def __init__(self, image_in):
         self.image_array:numpy.array = image_in

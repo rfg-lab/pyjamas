@@ -23,7 +23,6 @@ from typing import Tuple
 
 import cv2
 import numpy
-import copy
 from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
@@ -50,17 +49,19 @@ class RCBIO(RCallback):
     FILENAME_FIDUCIAL_LENGTH: int = 5
     DEFAULT_PICKLE_PROTOCOL: int = RUtils.DEFAULT_PICKLE_PROTOCOL
 
-    def cbLoadTimeSeries(self, filename: str = None) -> bool:
+    def cbLoadTimeSeries(self, filename: str = None, channel_method: rimutils.ChannelMethod = None, index: int = -1) -> bool:
         """
-        Load a grayscale, multi-page TIFF.
+        Load an image from file using rimutils.read_stack.
 
         :param filename: file to open.
+        :param channel_method: for a multi-channel sequence, determines whether to open a channel or a slice.
+        :param index: index of the channel or slice to open (with origin at 0).
         :return: True if the image was loaded with no problems, False otherwise.
         """
 
         # Get file name.
         if filename is None or filename is False:
-            fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load grayscale image ...', self.pjs.cwd,
+            fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load image ...', self.pjs.cwd,
                                                           filter='All files (*)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
@@ -73,9 +74,7 @@ class RCBIO(RCallback):
             return False
 
         # Read image.
-        self.pjs.slices = rimutils.read_stack(filename)
-
-        # MISSING: error checking.
+        self.pjs.slices = rimutils.read_stack(filename, channel_method, index)
 
         # Clear annotation undo stack.
         self.pjs.undo_stack.clear()

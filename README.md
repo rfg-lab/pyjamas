@@ -20,49 +20,48 @@ Open a terminal. If you had previously installed [PyJAMAS](https://bitbucket.org
 
 To install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), type:  
 
-```python
-python3 -m pip install --no-cache-dir -U pyjamas-rfglab
-```
+    $ python3 -m pip install --no-cache-dir -U pyjamas-rfglab
 
 To run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), type:  
 
-```python
-pyjamas
-```
+    $ pyjamas
 
 at the user prompt.
 
 If the executable fails to run, you can also try to execute [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) by opening a terminal and typing:
 
-```python
-python3 -m pyjamas.pjscore
-```
+    $ python3 -m pyjamas.pjscore
 
 ### Windows
 Before installing [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), you will need to install  [Shapely](https://pypi.org/project/Shapely/), a package used in [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) to represent geometric objects such as points or polygons. Under Windows, [Shapely](https://pypi.org/project/Shapely/) fails to install with the [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) [PyPi](https://pypi.org/project/pyjamas-rfglab/) package. It is recommended to start by manually installing [Shapely](https://pypi.org/project/Shapely/). To that end, download the appropriate Shapely version from [this link](https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely). For example, use  Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl for a 64-bit machine running Python 3.7. Open a command prompt and navigate to the folder that contains the downloaded .whl file using the **cd** command. Complete the installation of [Shapely](https://pypi.org/project/Shapely/) by typing:
 
-```python
-python -m pip install Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl
-```
-substituting the downloaded file name.
+    $ python -m pip install Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl
 
+substituting the downloaded file name.
 
 Once [Shapely](https://pypi.org/project/Shapely/), has been set up, you can proceed with a regular [PyPi](https://pypi.org/project/pyjamas-rfglab/) installation of [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/). Open a command prompt and type:  
 
-```python
-python -m pip install --no-cache-dir -U pyjamas-rfglab
-```
+    $ python -m pip install --no-cache-dir -U pyjamas-rfglab
 
 To run [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) type:  
 
-```python
-pyjamas
-```
+    $ pyjamas
 
 at the user prompt.  
 
 If the executable fails to run, you can also try to execute [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) by opening a command prompt and typing:
 
-```python
-python -m pyjamas.pjscore
-```
+    $ python -m pyjamas.pjscore
+
+[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) supports the use of [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) -based GPUs in Windows. First check if you have a [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) -capable GPU:
+
+    $ nvdia-smi
+
+The output should display information about your GPU. If you get an error message, you do not have a [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) -capable GPU.
+
+Next step is to test if [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) is installed:
+
+    $ nvcc --version
+
+If you get an error message, go ahead and download and install the [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) toolkit. Select the version of the [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) toolkit that matches the display of *nvidia-smi*.
+

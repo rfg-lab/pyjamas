@@ -29,7 +29,7 @@ import matplotlib.pyplot as plt
 from networkx import DiGraph
 from networkx.generators.classic import empty_graph
 import numpy
-from PyQt5 import QtGui
+from PyQt5 import QtGui, QtWidgets
 from scipy import ndimage
 import scipy.interpolate
 from PIL import Image
@@ -56,11 +56,15 @@ class rimutils:
         PIV = auto()
         FLOW = auto()
 
+    class ChannelMethod(Enum):
+        CHANNEL: str = "channel"
+        SLICE: str = "slice"
+
     # These are some simple functions, but used in different places in the codebase. To avoid having to change them
     # everywhere if, for instance, one day we decide to use a different method to read a stack, I created class methods
     # for them here.
     @classmethod
-    def read_stack(cls, filename: str = None) -> numpy.ndarray:
+    def read_stack(cls, filename: str = None, channel_method: ChannelMethod = None, index: int = -1) -> numpy.ndarray:
         """
         Reads an image using skimage.io.imread.
 
@@ -80,14 +84,41 @@ class rimutils:
         and dimensions are rolled. This means that 3D stacks with only 4 columns will not be properly read.
 
 
-        :param filename:
-        :return:
+        :param filename: input file path
+        :param channel_method: one of the values in rimutils.ChannelMethods; for a multi-channel sequence, determines whether to open a channel or a slice
+        :param index: index of the channel or slice to open (with origin at 0).
+        :return: numpy.ndarray with the open image.
         """
 
         im = io.imread(filename)
 
-        if im.ndim == 3 and im.shape[2] == 4:
+        # Multi-channel images: shift the number of channels (im.shape[2]) to the first dimension.
+        if im.ndim == 3 and im.shape[2] == 3:
             im = numpy.rollaxis(im, 2)
+
+        # Multi-channel time series.
+        elif im.ndim == 4:
+            if channel_method is None or channel_method is False:
+                channel_method, _ = QtWidgets.QInputDialog.getItem(None, "Multi-channel sequence", "Choose what to open:",
+                                                                   [x.value for x in rimutils.ChannelMethod], 0, False)
+            else:
+                channel_method = channel_method.value
+
+            if channel_method == rimutils.ChannelMethod.CHANNEL.value:
+                # shift the number of channels (im.shape[2]) to the first dimension.
+                im = numpy.rollaxis(im, 3)
+
+            elif channel_method == rimutils.ChannelMethod.SLICE.value:
+                # number of slices (im.shape[0]) goes first, number of channels goes second.
+                im = numpy.rollaxis(im, 3, 1)
+
+            if index < 0 or index >= im.shape[0]:
+                index, _ = QtWidgets.QInputDialog.getItem(None, "Multi-channel sequence", channel_method,
+                                                          [str(x+1) for x in range(im.shape[0])], 0,
+                                                          False)
+                index = int(index)
+
+            im = im[index-1]
 
         return im
 

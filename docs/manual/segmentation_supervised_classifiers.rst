@@ -12,17 +12,16 @@ The training dataset for supervised, binary classifiers consists of a set of sam
 
 Linear classifiers use linear combinations of features of the structures to be identified to generate a boundary that separates structures belonging to different categories. PyJAMAS_ implements two types of linear classifiers, logistic regression and support vector machines.
 
-
 Creating training sets
 ======================
 
-#. Open a greyscale image or time-lapse sequence that includes examples of the structure to be detected (e.g. cell nuclei).
+#. Open a grayscale image or time-lapse sequence that includes examples of the structure to be detected (e.g. cell nuclei).
 
 #. Set the working folder using *Set working folder ...* under the **Options** menu. Training images will be automatically saved into the working folder.
 
 #. Draw a rectangle around one of the structures to be segmented. Record the dimensions of the rectangle drawn from the status bar at the bottom of the PyJAMAS_ window. All images in the positive and negative training sets should be of the same size.
 
-#. Save the region of the image within the rectangle using *Save greyscale image in polygon ...* from the **IO** menu. The new file name is a combination of the name of the original image, the XY coordinates of the subimage, and the slice number. The image will be saved in the set working directory.
+#. Save the region of the image within the rectangle using *Save image in polygon ...* from the **IO** menu. The new file name is a combination of the name of the original image, the XY coordinates of the subimage, and the slice number. The image will be saved in the set working directory.
 
 #. Move the rectangle to a different instance of the target structure using the *Move polyline* option from the **Annotations** menu. Click and drag the rectangle to the desired position. The cursors can be used to further refine the position of the rectangle.
 
