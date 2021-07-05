@@ -1,5 +1,6 @@
 .. _installation:
 
+.. _CUDA: https://developer.nvidia.com/cuda-toolkit-archive
 .. _ipywidgets: https://ipywidgets.readthedocs.io/en/latest/user_install.html
 .. _Jupyter: https://jupyter.org/
 .. _Nodejs: https://nodejs.org/
@@ -45,6 +46,22 @@ Installation
     $ python -m pip install Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl
 
    substituting the downloaded file name as appropriate.
+
+   PyJAMAS_ supports the use of CUDA_-based GPUs in Windows. First check if you have a CUDA_-capable GPU:
+
+   .. code-block:: bash
+
+    $ nvdia-smi
+
+   The output should display information about your GPU. If you get an error message, you do not have a CUDA_-capable GPU.
+
+   Next step is to test if CUDA_ is installed:
+
+   .. code-block:: bash
+
+    $ nvcc --version
+
+   If you get an error message, go ahead and download and install the CUDA_ toolkit. Select the version of the CUDA_ toolkit that matches the display of *nvidia-smi*.
 
    **NOTES FOR LINUX USERS**
 
