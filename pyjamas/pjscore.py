@@ -19,6 +19,17 @@
 import copy
 from functools import partial
 import os
+
+# GPU initialization (Windows only).
+# Needs to be up here to load before tensorflow is imported through pyjamas.
+if os.name == 'nt':
+    try:
+        os.add_dll_directory(os.environ['CUDA_PATH'] + "\\bin")
+    except:
+        print("CUDA not found, no GPU will be used.")
+    else:
+        print(f"CUDA found at {os.environ['CUDA_PATH']}" + "\\bin" + ", GPU initialized.")
+
 import sys
 from typing import List, Tuple
 from enum import IntEnum
@@ -109,7 +120,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2021.7.1'
+    __version__: str = '2021.7.4'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -585,15 +596,6 @@ class PyJAMAS(QtCore.QObject):
 
         self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)
         self.slicetracker: tuple = None
-
-        # GPU initialization (only Windows).
-        if os.name == 'nt':
-            try:
-                os.add_dll_directory(os.environ['CUDA_PATH']+"\\bin")
-            except:
-                print("CUDA not found, no GPU will be used.")
-            else:
-                print(f"CUDA found at {os.environ['CUDA_PATH']}"+"\\bin" + ", GPU initialized.")
 
         return True
 
@@ -1104,8 +1106,6 @@ class PyJAMAS(QtCore.QObject):
 
 
 def main():
-    # app = QtWidgets.QApplication(sys.argv)
-
     aPyJAMA: PyJAMAS = PyJAMAS()
     sys.exit(aPyJAMA.app.exec_())
 
