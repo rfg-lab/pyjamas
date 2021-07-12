@@ -25,6 +25,7 @@ import os
 if os.name == 'nt':
     try:
         os.add_dll_directory(os.environ['CUDA_PATH'] + "\\bin")
+        os.environ['TF_XLA_FLAGS'] = '--tf_xla_enable_xla_devices'
     except:
         print("CUDA not found, no GPU will be used.")
     else:
