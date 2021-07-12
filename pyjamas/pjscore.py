@@ -21,7 +21,7 @@ from functools import partial
 import os
 
 # GPU initialization (Windows only).
-# Needs to be up here to load before tensorflow is imported through pyjamas.
+# Needs to be up here to load before tensorflow is imported through the pyjamas imports.
 if os.name == 'nt':
     try:
         os.add_dll_directory(os.environ['CUDA_PATH'] + "\\bin")
