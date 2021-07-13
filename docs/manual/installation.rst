@@ -1,5 +1,6 @@
 .. _installation:
 
+.. _anaconda: https://www.anaconda.com/
 .. _ipywidgets: https://ipywidgets.readthedocs.io/en/latest/user_install.html
 .. _Jupyter: https://jupyter.org/
 .. _Nodejs: https://nodejs.org/
@@ -7,6 +8,8 @@
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 .. _Python: https://www.python.org/downloads/
 .. _Shapely: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely
+.. _venv: https://docs.python.org/3/library/venv.html
+.. _virtualenv: https://virtualenv.pypa.io/
 
 ============
 Installation
@@ -28,7 +31,7 @@ Installation
 
     $ python3 –m pip install –U pip
 
-   substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **python** in Windows).
+   substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **py** in Windows).
 
    **NOTES FOR WINDOWS USERS**
 
@@ -101,3 +104,106 @@ Installation
    .. code-block:: bash
 
     $ python3 -m pyjamas.pjscore
+
+Using virtual environments
+==========================
+
+Virtual environments allow isolation of Python_ packages, preventing interference and incompatibilities between different package dependencies and versions thereof.
+
+PyJAMAS_ can be used inside a virtual environment. Here we describe how to use three different types of virtual environments: venv_, virtualenv_ and conda_.
+
+*venv*
+************
+
+venv_ is included in the Python_ standard library. Therefore, venv_ is the easiest way to create and manage virtual environments.
+
+In a terminal or a command prompt, change to the desired folder and create a virtual environment with:
+
+.. code-block:: bash
+
+ $ python -m venv envpyjamas
+
+substituting *python* with the name of the Python_ interpreter to use in the virtual environment (e.g. *py* in Windows), and *envpyjamas* with the name of the folder in which the virtual environment will be created.
+
+Next, activate the environment with:
+
+.. code-block:: bash
+
+ $ source envpyjamas/bin/activate
+
+or in Windows:
+
+.. code-block:: batch
+
+ $ .\envpyjamas\Scripts\activate
+
+Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* or *py* as the name of the Python_ interpreter.
+
+You can deactivate the virtual environment at any time with:
+
+.. code-block:: bash
+
+ $ deactivate
+
+*virtualenv*
+************
+
+Download and install virtualenv_. In a terminal or a command prompt, change to the desired folder and create a virtual environment with:
+
+.. code-block:: bash
+
+ $ virtualenv -p python3.8 envpyjamas
+
+substituting *python3.8* with the Python_ interpreter to use in the virtual environment (e.g. *py* in Windows), and *envpyjamas* with the name of the folder in which the virtual environment will be created.
+
+Next, activate the environment with:
+
+.. code-block:: bash
+
+ $ source envpyjamas/bin/activate
+
+or in Windows:
+
+.. code-block:: batch
+
+ $ .\envpyjamas\Scripts\activate
+
+Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* or *py* as the name of the Python_ interpreter.
+
+You can deactivate the virtual environment at any time with:
+
+.. code-block:: bash
+
+ $ deactivate
+
+*conda*
+*******
+
+Download and install anaconda_. In a terminal or an anaconda_ power shell, create a virtual environment with:
+
+.. code-block:: bash
+
+ $ conda create --name envpyjamas python=3.8
+
+substituting *3.8* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment.
+
+Keep in mind that anaconda_ stores virtual environments within the folder that contains the anaconda_ distribution. You can find the location of your virtual environment with:
+
+.. code-block:: bash
+
+ $ conda info --envs
+
+
+Next, activate the environment with:
+
+.. code-block:: bash
+
+ $ conda activate envpyjamas
+
+Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* as the name of the Python_ interpreter.
+
+You can deactivate the virtual environment at any time with:
+
+.. code-block:: bash
+
+ $ conda deactivate
