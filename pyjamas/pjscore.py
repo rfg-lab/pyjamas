@@ -21,10 +21,11 @@ from functools import partial
 import os
 
 # GPU initialization (Windows only).
-# Needs to be up here to load before tensorflow is imported through pyjamas.
+# Needs to be up here to load before tensorflow is imported through the pyjamas imports.
 if os.name == 'nt':
     try:
         os.add_dll_directory(os.environ['CUDA_PATH'] + "\\bin")
+        os.environ['TF_XLA_FLAGS'] = '--tf_xla_enable_xla_devices'
     except:
         print("CUDA not found, no GPU will be used.")
     else:
@@ -120,7 +121,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2021.7.4'
+    __version__: str = '2021.7.5'
 
     def __init__(self):
         self.initData()  # Initialize object variables.

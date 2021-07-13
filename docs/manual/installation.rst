@@ -1,6 +1,6 @@
 .. _installation:
 
-.. _CUDA: https://developer.nvidia.com/cuda-toolkit-archive
+.. _anaconda: https://www.anaconda.com/
 .. _ipywidgets: https://ipywidgets.readthedocs.io/en/latest/user_install.html
 .. _Jupyter: https://jupyter.org/
 .. _Nodejs: https://nodejs.org/
@@ -8,6 +8,8 @@
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 .. _Python: https://www.python.org/downloads/
 .. _Shapely: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely
+.. _venv: https://docs.python.org/3/library/venv.html
+.. _virtualenv: https://virtualenv.pypa.io/
 
 ============
 Installation
@@ -29,7 +31,7 @@ Installation
 
     $ python3 –m pip install –U pip
 
-   substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **python** in Windows).
+   substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **py** in Windows).
 
    **NOTES FOR WINDOWS USERS**
 
@@ -47,21 +49,21 @@ Installation
 
    substituting the downloaded file name as appropriate.
 
-   PyJAMAS_ supports the use of CUDA_-based GPUs in Windows. First check if you have a CUDA_-capable GPU:
+   *GPU support under Windows*
 
-   .. code-block:: bash
+   PyJAMAS_ supports the use of CUDA-enabled GPUs in Windows. Please, check here (https://tensorflow.org/install/gpu) for instructions on how to configure your system. Briefly:
 
-    $ nvdia-smi
+   #. Download and install the NVIDIA GPU drivers (https://www.nvidia.com/drivers).
 
-   The output should display information about your GPU. If you get an error message, you do not have a CUDA_-capable GPU.
+   #. Download and install the CUDA Toolkit (https://developer.nvidia.com/cuda-toolkit-archive).
 
-   Next step is to test if CUDA_ is installed:
+   #. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
 
-   .. code-block:: bash
+   **Known problems**: CUDA and cuDNN are picky with the version of each other that they talk to. If PyJAMAS_ displays an error that cusolver64_10.dll is not found:
 
-    $ nvcc --version
-
-   If you get an error message, go ahead and download and install the CUDA_ toolkit. Select the version of the CUDA_ toolkit that matches the display of *nvidia-smi*.
+   #. Go to the folder C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\V11.2\\bin (replacing V11.2 by whichever version you installed).
+   #. Create a copy of the file cusolver64_11.dll.
+   #. Rename the copy as cusolver64_10.dll.
 
    **NOTES FOR LINUX USERS**
 
@@ -102,3 +104,106 @@ Installation
    .. code-block:: bash
 
     $ python3 -m pyjamas.pjscore
+
+Using virtual environments
+==========================
+
+Virtual environments allow isolation of Python_ packages, preventing interference and incompatibilities between different package dependencies and versions thereof.
+
+PyJAMAS_ can be used inside a virtual environment. Here we describe how to use three different types of virtual environments: venv_, virtualenv_ and conda_.
+
+*venv*
+************
+
+venv_ is included in the Python_ standard library. Therefore, venv_ is the easiest way to create and manage virtual environments.
+
+In a terminal or a command prompt, change to the desired folder and create a virtual environment with:
+
+.. code-block:: bash
+
+ $ python -m venv envpyjamas
+
+substituting *python* with the name of the Python_ interpreter to use in the virtual environment (e.g. *py* in Windows), and *envpyjamas* with the name of the folder in which the virtual environment will be created.
+
+Next, activate the environment with:
+
+.. code-block:: bash
+
+ $ source envpyjamas/bin/activate
+
+or in Windows:
+
+.. code-block:: batch
+
+ $ .\envpyjamas\Scripts\activate
+
+Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* or *py* as the name of the Python_ interpreter.
+
+You can deactivate the virtual environment at any time with:
+
+.. code-block:: bash
+
+ $ deactivate
+
+*virtualenv*
+************
+
+Download and install virtualenv_. In a terminal or a command prompt, change to the desired folder and create a virtual environment with:
+
+.. code-block:: bash
+
+ $ virtualenv -p python3.8 envpyjamas
+
+substituting *python3.8* with the Python_ interpreter to use in the virtual environment (e.g. *py* in Windows), and *envpyjamas* with the name of the folder in which the virtual environment will be created.
+
+Next, activate the environment with:
+
+.. code-block:: bash
+
+ $ source envpyjamas/bin/activate
+
+or in Windows:
+
+.. code-block:: batch
+
+ $ .\envpyjamas\Scripts\activate
+
+Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* or *py* as the name of the Python_ interpreter.
+
+You can deactivate the virtual environment at any time with:
+
+.. code-block:: bash
+
+ $ deactivate
+
+*conda*
+*******
+
+Download and install anaconda_. In a terminal or an anaconda_ power shell, create a virtual environment with:
+
+.. code-block:: bash
+
+ $ conda create --name envpyjamas python=3.8
+
+substituting *3.8* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment.
+
+Keep in mind that anaconda_ stores virtual environments within the folder that contains the anaconda_ distribution. You can find the location of your virtual environment with:
+
+.. code-block:: bash
+
+ $ conda info --envs
+
+
+Next, activate the environment with:
+
+.. code-block:: bash
+
+ $ conda activate envpyjamas
+
+Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* as the name of the Python_ interpreter.
+
+You can deactivate the virtual environment at any time with:
+
+.. code-block:: bash
+
+ $ conda deactivate
