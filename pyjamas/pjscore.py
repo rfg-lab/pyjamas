@@ -96,6 +96,7 @@ class PyJAMAS(QtCore.QObject):
     copy_polyline: int = 9
     select_polyline_crop: int = 10
     select_polyline_exportroi: int = 11
+    select_polyline_kymo: int = 12
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -371,7 +372,7 @@ class PyJAMAS(QtCore.QObject):
                          partial(self.image.cbCrop, polyline=None))
 
         # Kymograph.
-        self.addMenuItem(self.menuImage, 'Kymograph', None, self.image.cbKymograph)
+        self.addMenuItem(self.menuImage, 'Kymograph', None, partial(self.image.cbKymograph, polyline=None))
 
         # Orthogonal views.
         self.addMenuItem(self.menuImage, 'Orthogonal views', QtCore.Qt.Key_O, self.image.cbOrthogonalViews)
