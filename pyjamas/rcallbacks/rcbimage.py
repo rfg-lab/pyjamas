@@ -326,9 +326,9 @@ class RCBImage(RCallback):
         """
         Crop image.
 
-        :param polyline: ndarray with two columns containing the x, y coordinates of the region to crop; if cropping with a tracked polyline, ndarray with one element corresponding to the polyline index; if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
-        :param new_window: set to False.
+        :param polyline: ndarray with two columns containing the x, y polyline of the region to crop; if cropping with a tracked polyline, ndarray with one element corresponding to the polyline index; if not provided, the function will prompt the user to select a polyline.
         :param margin_size: margin size in pixels for cropping around the polyline
+        :param new_window: set to False.
         :return: True if the image is cropped, False otherwise.
 
         """
@@ -389,34 +389,31 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbKymograph(self, coordinates: numpy.ndarray = None, new_window: bool = False) -> bool:
+    def cbKymograph(self, polyline: numpy.ndarray = None, margin_size: int = 0, new_window: bool = False) -> bool:
         """
         Kymograph of an image region.
 
-        :param coordinates: ndarray with two columns containing the x, y coordinates of the region to crop; if not provided, the function will attempt to use the first polyline drawn on the current slice.
+        :param polyline: ndarray with two columns containing the x, y coordinates of the region to crop; if not provided, the function will prompt the user to select a polyline.
+        :param margin_size: margin size in pixels for cropping around the polyline
         :param new_window: set to False.
         :return: True if the kymograph is created, False otherwise.
         """
-        if (not coordinates) | (coordinates is None) | (coordinates == []):
+        if (polyline is None) | (polyline == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines != [] and thepolylines[0] != []:
-                thepolyline = thepolylines[0].boundingRect()
-                minx, miny, maxx, maxy = thepolyline.getCoords()
+                # prompt user to select polyline
+                self.pjs.statusbar.showMessage('Select polygon for kymograph.')
+                self.pjs.annotation_mode = PyJAMAS.select_polyline_kymo
+                return True
 
             else:
                 return False
 
-        else:
-            # This is here mainly to crop around non-rectangular polylines.
-            minx, miny = numpy.min(coordinates, axis=0)
-            maxx, maxy = numpy.max(coordinates, axis=0)
-
-        # Make sure you are working with integers to prevent errors when slicing the original image.
-        coordinates: numpy.ndarray = numpy.asarray([[minx, miny], [maxx, maxy]])
+        minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline, margin_size=margin_size)
 
         # Make kymograph.
-        thekymo = rimutils.kymograph(self.pjs.slices, coordinates)
+        thekymo = rimutils.kymograph(self.pjs.slices, numpy.asarray([[minx, miny], [maxx, maxy]]))
 
         # Open in current window or new window?
         if not new_window:
@@ -983,7 +980,7 @@ class RCBImage(RCallback):
             Xflow = flow_vectors[:, 1]
             Yflow = flow_vectors[:, 0]
 
-            # Shift the position of the fiducials in this slice by the flow ... In this case, the coordinates are
+            # Shift the position of the fiducials in this slice by the flow ... In this case, the polyline are
             # organized as [x, y], as they come from the fiducial list in PyJAMAS.
             destination_point_array = numpy.array(self.pjs.fiducials[theslices[i]])
             destination_point_array[:, 0] = numpy.int64(numpy.round(
@@ -1049,7 +1046,7 @@ class RCBImage(RCallback):
                                                                      RCBImage.DEFAULT_MINIMUM_DISTANCE_TRANSFORM),
                                                       )
 
-            # Add the coordinates to the list of fiducials.
+            # Add the polyline to the list of fiducials.
             for aSeed in seed_coordinates:
                 self.pjs.addFiducial(aSeed[1], aSeed[0], theslices[i], paint=False)
 
@@ -1112,7 +1109,7 @@ class RCBImage(RCallback):
 
                     # if more than one seed, keep only the central one.
 
-                # Add the coordinates to the list of fiducials.
+                # Add the polyline to the list of fiducials.
                 for aSeed in seed_coordinates:
                     self.pjs.addFiducial(minx + aSeed[1], miny + aSeed[0], theslices[i], paint=False)
 

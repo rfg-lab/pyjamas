@@ -405,11 +405,15 @@ class PJSEventFilter(QtCore.QObject):
             
             # Select polyline for cropping & process.
             elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop and event.type() == QtCore.QEvent.MouseButtonPress:
-                self.process_polyline_crop(event)
+                self.process_polyline_roi(event, self.pjs.image.cbCrop)
 
             # Select polyline for exporting ROI and masks.
             elif self.pjs.annotation_mode == PyJAMAS.select_polyline_exportroi and event.type() == QtCore.QEvent.MouseButtonPress:
-                self.process_polyline_exportroi(event)
+                self.process_polyline_roi(event, self.pjs.io.cbExportROIAndMasks)
+
+            # Select polyline for kymograph & process.
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_kymo and event.type() == QtCore.QEvent.MouseButtonPress:
+                self.process_polyline_roi(event, self.pjs.image.cbKymograph)
 
             # Store current position as previous (for mouse tracking).
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
@@ -490,7 +494,8 @@ class PJSEventFilter(QtCore.QObject):
                 self.pjs.io.export_polyline_annotations(fiducial_coords[0], fiducial_coords[1])
         return True
 
-    def process_polyline_crop(self, event):
+    def process_polyline_roi(self, event, fn):
+        """fn is one of self.pjs.image.cbCrop, self.pjs.image.cbKymograph and self.pjs.io.cbExportROIAndMasks"""
         if event.type() == QtCore.QEvent.MouseButtonPress:
             item_index = self.pjs.find_clicked_polyline(self.x, self.y)
 
@@ -498,23 +503,9 @@ class PJSEventFilter(QtCore.QObject):
             if item_index == -1:
                 return False
 
-            if self.pjs.crop_tracked_polyline:  # Crop tracked polyline, input index to cbCrop
-                coords = numpy.array([item_index])
+            if fn is self.pjs.image.cbCrop and self.pjs.crop_tracked_polyline:  # Crop tracked polyline, input index to cbCrop
+                thepolyline = numpy.array([item_index])
             else:  # Crop polyline on this slice, input min and max coordinates to cbCrop
-                thepolyline = self.pjs.polylines[self.pjs.curslice][item_index].boundingRect()
-                minx, miny, maxx, maxy = thepolyline.getCoords()
-                coords = numpy.array([[minx, miny], [maxx, maxy]])
-            self.pjs.image.cbCrop(polyline=coords, margin_size=self.pjs.margin_size)
-        return True
-
-    def process_polyline_exportroi(self, event):
-        if event.type() == QtCore.QEvent.MouseButtonPress:
-            item_index = self.pjs.find_clicked_polyline(self.x, self.y)
-
-            # ItemIndex of -1 means no polyline found, in which case, exit
-            if item_index == -1:
-                return False
-
-            thepolyline = rutils.RUtils.qpolygonf2ndarray(self.pjs.polylines[self.pjs.curslice][item_index])
-            self.pjs.io.cbExportROIAndMasks(polyline=thepolyline)
+                thepolyline = rutils.RUtils.qpolygonf2ndarray(self.pjs.polylines[self.pjs.curslice][item_index])
+            fn(polyline=thepolyline, margin_size=self.pjs.margin_size)
         return True

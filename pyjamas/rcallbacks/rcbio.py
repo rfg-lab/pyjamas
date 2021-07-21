@@ -232,11 +232,12 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportROIAndMasks(self, polyline: numpy.ndarray = None) -> bool:
+    def cbExportROIAndMasks(self, polyline: numpy.ndarray = None, margin_size: int = 0) -> bool:
         """
         Save the image within an ROI, plus a second image containing a binary mask of any polylines within the ROI.
 
-        :param polyline: ndarray with two columns containing the x, y coordinates of the ROI; if using a tracked polyline, ndarray with one element corresponding to the polyline index; if not provided, the function will prompt the user to select a polyline and if no polyline is clicked, return False.
+        :param polyline: ndarray with two columns containing the x, y coordinates of the ROI; if using a tracked polyline, ndarray with one element corresponding to the polyline index; if not provided, the function will prompt the user to select a polyline.
+        :param margin_size: margin size in pixels for cropping around the polyline
         :return: True if the image is cropped, False otherwise.
 
         """
@@ -252,7 +253,7 @@ class RCBIO(RCallback):
 
             return True
 
-        minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline)
+        minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline, margin_size=margin_size)
 
         # Where to save?
         filenameext = self.generate_ROI_filename((minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice+1), PyJAMAS.image_extensions[0], relative=True)
