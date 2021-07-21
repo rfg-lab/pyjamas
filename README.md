@@ -6,7 +6,7 @@
 [**Py**JAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is **J**ust **A** **M**ore **A**wesome **S**iesta.
 
 ## Documentation
-You can find the official [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) documentation [**here**](https://pyjamas.readthedocs.io). 
+You can find the official [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) documentation, with detailed installation instructions, [**here**](https://pyjamas.readthedocs.io). 
 
 ## Installing PyJAMAS
 The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is using [PyPi](https://pypi.org/project/pyjamas-rfglab/). 
@@ -40,7 +40,7 @@ Before installing [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), 
 
     $ python -m pip install Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl
 
-substituting the downloaded file name.
+substituting the downloaded file name. Note that, depending on your [Python](https://www.python.org/downloads/) installation, the executable for the [Python](https://www.python.org/downloads/) interpreter might be *py*. 
 
 Once [Shapely](https://pypi.org/project/Shapely/), has been set up, you can proceed with a regular [PyPi](https://pypi.org/project/pyjamas-rfglab/) installation of [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/). Open a command prompt and type:  
 
