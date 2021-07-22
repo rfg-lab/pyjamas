@@ -56,15 +56,19 @@ If the executable fails to run, you can also try to execute [PyJAMAS](https://bi
 
     $ python -m pyjamas.pjscore
 
-[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) supports the use of [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) -based GPUs in Windows. First check if you have a [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) -capable GPU:
+#### GPU support under Windows
+[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) supports the use of [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) -based GPUs in Windows. Please, check [here](https://tensorflow/install/gpu) for instructions on how to configure your system. Briefly:
 
-    $ nvdia-smi
+1. Download and install the [NVIDIA GPU drivers](https://www.nvidia.com/drivers).
+   
+2. Download and install the [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit-archive).
 
-The output should display information about your GPU. If you get an error message, you do not have a [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) -capable GPU.
+3. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
 
-Next step is to test if [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) is installed:
+**Known problems**: CUDA and cuDNN are picky with the version of each other that they talk to. If [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) displays an error that cusolver64_10.dll is not found:
 
-    $ nvcc --version
+1. Go to the folder C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\V11.2\bin (replacing V11.2 by whichever version you installed).
 
-If you get an error message, go ahead and download and install the [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) toolkit. Select the version of the [CUDA](https://developer.nvidia.com/cuda-toolkit-archive/) toolkit that matches the display of *nvidia-smi*.
+2. Create a copy of the file cusolver64_11.dll.
 
+3. Rename the copy as cusolver64_10.dll.
