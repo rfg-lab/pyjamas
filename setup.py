@@ -86,7 +86,7 @@ setuptools.setup(
                       "networkx==2.1",
                       "numpy==1.19.2", "opencv-python-headless>=3.4.5.20",
                       "pandas>0.25.1", "PyQt5==5.13.1", "scikit-image>=0.15.0", "scikit-learn==0.22.1",
-                      "scipy==1.4.1", "seaborn==0.9.0", "setuptools==41.4.0", "shapely>=1.6.0",
+                      "scipy==1.7.0", "seaborn==0.9.0", "setuptools==41.4.0", "shapely>=1.6.0",
                       "tensorflow==2.4.1"],
     python_requires='>=3.7',
     entry_points={
