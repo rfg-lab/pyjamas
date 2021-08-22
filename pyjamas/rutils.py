@@ -448,8 +448,6 @@ class RUtils:
 
         z = numpy.zeros((xnew.size, ynew.size))
 
-        deltax = xi[1] - xi[0]
-        deltay = yi[1] - yi[0]
         for n, x in enumerate(xnew):
             for m, y in enumerate(ynew):
 
@@ -472,12 +470,12 @@ class RUtils:
                     f02 = zi[i - 1, j + 1]  # row0 col2 >> x2,y0
 
                     f10 = zi[i, j - 1]  # row1 col0 >> x0,y1
-                    f11 = p00 = zi[i, j]  # row1 col1 >> x1,y1
-                    f12 = p01 = zi[i, j + 1]  # row1 col2 >> x2,y1
+                    f11 = zi[i, j]  # row1 col1 >> x1,y1
+                    f12 = zi[i, j + 1]  # row1 col2 >> x2,y1
 
                     f20 = zi[i + 1, j - 1]  # row2 col0 >> x0,y2
-                    f21 = p10 = zi[i + 1, j]  # row2 col1 >> x1,y2
-                    f22 = p11 = zi[i + 1, j + 1]  # row2 col2 >> x2,y2
+                    f21 = zi[i + 1, j]  # row2 col1 >> x1,y2
+                    f22 = zi[i + 1, j + 1]  # row2 col2 >> x2,y2
 
                     if 0 < i < xi.size - 2 and 0 < j < yi.size - 2:
 

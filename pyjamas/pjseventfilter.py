@@ -75,11 +75,10 @@ class PJSEventFilter(QtCore.QObject):
                     self.y = self.pjs.height - 1
 
             # Mouse click: display pixel coordinates and value.
-            if event.type() == QtCore.QEvent.MouseMove:
-                if 0 <= self.x < self.pjs.width and 0 <= self.y < self.pjs.height:
-                    self.pjs.statusbar.showMessage(
-                        str(self.pjs.curslice + 1) + '/' + str(self.pjs.n_frames) + '\t(' + str(self.x) + ', ' + str(
-                            self.y) + '): ' + str(self.pjs.imagedata[self.y, self.x]))
+            if event.type() == QtCore.QEvent.MouseMove and 0 <= self.x < self.pjs.width and 0 <= self.y < self.pjs.height:
+                self.pjs.statusbar.showMessage(
+                    str(self.pjs.curslice + 1) + '/' + str(self.pjs.n_frames) + '\t(' + str(self.x) + ', ' + str(
+                        self.y) + '): ' + str(self.pjs.imagedata[self.y, self.x]))
             
             # Orthogonal views tracker. 
             if self.pjs.slicetracker is not None and event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton:
