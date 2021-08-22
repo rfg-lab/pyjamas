@@ -336,14 +336,13 @@ class RCBImage(RCallback):
         if (polyline is None) | (polyline == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
-            if thepolylines != [] and thepolylines[0] != []:
-                # prompt user to select polyline
-                self.pjs.statusbar.showMessage('Select polygon for cropping.')
-                self.pjs.annotation_mode = PyJAMAS.select_polyline_crop
-                return True
-
-            else:
+            if thepolylines == [] or thepolylines[0] == []:
                 return False
+
+            # prompt user to select polyline
+            self.pjs.statusbar.showMessage('Select polygon for cropping.')
+            self.pjs.annotation_mode = PyJAMAS.select_polyline_crop
+            return True
 
         minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline, margin_size=margin_size)
 
@@ -401,14 +400,13 @@ class RCBImage(RCallback):
         if (polyline is None) | (polyline == []):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
-            if thepolylines != [] and thepolylines[0] != []:
-                # prompt user to select polyline
-                self.pjs.statusbar.showMessage('Select polygon for kymograph.')
-                self.pjs.annotation_mode = PyJAMAS.select_polyline_kymo
-                return True
-
-            else:
+            if thepolylines == [] or thepolylines[0] == []:
                 return False
+
+            # prompt user to select polyline
+            self.pjs.statusbar.showMessage('Select polygon for kymograph.')
+            self.pjs.annotation_mode = PyJAMAS.select_polyline_kymo
+            return True
 
         minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline, margin_size=margin_size)
 
@@ -1082,12 +1080,11 @@ class RCBImage(RCallback):
                 theindex += 1
                 # This code borrowed from cbCrop. Places a seed at the center of the bounding box.
                 # Because most classifiers will "detect" objects using rectangles, this works well. here.
-                if aroi != [] and aroi.count() == 5 and aroi[0] == aroi[-1]:
-                    minx, miny, maxx, maxy = aroi.boundingRect().getCoords()
-                    minx, miny, maxx, maxy = numpy.uint((minx, miny, maxx, maxy))
-                else:
+                if aroi == [] or aroi.count() != 5 or aroi[0] != aroi[-1]:
                     continue
 
+                minx, miny, maxx, maxy = aroi.boundingRect().getCoords()
+                minx, miny, maxx, maxy = numpy.uint((minx, miny, maxx, maxy))
                 roi_im: numpy.ndarray = theimage[miny:(maxy + one), minx:(maxx + one)]
                 rows, columns = roi_im.shape
                 roi_area = rows * columns

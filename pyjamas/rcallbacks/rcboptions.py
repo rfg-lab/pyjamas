@@ -90,7 +90,7 @@ class RCBOptions(RCallback):
         brush_size: int = 0
         ok_flag: bool = None
 
-        if sz != None and sz != False:
+        if sz not in [None, False]:
             brush_size = sz
             ok_flag = True
         else:
@@ -98,7 +98,7 @@ class RCBOptions(RCallback):
             brush_size, ok_flag = QtWidgets.QInputDialog.getInt(None, 'Set brush size: ', 'Enter new size: ',
                     self.pjs.brush_size, 1)
 
-        
+
         if ok_flag and brush_size > 0:
             self.pjs.brush_size = brush_size
             self.pjs.repaint()

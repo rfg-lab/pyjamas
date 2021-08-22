@@ -64,10 +64,10 @@ class RPolyline(rannotation.RAnnotation):
 
         :return: double
         """
-        area = 0.0
-
         if self.closed_flag:
             n = len(self.points)
+
+            area = 0.0
 
             for i in range(n - 1):
                 area += self.points[i, 0] * self.points[i + 1, 1] - self.points[i + 1, 0] * self.points[i, 1]
@@ -76,7 +76,6 @@ class RPolyline(rannotation.RAnnotation):
 
             self._area = abs(area / 2)
 
-        # The area of open polylines is zero.
         else:
             self._area = 0.0
 
