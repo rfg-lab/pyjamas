@@ -618,18 +618,17 @@ class PyJAMAS(QtCore.QObject):
     def initImage(self):
         self.prepare_image()
 
-        self.fiducials = [[] for i in range(self.n_frames)]
-        self.polylines = [[] for i in range(self.n_frames)]
+        self.fiducials = [[] for _ in range(self.n_frames)]
+        self.polylines = [[] for _ in range(self.n_frames)]
         self.slicetracker = None
 
         # Make sure to continue to store the classifier in memory.
-        if self.batch_classifier is not None:
-            if type(self.batch_classifier.image_classifier) in [rimlr.lr, rimsvm.svm]:
-                self.batch_classifier = BatchClassifier(self.n_frames, self.batch_classifier.image_classifier)
-            elif type(self.batch_classifier.image_classifier) is rimunet.UNet:
-                self.batch_classifier = BatchNeuralNet(self.n_frames, self.batch_classifier.image_classifier)
-        else:
+        if self.batch_classifier is None:
             self.batch_classifier = BatchClassifier(self.n_frames)
+        elif type(self.batch_classifier.image_classifier) in [rimlr.lr, rimsvm.svm]:
+            self.batch_classifier = BatchClassifier(self.n_frames, self.batch_classifier.image_classifier)
+        elif type(self.batch_classifier.image_classifier) is rimunet.UNet:
+            self.batch_classifier = BatchNeuralNet(self.n_frames, self.batch_classifier.image_classifier)
 
         # Resizing the window.
         self.gScene.setSceneRect(0, 0, self.width, self.height)

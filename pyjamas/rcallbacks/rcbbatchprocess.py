@@ -242,9 +242,9 @@ class RCBBatchProcess(RCallback):
 
     def batch_project_concatenate(self, parameters: dict, progress_signal: ThreadSignals,
                                   stop_signal: ThreadSignals) -> bool:
-        folder_name: str = parameters.get('input_folder', None)
-        slices: str = parameters.get('slice_list', None)
-        file_name: str = parameters.get('file_name', None)
+        folder_name: str = parameters.get('input_folder')
+        slices: str = parameters.get('slice_list')
+        file_name: str = parameters.get('file_name')
         projection_type: projection_types = parameters.get('projection_type', projection_types.MAX)
 
         # Projection function is determined by the type of projection.
@@ -381,7 +381,11 @@ class RCBBatchProcess(RCallback):
             RCBBatchProcess.MEASUREMENT_LIST_BM = RCBBatchProcess.MEASUREMENTS_ABS + RCBBatchProcess.MEASUREMENTS_PCTG
 
         self.plot_flag: bool = parameters.get('plot_flag', RCBBatchProcess.PLOT_FLAG_BM)  # Generate and display plots.
-        self.group_labels: List[str] = [parameters.get('name1', None), parameters.get('name2', None)]
+        self.group_labels: List[str] = [
+            parameters.get('name1'),
+            parameters.get('name2'),
+        ]
+
         self.err_style_value: str = parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)
         self.plot_style_value: str = parameters.get('plot_style_value', RCBBatchProcess.PLOT_STYLE_VALUE_BM)
         self.brush_sz: int = parameters.get('brush_sz', RCBBatchProcess.BRUSH_SZ_BM)

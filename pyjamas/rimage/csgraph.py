@@ -60,12 +60,6 @@ def csgraph_from_dense(graph):
     <4x4 sparse matrix of type '<class 'numpy.float64'>'
         with 4 stored elements in Compressed Sparse Row format>
     """
-#    return csgraph_from_masked(csgraph_masked_from_dense(graph,
-#                                                         null_value,
-#                                                         nan_null,
-#                                                         infinity_null))
-    null_value = np.inf
-    #graph = np.array(graph, copy=False)
 
     # check that graph is a square matrix
     if graph.ndim != 2:
@@ -76,9 +70,6 @@ def csgraph_from_dense(graph):
 
     # flag all the null edges
     graph = np.ma.masked_invalid(graph, copy=False)
-    #graph = np.ma.masked_equal(graph, null_value, copy=False)
-    #mask = np.isinf(graph)
-
 
     # check that graph is a square matrix
     graph = np.ma.asarray(graph)

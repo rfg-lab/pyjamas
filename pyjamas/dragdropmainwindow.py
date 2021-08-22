@@ -44,9 +44,7 @@ class DragDropMainWindow(QtWidgets.QMainWindow):
         if a0.mimeData().hasUrls:
             a0.setDropAction(QtCore.Qt.CopyAction)
             a0.accept()
-            links = []
-            for url in a0.mimeData().urls():
-                links.append(str(url.toLocalFile()))
+            links = [str(url.toLocalFile()) for url in a0.mimeData().urls()]
             self.dropped.emit(links, a0.keyboardModifiers())
         else:
             a0.ignore()

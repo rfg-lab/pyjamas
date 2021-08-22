@@ -96,7 +96,7 @@ class RCBClassifiers(RCallback):
             ``positive_training_folder``:
                 path to the folder containing positive training images, formatted as a string
             ``train_image_size``:
-                the number of rows and columns in the network input, train images will be scaled to this size, formatted as a tuple of two integers, both of the integers must be divisible by 16.
+                the number of rows and columns in the network input (train images will be scaled to this size) formatted as a tuple of two integers, both of the integers must be divisible by 16.
             ``step_sz``:
                 number of pixel rows and columns to divide test images into, each subimage will be scaled to the network input size and processed, formatted as a tuple of two integers
             ``epochs``:

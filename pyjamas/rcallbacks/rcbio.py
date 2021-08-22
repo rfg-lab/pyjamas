@@ -125,7 +125,7 @@ class RCBIO(RCallback):
             filenames = dialog.selectedFiles()
             if filenames == None or filenames == [] or filenames[0] == '':
                 return False
-                 
+
         filenames.sort(key=RUtils.natural_sort)
         
         # # Open file names and read annotations.
@@ -182,7 +182,7 @@ class RCBIO(RCallback):
         if replace:
             self.pjs.undo_stack.clear()
             self.pjs.fiducials = allfiducials
-            self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
+            self.pjs.polylines = [[] for _ in range(self.pjs.n_frames)]
         else:
             self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True), 'details': self.pjs.copy_annotations()})
 
@@ -200,6 +200,7 @@ class RCBIO(RCallback):
                         if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
                             self.pjs.polylines[i][-1].append(QtCore.QPointF(thepolyline[0][0], thepolyline[0][1]))
 
+        #self.pjs.image.cbZoom(0)
         self.pjs.repaint()
 
         # Modify current path.
@@ -474,7 +475,7 @@ class RCBIO(RCallback):
         # Prepare polygons to be stored: pickle does not support QPolygonF, so we convert the polygons to a list.
         # We store the polygons as QPolygonF because QGraphicsScene does have an addPolygon method that takes a
         # QPolygonF as the parameter.
-        polyline_list = [[] for iframe in polylines]
+        polyline_list = [[] for _ in polylines]
         for iframe, theframepolylines in enumerate(polylines):
             for ipoly, thepolyline in enumerate(theframepolylines):
                 polyline_list[iframe].append([])
@@ -723,8 +724,8 @@ class RCBIO(RCallback):
         fiducial_index: int = self.pjs.fiducials[self.pjs.curslice].index([x, y])
 
         # List of polygons and fiducials for new annotation file.
-        fiducial_list: list = [[] for i in range(self.pjs.n_frames)]
-        polyline_list: list = [[] for i in range(self.pjs.n_frames)]
+        fiducial_list: list = [[] for _ in range(self.pjs.n_frames)]
+        polyline_list: list = [[] for _ in range(self.pjs.n_frames)]
 
         # If no polyline encloses the fiducial, return False.
         found_one_polyline: bool = False
@@ -824,16 +825,16 @@ class RCBIO(RCallback):
             if ud.rfiducials.size > 0:
                 fiducials = numpy.transpose(ud.rfiducials, [2, 0, 1])
             else:
-                fiducials = [[] for i in range(self.pjs.n_frames)]
+                fiducials = [[] for _ in range(self.pjs.n_frames)]
 
             if ud.rpolygons.size > 0:
                 polyline_list = numpy.transpose(ud.rpolygons, [2, 0, 1])
             else:
-                polyline_list = [[] for i in range(self.pjs.n_frames)]
+                polyline_list = [[] for _ in range(self.pjs.n_frames)]
 
             if len(fiducials) != 0:
                 if allfiducials is None:
-                    allfiducials = [[] for i in range(self.pjs.n_frames)]
+                    allfiducials = [[] for _ in range(self.pjs.n_frames)]
 
                 for i in range(len(fiducials)):
                     if i < self.pjs.n_frames:
@@ -841,7 +842,7 @@ class RCBIO(RCallback):
 
             if len(polyline_list) != 0:
                 if allpolylines is None:
-                    allpolylines = [[] for i in range(self.pjs.n_frames)]
+                    allpolylines = [[] for _ in range(self.pjs.n_frames)]
 
                 for i in range(len(allpolylines)):
                     if i < self.pjs.n_frames:
@@ -877,8 +878,8 @@ class RCBIO(RCallback):
 
         if replace:
             self.pjs.undo_stack.clear()
-            self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
-            self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
+            self.pjs.fiducials = [[] for _ in range(self.pjs.n_frames)]
+            self.pjs.polylines = [[] for _ in range(self.pjs.n_frames)]
         else:
             self.pjs.undo_stack.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details': self.pjs.copy_annotations()})
 
@@ -951,7 +952,7 @@ class RCBIO(RCallback):
         # rpolylines is a list, which in Matlab is a cell.
         # The right dimensions are (max_n_fiducials, 1, self.pjs.n_frames)
         # Need to add the singlet second dimensions. The order of the square brackets is critical here.
-        rpolylines = [[[[] for iSlice in range(self.pjs.n_frames)]] for iPol in range(max_n_polylines)]
+        rpolylines = [[[[] for _ in range(self.pjs.n_frames)]] for _ in range(max_n_polylines)]
 
         for iSlice, thefiducials in enumerate(self.pjs.fiducials):
             if thefiducials:

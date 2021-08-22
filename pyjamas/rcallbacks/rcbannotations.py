@@ -324,8 +324,8 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
         self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True), 'details': self.pjs.copy_annotations()})
-        self.pjs.fiducials = [[] for i in range(self.pjs.n_frames)]
-        self.pjs.polylines = [[] for i in range(self.pjs.n_frames)]
+        self.pjs.fiducials = [[] for _ in range(self.pjs.n_frames)]
+        self.pjs.polylines = [[] for _ in range(self.pjs.n_frames)]
 
         self.pjs.repaint()
 
