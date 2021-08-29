@@ -8,7 +8,7 @@
 PyJAMAS_ documentation
 ======================
 
-.. image:: images/pyjamas.png
+.. image:: images/paperfigure_v6.png
     :width: 65%
     :align: center
 
