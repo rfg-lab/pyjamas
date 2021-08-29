@@ -72,3 +72,8 @@ If the executable fails to run, you can also try to execute [PyJAMAS](https://bi
 2. Create a copy of the file cusolver64_11.dll.
 
 3. Rename the copy as cusolver64_10.dll.
+
+#### Citing PyJAMAS
+If you use [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), please cite:
+
+Fernandez-Gonzalez R, Balaghi N, Wang K, Hawkins R, Rothenberg K, McFaul C, Schimmer C, Ly M, do Carmo A, Scepanovic G, Erdemci-Tandogan G, Castle V. **PyJAMAS: open-source, multimodal segmentation and analysis of microscopy images**. *Bioinformatics*. 2021 Aug 13:btab589. doi: 10.1093/bioinformatics/btab589.
