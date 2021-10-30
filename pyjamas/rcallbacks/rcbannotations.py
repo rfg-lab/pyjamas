@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import Optional
+
 import numpy
 import copy
 from PyQt5 import QtCore, QtGui, QtWidgets
@@ -152,7 +154,7 @@ class RCBAnnotations(RCallback):
 
         return True
 
-    def cbTrackFiducials(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:
+    def cbTrackFiducials(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None, wait_for_thread: bool = False) -> bool:
         """
         Match fiducials across slices in a stack based on minimum distance. Requires a constant number of fiducials. Runs in a different thread.
 
@@ -331,7 +333,7 @@ class RCBAnnotations(RCallback):
 
         return True
 
-    def cbDeleteSliceAnn(self, index: int = None) -> bool:
+    def cbDeleteSliceAnn(self, index: Optional[int] = None) -> bool:
         """
         Delete annotations from a specific slice.
 
@@ -350,7 +352,7 @@ class RCBAnnotations(RCallback):
 
         return True
 
-    def cbDeleteSlicePoly(self, index: int = None) -> bool:
+    def cbDeleteSlicePoly(self, index: Optional[int] = None) -> bool:
         """
         Delete polylines from a specific slice.
 

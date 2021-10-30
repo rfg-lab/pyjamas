@@ -16,9 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from PyQt5 import QtCore, QtWidgets
+from typing import List, Optional
 
-from typing import List
+from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.rutils import RUtils
 
@@ -56,7 +56,7 @@ class BatchMeasureDialog(object):
     def __init__(self):
         super().__init__()
 
-    def setupUi(self, Dialog, parameters: dict = None):
+    def setupUi(self, Dialog, parameters: Optional[dict] = None):
         from pyjamas.rcallbacks.rcbbatchprocess import RCBBatchProcess
 
         if (parameters is None or parameters is False) and BatchMeasureDialog.dirs1 is None:

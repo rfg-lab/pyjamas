@@ -21,7 +21,7 @@
 
 from enum import IntEnum
 import time
-from typing import List
+from typing import List, Optional
 
 import numpy
 from PyQt5 import QtCore, QtWidgets, QtGui
@@ -161,7 +161,7 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbProjectImage(self, slice_list: List[int] = None, projection_type: projection_types = projection_types.MAX) -> bool:
+    def cbProjectImage(self, slice_list: Optional[List[int]] = None, projection_type: projection_types = projection_types.MAX) -> bool:
         """
         Intensity projection of the open image.
 
@@ -322,7 +322,7 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbCrop(self, polyline: numpy.ndarray = None, margin_size: int = 0, new_window: bool = False) -> bool:
+    def cbCrop(self, polyline: Optional[numpy.ndarray] = None, margin_size: int = 0, new_window: bool = False) -> bool:
         """
         Crop image.
 
@@ -388,7 +388,7 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbKymograph(self, polyline: numpy.ndarray = None, margin_size: int = 0, new_window: bool = False) -> bool:
+    def cbKymograph(self, polyline: Optional[numpy.ndarray] = None, margin_size: int = 0, new_window: bool = False) -> bool:
         """
         Kymograph of an image region.
 
@@ -544,8 +544,9 @@ class RCBImage(RCallback):
 
         return True
 
-    def cbFindSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None, window_size: int = None,
-                    bindilation: int = None, mindist: float = None, preview: bool = None,
+    def cbFindSeeds(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                    sigma: Optional[float] = None, window_size: Optional[int] = None,
+                    bindilation: Optional[int] = None, mindist: Optional[float] = None, preview: Optional[bool] = None,
                     wait_for_thread: bool = False) -> bool:
         """
         Find seeds for watershed-based object segmentation. Uses a combination of Gaussian blurring, adative thresholding to find object boundaries and a distance transform.
@@ -624,7 +625,8 @@ class RCBImage(RCallback):
 
         return continue_flag
 
-    def cbSegmentDetectedObjects(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
+    def cbSegmentDetectedObjects(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                                 sigma: Optional[float] = None,
                                  wait_for_thread: bool = False) -> bool:
         """
         Segment individual objects included within polylines. Places a seed in the centre of each polyline and a second one in the dimmest corner, and runs a watershed-based segmentation.
@@ -688,7 +690,8 @@ class RCBImage(RCallback):
 
         return continue_flag
 
-    def cbPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, xcorrWindowSize: int = None,
+    def cbPropagateSeeds(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                         xcorrWindowSize: Optional[int] = None,
                          wait_for_thread: bool = False) -> bool:
         """
         Transfer fiducials to subsequent slices. The displacement across slices is quantified based on the local cross-correlation and applied to the seeds.
@@ -750,7 +753,8 @@ class RCBImage(RCallback):
 
         return continue_flag
 
-    def cbCentroidSeeds(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:
+    def cbCentroidSeeds(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                        wait_for_thread: bool = False) -> bool:
         """
         Add one fiducial at the centroid of each polyline.
 
@@ -815,8 +819,8 @@ class RCBImage(RCallback):
 
         return continue_flag
 
-    def cbExpandSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
-                      wait_for_thread: bool = False) -> bool:
+    def cbExpandSeeds(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                      sigma: Optional[float] = None, wait_for_thread: bool = False) -> bool:
         """
         Expand fiducials using the watershed algorithm.
 
@@ -882,8 +886,9 @@ class RCBImage(RCallback):
 
         return continue_flag
 
-    def cbExpandNPropagateSeeds(self, firstSlice: int = None, lastSlice: int = None, sigma: float = None,
-                                xcorrWindowSize: int = None, wait_for_thread: bool = False) -> bool:
+    def cbExpandNPropagateSeeds(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                                sigma: Optional[float] = None, xcorrWindowSize: Optional[int] = None,
+                                wait_for_thread: bool = False) -> bool:
         """
         Expand fiducials using the watershed algorithm, and propagate the fiducials to the next slice, calculating the displacement to apply based on the local cross-correlation. Fiducials closer to the object edge than pjs.CENTER_SEEDS_CLOSER_TO_THE_EDGE, are moved to the object centroid before propagation.
 
@@ -950,8 +955,9 @@ class RCBImage(RCallback):
 
         return continue_flag
 
-    def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray, progress_signal: ThreadSignals = None,
-                       stop_signal: ThreadSignals = None) -> bool:
+    def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray,
+                       progress_signal: Optional[ThreadSignals] = None,
+                       stop_signal: Optional[ThreadSignals] = None) -> bool:
 
         xcorr_win_sz = parameters.get('xcorr_win_sz', RCBImage.DEFAULT_WINDOW_SZ)
 

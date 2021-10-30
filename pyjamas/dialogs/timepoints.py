@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Tuple
+from typing import Optional, Tuple
 
 from PyQt5 import QtCore, QtWidgets
 
@@ -30,7 +30,7 @@ class TimePointsDialog(object):
     def __init__(self):
         super().__init__()
 
-    def setupUi(self, Dialog, firstslice: int = None, lastslice: int = None):
+    def setupUi(self, Dialog, firstslice: Optional[int] = None, lastslice: Optional[int] = None):
         if firstslice < 1:
             firstslice = max(TimePointsDialog.firstSlice, 1)
         if lastslice < 1:

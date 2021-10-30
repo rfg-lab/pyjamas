@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import  Optional
+
 import numpy
 
 from pyjamas.pjsthreads import ThreadSignals
@@ -24,7 +26,7 @@ from pyjamas.rimage.rimml.rimclassifier import rimclassifier
 
 
 class BatchClassifier(BatchML):
-    def __init__(self, n_frames: int, classifier: rimclassifier = None):
+    def __init__(self, n_frames: int, classifier: Optional[rimclassifier] = None):
         super().__init__(n_frames)
 
         self.prob_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
@@ -34,7 +36,7 @@ class BatchClassifier(BatchML):
         if classifier is not None:
             self.image_classifier: rimclassifier = classifier
 
-    def fit(self, stop_signal: ThreadSignals = None) -> bool:
+    def fit(self, stop_signal: Optional[ThreadSignals] = None) -> bool:
         if self.image_classifier is None:
             return False
 
@@ -47,7 +49,7 @@ class BatchClassifier(BatchML):
             stop_signal.emit('Classifier training completed.')
         return True
 
-    def predict(self, slices: numpy.ndarray, indices: numpy.ndarray, progress_signal: ThreadSignals = None) -> bool:
+    def predict(self, slices: numpy.ndarray, indices: numpy.ndarray, progress_signal: Optional[ThreadSignals] = None) -> bool:
         # Make sure that the slices are in a 1D numpy array.
         indices = numpy.atleast_1d(indices)
         num_slices = len(indices)

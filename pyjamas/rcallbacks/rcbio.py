@@ -19,7 +19,7 @@
 import gzip
 import os
 import pickle
-from typing import Tuple
+from typing import List, Optional, Tuple
 
 import cv2
 import numpy
@@ -49,7 +49,8 @@ class RCBIO(RCallback):
     FILENAME_FIDUCIAL_LENGTH: int = 5
     DEFAULT_PICKLE_PROTOCOL: int = RUtils.DEFAULT_PICKLE_PROTOCOL
 
-    def cbLoadTimeSeries(self, filename: str = None, channel_method: rimutils.ChannelMethod = None, index: int = -1) -> bool:
+    def cbLoadTimeSeries(self, filename: Optional[str] = None, channel_method: Optional[rimutils.ChannelMethod] = None,
+                         index: int = -1) -> bool:
         """
         Load an image from file using rimutils.read_stack.
 
@@ -104,7 +105,8 @@ class RCBIO(RCallback):
 
         self.pjs.initImage()
 
-    def cbLoadAnnotations(self, filenames: list = None, image_file: str = None, replace: bool = True) -> bool:  # Handle IO errors
+    def cbLoadAnnotations(self, filenames: Optional[List[str]] = None, image_file: Optional[str] = None,
+                          replace: bool = True) -> bool:  # Handle IO errors
         """
         Loads PyJAMAS annotation files.
 
@@ -208,7 +210,7 @@ class RCBIO(RCallback):
         
         return True
 
-    def cbSaveTimeSeries(self, filename: str = None) -> bool:
+    def cbSaveTimeSeries(self, filename: Optional[str] = None) -> bool:
         '''
         Save the current image (pjs.slices) as a grayscale, multi-page TIFF.
 
@@ -233,7 +235,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportROIAndMasks(self, polyline: numpy.ndarray = None, margin_size: int = 0) -> bool:
+    def cbExportROIAndMasks(self, polyline: Optional[numpy.ndarray] = None, margin_size: int = 0) -> bool:
         """
         Save the image within an ROI, plus a second image containing a binary mask of any polylines within the ROI.
 
@@ -274,7 +276,8 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveROI(self, filename: str = None, x_range: Tuple[int, int] = False, y_range: Tuple[int, int] = False, z_range: Tuple[int, int] = False) -> bool:
+    def cbSaveROI(self, filename: Optional[str] = None, x_range: Tuple[int, int] = False,
+                  y_range: Tuple[int, int] = False, z_range: Tuple[int, int] = False) -> bool:
         """
         Save a subregion of the image currently open (pjs.slices).
 
@@ -327,7 +330,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveDisplay(self, filename: str = None) -> bool:
+    def cbSaveDisplay(self, filename: Optional[str] = None) -> bool:
         """
         Save the PyJAMAS display, including annotations, as a colour image.
 
@@ -356,7 +359,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportMovie(self, filename: str = None) -> bool:
+    def cbExportMovie(self, filename: Optional[str] = None) -> bool:
         """
         Save an avi file displaying the movie currently open and its annotations.
         The number of frames per second is determined by pjs.fps.
@@ -386,7 +389,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def capture_display(self, filename: str = None) -> QtGui.QImage:
+    def capture_display(self, filename: Optional[str] = None) -> QtGui.QImage:
 
         #pix_map: QtGui.QPixmap = self.pjs.gView.grab(self.pjs.gView.sceneRect().toRect())
         #pix_map: QtGui.QPixmap = self.pjs.gView.grab(QRect(0, 0, int(self.pjs.width * self.pjs.zoom_factors[self.pjs.zoom_index]), int(self.pjs.height * self.pjs.zoom_factors[self.pjs.zoom_index])))
@@ -405,7 +408,7 @@ class RCBIO(RCallback):
 
         return image
 
-    def export_movie(self, filename: str = None) -> list:
+    def export_movie(self, filename: Optional[str] = None) -> list:
         curslice = self.pjs.curslice
 
         qimage_list = []
@@ -436,7 +439,8 @@ class RCBIO(RCallback):
 
         return qimage_list
 
-    def cbSaveAnnotations(self, filename: str = None, polylines: list = None, fiducials: list = None, pickle_protocol: int = DEFAULT_PICKLE_PROTOCOL) -> bool:  # Handle IO errors.
+    def cbSaveAnnotations(self, filename: Optional[str] = None, polylines: Optional[List] = None,
+                          fiducials: Optional[List] = None, pickle_protocol: int = DEFAULT_PICKLE_PROTOCOL) -> bool:  # Handle IO errors.
         """
         Save annotations on the current image in pjs format (pickled). These annotations CAN BE opened by PyJAMAS.
 
@@ -503,7 +507,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportAnnotationsXML(self, filename: str = None) -> bool:
+    def cbExportAnnotationsXML(self, filename: Optional[str] = None) -> bool:
         """
         Export annotations in XML format. These annotations CANNOT be opened with PyJAMAS.
 
@@ -558,7 +562,8 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportCurrentAnnotationsBinaryImage(self, filename: str = None, polyline: numpy.ndarray = None) -> bool:
+    def cbExportCurrentAnnotationsBinaryImage(self, filename: Optional[str] = None,
+                                              polyline: Optional[numpy.ndarray] = None) -> bool:
         """
         Save current slice annotations as a binary image displaying one mask per object.
 
@@ -610,7 +615,8 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveClassifier(self, filename: str = None, theclassifier: rimclassifier = None) -> bool:  # Handle IO errors.
+    def cbSaveClassifier(self, filename: Optional[str] = None,
+                         theclassifier: Optional[rimclassifier] = None) -> bool:  # Handle IO errors.
         """
         Save current classifier (pickled).
 
@@ -650,7 +656,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbLoadClassifier(self, filename: str = None) -> bool:  # Handle IO errors
+    def cbLoadClassifier(self, filename: Optional[str] = None) -> bool:  # Handle IO errors
         """
         Load a classifier from disk.
 
@@ -701,7 +707,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportPolylineAnnotations(self, folder_name: str = None) -> bool:
+    def cbExportPolylineAnnotations(self, folder_name: Optional[str] = None) -> bool:
         """
         Set PyJAMAS' annotation mode such that when a fiducial is clicked on, its containing polyline -over time- is stored in a new PyJAMAS annotation file (pickled).
 
@@ -763,7 +769,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportAllPolylineAnnotations(self, folder_name: str = None) -> bool:
+    def cbExportAllPolylineAnnotations(self, folder_name: Optional[str] = None) -> bool:
         """
         Exports each polyline in the image containing a fiducial into a single PyJAMAS annotation file - including polylines containing the same fiducial in other slices.
 
@@ -788,7 +794,8 @@ class RCBIO(RCallback):
         else:
             return False
 
-    def cbImportSIESTAAnnotations(self, filenames: list = None, image_file: str = None, replace: bool = True) -> bool:
+    def cbImportSIESTAAnnotations(self, filenames: Optional[List[str]] = None,
+                                  image_file: Optional[str] = None, replace: bool = True) -> bool:
         """
         Read Matlab-based annotations into PyJAMAS..
 
@@ -909,7 +916,7 @@ class RCBIO(RCallback):
         return True
 
 
-    def cbExportSIESTAAnnotations(self, filename: str = None) -> bool:
+    def cbExportSIESTAAnnotations(self, filename: Optional[str] = None) -> bool:
         """
         Export annotations in Matlab format. These annotations can be read by both Matlab and Python.
         See https://www.mathworks.com/help/matlab/matlab_external/handling-data-returned-from-python.html for details.

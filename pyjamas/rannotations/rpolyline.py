@@ -16,11 +16,15 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import List
+
 import numpy
 import scipy.ndimage.morphology as morphology
-from pyjamas.rannotations import *
 import PyQt5.QtGui
+from shapely.geometry import LineString
 
+from pyjamas.rannotations import *
+from pyjamas.rutils import RUtils
 
 class RPolyline(rannotation.RAnnotation):
     '''
@@ -401,3 +405,34 @@ class RPolyline(rannotation.RAnnotation):
         inside_pixel_indices = numpy.asarray(inside_pixel_indices)
 
         return perimeter_pixel_indices, inside_pixel_indices
+
+    def control_points(self, npoints: int) -> numpy.ndarray:
+        """
+        Determines a set of poinnts approximately equispaced along the polyline.
+
+        :param npoints: how many points to identify.
+        :return: numpy.ndarray containing indices of control points (for the actual coordinates, self.points[control_points_indices]).
+        """
+
+        # Create a line string and interpolate coordinates of npoints equispaced points.
+        line: LineString = LineString(self.points.tolist())
+        distances: numpy.ndarray = numpy.linspace(0, line.length, npoints)
+        thepoints: List = [line.interpolate(distance) for distance in distances]
+
+        # Convert point coordinates to array.
+        thepoint_array: numpy.ndarray = numpy.asarray([[apoint.x, apoint.y] for apoint in thepoints])
+
+        # Return the indices of the closest points in the polyline.
+        return self.closest_points(thepoint_array)
+
+
+    def closest_points(self, coordinates: numpy.ndarray) -> numpy.ndarray:
+        """
+        Return indices of points in the polyline closest to a certain set of coordinates.
+
+        :param coordinates: numpy.ndarray containing the x, y coordinates of points to match.
+        :return: numpy.ndarray containing the indices of the points in the polyline closest to the points in coordinates.
+        """
+        dist_matrix = RUtils.point2point_distances(coordinates, self.points)
+
+        return numpy.argmin(dist_matrix, axis=1)

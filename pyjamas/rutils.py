@@ -22,7 +22,7 @@ from itertools import chain
 import os.path
 import pickle
 import re
-from typing import Iterable, List, Tuple
+from typing import Iterable, List, Optional, Tuple
 
 import numpy
 from PyQt5 import QtGui, QtWidgets
@@ -274,7 +274,7 @@ class RUtils:
         return QtWidgets.QFileDialog.getExistingDirectory(None, title, starting_folder)
 
     @classmethod
-    def write_dict_csv(cls, filename: str = None, adictionary: dict = None) -> bool:
+    def write_dict_csv(cls, filename: Optional[str] = None, adictionary: Optional[dict] = None) -> bool:
         """
         DELETE THIS METHOD?
         :param filename:
@@ -302,7 +302,7 @@ class RUtils:
         return True
 
     @classmethod
-    def read_csv_dict(cls, filename: str = None) -> dict:
+    def read_csv_dict(cls, filename: Optional[str] = None) -> dict:
         """
         DELETE THIS METHOD?
         :param filename:

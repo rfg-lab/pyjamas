@@ -17,7 +17,7 @@
 """
 
 import os
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 import tensorflow.keras.preprocessing.image as kpi
 import numpy
@@ -43,7 +43,7 @@ class rimclassifier(rimml):
     DEFAULT_PROB_THRESHOLD: float = .95
     DEFAULT_MAX_NUM_OBJECTS: int = 200
 
-    def __init__(self, parameters: dict = None):
+    def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
 
         self.positive_training_folder: str = parameters.get('positive_training_folder')
@@ -99,7 +99,7 @@ class rimclassifier(rimml):
 
         return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, pyjamas.pjscore.PyJAMAS.classifier_extension))
 
-    def compute_features(self, folder: str = None, pad: bool = False) -> numpy.ndarray:
+    def compute_features(self, folder: Optional[str] = None, pad: bool = False) -> numpy.ndarray:
         if self.fc is None or self.fc is False or not os.path.exists(folder):
             return numpy.empty((1,))
 

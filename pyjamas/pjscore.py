@@ -32,7 +32,7 @@ if os.name == 'nt':
         print(f"CUDA found at {os.environ['CUDA_PATH']}" + "\\bin" + ", GPU initialized.")
 
 import sys
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 from enum import IntEnum
 
 import numpy
@@ -1097,7 +1097,7 @@ class PyJAMAS(QtCore.QObject):
 
         return the_string
 
-    def copy_annotations(self, arange: Tuple[int, int] = None) -> Tuple:
+    def copy_annotations(self, arange: Optional[Tuple[int, int]] = None) -> Tuple:
         if not arange:
             arange = (0, self.n_frames)
 

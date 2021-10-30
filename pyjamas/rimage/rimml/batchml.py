@@ -17,6 +17,8 @@
 """
 
 from abc import ABC, abstractmethod
+from typing import Optional
+
 import numpy
 
 from pyjamas.pjsthreads import ThreadSignals
@@ -24,7 +26,7 @@ from pyjamas.rimage.rimml import rimml
 
 
 class BatchML(ABC):
-    def __init__(self, n_frames: int, classifier: rimml = None):
+    def __init__(self, n_frames: int, classifier: Optional[rimml] = None):
         self.n_frames = n_frames
 
         if classifier is not None:
@@ -33,9 +35,9 @@ class BatchML(ABC):
             self.image_classifier: rimml = None
 
     @abstractmethod
-    def fit(self, stop_signal: ThreadSignals = None) -> bool:
+    def fit(self, stop_signal: Optional[ThreadSignals] = None) -> bool:
         pass
 
     @abstractmethod
-    def predict(self, slices: numpy.ndarray, indices: numpy.ndarray, progress_signal: ThreadSignals = None) -> bool:
+    def predict(self, slices: numpy.ndarray, indices: numpy.ndarray, progress_signal: Optional[ThreadSignals] = None) -> bool:
         pass

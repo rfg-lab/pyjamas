@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Tuple
+from typing import Optional, Tuple
 import sys
 
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
@@ -30,7 +30,7 @@ from PyQt5.QtWidgets import QDialog, QApplication, QVBoxLayout
 class MatplotlibDialog(QDialog):
     _ZOOM_ACTION_INDEX_ = 5  # Index of the Zoom action in the NavigationToolbar (self.toolbar.actions()).
 
-    def __init__(self, parent=None, figure: Figure = None, title: str = '', toolbar_flag: bool = True):
+    def __init__(self, parent=None, figure: Optional[Figure] = None, title: str = '', toolbar_flag: bool = True):
         super(MatplotlibDialog, self).__init__(parent)
 
         # a figure instance to plot on
@@ -66,7 +66,7 @@ class MatplotlibDialog(QDialog):
         # https://doc.qt.io/archives/qtjambi-4.5.2_01/com/trolltech/qt/core/Qt.WindowType.html
         self.setWindowFlags(Qt.CustomizeWindowHint | Qt.WindowTitleHint)
 
-    def set_figure(self, figure: Figure = None) -> bool:
+    def set_figure(self, figure: Optional[Figure] = None) -> bool:
         if self.figure is not None:
             plt.close(self.figure)
 

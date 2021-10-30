@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import Optional
+
 from sklearn.svm import SVC
 
 from pyjamas.rimage.rimml.rimclassifier import rimclassifier
@@ -30,7 +32,7 @@ class svm(rimclassifier):
     # not. Large values (100) do not seem to change the result with respect to 1.0.
     DEFAULT_C: float = 1.0
 
-    def __init__(self, parameters: dict = None):
+    def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
 
         # SVM-specific parameters.

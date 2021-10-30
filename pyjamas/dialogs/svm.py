@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import Optional
+
 from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
@@ -29,7 +31,7 @@ class SVMDialog(ClassifierDialogABC):
     def __init__(self):
         super().__init__()
 
-    def setupUi(self, SVM, parameters: dict = None):
+    def setupUi(self, SVM, parameters: Optional[dict] = None):
         if parameters is None or parameters is False:
             parameters = {
                 'positive_training_folder': SVMDialog.positive_training_folder,

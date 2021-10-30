@@ -17,7 +17,7 @@
 """
 
 from abc import ABC, abstractmethod
-from typing import Tuple
+from typing import Optional, Tuple
 
 from PyQt5 import QtWidgets
 
@@ -41,7 +41,7 @@ class ClassifierDialogABC(ABC):
         self.hard_negative_training_folder_edit: QtWidgets.QLineEdit = None
 
     @abstractmethod
-    def setupUi(self, NNMLP: QtWidgets.QDialog, parameters: dict = None):
+    def setupUi(self, NNMLP: QtWidgets.QDialog, parameters: Optional[dict] = None):
         pass
 
     @abstractmethod
