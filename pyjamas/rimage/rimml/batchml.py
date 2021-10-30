@@ -26,7 +26,7 @@ from pyjamas.rimage.rimml import rimml
 
 
 class BatchML(ABC):
-    def __init__(self, n_frames: int, classifier: Optional[rimml] = None):
+    def __init__(self, n_frames: int, classifier: rimml = None):
         self.n_frames = n_frames
 
         if classifier is not None:
