@@ -17,7 +17,7 @@
 """
 
 import os
-from typing import List
+from typing import Optional
 
 from PyQt5 import QtCore, QtWidgets
 
