@@ -17,7 +17,7 @@
 """
 
 import os
-from typing import Tuple
+from typing import Optional, Tuple
 
 from PyQt5 import QtCore, QtWidgets
 
@@ -39,7 +39,7 @@ class NeuralNetDialog(ClassifierDialogABC):
     def __init__(self):
         super().__init__()
 
-    def setupUi(self, NNet, parameters: dict = None):
+    def setupUi(self, NNet, parameters: Optional[dict] = None):
         if parameters is None or parameters is False:
             parameters = {
                 'positive_training_folder': NeuralNetDialog.positive_training_folder,

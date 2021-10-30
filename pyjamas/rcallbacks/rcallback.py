@@ -17,7 +17,7 @@
 """
 
 import os
-from typing import Callable, List, Tuple
+from typing import Callable, List, Optional, Tuple
 
 import numpy
 from PyQt5 import QtCore, QtGui
@@ -37,9 +37,10 @@ class RCallback:
         self.pjs = ui
 
     # Multithreading methods here --------------------------------------------------------------------------------------
-    def launch_thread(self, run_fn: Callable, params: dict = None, wait_for_thread: bool = False,
-                      progress_fn: Callable = None, result_fn: Callable = None, stop_fn: Callable = None,
-                      error_fn: Callable = None, finished_fn: Callable = None):
+    def launch_thread(self, run_fn: Callable, params: Optional[dict] = None, wait_for_thread: bool = False,
+                      progress_fn: Optional[Callable] = None, result_fn: Optional[Callable] = None,
+                      stop_fn: Optional[Callable] = None,
+                      error_fn: Optional[Callable] = None, finished_fn: Optional[Callable] = None):
 
         athread = Thread(run_fn)
 
@@ -88,7 +89,7 @@ class RCallback:
 
     # End of multithreading methods here -------------------------------------------------------------------------------
 
-    def get_coordinate_bounds(self, coordinates: numpy.ndarray = None, margin_size: int = 0) -> (int, int, int, int):
+    def get_coordinate_bounds(self, coordinates: Optional[numpy.ndarray] = None, margin_size: int = 0) -> (int, int, int, int):
         """
 
         :param coordinates: an array of coordinates OR an integer indicating a polygon index in self.pjs.polylines.
@@ -132,7 +133,7 @@ class RCallback:
 
         return minx, miny, maxx, maxy
 
-    def transform_annotations(self, transform: QtGui.QTransform, im_dimensions: Tuple[int, int] = None) -> (List, List):
+    def transform_annotations(self, transform: QtGui.QTransform, im_dimensions: Optional[Tuple[int, int]] = None) -> (List, List):
         if im_dimensions is None or im_dimensions is False:
             im_dimensions = (self.pjs.width, self.pjs.height)
 

@@ -17,6 +17,7 @@
 """
 
 import os
+from typing import List
 
 from PyQt5 import QtCore, QtWidgets
 
@@ -31,7 +32,8 @@ class BatchProjectConcatenateDialog():
     def __init__(self):
         super().__init__()
 
-    def setupUi(self, Dialog, input_folder: str = None, slices: str = None, output_file: str = None):
+    def setupUi(self, Dialog, input_folder: Optional[str] = None, slices: Optional[str] = None,
+                output_file: Optional[str] = None):
         if input_folder and os.path.exists(input_folder):
             BatchProjectConcatenateDialog.input_folder_name_classvar = input_folder
 

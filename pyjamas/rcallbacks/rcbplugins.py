@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+from typing import Optional
 
 from PyQt5 import QtWidgets
 
@@ -43,7 +44,7 @@ class RCBPlugins(RCallback):
         return True
 
 
-    def cbInstallPlugin(self, filename: str = None):
+    def cbInstallPlugin(self, filename: Optional[str] = None):
         """
         Install plugin: Copy plugin to the plugins folder (pjs.plugin_path) and load it into the plugins menu.
 

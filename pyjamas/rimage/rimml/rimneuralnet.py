@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Tuple
+from typing import Optional, Tuple
 
 import numpy
 
@@ -30,7 +30,7 @@ class rimneuralnet(rimml):
     LEARNING_RATE: float = 0.001
     STEP_SIZE: Tuple[int, int] = (rimml.TRAIN_IMAGE_SIZE[0]//8, rimml.TRAIN_IMAGE_SIZE[1]//8)
 
-    def __init__(self, parameters: dict = None):
+    def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
 
         self.positive_training_folder: str = parameters.get('positive_training_folder')

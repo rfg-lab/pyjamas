@@ -17,6 +17,7 @@
 """
 
 import sys
+from typing import Optional
 
 import numpy
 import pandas as pd
@@ -33,8 +34,8 @@ from pyjamas.rcallbacks.rcallback import RCallback
 class RCBMeasure(RCallback):
     GAUSSIAN_SIGMA: float = 10.0
 
-    def cbMeasurePoly(self, firstSlice: int = None, lastSlice: int = None, measurements: dict = None,
-                      filename: str = None) -> dict:
+    def cbMeasurePoly(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                      measurements: Optional[dict] = None, filename: Optional[str] = None) -> dict:
         """
         Measure polylines.
 

@@ -20,7 +20,7 @@ from enum import Enum, auto
 from itertools import tee
 import numbers
 import os
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 import cv2
 from matplotlib.axes import Axes
@@ -64,7 +64,7 @@ class rimutils:
     # everywhere if, for instance, one day we decide to use a different method to read a stack, I created class methods
     # for them here.
     @classmethod
-    def read_stack(cls, filename: str = None, channel_method: ChannelMethod = None, index: int = -1) -> numpy.ndarray:
+    def read_stack(cls, filename: Optional[str] = None, channel_method: Optional[ChannelMethod] = None, index: int = -1) -> numpy.ndarray:
         """
         Reads an image using skimage.io.imread.
 
@@ -123,7 +123,7 @@ class rimutils:
         return im
 
     @classmethod
-    def write_stack(cls, filename: str = None, im: numpy.ndarray = None) -> bool:
+    def write_stack(cls, filename: Optional[str] = None, im: Optional[numpy.ndarray] = None) -> bool:
         # We use scikit-image. But scikit-image emits a warning with some fluorescence images that their contrast
         # is low. This bit supresses the warning (https://github.com/scikit-image/scikit-image/issues/543).
         with warnings.catch_warnings():
@@ -134,11 +134,11 @@ class rimutils:
             io.imsave(filename, im)
 
     @classmethod
-    def mip(cls, im: numpy.ndarray = None) -> numpy.ndarray:
+    def mip(cls, im: Optional[numpy.ndarray] = None) -> numpy.ndarray:
         return numpy.max(im, axis=0)
 
     @classmethod
-    def sip(cls, im: numpy.ndarray = None) -> numpy.ndarray:
+    def sip(cls, im: Optional[numpy.ndarray] = None) -> numpy.ndarray:
         return numpy.sum(im, axis=0)
 
     @classmethod
@@ -219,7 +219,7 @@ class rimutils:
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
     @classmethod
-    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Tuple[str] = None, color_map: str = 'gray',
+    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Optional[Tuple[str]] = None, color_map: str = 'gray',
                    display: bool = True, font_size: int = 8) -> (Figure, Axes):
         """
 
@@ -289,7 +289,7 @@ class rimutils:
         return fig, ax
 
     @classmethod
-    def makeGraph(cls, im: numpy.ndarray = None):
+    def makeGraph(cls, im: Optional[numpy.ndarray] = None):
         rows = numpy.arange(im.shape[0])
         cols = numpy.arange(im.shape[1])
         therows, thecols = numpy.meshgrid(rows, cols)
@@ -949,7 +949,7 @@ class rimutils:
         return numpy.hypot(x, y).astype(numpy.uint16)
 
     @classmethod
-    def local_threshold_segm(cls, im: numpy.ndarray = None, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0, border_objects: bool = False) -> list:
+    def local_threshold_segm(cls, im: Optional[numpy.ndarray] = None, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0, border_objects: bool = False) -> list:
         """
         Threshold-based segmentation of the image. Uses an adaptive threshold as implemented in
         skimage.filters.threshold_local.
@@ -969,7 +969,7 @@ class rimutils:
         return cls.extract_contours(labels, border_objects)
 
     @classmethod
-    def local_threshold(cls, im: numpy.ndarray = None, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0) -> (numpy.ndarray, numpy.ndarray, numpy.ndarray):
+    def local_threshold(cls, im: Optional[numpy.ndarray] = None, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0) -> (numpy.ndarray, numpy.ndarray, numpy.ndarray):
 
         if im is None or im is False:
             return numpy.empty((0))
@@ -1004,7 +1004,7 @@ class rimutils:
         return thresholded_im, thresholded_im_morph, thresholded_im_final
 
     @classmethod
-    def waterseed(cls, image: numpy.ndarray = None, seeds: numpy.ndarray = None, border_objects: bool = False) -> list:
+    def waterseed(cls, image: Optional[numpy.ndarray] = None, seeds: Optional[numpy.ndarray] = None, border_objects: bool = False) -> list:
         """
         Marker-based segmentation of the image. Uses the watershed, region growing algorithm as implemented in
         skimage.morphology.
@@ -1041,7 +1041,7 @@ class rimutils:
         return cls.extract_contours(labels, border_objects)
 
     @classmethod
-    def extract_contours(cls, labeled_image: numpy.ndarray = None, border_objects: bool = False) -> list:
+    def extract_contours(cls, labeled_image: Optional[numpy.ndarray] = None, border_objects: bool = False) -> list:
         """
 
         :param labeled_image:

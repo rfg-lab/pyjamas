@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import Optional
+
 from abc import ABC, abstractmethod
 
 import numpy
@@ -25,7 +27,7 @@ class rimml(ABC):
     DEFAULT_SEED: int = 1
     TRAIN_IMAGE_SIZE = (192, 192, 1)  # (rows, cols, channels)
 
-    def __init__(self, parameters: dict = None):
+    def __init__(self, parameters: Optional[dict] = None):
         # Classifier: SVC, DecisionTreeClassifier, etc.
         self.classifier = None
 

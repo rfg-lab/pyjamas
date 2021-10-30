@@ -17,6 +17,8 @@
 """
 
 import os
+from typing import Optional
+
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 from PyQt5 import QtCore, QtWidgets
@@ -123,7 +125,7 @@ class RCBOptions(RCallback):
 
         return True
 
-    def cbFramesPerSec(self, fps: int = None) -> bool:
+    def cbFramesPerSec(self, fps: Optional[int] = None) -> bool:
         """
         Set the number of frames per second to use when playing through the slices.
 
@@ -174,7 +176,7 @@ class RCBOptions(RCallback):
         else:
             return False
 
-    def cbSetMarginSize(self, margin_size: int = None) -> bool:
+    def cbSetMarginSize(self, margin_size: Optional[int] = None) -> bool:
         """
         Set the size of margins used for cropping.
 

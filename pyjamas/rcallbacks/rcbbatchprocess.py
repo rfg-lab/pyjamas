@@ -19,7 +19,7 @@
 from datetime import datetime
 from enum import IntEnum
 import os
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 import warnings
 
 import matplotlib.pyplot as plt
@@ -112,7 +112,8 @@ class RCBBatchProcess(RCallback):
     CI_VALUE_BM = 68  # 68% confidence interval can be used to show standard error of the mean: https://github.com/mwaskom/seaborn/issues/1427
     LINE_WIDTH_BM: int = 3
 
-    def cbBatchProjectConcat(self, input_folder_name: str = None, slice_str: str = None, output_file_name: str = None,
+    def cbBatchProjectConcat(self, input_folder_name: Optional[str] = None, slice_str: Optional[str] = None,
+                             output_file_name: Optional[str] = None,
                              projection_type: projection_types = projection_types.MAX,
                              wait_for_thread: bool = False) -> bool:
         """
@@ -164,7 +165,7 @@ class RCBBatchProcess(RCallback):
         else:
             return False
 
-    def cbMeasureBatch(self, parameters: dict = None) -> bool:
+    def cbMeasureBatch(self, parameters: Optional[dict] = None) -> bool:
         """
         Measures image data sets and produces plots and CSV files that combine all the data. A Python script to reproduce the analysis, and a Jupyter notebook to reproduce the analysis and generate the plots can also be generated.
 

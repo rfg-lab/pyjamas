@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import Optional
+
 import numpy
 from skimage.feature import hog
 
@@ -30,7 +32,7 @@ class FeatureCalculatorSOG(FeatureCalculator):
                                     'block_norm': 'L2'
                                     }
 
-    def __init__(self, parameters: dict = None):
+    def __init__(self, parameters: Optional[dict] = None):
         super().__init__()
 
         if parameters is None or parameters is False:

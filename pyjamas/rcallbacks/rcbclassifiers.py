@@ -18,6 +18,7 @@
 
 from datetime import datetime
 import os
+from typing import Optional
 
 import nbformat as nbf
 from nbformat.notebooknode import NotebookNode
@@ -39,7 +40,7 @@ from pyjamas.rutils import RUtils
 class RCBClassifiers(RCallback):
     COLAB_NOTEBOOK_APPENDIX: str = '_colab_notebook'
 
-    def cbCreateLR(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:
+    def cbCreateLR(self, parameters: Optional[dict] = None, wait_for_thread: bool = False) -> bool:
         """
         Create a logistic regression classifier.
 
@@ -87,7 +88,7 @@ class RCBClassifiers(RCallback):
         else:
             return False
 
-    def cbCreateUNet(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+    def cbCreateUNet(self, parameters: Optional[dict] = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
         """
         Create a convolutional neural network with UNet architecture.
 
@@ -550,7 +551,7 @@ files.download('/content/'+MODEL_FILE_NAME)"""
 
         return nb
 
-    def cbCreateSVM(self, parameters: dict = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+    def cbCreateSVM(self, parameters: Optional[dict] = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
         """
         Create a support vector machine classifier.
 
@@ -602,7 +603,8 @@ files.download('/content/'+MODEL_FILE_NAME)"""
         else:
             return False
 
-    def cbApplyClassifier(self, firstSlice: int = None, lastSlice: int = None, wait_for_thread: bool = False) -> bool:    # Handle IO errors.
+    def cbApplyClassifier(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                          wait_for_thread: bool = False) -> bool:    # Handle IO errors.
         """
         Apply the current classifier to detect objects in the open image.
 
@@ -664,7 +666,8 @@ files.download('/content/'+MODEL_FILE_NAME)"""
 
         return True
 
-    def add_neuralnet_polylines(self, polylines: numpy.ndarray = None, slice_index: int = None, paint: bool = True) -> bool:  # The first slice_index should be 0.
+    def add_neuralnet_polylines(self, polylines: Optional[numpy.ndarray] = None, slice_index: Optional[int] = None,
+                                paint: bool = True) -> bool:  # The first slice_index should be 0.
         if polylines is None or polylines is False or polylines == []:
             return False
 
@@ -676,7 +679,8 @@ files.download('/content/'+MODEL_FILE_NAME)"""
 
         return True
 
-    def add_classifier_boxes(self, boxes: numpy.ndarray = None, slice_index: int = None, paint: bool = True) -> bool:  # The first slice_index should be 0.
+    def add_classifier_boxes(self, boxes: Optional[numpy.ndarray] = None, slice_index: Optional[int] = None,
+                             paint: bool = True) -> bool:  # The first slice_index should be 0.
         if boxes is None or boxes is False or boxes == []:
             return False
 
@@ -690,7 +694,8 @@ files.download('/content/'+MODEL_FILE_NAME)"""
 
         return True
 
-    def cbNonMaxSuppression(self, parameters: dict = None, firstSlice: int = None, lastSlice: int = None) -> bool:
+    def cbNonMaxSuppression(self, parameters: Optional[dict] = None, firstSlice: Optional[int] = None,
+                            lastSlice: Optional[int] = None) -> bool:
         """
         Apply non-maximum suppression to remove redundant objects from an image.
 

@@ -17,7 +17,7 @@
 """
 
 import os
-from typing import Tuple
+from typing import Optional, Tuple
 
 import matplotlib.pyplot as plt
 import skimage.io as sio
@@ -42,7 +42,7 @@ class UNet(rimneuralnet):
 
     EROSION_WIDTH: int = 7
 
-    def __init__(self, parameters: dict = None):
+    def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
 
         self.W_train: numpy.ndarray = None

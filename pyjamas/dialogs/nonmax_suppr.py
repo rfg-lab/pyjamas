@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from typing import Optional
+
 from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.pjscore import PyJAMAS
@@ -34,7 +36,8 @@ class NonMaxDialog(object):
         super().__init__()
         self.pjs = pjs
 
-    def setupUi(self, Dialog, max_num_objects_arg: int = None, prob_threshold_arg: float = None, iou_threshold_arg: float = None):
+    def setupUi(self, Dialog, max_num_objects_arg: Optional[int] = None, prob_threshold_arg: Optional[float] = None,
+                iou_threshold_arg: Optional[float] = None):
         if max_num_objects_arg and max_num_objects_arg > 0:
             NonMaxDialog.max_num_objects = max_num_objects_arg
 
