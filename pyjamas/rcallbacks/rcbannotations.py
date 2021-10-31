@@ -113,7 +113,7 @@ class RCBAnnotations(RCallback):
 
     def cbCopyPolyline(self) -> bool:
         """
-        Set annotation mode to copy the polyline clicked on (stored in stored in pjs._copied_poly_).
+        Set annotation mode to copy the polyline clicked on (stored in pjs._copied_poly_).
 
         :return: True.
         """
