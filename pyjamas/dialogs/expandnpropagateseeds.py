@@ -31,9 +31,9 @@ class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         import pyjamas.rcallbacks as rcallbacks
 
         if ExpandNPropagateSeedsDialog.firstSlice < 0:
-            ExpandNPropagateSeedsDialog.firstSlice = firstslice if firstslice else 0
+            ExpandNPropagateSeedsDialog.firstSlice = firstslice or 0
         if ExpandNPropagateSeedsDialog.lastSlice < 0:
-            ExpandNPropagateSeedsDialog.lastSlice = lastslice if lastslice else 1
+            ExpandNPropagateSeedsDialog.lastSlice = lastslice or 1
         if ExpandNPropagateSeedsDialog.gaussianSigma < 0:
             ExpandNPropagateSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
         else:

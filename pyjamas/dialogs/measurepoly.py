@@ -36,9 +36,9 @@ class MeasurePolyDialog(object):
 
     def setupUi(self, Dialog, savepath=None, firstslice=None, lastslice=None):
         if MeasurePolyDialog.firstSlice < 0:
-            MeasurePolyDialog.firstSlice = firstslice if firstslice else 0
+            MeasurePolyDialog.firstSlice = firstslice or 0
         if MeasurePolyDialog.lastSlice < 0:
-            MeasurePolyDialog.lastSlice = lastslice if lastslice else 1
+            MeasurePolyDialog.lastSlice = lastslice or 1
         if MeasurePolyDialog.savepath == '' and savepath:
             MeasurePolyDialog.savepath = savepath
 
