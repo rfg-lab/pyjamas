@@ -17,8 +17,7 @@
 """
 
 import numpy
-from PyQt5 import QtCore, QtGui, QtWidgets
-import copy
+from PyQt5 import QtCore, QtWidgets
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjscore import undo_modes
@@ -27,6 +26,7 @@ import pyjamas.rutils as rutils
 
 class PJSEventFilter(QtCore.QObject):
     POLYLINE_MOVE_STEP = 1
+
 
     def __init__(self, ui):
         """
@@ -53,8 +53,8 @@ class PJSEventFilter(QtCore.QObject):
         # IMPORTANT!!!!! ------------
         # CAPTURE MOUSE EVENTS HERE!!! SEE BELOW (elif) FOR KEYBOARD EVENTS.
         if type(source) == QtWidgets.QWidget:
-             # Event coordinates.
-            #if event.type() == QtCore.QEvent.MouseButtonPress:
+            # Event coordinates.
+            # if event.type() == QtCore.QEvent.MouseButtonPress:
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
                 thepoint = self.pjs.gView.mapToScene(event.x(), event.y())
 
@@ -126,9 +126,10 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs._agraphicsitem_ = self.pjs.drawRectangle(self.pjs._poly_[0], self.pjs._poly_[1], x, y)
                     self.pjs.statusbar.showMessage(
                         '{0}/{1}\t({2}, {3}) -> w: {4}, h: {5}'.format(str(self.pjs.curslice + 1),
-                                                                                           str(self.pjs.n_frames), str(
-                                self.pjs._poly_[0]), str(
-                                self.pjs._poly_[1]), str(abs(self.pjs._poly_[0] - x)+1), str(abs(self.pjs._poly_[1] - y)+1)))
+                        str(self.pjs.n_frames), str(
+                        self.pjs._poly_[0]), str(
+                        self.pjs._poly_[1]), str(abs(self.pjs._poly_[0] - x) + 1),
+                        str(abs(self.pjs._poly_[1] - y) + 1)))
 
                 elif event.type() == QtCore.QEvent.MouseButtonRelease and self.pjs._poly_ != []:
                     if self.pjs._agraphicsitem_:
@@ -221,7 +222,7 @@ class PJSEventFilter(QtCore.QObject):
                         return False
 
                     # Delete every annotation outside.
-                    self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (self.pjs.curslice, self.pjs.curslice + 1), 'index': (True, False), 'details': self.pjs.copy_annotations((self.pjs.curslice, self.pjs.curslice+1))})
+                    self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (self.pjs.curslice, self.pjs.curslice + 1), 'index': (True, False), 'details': self.pjs.copy_annotations((self.pjs.curslice, self.pjs.curslice + 1))})
                     self.pjs.removeFiducialsPolyline(self.pjs._poly_, False)
             elif self.pjs.annotation_mode == PyJAMAS.delete_fiducials_inside_polyline:
                 if event.type() == QtCore.QEvent.MouseButtonPress:

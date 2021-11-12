@@ -1029,13 +1029,13 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def file_dropped(self, l: list, kb: QtCore.Qt.KeyboardModifier) -> bool:
+    def file_dropped(self, filename_list: List[str], kb: QtCore.Qt.KeyboardModifier) -> bool:
         pjfiles = []
         siestafiles = []
 
         replace_flag: bool = kb != QtCore.Qt.AltModifier
 
-        for file_name in l:
+        for file_name in filename_list:
             if not os.path.exists(file_name):
                 return False
 
