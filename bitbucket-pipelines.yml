@@ -4,10 +4,11 @@ pipelines:
     master:
     - step:
         name: Deploy To PyPI
+        caches:
+          - pip
         script:
-          - python -m pip install --upgrade pip setuptools wheel
-          - python -m pip freeze > requirements.txt
-          - python -m pip install -r requirements.txt
+          - pip freeze > requirements.txt
+          - pip install -r requirements.txt
           - rm requirements.txt
           - pipe: atlassian/pypi-publish:0.3.1
             variables:
