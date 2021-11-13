@@ -85,10 +85,10 @@ class PyJAMAS(QtCore.QObject):
 
     # Annotation modes.
     no_annotations: int = 0
-    fiducials: int = 1
-    rectangles: int = 2
-    polylines: int = 3
-    livewire: int = 4
+    fiducial_annotations: int = 1
+    rectangle_annotations: int = 2
+    polyline_annotations: int = 3
+    livewire_annotations: int = 4
     move_polyline: int = 5
     export_fiducial_polyline: int = 6
     delete_fiducials_outside_polyline: int = 7
@@ -122,7 +122,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2021.8.0'
+    __version__: str = '2021.11.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -1029,13 +1029,13 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def file_dropped(self, l: list, kb: QtCore.Qt.KeyboardModifier) -> bool:
+    def file_dropped(self, filename_list: List[str], kb: QtCore.Qt.KeyboardModifier) -> bool:
         pjfiles = []
         siestafiles = []
 
         replace_flag: bool = kb != QtCore.Qt.AltModifier
 
-        for file_name in l:
+        for file_name in filename_list:
             if not os.path.exists(file_name):
                 return False
 

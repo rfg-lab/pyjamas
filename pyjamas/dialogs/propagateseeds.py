@@ -39,9 +39,9 @@ class PropagateSeedsDialog(object):
         import pyjamas.rcallbacks as rcallbacks
 
         if PropagateSeedsDialog.firstSlice < 0:
-            PropagateSeedsDialog.firstSlice = firstslice if firstslice else 0
+            PropagateSeedsDialog.firstSlice = firstslice or 0
         if PropagateSeedsDialog.lastSlice < 0:
-            PropagateSeedsDialog.lastSlice = lastslice if lastslice else 1
+            PropagateSeedsDialog.lastSlice = lastslice or 1
         if PropagateSeedsDialog.window_size < 0:
             PropagateSeedsDialog.window_size = rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ
         else:

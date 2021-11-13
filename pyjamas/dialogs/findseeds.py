@@ -57,9 +57,9 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         import pyjamas.rcallbacks as rcallbacks
 
         if FindSeedsDialog.firstSlice < 0:
-            FindSeedsDialog.firstSlice = firstslice if firstslice else 0
+            FindSeedsDialog.firstSlice = firstslice or 0
         if FindSeedsDialog.lastSlice < 0:
-            FindSeedsDialog.lastSlice = lastslice if lastslice else 1
+            FindSeedsDialog.lastSlice = lastslice or 1
         if FindSeedsDialog.gaussianSigma < 0:
             FindSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
         else:
