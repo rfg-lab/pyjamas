@@ -10,13 +10,10 @@ pipelines:
         - python -m pip install -r requirements.txt
         - rm requirements.txt
     - step:
-      script:
-        - python3 -m unittest discover -vp 'Test*.py'
-      - step:
-          name: Deploy To PyPI
-          script:
-            - pipe: atlassian/pypi-publish:0.3.1
-              variables:
-                PYPI_USERNAME: $PYPI_USERNAME
-                PYPI_PASSWORD: $PYPI_PASSWORD
-                DISTRIBUTIONS: 'bdist_wheel'
+        name: Deploy To PyPI
+        script:
+          - pipe: atlassian/pypi-publish:0.3.1
+            variables:
+              PYPI_USERNAME: $PYPI_USERNAME
+              PYPI_PASSWORD: $PYPI_PASSWORD
+              DISTRIBUTIONS: 'bdist_wheel'
