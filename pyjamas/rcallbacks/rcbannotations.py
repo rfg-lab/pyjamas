@@ -68,7 +68,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = PyJAMAS.fiducials
+        self.pjs.annotation_mode = PyJAMAS.fiducial_annotations
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True
@@ -80,7 +80,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = PyJAMAS.rectangles
+        self.pjs.annotation_mode = PyJAMAS.rectangle_annotations
         self.pjs._poly_ = []
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
@@ -93,7 +93,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = PyJAMAS.polylines
+        self.pjs.annotation_mode = PyJAMAS.polyline_annotations
         self.pjs._poly_ = []
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
@@ -106,7 +106,7 @@ class RCBAnnotations(RCallback):
         :return: True.
         """
 
-        self.pjs.annotation_mode = PyJAMAS.livewire
+        self.pjs.annotation_mode = PyJAMAS.livewire_annotations
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
 
         return True

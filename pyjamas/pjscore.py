@@ -85,10 +85,10 @@ class PyJAMAS(QtCore.QObject):
 
     # Annotation modes.
     no_annotations: int = 0
-    fiducials: int = 1
-    rectangles: int = 2
-    polylines: int = 3
-    livewire: int = 4
+    fiducial_annotations: int = 1
+    rectangle_annotations: int = 2
+    polyline_annotations: int = 3
+    livewire_annotations: int = 4
     move_polyline: int = 5
     export_fiducial_polyline: int = 6
     delete_fiducials_outside_polyline: int = 7

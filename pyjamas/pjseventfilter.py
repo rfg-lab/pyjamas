@@ -85,14 +85,14 @@ class PJSEventFilter(QtCore.QObject):
                 self.pjs.slicetracker = (self.x, self.y)
                 self.pjs.orthogonal_views.reloadViews()
 
-            elif self.pjs.annotation_mode == PyJAMAS.fiducials and event.type() == QtCore.QEvent.MouseButtonPress:
+            elif self.pjs.annotation_mode == PyJAMAS.fiducial_annotations and event.type() == QtCore.QEvent.MouseButtonPress:
                 if event.buttons() == QtCore.Qt.LeftButton:
                     self.pjs.addFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
 
                 elif event.buttons() == QtCore.Qt.RightButton:
                     self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
 
-            elif self.pjs.annotation_mode == PyJAMAS.rectangles:
+            elif self.pjs.annotation_mode == PyJAMAS.rectangle_annotations:
                 if event.type() == QtCore.QEvent.MouseButtonPress:
                     # Store first coordinate if left click ...
                     if event.buttons() == QtCore.Qt.LeftButton:
@@ -160,7 +160,7 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice, pushundo=True)
                     self.pjs._poly_ = []
 
-            elif self.pjs.annotation_mode == PyJAMAS.polylines:
+            elif self.pjs.annotation_mode == PyJAMAS.polyline_annotations:
                 if event.type() == QtCore.QEvent.MouseButtonPress:
                     # Store coordinate if left click ...
                     if event.buttons() == QtCore.Qt.LeftButton:
@@ -243,7 +243,7 @@ class PJSEventFilter(QtCore.QObject):
                     if index < 0:
                         return False
 
-            elif self.pjs.annotation_mode == PyJAMAS.livewire:
+            elif self.pjs.annotation_mode == PyJAMAS.livewire_annotations:
                 if type(self.pjs._poly_) == list:
                     if event.type() == QtCore.QEvent.MouseButtonPress:
                         # Store coordinate if left click ...
