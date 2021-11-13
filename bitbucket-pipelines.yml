@@ -8,6 +8,7 @@ pipelines:
           - pip
         script:
           - pip freeze > requirements.txt
+          - pip install numpy
           - pip install -r requirements.txt
           - rm requirements.txt
           - pipe: atlassian/pypi-publish:0.3.1
