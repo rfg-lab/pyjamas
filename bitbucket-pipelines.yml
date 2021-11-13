@@ -3,12 +3,10 @@ pipelines:
   branches:
     master:
     - step:
-        script: # Generate requirements.txt.
+        name: Install dependencies
+        script: 
         - python -m pip install --upgrade pip setuptools wheel
-        - python -m pip install pipreqs
-        - pipreqs
-        - python -m pip install -r requirements.txt
-        - rm requirements.txt
+        - python -m pip install setup.py
     - step:
         name: Deploy To PyPI
         script:
