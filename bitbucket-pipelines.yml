@@ -6,7 +6,9 @@ pipelines:
         name: Install dependencies
         script: 
         - python -m pip install --upgrade pip setuptools wheel
-        - python -m pip install setup.py
+        - python -m pip freeze > requirements.txt
+        - python -m pip install -r requirements.txt
+        - rm requirements.txt
     - step:
         name: Deploy To PyPI
         script:
