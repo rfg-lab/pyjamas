@@ -780,7 +780,7 @@ class rimutils:
             jj = apoint[1]  # cols
 
             # Ideally, what follows would be a do ... while ... end loop. Alas, Python (like Matlab) does not have
-            # that conditional loop, and that forces me to do some pretty unelegant things ...
+            # that conditional loop, and that forces me to do some pretty ugly things ...
 
             # Initialize to -1 to go into the while loop at least once per pixel.
             max_normxcorr: numpy.double = -1.0
