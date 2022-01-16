@@ -20,13 +20,13 @@
 https://setuptools.readthedocs.io/en/latest/setuptools.html#eggsecutable-scripts"""
 
 """Building the package:
-pythonw setup.py sdist bdist_wheel #  build_sphinx
-pythonw -m twine upload dist/*
+python setup.py sdist bdist_wheel #  build_sphinx
+python -m twine upload dist/*
 
 or
 
-pythonw -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
-pip install -i https://test.pypi.org/simple/ pyjamas-rfglab
+python -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
+python -m pip install -i https://test.pypi.org/simple/ pyjamas-rfglab
 
 # To install, open a new terminal (not within pycharm) and do:
 python -m pip uninstall pyjamas-rfglab

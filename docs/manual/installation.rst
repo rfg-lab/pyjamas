@@ -3,6 +3,7 @@
 .. _anaconda: https://www.anaconda.com/
 .. _ipywidgets: https://ipywidgets.readthedocs.io/en/latest/user_install.html
 .. _Jupyter: https://jupyter.org/
+.. _miniconda: https://docs.conda.io/en/latest/miniconda.html
 .. _Nodejs: https://nodejs.org/
 .. _pip: https://pip.pypa.io
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
@@ -15,7 +16,7 @@
 Installation
 ============
 
-#. Install Python_ 3.7 or 3.8.
+#. Install Python_ 3.8 or 3.9.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
@@ -33,11 +34,51 @@ Installation
 
    substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **py** in Windows).
 
+   **NOTES FOR APPLE M1 USERS**
+
+   PyJAMAS_ can take advantage of the new Apple M1 processors and their GPU capabilities. However, this requires a slightly difference installation process using miniconda_.
+
+   First of all, install miniconda_. In contrast to pip, miniconda_ can install packages running natively on the M1 architecture.
+
+   We recommend creating and activating a virtual environment as indicated below.
+
+   Within your miniconda_ virtual environment, install Tensorflow:
+
+   .. code-block:: bash
+
+    $ conda install -c apple tensorflow
+
+   Then install Jupyter_
+
+   .. code-block:: bash
+
+    $ conda install -c conda-forge jupyter jupyterlab
+
+   And finally install the rest of packages necessary for PyJAMAS_ to run:
+
+   .. code-block:: bash
+
+    $ conda install openblas pyqt joblib lxml pandas scikit-image scikit-learn seaborn shapely opencv
+
+   The last step is to install PyJAMAS_:
+
+   .. code-block:: bash
+
+    $ python -m pip install --no-deps pyjamas-rfglab
+
+   *GPU support in Apple M1*
+
+   PyJAMAS_ supports the use of the GPU in the M1 chip. To do this, install tensorflow-metal (version 0.2 if you are on Big Sur - OSX 11, version 0.3 if you are on Monterey - OSX 12). For example, on Big Sur:
+
+   .. code-block:: bash
+
+    $ python -m pip install tensorflow-metal==0.2
+
    **NOTES FOR WINDOWS USERS**
 
    PyJAMAS_ uses the package Shapely_ to represent geometrical objects, such as points or polygons. Shapely_ is automatically installed with PyJAMAS_ in MacOS and Linux. However, the installation needs to be done manually in Windows, after installing Python_ and pip_, and **before** installing PyJAMAS_.
 
-   To install Shapely_, download the appropriate version from this site: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely. For example, use Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl for a 64-bit machine running Python 3.7.
+   To install Shapely_, download the appropriate version from this site: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely. For example, use Shapely‑1.6.4.post2‑cp38‑cp38m‑win_amd64.whl for a 64-bit machine running Python 3.8.
 
    Open a terminal and navigate to the folder that contains the downloaded .whl file using the cd command.
 
@@ -45,7 +86,7 @@ Installation
 
    .. code-block:: bash
 
-    $ python -m pip install Shapely‑1.6.4.post2‑cp37‑cp37m‑win_amd64.whl
+    $ python -m pip install Shapely‑1.6.4.post2‑cp38‑cp38m‑win_amd64.whl
 
    substituting the downloaded file name as appropriate.
 
@@ -97,7 +138,7 @@ Installation
 
     $ pyjamas
 
-#. The code for PyJAMAS_ can be found in the PyJAMAS_ folder under the Python_ site packages (e.g. /usr/local/lib/python3.7/site-packages in MacOS). The location of the source code is important to extend PyJAMAS_ using `plugins <plugins.html>`_. Alternatively, you can download the PyJAMAS_ source code from: https://bitbucket.org/rfg_lab/pyjamas/src/master/.
+#. The code for PyJAMAS_ can be found in the PyJAMAS_ folder under the Python_ site packages (e.g. /usr/local/lib/python3.8/site-packages in MacOS). The location of the source code is important to extend PyJAMAS_ using `plugins <plugins.html>`_. Alternatively, you can download the PyJAMAS_ source code from: https://bitbucket.org/rfg_lab/pyjamas/src/master/.
 
 #. PyJAMAS_ can be run from the source code by opening a terminal, navigating to the folder that contains the code, and typing:
 
@@ -179,7 +220,7 @@ You can deactivate the virtual environment at any time with:
 *conda*
 *******
 
-Download and install anaconda_. In a terminal or an anaconda_ power shell, create a virtual environment with:
+Download and install anaconda_ or miniconda_. In a terminal or an anaconda_ power shell, create a virtual environment with:
 
 .. code-block:: bash
 
