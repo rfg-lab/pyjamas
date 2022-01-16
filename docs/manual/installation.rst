@@ -36,9 +36,9 @@ Installation
 
    **NOTES FOR APPLE M1 USERS**
 
-   PyJAMAS_ can take advantage of the new Apple M1 processors and their GPU capabilities. However, this requires a slightly difference installation process using miniconda_.
+   PyJAMAS_ can take advantage of the new Apple M1 processors and their GPU capabilities. However, this requires a different installation process using miniconda_.
 
-   First of all, install miniconda_. In contrast to pip, miniconda_ can install packages running natively on the M1 architecture.
+   First, install miniconda_. In contrast to pip, miniconda_ can install packages running natively on the M1 architecture.
 
    We recommend creating and activating a virtual environment as indicated below.
 
@@ -48,7 +48,7 @@ Installation
 
     $ conda install -c apple tensorflow
 
-   Then install Jupyter_
+   Then install Jupyter_:
 
    .. code-block:: bash
 
@@ -66,9 +66,9 @@ Installation
 
     $ python -m pip install --no-deps pyjamas-rfglab
 
-   *GPU support in Apple M1*
+   *GPU support on the Apple M1*
 
-   PyJAMAS_ supports the use of the GPU in the M1 chip. To do this, install tensorflow-metal (version 0.2 if you are on Big Sur - OSX 11, version 0.3 if you are on Monterey - OSX 12). For example, on Big Sur:
+   PyJAMAS_ supports the use of the GPU on the M1 chip. To do this, install tensorflow-metal (version 0.2 if you are on Big Sur - OSX 11, version 0.3 if you are on Monterey - OSX 12). For example, on Big Sur:
 
    .. code-block:: bash
 
