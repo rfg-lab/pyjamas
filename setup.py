@@ -20,13 +20,13 @@
 https://setuptools.readthedocs.io/en/latest/setuptools.html#eggsecutable-scripts"""
 
 """Building the package:
-pythonw setup.py sdist bdist_wheel #  build_sphinx
-pythonw -m twine upload dist/*
+python setup.py sdist bdist_wheel #  build_sphinx
+python -m twine upload dist/*
 
 or
 
-pythonw -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
-pip install -i https://test.pypi.org/simple/ pyjamas-rfglab
+python -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
+python -m pip install -i https://test.pypi.org/simple/ pyjamas-rfglab
 
 # To install, open a new terminal (not within pycharm) and do:
 python -m pip uninstall pyjamas-rfglab
@@ -81,14 +81,14 @@ setuptools.setup(
         "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
         "Operating System :: OS Independent",
     ],
-    install_requires=["ipywidgets>=7.6.3",
-                      "joblib==0.11", "lxml>=4.2.5", "matplotlib>3.1.1", "nbformat>=4.4.0",
-                      "networkx==2.1",
-                      "numpy==1.19.2", "opencv-python-headless>=3.4.5.20",
-                      "pandas>0.25.1", "PyQt5==5.13.1", "scikit-image>=0.15.0", "scikit-learn==0.22.1",
-                      "scipy==1.7.0", "seaborn==0.9.0", "setuptools==41.4.0", "shapely>=1.6.0",
-                      "tensorflow==2.4.1"],
-    python_requires='>=3.7',
+    install_requires=["ipywidgets>=7.6.5",
+                      "joblib>=1.1.0", "lxml>=4.7.1", "matplotlib>=3.5.0", "nbformat>=5.1.3",
+                      "networkx==2.6.3",
+                      "numpy>=1.19.5", "opencv-python-headless>=4.5.1",
+                      "pandas>=1.3.5", "pyqt5>=5.15.2", "scikit-image>=0.18.3", "scikit-learn>=1.0.2",
+                      "scipy>=1.7.1", "seaborn>=0.11.2", "setuptools>=58.0.4", "shapely>=1.7.1",
+                      "tensorflow>=2.6.0"],
+    python_requires='>=3.8',
     entry_points={
         'console_scripts': [
             'pyjamas=pyjamas.pjscore:main'
