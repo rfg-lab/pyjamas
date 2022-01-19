@@ -111,6 +111,18 @@ class RCBAnnotations(RCallback):
 
         return True
 
+    def cbInflateBalloon(self) -> bool:
+        """
+        Set annotation mode to add/remove polylines using active contours for semi-automated object delineation.
+
+        :return: True.
+        """
+
+        self.pjs.annotation_mode = PyJAMAS.inflate_balloon
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+
+        return True
+
     def cbCopyPolyline(self) -> bool:
         """
         Set annotation mode to copy the polyline clicked on (stored in pjs._copied_poly_).

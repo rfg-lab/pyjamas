@@ -97,6 +97,7 @@ class PyJAMAS(QtCore.QObject):
     select_polyline_crop: int = 10
     select_polyline_exportroi: int = 11
     select_polyline_kymo: int = 12
+    inflate_balloon: int = 13
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -468,6 +469,9 @@ class PyJAMAS(QtCore.QObject):
 
         # Livewire
         self.addMenuItem(self.menuAnnotations, 'LiveWire', QtCore.Qt.Key_W, self.annotations.cbLiveWire)
+
+        # Balloon
+        self.addMenuItem(self.menuAnnotations, 'Balloon', QtCore.Qt.SHIFT + QtCore.Qt.Key_B, self.annotations.cbInflateBalloon)
 
         self.menuAnnotations.addSeparator()
 
