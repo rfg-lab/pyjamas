@@ -298,7 +298,7 @@ class PJSEventFilter(QtCore.QObject):
                             # self.statusbar.showMessage(str(self.curslice + 1) + '/' + str(self.n_frames) + '\t(' + str(self._poly_[0]) + ', ' + str(
                             # self._poly_[1]) + ') -> w: ' + str(abs(self._poly_[0] - self.x)) + ', h: ' + str(abs(self._poly_[1] - self.y)))
 
-                    # Add polyline as mouse button is released.
+                    # Add polyline when mouse button is double-clicked.
                     elif event.type() == QtCore.QEvent.MouseButtonDblClick and self.pjs._poly_ != []:
                         if self.pjs._agraphicsitem_:
                             self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
@@ -322,6 +322,65 @@ class PJSEventFilter(QtCore.QObject):
                 else:
                     self.pjs._poly_ = []
                     return False
+
+            elif self.pjs.annotation_mode == PyJAMAS.inflate_balloon:
+                if type(self.pjs._poly_) == list:
+                    if event.type() == QtCore.QEvent.MouseButtonPress:
+                        # Grow an active contour from current position.
+                        # EVENTUALLY: if inside a polygon, grow that polygon.
+                        # EVENTUALLY: if mouse is not released, grow again increasing balloon force.
+                        if event.buttons() == QtCore.Qt.LeftButton:
+                            theorigin = [[self.y-1, self.x], [self.y, self.x-1], [self.y+1, self.x], [self.y, self.x+1]]
+                            if self.pjs._poly_ == []:
+                                from skimage.filters import gaussian
+                                from skimage.segmentation import active_contour
+                                #s = numpy.linspace(0, 2 * numpy.pi, 400)
+                                #r = 100 + 100 * np.sin(s)
+                                #c = 220 + 100 * np.cos(s)
+                                init_snake:  numpy.ndarray = numpy.array(theorigin)
+
+                                thepoints = active_contour(gaussian(self.pjs.imagedata, 3, preserve_range=False),
+                                                           init_snake, alpha=0.015, beta=10, gamma=0.001,
+                                                           boundary_condition='periodic')
+
+                                print(f"{thepoints=}")
+                                self.pjs._poly_ = thepoints
+
+                                if self.pjs._agraphicsitem_:
+                                    self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
+
+                                self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
+
+                            """else:
+                                thepoints = rimage.rimcore.rimage(self.pjs.imagedata).livewire(thesource, thedest,
+                                                                                               PyJAMAS.livewire_margin,
+                                                                                               xy=True)  # Make livewire a static method?
+                                self.pjs._poly_ = thepoints
+                                if self.pjs._agraphicsitem_:
+                                    self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
+
+                                self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
+"""
+                        # ... or delete polygon if right click.
+                        elif event.buttons() == QtCore.Qt.RightButton:
+                            self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
+
+                    # Add polyline as mouse button is released.
+                    elif event.type() == QtCore.QEvent.MouseButtonRelease and self.pjs._poly_ != []:
+                        if self.pjs._agraphicsitem_:
+                            self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
+
+                        if len(self.pjs._poly_) <= 2:
+                            self.pjs._poly_ = []
+                            return False
+
+                        self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
+                        self.pjs._poly_ = []
+
+                else:
+                    self.pjs._poly_ = []
+                    return False
+
 
             elif self.pjs.annotation_mode == PyJAMAS.move_polyline:
                 # Select polyline with the mouse.
