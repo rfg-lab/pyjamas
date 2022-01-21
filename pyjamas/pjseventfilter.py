@@ -330,21 +330,22 @@ class PJSEventFilter(QtCore.QObject):
                         # EVENTUALLY: if inside a polygon, grow that polygon.
                         # EVENTUALLY: if mouse is not released, grow again increasing balloon force.
                         if event.buttons() == QtCore.Qt.LeftButton:
-                            theorigin = [[self.y-1, self.x], [self.y, self.x-1], [self.y+1, self.x], [self.y, self.x+1]]
                             if self.pjs._poly_ == []:
                                 from skimage.filters import gaussian
                                 from skimage.segmentation import active_contour
-                                #s = numpy.linspace(0, 2 * numpy.pi, 400)
-                                #r = 100 + 100 * np.sin(s)
-                                #c = 220 + 100 * np.cos(s)
-                                init_snake:  numpy.ndarray = numpy.array(theorigin)
+                                INIT_SNAKE_N_POINTS = 400  # important: the output snake has as many points as the input.
+                                INIT_SNAKE_DIAMETER = 5
+                                s = numpy.linspace(0, 2 * numpy.pi, INIT_SNAKE_N_POINTS)
+                                r = self.y + INIT_SNAKE_DIAMETER * numpy.sin(s)
+                                c = self.x + INIT_SNAKE_DIAMETER * numpy.cos(s)
+                                init_snake:  numpy.ndarray = numpy.array([r, c]).T
 
                                 thepoints = active_contour(gaussian(self.pjs.imagedata, 3, preserve_range=False),
-                                                           init_snake, alpha=0.015, beta=10, gamma=0.001,
+                                                           init_snake, alpha=0.001, beta=10, gamma=0.001,
                                                            boundary_condition='periodic')
 
                                 print(f"{thepoints=}")
-                                self.pjs._poly_ = thepoints
+                                self.pjs._poly_ = thepoints[:, 1::-1]
 
                                 if self.pjs._agraphicsitem_:
                                     self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
