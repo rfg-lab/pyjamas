@@ -330,21 +330,36 @@ class PJSEventFilter(QtCore.QObject):
                         # EVENTUALLY: if inside a polygon, grow that polygon.
                         # EVENTUALLY: if mouse is not released, grow again increasing balloon force.
                         if event.buttons() == QtCore.Qt.LeftButton:
+                            from skimage.filters import gaussian
+                            from skimage.segmentation import active_contour
+                            INIT_SNAKE_N_POINTS = 400  # important: the output snake has as many points as the input.
+                            INIT_SNAKE_DIAMETER = 5
+                            SNAKE_BETA = 10
+
                             if self.pjs._poly_ == []:
-                                from skimage.filters import gaussian
-                                from skimage.segmentation import active_contour
-                                INIT_SNAKE_N_POINTS = 400  # important: the output snake has as many points as the input.
-                                INIT_SNAKE_DIAMETER = 5
                                 s = numpy.linspace(0, 2 * numpy.pi, INIT_SNAKE_N_POINTS)
                                 r = self.y + INIT_SNAKE_DIAMETER * numpy.sin(s)
                                 c = self.x + INIT_SNAKE_DIAMETER * numpy.cos(s)
                                 init_snake:  numpy.ndarray = numpy.array([r, c]).T
 
                                 thepoints = active_contour(gaussian(self.pjs.imagedata, 3, preserve_range=False),
-                                                           init_snake, alpha=0.001, beta=10, gamma=0.001,
-                                                           boundary_condition='periodic')
+                                                           init_snake, alpha=0.001, beta=SNAKE_BETA, gamma=0.001,
+                                                           boundary_condition='periodic', w_line=-2)
 
-                                print(f"{thepoints=}")
+                                self.pjs._poly_ = thepoints[:, 1::-1].tolist()
+
+                                if self.pjs._agraphicsitem_:
+                                    self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
+
+                                self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
+
+                            else:
+                                init_snake = numpy.array(self.pjs._poly_)[:, 1::-1]
+
+                                thepoints = active_contour(gaussian(self.pjs.imagedata, 3, preserve_range=False),
+                                                           init_snake, alpha=0.001, beta=SNAKE_BETA, gamma=0.001,
+                                                           boundary_condition='periodic', w_line=-2)
+
                                 self.pjs._poly_ = thepoints[:, 1::-1]
 
                                 if self.pjs._agraphicsitem_:
@@ -352,22 +367,12 @@ class PJSEventFilter(QtCore.QObject):
 
                                 self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
 
-                            """else:
-                                thepoints = rimage.rimcore.rimage(self.pjs.imagedata).livewire(thesource, thedest,
-                                                                                               PyJAMAS.livewire_margin,
-                                                                                               xy=True)  # Make livewire a static method?
-                                self.pjs._poly_ = thepoints
-                                if self.pjs._agraphicsitem_:
-                                    self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
-
-                                self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
-"""
                         # ... or delete polygon if right click.
                         elif event.buttons() == QtCore.Qt.RightButton:
                             self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
 
                     # Add polyline as mouse button is released.
-                    elif event.type() == QtCore.QEvent.MouseButtonRelease and self.pjs._poly_ != []:
+                    """elif event.type() == QtCore.QEvent.MouseButtonRelease and self.pjs._poly_ != []:
                         if self.pjs._agraphicsitem_:
                             self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
@@ -377,7 +382,7 @@ class PJSEventFilter(QtCore.QObject):
 
                         self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
                         self.pjs._poly_ = []
-
+                    """
                 else:
                     self.pjs._poly_ = []
                     return False
