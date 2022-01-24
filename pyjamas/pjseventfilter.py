@@ -344,7 +344,7 @@ class PJSEventFilter(QtCore.QObject):
 
                                 thepoints = active_contour(gaussian(self.pjs.imagedata, 3, preserve_range=False),
                                                            init_snake, alpha=0.001, beta=SNAKE_BETA, gamma=0.001,
-                                                           boundary_condition='periodic', w_line=-2)
+                                                           boundary_condition='periodic')
 
                                 self.pjs._poly_ = thepoints[:, 1::-1].tolist()
 
@@ -358,9 +358,9 @@ class PJSEventFilter(QtCore.QObject):
 
                                 thepoints = active_contour(gaussian(self.pjs.imagedata, 3, preserve_range=False),
                                                            init_snake, alpha=0.001, beta=SNAKE_BETA, gamma=0.001,
-                                                           boundary_condition='periodic', w_line=-2)
+                                                           boundary_condition='periodic')
 
-                                self.pjs._poly_ = thepoints[:, 1::-1]
+                                self.pjs._poly_ = thepoints[:, 1::-1].tolist()
 
                                 if self.pjs._agraphicsitem_:
                                     self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
