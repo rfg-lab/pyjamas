@@ -929,7 +929,7 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def removePolyline(self, x, y, z, pushundo=False):
+    def removePolyline(self, x, y, z, pushundo=False) -> Optional[QtGui.QPolygonF]:
         # Grab items within a small square around the click point.
         """theItems = self.gScene.items(
             QtCore.QRectF(x - PyJAMAS.fiducial_radius / 4, y - PyJAMAS.fiducial_radius / 4, PyJAMAS.fiducial_radius / 2,
@@ -951,7 +951,7 @@ class PyJAMAS(QtCore.QObject):
             try:
                 index = self.polylines[z].index(theClickedPolygon)
             except LookupError:
-                return False
+                return None
             else:
                 poly = self.polylines[z].pop(index)
                 if pushundo:
@@ -963,11 +963,11 @@ class PyJAMAS(QtCore.QObject):
                 if self.display_fiducial_ids:
                     self.repaint()
 
-                return True
+                return poly
         else:
-            return False
+            return None
 
-    def eraseAnnotations(self):
+    def eraseAnnotations(self) -> bool:
         allItems = self.gScene.items()
 
         for i in allItems:
@@ -979,7 +979,7 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def paintAnnotations(self):
+    def paintAnnotations(self) -> bool:
         # pen = QtGui.QPen()
         # pen.setWidth(self.brush_size)
         # pen.setColor(PyJAMAS.polyline_color)
