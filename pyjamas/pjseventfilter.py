@@ -30,7 +30,10 @@ import pyjamas.rutils as rutils
 class PJSEventFilter(QtCore.QObject):
     POLYLINE_MOVE_STEP: int = 1
     INFLATE_GAUSSIAN_SIGMA: int = 2
-    INFLATE_BALLOON_FORCE: float = 0.84
+    INITIAL_BALLOON_FORCE: float = 0.
+    BALLOON_ITERS: int = 300
+    BALLOON_FORCE_INCREMENT: float = 0.1
+    BALLOON_FORCE_INCREMENT_DELAY: float = 100 # how frequently to change the balloon force when the mouse button is pressed (in msec).
 
 
     def __init__(self, ui):
@@ -45,6 +48,9 @@ class PJSEventFilter(QtCore.QObject):
         self.y_prev: int = -1
         self.x: int = -1
         self.y: int = -1
+        self.balloon_timer: QtCore.QTimer = QtCore.QTimer(self)
+        self.balloon_timer.timeout.connect(self.balloon_timer_function)
+        self.balloon_force: float = self.INITIAL_BALLOON_FORCE
 
     def eventFilter(self, source, event: QtCore.QEvent):
         # sourcery skip: hoist-statement-from-if, merge-nested-ifs
@@ -329,70 +335,75 @@ class PJSEventFilter(QtCore.QObject):
                     return False
 
             elif self.pjs.annotation_mode == PyJAMAS.inflate_balloon:
-                if type(self.pjs._poly_) == list:
-                    if event.type() == QtCore.QEvent.MouseButtonPress:
-                        # Grow an active contour from current position.
-                        # EVENTUALLY: if inside a polygon, grow that polygon.
-                        # EVENTUALLY: if mouse is not released, grow again increasing balloon force.
-                        if event.buttons() == QtCore.Qt.LeftButton:
-                            invim = rimutils.invert(
-                                skif.gaussian(self.pjs.imagedata, sigma=self.INFLATE_GAUSSIAN_SIGMA))
+                if event.type() == QtCore.QEvent.MouseButtonPress:
+                    self.balloon_timer.start(self.BALLOON_FORCE_INCREMENT_DELAY)
 
-                            init_poly = self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
+                if event.type() == QtCore.QEvent.MouseButtonRelease:
+                    self.balloon_timer.stop()
 
-                            if not init_poly:
-                                init_ls = numpy.zeros(self.pjs.imagedata.shape, dtype=numpy.int8)
-                                init_ls[max(0, self.y-1):min(self.y+2, self.pjs.imagedata.shape[0]),
-                                        max(0, self.x-1):min(self.x+2, self.pjs.imagedata.shape[1])] = 1
+                    # Grow an active contour from current position.
+                    invim = rimutils.invert(
+                        skif.gaussian(self.pjs.imagedata, sigma=self.INFLATE_GAUSSIAN_SIGMA))
 
-                                thepoints = skis.morphological_geodesic_active_contour(invim, num_iter=300,
-                                                                           init_level_set=init_ls, smoothing=1,
-                                                                           balloon=self.INFLATE_BALLOON_FORCE)
+                    # Check if the click was inside an existing polyline and, in that case, delete the polyline
+                    # (and use it as seed to start balloon).
+                    init_poly = self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
 
-                                self.pjs._poly_ = rimutils.extract_contours(thepoints)
-                                if len(self.pjs._poly_) == 2:
-                                    self.pjs._poly_ = self.pjs._poly_[1]  # object 0 is the background.
-                                else:
-                                    self.pjs._poly_ = []
-                                    return False
+                    if not init_poly:
+                        init_ls = numpy.zeros(self.pjs.imagedata.shape, dtype=numpy.int8)
+                        init_ls[max(0, self.y-1):min(self.y+2, self.pjs.imagedata.shape[0]),
+                                max(0, self.x-1):min(self.x+2, self.pjs.imagedata.shape[1])] = 1
 
-                                if self.pjs._agraphicsitem_:
-                                    self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
+                        thepoints = skis.morphological_geodesic_active_contour(invim, num_iter=self.BALLOON_ITERS,
+                                                                   init_level_set=init_ls, smoothing=1,
+                                                                   balloon=self.balloon_force)
 
-                                self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
+                        self.pjs._poly_ = rimutils.extract_contours(thepoints)
+                        if len(self.pjs._poly_) > 0:
+                            self.pjs._poly_ = self.pjs._poly_[0]  # object 0 is the background.
+                        else:
+                            self.pjs._poly_ = []
+                            self.balloon_force = self.INITIAL_BALLOON_FORCE
+                            return False
 
-                                self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
-                                self.pjs._poly_ = []
+                        if self.pjs._agraphicsitem_:
+                            self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
-                            else:
-                                init_ls = rimutils.mask_from_polylines(self.pjs.imagedata.shape, self.pjs._poly_, brushsz=1)
+                        self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
 
-                                thepoints = skis.morphological_geodesic_active_contour(invim, num_iter=300,
-                                                                           init_level_set=init_ls, smoothing=1,
-                                                                           balloon=self.INFLATE_BALLOON_FORCE)
+                        self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
+                        self.pjs._poly_ = []
 
-                                self.pjs._poly_ = rimutils.extract_contours(thepoints)
+                    else:
+                        init_ls = rimutils.mask_from_polylines(self.pjs.imagedata.shape, [rutils.RUtils.qpolygonf2list(init_poly)], brushsz=1)
 
-                                if self.pjs._agraphicsitem_:
-                                    self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
+                        thepoints = skis.morphological_geodesic_active_contour(invim, num_iter=300,
+                                                                   init_level_set=init_ls, smoothing=1,
+                                                                   balloon=self.balloon_force)
 
-                                self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
+                        self.pjs._poly_ = rimutils.extract_contours(thepoints)
 
-                                if len(self.pjs._poly_) <= 2:
-                                    self.pjs._poly_ = []
-                                    return False
+                        if len(self.pjs._poly_) > 0:
+                            self.pjs._poly_ = self.pjs._poly_[0]  # object 0 is the background.
+                        else:
+                            self.pjs._poly_ = []
+                            self.balloon_force = self.INITIAL_BALLOON_FORCE
+                            return False
 
-                                self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
-                                self.pjs._poly_ = []
+                        if self.pjs._agraphicsitem_:
+                            self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
-                        # ... or delete polygon if right click.
-                        elif event.buttons() == QtCore.Qt.RightButton:
-                            self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
+                        self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
 
-                else:
-                    self.pjs._poly_ = []
-                    return False
+                        if len(self.pjs._poly_) <= 2:
+                            self.pjs._poly_ = []
+                            self.balloon_force = self.INITIAL_BALLOON_FORCE
+                            return False
 
+                        self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
+                        self.pjs._poly_ = []
+
+                    self.balloon_force = self.INITIAL_BALLOON_FORCE
 
             elif self.pjs.annotation_mode == PyJAMAS.move_polyline:
                 # Select polyline with the mouse.
@@ -557,3 +568,16 @@ class PJSEventFilter(QtCore.QObject):
                 thepolyline = rutils.RUtils.qpolygonf2ndarray(self.pjs.polylines[self.pjs.curslice][item_index])
             fn(polyline=thepolyline, margin_size=self.pjs.margin_size)
         return True
+
+    def balloon_timer_function(self):
+        # If shift is not pressed ...
+        modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+        if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+            self.balloon_force += self.BALLOON_FORCE_INCREMENT
+        # If shift is pressed
+        else:
+            self.balloon_force = max(0., self.balloon_force - self.BALLOON_FORCE_INCREMENT)
+
+        self.pjs.statusbar.showMessage(f"Balloon force {self.balloon_force:.2f}.")
+
+        return
