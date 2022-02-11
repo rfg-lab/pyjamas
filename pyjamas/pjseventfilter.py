@@ -336,6 +336,11 @@ class PJSEventFilter(QtCore.QObject):
 
             elif self.pjs.annotation_mode == PyJAMAS.inflate_balloon:
                 if event.type() == QtCore.QEvent.MouseButtonPress and event.buttons() == QtCore.Qt.LeftButton:
+                    # If shift is not pressed, reset balloon force.
+                    modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+                    if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                        self.balloon_force = self.INITIAL_BALLOON_FORCE
+
                     self.balloon_timer.start(self.BALLOON_FORCE_INCREMENT_DELAY)
 
                 if event.type() == QtCore.QEvent.MouseButtonRelease:
@@ -405,7 +410,7 @@ class PJSEventFilter(QtCore.QObject):
                             self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
                             self.pjs._poly_ = []
 
-                        self.balloon_force = self.INITIAL_BALLOON_FORCE
+                        # self.balloon_force = self.INITIAL_BALLOON_FORCE
 
                     # if timer is not active (right click)
                     else:
@@ -582,7 +587,7 @@ class PJSEventFilter(QtCore.QObject):
             self.balloon_force += self.BALLOON_FORCE_INCREMENT
         # If shift is pressed
         else:
-            self.balloon_force = max(0., self.balloon_force - self.BALLOON_FORCE_INCREMENT)
+            pass  # self.balloon_force = self.balloon_force
 
         self.pjs.statusbar.showMessage(f"Balloon force {self.balloon_force:.2f}.")
 
