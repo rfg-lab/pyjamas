@@ -373,11 +373,6 @@ class PJSEventFilter(QtCore.QObject):
                                 self.balloon_force = self.INITIAL_BALLOON_FORCE
                                 return False
 
-                            # if self.pjs._agraphicsitem_:
-                            #    self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
-
-                            # self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
-
                             self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
                             self.pjs._poly_ = []
 
@@ -396,11 +391,6 @@ class PJSEventFilter(QtCore.QObject):
                                 self.pjs._poly_ = []
                                 self.balloon_force = self.INITIAL_BALLOON_FORCE
                                 return False
-
-                            # if self.pjs._agraphicsitem_:
-                            #    self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
-
-                            # self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
 
                             if len(self.pjs._poly_) <= 2:
                                 self.pjs._poly_ = []
