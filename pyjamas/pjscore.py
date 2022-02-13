@@ -97,6 +97,7 @@ class PyJAMAS(QtCore.QObject):
     select_polyline_crop: int = 10
     select_polyline_exportroi: int = 11
     select_polyline_kymo: int = 12
+    inflate_balloon: int = 13
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -122,7 +123,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2022.1.0'
+    __version__: str = '2022.1.1'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -468,6 +469,9 @@ class PyJAMAS(QtCore.QObject):
 
         # Livewire
         self.addMenuItem(self.menuAnnotations, 'LiveWire', QtCore.Qt.Key_W, self.annotations.cbLiveWire)
+
+        # Balloon
+        self.addMenuItem(self.menuAnnotations, 'Balloon', QtCore.Qt.SHIFT + QtCore.Qt.Key_B, self.annotations.cbInflateBalloon)
 
         self.menuAnnotations.addSeparator()
 
@@ -925,7 +929,7 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def removePolyline(self, x, y, z, pushundo=False):
+    def removePolyline(self, x, y, z, pushundo=False) -> Optional[QtGui.QPolygonF]:
         # Grab items within a small square around the click point.
         """theItems = self.gScene.items(
             QtCore.QRectF(x - PyJAMAS.fiducial_radius / 4, y - PyJAMAS.fiducial_radius / 4, PyJAMAS.fiducial_radius / 2,
@@ -947,7 +951,7 @@ class PyJAMAS(QtCore.QObject):
             try:
                 index = self.polylines[z].index(theClickedPolygon)
             except LookupError:
-                return False
+                return None
             else:
                 poly = self.polylines[z].pop(index)
                 if pushundo:
@@ -959,11 +963,11 @@ class PyJAMAS(QtCore.QObject):
                 if self.display_fiducial_ids:
                     self.repaint()
 
-                return True
+                return poly
         else:
-            return False
+            return None
 
-    def eraseAnnotations(self):
+    def eraseAnnotations(self) -> bool:
         allItems = self.gScene.items()
 
         for i in allItems:
@@ -975,7 +979,7 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def paintAnnotations(self):
+    def paintAnnotations(self) -> bool:
         # pen = QtGui.QPen()
         # pen.setWidth(self.brush_size)
         # pen.setColor(PyJAMAS.polyline_color)
