@@ -2,11 +2,11 @@
 
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 
-=================================
-Image segmentation using balloons
-=================================
+================================
+Balloon-based image segmentation
+================================
 
-Balloons (a.k.a. active contours or snakes) are a region-growing method useful to segment objects with bright boundaries. Briefly, a balloon begins as a small polygon (or even a point) defined inside the object to be segmented. The polygon grows under the influence of an inflation force, while trying to minimize an energy function that depends on the value of the underlying pixels and the shape of the polygon. To use balloons in PyJAMAS_:
+Balloons (a.k.a. active contours or snakes) are a region-growing method useful to segment objects with bright boundaries. Briefly, a balloon begins as a small polygon (or even a point) defined inside the object to be segmented. The polygon grows under the influence of an inflation force, while trying to minimize an energy functional that depends on the value of the underlying pixels and the shape of the polygon. To use balloons in PyJAMAS_:
 
 #. Automatically find seeds for the objects to be segmented (e.g. cells) using the *Find seeds ...* option from the **Image** menu. In the dialog, adjust the parameters to optimize the seeds detected, and click *OK* to place the seeds on the image.
 

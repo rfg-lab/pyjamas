@@ -358,47 +358,33 @@ class PJSEventFilter(QtCore.QObject):
 
                         if not init_poly:
                             init_ls = numpy.zeros(self.pjs.imagedata.shape, dtype=numpy.int8)
-                            init_ls[max(0, self.y-1):min(self.y+2, self.pjs.imagedata.shape[0]),
-                                    max(0, self.x-1):min(self.x+2, self.pjs.imagedata.shape[1])] = 1
-
-                            thepoints = skis.morphological_geodesic_active_contour(invim, num_iter=self.BALLOON_ITERS,
-                                                                                   init_level_set=init_ls, smoothing=1,
-                                                                                   balloon=self.balloon_force)
-
-                            self.pjs._poly_ = rimutils.extract_contours(thepoints)
-                            if len(self.pjs._poly_) > 0:
-                                self.pjs._poly_ = self.pjs._poly_[0]  # object 0 is the background.
-                            else:
-                                self.pjs._poly_ = []
-                                self.balloon_force = self.INITIAL_BALLOON_FORCE
-                                return False
-
-                            self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
-                            self.pjs._poly_ = []
+                            init_ls[max(0, self.y - 1):min(self.y + 2, self.pjs.imagedata.shape[0]),
+                            max(0, self.x - 1):min(self.x + 2, self.pjs.imagedata.shape[1])] = 1
 
                         else:
-                            init_ls = rimutils.mask_from_polylines(self.pjs.imagedata.shape, [rutils.RUtils.qpolygonf2list(init_poly)], brushsz=1)
+                            init_ls = rimutils.mask_from_polylines(self.pjs.imagedata.shape,
+                                                                   [rutils.RUtils.qpolygonf2list(init_poly)], brushsz=1)
 
-                            thepoints = skis.morphological_geodesic_active_contour(invim, num_iter=300,
-                                                                                   init_level_set=init_ls, smoothing=1,
-                                                                                   balloon=self.balloon_force)
+                        thepoints = skis.morphological_geodesic_active_contour(invim, num_iter=self.BALLOON_ITERS,
+                                                                               init_level_set=init_ls, smoothing=1,
+                                                                               balloon=self.balloon_force)
 
-                            self.pjs._poly_ = rimutils.extract_contours(thepoints)
+                        self.pjs._poly_ = rimutils.extract_contours(thepoints)
 
-                            if len(self.pjs._poly_) > 0:
-                                self.pjs._poly_ = self.pjs._poly_[0]  # object 0 is the background.
-                            else:
-                                self.pjs._poly_ = []
-                                self.balloon_force = self.INITIAL_BALLOON_FORCE
-                                return False
-
-                            if len(self.pjs._poly_) <= 2:
-                                self.pjs._poly_ = []
-                                self.balloon_force = self.INITIAL_BALLOON_FORCE
-                                return False
-
-                            self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
+                        if len(self.pjs._poly_) > 0:
+                            self.pjs._poly_ = self.pjs._poly_[0]  # object 0 is the background.
+                        else:
                             self.pjs._poly_ = []
+                            self.balloon_force = self.INITIAL_BALLOON_FORCE
+                            return False
+
+                        if len(self.pjs._poly_) <= 2:
+                            self.pjs._poly_ = []
+                            self.balloon_force = self.INITIAL_BALLOON_FORCE
+                            return False
+
+                        self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
+                        self.pjs._poly_ = []
 
                         # self.balloon_force = self.INITIAL_BALLOON_FORCE
 
