@@ -18,11 +18,11 @@ A balloon_ (a.k.a. active contour or snake) is a region-growing method useful to
 
 #. Release the mouse:
 
-- if the object is properly segmented, you are done.
+   - if the object is properly segmented, you are done;
 
-- if no segmentation appears, you need a stronger inflation force, try again.
+   - if no segmentation appears, you need a stronger inflation force, try again;
 
-- if the segmentation is not correct, you can delete it by right clicking on it, or you can inflate it by clicking inside.
+   - if the segmentation is not correct, you can delete it by right clicking on it, or you can inflate it by clicking inside.
 
 #. If you would like to use the same inflation force for other objects, click inside the next object and release the mouse while pressing *Shift*. This will automatically apply the last recorded inflation force to the new balloon.
 
