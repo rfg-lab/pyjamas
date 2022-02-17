@@ -565,6 +565,6 @@ class PJSEventFilter(QtCore.QObject):
         else:
             pass  # self.balloon_force = self.balloon_force
 
-        self.pjs.statusbar.showMessage(f"Balloon force {self.balloon_force:.2f}.")
+        self.pjs.statusbar.showMessage(f"Inflation force {self.balloon_force:.2f}.")
 
         return
