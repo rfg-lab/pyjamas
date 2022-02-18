@@ -365,7 +365,7 @@ class PJSEventFilter(QtCore.QObject):
                             init_ls = rimutils.mask_from_polylines(self.pjs.imagedata.shape,
                                                                    [rutils.RUtils.qpolygonf2list(init_poly)], brushsz=1)
 
-                        thepoints = skis.morphological_geodesic_active_contour(invim, num_iter=self.BALLOON_ITERS,
+                        thepoints = skis.morphological_geodesic_active_contour(invim, self.BALLOON_ITERS,
                                                                                init_level_set=init_ls, smoothing=1,
                                                                                balloon=self.balloon_force)
 
