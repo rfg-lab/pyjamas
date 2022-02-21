@@ -15,6 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
+import time
 
 import numpy
 from PyQt5 import QtCore, QtWidgets
@@ -31,10 +32,9 @@ class PJSEventFilter(QtCore.QObject):
     POLYLINE_MOVE_STEP: int = 1
     INFLATE_GAUSSIAN_SIGMA: int = 2
     INITIAL_BALLOON_FORCE: float = 0.
-    BALLOON_ITERS: int = 300
     BALLOON_FORCE_INCREMENT: float = 0.1
-    BALLOON_FORCE_INCREMENT_DELAY: float = 100 # how frequently to change the balloon force when the mouse button is pressed (in msec).
-
+    BALLOON_FORCE_INCREMENT_DELAY: float = 100  # how frequently to change the balloon force when the mouse button is pressed (in msec).
+    CROP_SIZE: int = 25
 
     def __init__(self, ui):
         """
@@ -365,14 +365,19 @@ class PJSEventFilter(QtCore.QObject):
                             init_ls = rimutils.mask_from_polylines(self.pjs.imagedata.shape,
                                                                    [rutils.RUtils.qpolygonf2list(init_poly)], brushsz=1)
 
-                        thepoints = skis.morphological_geodesic_active_contour(invim, self.BALLOON_ITERS,
-                                                                               init_level_set=init_ls, smoothing=1,
-                                                                               balloon=self.balloon_force)
+                        min_row: int = max(0, self.y - self.CROP_SIZE)
+                        max_row: int = min(self.y + self.CROP_SIZE, invim.shape[0])
+                        min_col: int = max(0, self.x - self.CROP_SIZE)
+                        max_col: int = min(self.x + self.CROP_SIZE, invim.shape[1])
+                        thepoints = rimutils.active_contour(invim[min_row:max_row, min_col:max_col],
+                                                            init_ls[min_row:max_row, min_col:max_col],
+                                                            self.balloon_force)
 
                         self.pjs._poly_ = rimutils.extract_contours(thepoints)
 
                         if len(self.pjs._poly_) > 0:
-                            self.pjs._poly_ = self.pjs._poly_[0]  # object 0 is the background.
+                            self.pjs._poly_ = (numpy.asarray(self.pjs._poly_[0]) + numpy.array(
+                                [min_col, min_row])).tolist()  # object 0 is the background.
                         else:
                             self.pjs._poly_ = []
                             self.balloon_force = self.INITIAL_BALLOON_FORCE

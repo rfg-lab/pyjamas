@@ -37,7 +37,7 @@ from skimage import io
 from skimage.filters import threshold_local
 from skimage.measure import find_contours, regionprops
 from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square
-from skimage.segmentation import watershed
+from skimage.segmentation import watershed, morphological_geodesic_active_contour
 from skimage.transform import warp, EuclideanTransform
 import skimage.util
 import warnings
@@ -50,6 +50,7 @@ class rimutils:
     # Default sigma to use for the gradient calculation if necessary. This is the same as in dipimage.
     GRADMAG_DEFAULT_SIGMA = 1.0
     FINDSEEDS_DEFAULT_WINSIZE = 32
+    BALLOON_ITERS: int = 300
 
     class RegistrationMethod(Enum):
         CRUDE = auto()
@@ -1289,3 +1290,8 @@ class rimutils:
 
         return mask_image
 
+    @classmethod
+    def active_contour(cls, an_image: numpy.ndarray, init_ls: numpy.ndarray, balloon_force: float) -> numpy.ndarray:
+        return morphological_geodesic_active_contour(an_image, cls.BALLOON_ITERS,
+                                                     init_level_set=init_ls, smoothing=1,
+                                                     balloon=balloon_force)
