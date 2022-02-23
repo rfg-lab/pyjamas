@@ -1300,8 +1300,10 @@ class rimutils:
                                                      balloon=balloon_force)
 
     @classmethod
-    def gaussian_smoothing(cls, an_image: numpy.ndarray, a_sigma: float = 0.0) -> numpy.ndarray:
-        if an_image is None or an_image is False:
+    def gaussian_smoothing(cls, image_array: numpy.ndarray, a_sigma: float = 0.0) -> numpy.ndarray:
+        if image_array is None or image_array is False or a_sigma < 0.0:
             return numpy.empty((0))
 
-        return gaussian(an_image, sigma=a_sigma, preserve_range=True)
+        return numpy.asarray(
+                            [gaussian(a_slice, sigma=a_sigma, preserve_range=True) for a_slice in image_array]
+                            ).astype(numpy.uint16)

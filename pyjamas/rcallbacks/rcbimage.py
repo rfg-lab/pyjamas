@@ -215,6 +215,11 @@ class RCBImage(RCallback):
 
         :return: True.
         """
+        self.pjs.undo_stack.push(
+            {'changetype': undo_modes.IMAGE, 'frame': self.pjs.slices,
+             'index': self.pjs.curslice,
+             'details': self.pjs.copy_annotations()})
+
         self.pjs.slices = rimutils.invert(self.pjs.slices)
         self.pjs.prepare_image()
 
@@ -234,6 +239,29 @@ class RCBImage(RCallback):
              'details': self.pjs.copy_annotations()})
 
         self.pjs.slices = rimutils.gradient(self.pjs.slices)
+        self.pjs.prepare_image()
+
+        self.pjs.displayData()
+
+        return True
+
+    def cbGaussianImage(self, sigma: float = 0.0) -> bool:
+        """
+        Gaussian smoothing.
+
+        :param sigma: standard deviation of the Gaussian kernel.
+        :return: True if the image was smoothened, False if sigma is negative.
+        """
+
+        if sigma < 0.0:
+            return False
+
+        self.pjs.undo_stack.push(
+            {'changetype': undo_modes.IMAGE, 'frame': self.pjs.slices,
+             'index': self.pjs.curslice,
+             'details': self.pjs.copy_annotations()})
+
+        self.pjs.slices = rimutils.gaussian_smoothing(self.pjs.slices, sigma)
         self.pjs.prepare_image()
 
         self.pjs.displayData()
