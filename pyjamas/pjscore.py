@@ -119,6 +119,7 @@ class PyJAMAS(QtCore.QObject):
     zoom_factors: tuple = (1., 2., 4., 8., .125, .25, .5)
 
     livewire_margin: int = 5
+    processing_crop_size: int = 50  # crop size used for expensive operations (e.g. balloons)
 
     undo_stack_size: int = 500
 
@@ -300,6 +301,9 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuOptions, 'Set working folder ...', None, self.options.cbSetCWD)
 
         self.addMenuItem(self.menuOptions, 'Set crop margins ...', None, self.options.cbSetMarginSize)
+
+        self.addMenuItem(self.menuOptions, 'Set processing crop size ...', None,
+                         self.options.cbSetImageProcessingCropSize)
 
         self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline', None, self.options.cbCropTracked)
 

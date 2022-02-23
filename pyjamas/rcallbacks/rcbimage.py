@@ -29,7 +29,6 @@ from shapely.geometry import Point
 from scipy import ndimage
 from scipy.spatial import ConvexHull
 import skimage.filters
-import copy
 
 import pyjamas.dialogs as dialogs
 from pyjamas.pjscore import PyJAMAS

@@ -34,7 +34,7 @@ from scipy import ndimage
 import scipy.interpolate
 from PIL import Image
 from skimage import io
-from skimage.filters import threshold_local
+from skimage.filters import threshold_local, gaussian
 from skimage.measure import find_contours, regionprops
 from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square
 from skimage.segmentation import watershed, morphological_geodesic_active_contour
@@ -1292,6 +1292,16 @@ class rimutils:
 
     @classmethod
     def active_contour(cls, an_image: numpy.ndarray, init_ls: numpy.ndarray, balloon_force: float) -> numpy.ndarray:
+        if an_image is None or an_image is False:
+            return numpy.empty((0))
+
         return morphological_geodesic_active_contour(an_image, cls.BALLOON_ITERS,
                                                      init_level_set=init_ls, smoothing=1,
                                                      balloon=balloon_force)
+
+    @classmethod
+    def gaussian_smoothing(cls, an_image: numpy.ndarray, a_sigma: float = 0.0) -> numpy.ndarray:
+        if an_image is None or an_image is False:
+            return numpy.empty((0))
+
+        return gaussian(an_image, sigma=a_sigma, preserve_range=True)
