@@ -350,6 +350,9 @@ class PyJAMAS(QtCore.QObject):
         # Invert image.
         self.addMenuItem(self.menuImage, 'Invert image', None, self.image.cbInvertImage)
 
+        # Smoothen image.
+        self.addMenuItem(self.menuImage, 'Gaussian smoothing ...', None, self.image.cbGaussianImage)
+
         # Gradient.
         self.addMenuItem(self.menuImage, 'Gradient', None, self.image.cbGradientImage)
 
@@ -589,6 +592,7 @@ class PyJAMAS(QtCore.QObject):
         self.close_all_polylines: bool = False  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchML = None
+        self.gaussian_sigma: float = 0.0
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
