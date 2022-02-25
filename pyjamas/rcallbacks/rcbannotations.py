@@ -280,7 +280,7 @@ class RCBAnnotations(RCallback):
 
     def cbUndo(self) -> bool:
         """
-        Undo the most recent action: individual fiducials added or deleted; polylines added, deleted or moved; or multiple fiducials or polylines added or deleted simultaneously (e.g. after finding seeds, segmenting cells, or deleting all annotations). Also, image projections, gradient, registration, crop or kymograph.
+        Undo the most recent action: individual fiducials added or deleted; polylines added, deleted or moved; or multiple fiducials or polylines added or deleted simultaneously (e.g. after finding seeds, segmenting cells, or deleting all annotations). Also, image projections, inversion, smoothing, gradient, registration, crop or kymograph.
 
         :return: True if undo finished correctly, False if there was an error.
         """
