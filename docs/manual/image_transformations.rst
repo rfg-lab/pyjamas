@@ -46,6 +46,12 @@ Image transformations
             :width: 75%
             :align: center
 
+#. To apply **Gaussian smoothing** to an image, select *Gaussian smoothing ...* from the **Image** menu and choose the standard deviation value for the Gaussian kernel.
+
+        .. image:: ../images/gaussian_smoothing.gif
+            :width: 75%
+            :align: center
+
 #. To calculate the **magnitude of the image gradient**, select *Gradient* from the **Image** menu.
 
         .. image:: ../images/gradient.gif
