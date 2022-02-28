@@ -34,10 +34,10 @@ from scipy import ndimage
 import scipy.interpolate
 from PIL import Image
 from skimage import io
-from skimage.filters import threshold_local
+from skimage.filters import threshold_local, gaussian
 from skimage.measure import find_contours, regionprops
 from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square
-from skimage.segmentation import watershed
+from skimage.segmentation import watershed, morphological_geodesic_active_contour
 from skimage.transform import warp, EuclideanTransform
 import skimage.util
 import warnings
@@ -50,6 +50,7 @@ class rimutils:
     # Default sigma to use for the gradient calculation if necessary. This is the same as in dipimage.
     GRADMAG_DEFAULT_SIGMA = 1.0
     FINDSEEDS_DEFAULT_WINSIZE = 32
+    BALLOON_ITERS: int = 300
 
     class RegistrationMethod(Enum):
         CRUDE = auto()
@@ -1289,3 +1290,20 @@ class rimutils:
 
         return mask_image
 
+    @classmethod
+    def active_contour(cls, an_image: numpy.ndarray, init_ls: numpy.ndarray, balloon_force: float) -> numpy.ndarray:
+        if an_image is None or an_image is False:
+            return numpy.empty((0))
+
+        return morphological_geodesic_active_contour(an_image, cls.BALLOON_ITERS,
+                                                     init_level_set=init_ls, smoothing=1,
+                                                     balloon=balloon_force)
+
+    @classmethod
+    def gaussian_smoothing(cls, image_array: numpy.ndarray, a_sigma: float = 0.0) -> numpy.ndarray:
+        if image_array is None or image_array is False or a_sigma is None or a_sigma is False or a_sigma < 0.0:
+            return numpy.empty((0))
+
+        return numpy.asarray(
+                            [gaussian(a_slice, sigma=a_sigma, preserve_range=True) for a_slice in image_array]
+                            ).astype(numpy.uint16)

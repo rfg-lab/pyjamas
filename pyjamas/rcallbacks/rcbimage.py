@@ -29,7 +29,6 @@ from shapely.geometry import Point
 from scipy import ndimage
 from scipy.spatial import ConvexHull
 import skimage.filters
-import copy
 
 import pyjamas.dialogs as dialogs
 from pyjamas.pjscore import PyJAMAS
@@ -216,6 +215,11 @@ class RCBImage(RCallback):
 
         :return: True.
         """
+        self.pjs.undo_stack.push(
+            {'changetype': undo_modes.IMAGE, 'frame': self.pjs.slices,
+             'index': self.pjs.curslice,
+             'details': self.pjs.copy_annotations()})
+
         self.pjs.slices = rimutils.invert(self.pjs.slices)
         self.pjs.prepare_image()
 
@@ -240,6 +244,44 @@ class RCBImage(RCallback):
         self.pjs.displayData()
 
         return True
+
+    def cbGaussianImage(self, sigma: float = 0.0) -> bool:
+        """
+        Gaussian smoothing.
+
+        :param sigma: standard deviation of the Gaussian kernel.
+        :return: True if the image was smoothened, False if the value of sigma is incorrect.
+        """
+
+        thesigma: float = 0.0
+        ok_flag: bool = None
+
+        if sigma is not None and sigma is not False and sigma >= 0.0:
+            thesigma = sigma
+            ok_flag = True
+        else:
+            # Read user input for fps.
+            thesigma, ok_flag = QtWidgets.QInputDialog.getDouble(None, 'Gaussian smoothing',
+                                                                 'Select standard deviation: ',
+                                                                 self.pjs.gaussian_sigma, 0.0)
+
+        if ok_flag and thesigma >= 0.0:
+            self.pjs.gaussian_sigma = thesigma
+
+            self.pjs.undo_stack.push(
+                {'changetype': undo_modes.IMAGE, 'frame': self.pjs.slices,
+                 'index': self.pjs.curslice,
+                 'details': self.pjs.copy_annotations()})
+
+            self.pjs.slices = rimutils.gaussian_smoothing(self.pjs.slices, thesigma)
+            self.pjs.prepare_image()
+
+            self.pjs.displayData()
+
+            return True
+
+        else:
+            return False
 
     def cbRegisterImage(self) -> bool:
         """

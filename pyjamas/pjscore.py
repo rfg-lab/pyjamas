@@ -119,6 +119,7 @@ class PyJAMAS(QtCore.QObject):
     zoom_factors: tuple = (1., 2., 4., 8., .125, .25, .5)
 
     livewire_margin: int = 5
+    processing_crop_size: int = 50  # crop size used for expensive operations (e.g. balloons)
 
     undo_stack_size: int = 500
 
@@ -301,6 +302,9 @@ class PyJAMAS(QtCore.QObject):
 
         self.addMenuItem(self.menuOptions, 'Set crop margins ...', None, self.options.cbSetMarginSize)
 
+        self.addMenuItem(self.menuOptions, 'Set processing crop size ...', None,
+                         self.options.cbSetImageProcessingCropSize)
+
         self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline', None, self.options.cbCropTracked)
 
         self.addMenuItem(self.menuOptions, 'Dark/light display theme', None,
@@ -345,6 +349,9 @@ class PyJAMAS(QtCore.QObject):
 
         # Invert image.
         self.addMenuItem(self.menuImage, 'Invert image', None, self.image.cbInvertImage)
+
+        # Smoothen image.
+        self.addMenuItem(self.menuImage, 'Gaussian smoothing ...', None, self.image.cbGaussianImage)
 
         # Gradient.
         self.addMenuItem(self.menuImage, 'Gradient', None, self.image.cbGradientImage)
@@ -585,6 +592,7 @@ class PyJAMAS(QtCore.QObject):
         self.close_all_polylines: bool = False  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchML = None
+        self.gaussian_sigma: float = 0.0
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.

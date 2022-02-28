@@ -201,6 +201,31 @@ class RCBOptions(RCallback):
         else:
             return False
 
+    def cbSetImageProcessingCropSize(self, crop_size: Optional[int] = None) -> bool:
+        """
+        Set the size of the image crop that will be used for expensive computational operations (e.g. balloons).
+
+        :param crop_size: size of the cropped image.
+        :return: True if crop size was changed, False otherwise.
+        """
+        thesize: int = 0
+        ok_flag: bool = True
+
+        if crop_size is None or not crop_size:
+            # Read user input for margin size.
+            thesize, ok_flag = QtWidgets.QInputDialog.getInt(None, 'Set crop size: ',
+                                                             'Enter new size: ', self.pjs.processing_crop_size * 2, 0,
+                                                             min(self.pjs.height, self.pjs.width))
+        else:
+            thesize = crop_size
+            ok_flag = True
+
+        if ok_flag and (thesize >= 0):
+            self.pjs.processing_crop_size = int(thesize / 2)
+            return True
+        else:
+            return False
+
     def cbCropTracked(self):
         """
         Toggles cropping with tracked polylines on or off.
