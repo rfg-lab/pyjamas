@@ -837,6 +837,7 @@ class RCBBatchProcess(RCallback):
         plt.rcParams['axes.labelweight'] = 'bold'
         plt.rcParams['legend.fontsize'] = 14
         plt.rcParams['figure.figsize'] = [8, 6]
+        # plt.xkcd()  ## xkcd plotting style :)
 
         return True
 
@@ -934,7 +935,8 @@ class RCBBatchProcess(RCallback):
                f"plt.rcParams['axes.labelsize'] = 18\n" \
                f"plt.rcParams['axes.labelweight'] = 'bold'\n" \
                f"plt.rcParams['legend.fontsize'] = 14\n" \
-               f"plt.rcParams['figure.figsize'] = [8, 6]\n\n" \
+               f"plt.rcParams['figure.figsize'] = [8, 6]\n" \
+               f"# plt.xkcd()  # xkcd plotting style :)\n\n" \
                f"n_groups: int = len(numpy.unique(all_data['experimental group']))\n" \
                f"a_palette = sns.color_palette('bright', n_groups)"
         nb['cells'].append(nbf.v4.new_code_cell(code))
@@ -993,7 +995,8 @@ class RCBBatchProcess(RCallback):
                f"plt.rcParams['axes.labelsize'] = 18\n" \
                f"plt.rcParams['axes.labelweight'] = 'bold'\n" \
                f"plt.rcParams['legend.fontsize'] = 14\n" \
-               f"plt.rcParams['figure.figsize'] = [8, 6]\n\n" \
+               f"plt.rcParams['figure.figsize'] = [8, 6]\n" \
+               f"# plt.xkcd()  # xkcd plotting style :)\n\n" \
                f"n_groups: int = len(numpy.unique(all_data['experimental group']))\n" \
                f"a_palette = sns.color_palette('bright', n_groups)"
         nb['cells'].append(nbf.v4.new_code_cell(code))
