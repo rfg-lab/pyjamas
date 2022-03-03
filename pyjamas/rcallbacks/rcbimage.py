@@ -220,8 +220,12 @@ class RCBImage(RCallback):
              'index': self.pjs.curslice,
              'details': self.pjs.copy_annotations()})
 
+        working_slice = self.pjs.curslice
+
         self.pjs.slices = rimutils.invert(self.pjs.slices)
         self.pjs.prepare_image()
+
+        self.pjs.image.cbGoTo(working_slice)
 
         self.pjs.displayData()
 
@@ -238,8 +242,12 @@ class RCBImage(RCallback):
              'index': self.pjs.curslice,
              'details': self.pjs.copy_annotations()})
 
+        working_slice = self.pjs.curslice
+
         self.pjs.slices = rimutils.gradient(self.pjs.slices)
         self.pjs.prepare_image()
+
+        self.pjs.image.cbGoTo(working_slice)
 
         self.pjs.displayData()
 
@@ -273,8 +281,12 @@ class RCBImage(RCallback):
                  'index': self.pjs.curslice,
                  'details': self.pjs.copy_annotations()})
 
+            working_slice = self.pjs.curslice
+
             self.pjs.slices = rimutils.gaussian_smoothing(self.pjs.slices, thesigma)
             self.pjs.prepare_image()
+
+            self.pjs.image.cbGoTo(working_slice)
 
             self.pjs.displayData()
 
