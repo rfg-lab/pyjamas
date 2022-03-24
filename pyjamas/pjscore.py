@@ -124,7 +124,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2022.3.0'
+    __version__: str = '2022.3.2'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -407,6 +407,9 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Expand and propagate seeds ...', QtCore.Qt.SHIFT + QtCore.Qt.Key_Z,
                          self.image.cbExpandNPropagateSeeds)
 
+        # Propagate and expand balloons.
+        self.addMenuItem(self.menuImage, 'Propagate balloons ...', None,
+                         self.image.cbPropagateBalloons)
         # Classifiers.
         self.menuImage.addMenu(self.menuClassifiers)
         # -- Display Classifier: YellowBrick?
@@ -919,7 +922,8 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def replacePolyline(self, index: int, coordinates: list, z: int, paint: bool = True) -> bool:
+    def replacePolyline(self, index: int, coordinates: list, z: int, paint: bool = True,
+                        pushundo: bool = False) -> bool:
         thepolyline = QtGui.QPolygonF()
 
         for thepoint in coordinates:
@@ -937,7 +941,7 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def removePolyline(self, x, y, z, pushundo=False) -> Optional[QtGui.QPolygonF]:
+    def removePolyline(self, x, y, z, paint=True, pushundo=False) -> Optional[QtGui.QPolygonF]:
         # Grab items within a small square around the click point.
         """theItems = self.gScene.items(
             QtCore.QRectF(x - PyJAMAS.fiducial_radius / 4, y - PyJAMAS.fiducial_radius / 4, PyJAMAS.fiducial_radius / 2,
@@ -949,31 +953,28 @@ class PyJAMAS(QtCore.QObject):
                 break
         """
 
-        theClickedItem = self.findGraphicItem(x, y, QtWidgets.QGraphicsPolygonItem)
+        poly: QtGui.QPolygonF = None
 
-        # print("(" + theClickedItem.scenePos().x().__str__() + ", " + theClickedItem.scenePos().y().__str__() + ") " + theClickedItem.type().__str__())
-        # If you clicked on a polyline (not only the edge, but anywhere inside as well):
-        if isinstance(theClickedItem, QtWidgets.QGraphicsPolygonItem):
-            theClickedPolygon = theClickedItem.polygon()
+        found_one_polyline: bool = False
+        for index_polyline, one_polyline in enumerate(self.polylines[z]):
+            if one_polyline.containsPoint(QtCore.QPointF(x, y), QtCore.Qt.OddEvenFill):
+                found_one_polyline = True
+                break
 
-            try:
-                index = self.polylines[z].index(theClickedPolygon)
-            except LookupError:
-                return None
-            else:
-                poly = self.polylines[z].pop(index)
-                if pushundo:
-                    self.undo_stack.push(
-                        {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': index, 'details': poly})
-                self.gScene.removeItem(theClickedItem)
+        if found_one_polyline:
+            poly = self.polylines[z].pop(index_polyline)
+            if pushundo:
+                self.undo_stack.push(
+                    {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': index_polyline, 'details': poly})
+
+            if paint and self.curslice == z:
+                self.gScene.removeItem(self.findGraphicItem(x, y, QtWidgets.QGraphicsPolygonItem))
 
                 # If ids are on display, repaint them.
                 if self.display_fiducial_ids:
                     self.repaint()
 
-                return poly
-        else:
-            return None
+        return poly
 
     def eraseAnnotations(self) -> bool:
         allItems = self.gScene.items()

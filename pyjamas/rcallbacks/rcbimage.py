@@ -1093,7 +1093,7 @@ class RCBImage(RCallback):
         # For every slice ...
         for i in range(num_slices):
             theimage = self.pjs.slices[theslices[i]].copy()
-            theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
+            theimage = skimage.filters.gaussian(theimage, parameters['sigma'])
             # Expand the seeds in the image.
             # ADD WHEELS TO DIALOG FOR WINDOW_SIZE, OPENING/CLOSING SIZE, MIN_DT_VALUE
             seed_coordinates, _ = rimutils.find_seeds(theimage,
@@ -1216,7 +1216,8 @@ class RCBImage(RCallback):
 
         return True
 
-    def expandSeeds(self, parameters, theslices, progress_signal: ThreadSignals = None) -> bool:
+    def expandSeeds(self, parameters: dict, theslices: numpy.ndarray,
+                    progress_signal: Optional[ThreadSignals] = None) -> bool:
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
         num_slices = theslices.size
@@ -1228,7 +1229,7 @@ class RCBImage(RCallback):
                 continue
 
             theimage = self.pjs.slices[theslices[i]].copy()
-            theimage = skimage.filters.gaussian(theimage, parameters['sigma'], multichannel=False)
+            theimage = skimage.filters.gaussian(theimage, parameters['sigma'])
             # Expand the seeds in the image.
             contour_list = rimutils.waterseed(theimage, numpy.asarray(self.pjs.fiducials[theslices[i]]))
             # Or for gradient-based segmentation:
@@ -1238,7 +1239,8 @@ class RCBImage(RCallback):
 
             # Add the contours to the list of annotations.
             for aContour in contour_list:
-                self.pjs.addPolyline(aContour, theslices[i], paint=False)
+                self.pjs.addPolyline(aContour, theslices[i],
+                                     paint=False)  # pushundo = False so that all new polylines are undone as a single item.
 
             # Only emit progress signal if doing more than one slice.
             if num_slices > 1 and progress_signal is not None:
@@ -1285,8 +1287,9 @@ class RCBImage(RCallback):
 
         return
 
-    def expandNPropagateSeeds(self, parameters, theslices, progress_signal: ThreadSignals = None,
-                              stop_signal: ThreadSignals = None) -> bool:
+    def expandNPropagateSeeds(self, parameters: dict, theslices: numpy.ndarray,
+                              progress_signal: Optional[ThreadSignals] = None,
+                              stop_signal: Optional[ThreadSignals] = None) -> bool:
 
         # Make sure that the slices are in a 1D numpy array.
         theslices = numpy.atleast_1d(theslices)
@@ -1337,10 +1340,211 @@ class RCBImage(RCallback):
             yWindow.show()
 
             self.pjs.slicetracker = (int(self.pjs.width / 2), int(self.pjs.height / 2))
-            
+
             self.pjs.orthogonal_views.reloadViews()
 
             return True
 
         return False
 
+    def cbPropagateBalloons(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                            xcorrWindowSize: Optional[int] = None,
+                            wait_for_thread: bool = False) -> bool:
+        """
+        Transfer polylines to subsequent slices. The displacement across slices is quantified based on the local cross-correlation and applied to the seeds. Then re-expand using a balloon (with no balloon force).
+
+        A dialog will be opened if any parameters are set to None.
+
+        :param firstSlice: slice number for the first slice to use (minimum is 1).
+        :param lastSlice: slice number for the last slice to use.
+        :param xcorrWindowSize: width in pixels of the window size used to calculate the local cross-correlation.
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if balloon propagation runs, False if the process is cancelled.
+        """
+        # If not enough parameters, open a dialog.
+        if (
+                firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or xcorrWindowSize is False or xcorrWindowSize is None) and self.pjs is not None:
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.propagateseeds.PropagateSeedsDialog()
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
+            ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
+                       xcorrwinsz=dialogs.propagateseeds.PropagateSeedsDialog.window_size)
+            dialog.exec_()
+            dialog.show()
+            # If the dialog was closed by pressing OK, then run the measurements.
+            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            theparameters = ui.parameters()
+
+            dialog.close()
+
+        else:
+            theparameters = {'first': firstSlice, 'last': lastSlice, 'xcorr_win_sz': xcorrWindowSize}
+            continue_flag = True
+
+        # When you have the input parameters:
+        if continue_flag:
+            # Propagate forward.
+            if theparameters['first'] <= theparameters['last']:
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'])
+
+            # Propagate backwards.
+            else:
+                theslicenumbers = numpy.arange(theparameters['first'] - 1, theparameters['last'] - 2, -1)
+
+            start = min(theparameters['first'], theparameters['last'])
+            end = max(theparameters['first'], theparameters['last'])
+            self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (start - 1, end), 'index': (True, True),
+                                      'details': self.pjs.copy_annotations((start - 1, end))})
+
+            # self.propagateNInflateBalloons(theparameters, theslicenumbers)
+            self.launch_thread(self.propagateNInflateBalloons,
+                               {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True,
+                                'stop': True}, finished_fn=self.finished_fn, stop_fn=self.stop_fn,
+                               progress_fn=self.progress_fn, wait_for_thread=wait_for_thread)
+
+        return continue_flag
+
+    def propagateNInflateBalloons(self, parameters: dict, theslices: numpy.ndarray,
+                                  progress_signal: Optional[ThreadSignals] = None,
+                                  stop_signal: Optional[ThreadSignals] = None) -> bool:
+
+        # Make sure that the slices are in a 1D numpy array.
+        theslices = numpy.atleast_1d(theslices)
+        num_slices = theslices.size
+
+        # For every slice ...
+        for i in range(num_slices - 1):
+            # Inflate balloons.
+            self.inflateAllBalloons(theslices[i])
+
+            # Propagate balloons to the next time point.
+            self.propagatePolylines(parameters, theslices[i:i + 2])
+
+            if progress_signal is not None:
+                progress_signal.emit(int((100 * (i + 1)) / num_slices))
+
+        # Finally, inflate in the last time point.
+        self.inflateAllBalloons(theslices[-1])
+
+        if progress_signal is not None:
+            progress_signal.emit(int(100))
+
+        return True
+
+    def inflateAllBalloons(self, theslices: numpy.ndarray,
+                           progress_signal: Optional[ThreadSignals] = None) -> bool:
+        # Make sure that the slices are in a 1D numpy array.
+        theslices = numpy.atleast_1d(theslices)
+        num_slices = theslices.size
+
+        # For every slice ...
+        for i in range(num_slices):
+            # Make sure there are polylines to inflate.
+            if not self.pjs.polylines[theslices[i]]:
+                continue
+
+            thepolylines = [RUtils.qpolygonf2polygon(one_polyline) for one_polyline in self.pjs.polylines[theslices[i]]]
+            thepoints = numpy.asarray(
+                [[one_polyline.centroid.x, one_polyline.centroid.y] for one_polyline in thepolylines])
+
+            for acentroid in thepoints:
+                self.inflateBalloon({'x': acentroid[0], 'y': acentroid[1]}, theslices[i], paint=False)
+
+            # Only emit progress signal if doing more than one slice.
+            if num_slices > 1 and progress_signal is not None:
+                progress_signal.emit(int((100 * (i + 1)) / (num_slices - 1)))
+
+        return True
+
+    def inflateBalloon(self, parameters: dict, theslices: numpy.ndarray, paint: bool = True) -> bool:
+        x: int = int(parameters.get('x'))
+        y: int = int(parameters.get('y'))
+
+        # Make sure that the slices are in a 1D numpy array.
+        theslices = numpy.atleast_1d(theslices)
+        num_slices = theslices.size
+
+        # For every slice ...
+        for i in range(num_slices):
+            theimage = self.pjs.slices[theslices[i]].copy()
+
+            # Check if the start point was inside an existing polyline and, in that case, delete the polyline
+            # (and use it as seed to start balloon).
+            init_poly = self.pjs.removePolyline(x, y, theslices[i], paint=paint, pushundo=True)
+
+            if not init_poly:
+                init_ls = numpy.zeros(theimage.shape, dtype=numpy.int8)
+                init_ls[max(0, y - 1):min(y + 2, theimage.shape[0]),
+                max(0, x - 1):min(x + 2, theimage.shape[1])] = 1
+
+            else:
+                init_ls = rimutils.mask_from_polylines(theimage.shape,
+                                                       [RUtils.qpolygonf2list(init_poly)], brushsz=1)
+
+            min_row: int = max(0, y - self.pjs.processing_crop_size)
+            max_row: int = min(y + self.pjs.processing_crop_size, self.pjs.height)
+            min_col: int = max(0, x - self.pjs.processing_crop_size)
+            max_col: int = min(x + self.pjs.processing_crop_size, self.pjs.width)
+
+            # Use the inverse of the image gradient, cropped around the init point.
+            invim = rimutils.invert(
+                skimage.filters.gaussian(theimage[min_row:max_row, min_col:max_col],
+                                         sigma=self.pjs.filter.INFLATE_GAUSSIAN_SIGMA))
+            thepoints = rimutils.active_contour(invim,
+                                                init_ls[min_row:max_row, min_col:max_col],
+                                                self.pjs.filter.balloon_force)
+
+            apoly = rimutils.extract_contours(thepoints)
+
+            if len(apoly) > 0:
+                apoly = (numpy.asarray(apoly[0]) + numpy.array(
+                    [min_col, min_row])).tolist()  # object 0 is the background.
+            else:
+                self.pjs.filter.balloon_force = self.pjs.filter.INITIAL_BALLOON_FORCE
+                return False
+
+            if len(apoly) <= 2:
+                self.pjs.filter.balloon_force = self.pjs.filter.INITIAL_BALLOON_FORCE
+                return False
+
+            self.pjs.addPolyline(apoly, theslices[i], paint=paint, pushundo=True)
+        return True
+
+    def propagatePolylines(self, parameters: dict, theslices: numpy.ndarray,
+                           progress_signal: Optional[ThreadSignals] = None,
+                           stop_signal: Optional[ThreadSignals] = None) -> bool:
+
+        xcorr_win_sz = parameters.get('xcorr_win_sz', RCBImage.DEFAULT_WINDOW_SZ)
+
+        # Make sure that the slices are in a 1D numpy array.
+        theslices = numpy.atleast_1d(theslices)
+        num_slices = theslices.size
+
+        # Make sure there are polylines to move.
+        if len(self.pjs.polylines[theslices[0]]) == 0:
+            if stop_signal is not None:
+                stop_signal.emit(f"Stopping at slice {theslices[0] + 1}: there are no polylines to move there.")
+            return False
+
+        # For every slice ...
+        for i in range(num_slices - 1):
+            thepolylines = [RUtils.qpolygonf2polygon(one_polyline) for one_polyline in self.pjs.polylines[theslices[i]]]
+            thepoints = numpy.asarray(
+                [[one_polyline.centroid.y, one_polyline.centroid.x] for one_polyline in thepolylines])
+
+            flow_vectors = rimutils.flow_at_points(self.pjs.slices[theslices[i]], self.pjs.slices[theslices[i + 1]],
+                                                   thepoints, xcorr_win_sz)
+
+            # Shift the position of the polylines in this slice by the flow ... In this case, the polyline are
+            # organized as [x, y], as they come from the fiducial list in PyJAMAS.
+            # self.pjs.polylines[theslices[i+1]] = [one_polyline.translated(one_flow[1], one_flow[0]) for one_polyline, one_flow in zip(self.pjs.polylines[theslices[i]], flow_vectors)]
+
+            for one_polyline, one_flow in zip(self.pjs.polylines[theslices[i]], flow_vectors):
+                self.pjs.addPolyline(RUtils.qpolygonf2list(one_polyline.translated(one_flow[1], one_flow[0])),
+                                     theslices[i + 1])
+
+            # Only emit progress signal if doing more than one slice.
+            if num_slices > 1 and progress_signal is not None:
+                progress_signal.emit(int((100 * (i + 1)) / (num_slices - 1)))
+
+        return True

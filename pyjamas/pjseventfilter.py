@@ -345,50 +345,7 @@ class PJSEventFilter(QtCore.QObject):
                     if self.balloon_timer.isActive():
                         self.balloon_timer.stop()
 
-                        # Grow an active contour from current position.
-                        invim = rimutils.invert(
-                            skif.gaussian(self.pjs.imagedata, sigma=self.INFLATE_GAUSSIAN_SIGMA))
-
-                        # Check if the click was inside an existing polyline and, in that case, delete the polyline
-                        # (and use it as seed to start balloon).
-                        init_poly = self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
-
-                        if not init_poly:
-                            init_ls = numpy.zeros(self.pjs.imagedata.shape, dtype=numpy.int8)
-                            init_ls[max(0, self.y - 1):min(self.y + 2, self.pjs.imagedata.shape[0]),
-                            max(0, self.x - 1):min(self.x + 2, self.pjs.imagedata.shape[1])] = 1
-
-                        else:
-                            init_ls = rimutils.mask_from_polylines(self.pjs.imagedata.shape,
-                                                                   [rutils.RUtils.qpolygonf2list(init_poly)], brushsz=1)
-
-                        min_row: int = max(0, self.y - self.pjs.processing_crop_size)
-                        max_row: int = min(self.y + self.pjs.processing_crop_size, invim.shape[0])
-                        min_col: int = max(0, self.x - self.pjs.processing_crop_size)
-                        max_col: int = min(self.x + self.pjs.processing_crop_size, invim.shape[1])
-                        thepoints = rimutils.active_contour(invim[min_row:max_row, min_col:max_col],
-                                                            init_ls[min_row:max_row, min_col:max_col],
-                                                            self.balloon_force)
-
-                        self.pjs._poly_ = rimutils.extract_contours(thepoints)
-
-                        if len(self.pjs._poly_) > 0:
-                            self.pjs._poly_ = (numpy.asarray(self.pjs._poly_[0]) + numpy.array(
-                                [min_col, min_row])).tolist()  # object 0 is the background.
-                        else:
-                            self.pjs._poly_ = []
-                            self.balloon_force = self.INITIAL_BALLOON_FORCE
-                            return False
-
-                        if len(self.pjs._poly_) <= 2:
-                            self.pjs._poly_ = []
-                            self.balloon_force = self.INITIAL_BALLOON_FORCE
-                            return False
-
-                        self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
-                        self.pjs._poly_ = []
-
-                        # self.balloon_force = self.INITIAL_BALLOON_FORCE
+                        self.pjs.image.inflateBalloon({'x': self.x, 'y': self.y}, self.pjs.curslice)
 
                     # if timer is not active (right click)
                     else:
@@ -570,3 +527,4 @@ class PJSEventFilter(QtCore.QObject):
         self.pjs.statusbar.showMessage(f"Inflation force {self.balloon_force:.2f}.")
 
         return
+
