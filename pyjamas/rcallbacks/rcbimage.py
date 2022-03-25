@@ -1369,6 +1369,7 @@ class RCBImage(RCallback):
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        xcorrwinsz=dialogs.propagateseeds.PropagateSeedsDialog.window_size)
+            dialog.setWindowTitle("Propagate balloons")
             dialog.exec_()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
@@ -1481,10 +1482,10 @@ class RCBImage(RCallback):
                 init_ls = rimutils.mask_from_polylines(theimage.shape,
                                                        [RUtils.qpolygonf2list(init_poly)], brushsz=1)
 
-            min_row: int = max(0, y - self.pjs.processing_crop_size)
-            max_row: int = min(y + self.pjs.processing_crop_size, self.pjs.height)
-            min_col: int = max(0, x - self.pjs.processing_crop_size)
-            max_col: int = min(x + self.pjs.processing_crop_size, self.pjs.width)
+            min_row: int = max(0, y - self.pjs.balloon_crop_size)
+            max_row: int = min(y + self.pjs.balloon_crop_size, self.pjs.height)
+            min_col: int = max(0, x - self.pjs.balloon_crop_size)
+            max_col: int = min(x + self.pjs.balloon_crop_size, self.pjs.width)
 
             # Use the inverse of the image gradient, cropped around the init point.
             invim = rimutils.invert(
