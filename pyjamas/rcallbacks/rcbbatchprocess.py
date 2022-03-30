@@ -1138,7 +1138,8 @@ class RCBBatchProcess(RCallback):
         nb['cells'] = []
 
         text = f"""## Box plots for summary metrics.\n""" \
-               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
+               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ...\n""" \
+               f"""Also note that, if you want to look at the *initial* value of any time features, you can replace *BOX_PLOTS* with *TIME_PLOTS* below."""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         # The rate constant is the same for all the time points of a given image, so we only take the first
