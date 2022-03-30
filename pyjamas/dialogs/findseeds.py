@@ -259,7 +259,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
 
     def _preview_images_(self) -> numpy.ndarray:
         parameters = self.parameters()
-        theimage = skimage.filters.gaussian(self.image, parameters['sigma'], multichannel=False)
+        theimage = skimage.filters.gaussian(self.image, parameters['sigma'])
         _, intermediate_images = rimutils.find_seeds(theimage, parameters.get('window_size',
                                                                               RCBImage.DEFAULT_WINDOW_SZ),
                                                      parameters.get('binary_dilation_number',

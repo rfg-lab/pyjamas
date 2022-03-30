@@ -85,7 +85,7 @@ class RUtils:
                           alpha: float = -1.) -> bool:
 
         """
-        Checks if a point is in the convex hull of a point array.
+        Checks if a point is in the convex/concave hull of a point array.
         (aka alpha shape - https://plot.ly/python/alpha-shapes/)
         :param point_array:
         :param index:

@@ -70,7 +70,7 @@ class RCBIO(RCallback):
 
         _, ext = os.path.splitext(filename)
 
-        if ext not in rimage.image_extensions:
+        if ext.lower() not in rimage.image_extensions:
             self.pjs.statusbar.showMessage("That does not look like an image.")
             return False
 

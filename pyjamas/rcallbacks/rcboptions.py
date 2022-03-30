@@ -214,14 +214,14 @@ class RCBOptions(RCallback):
         if crop_size is None or not crop_size:
             # Read user input for margin size.
             thesize, ok_flag = QtWidgets.QInputDialog.getInt(None, 'Set crop size: ',
-                                                             'Enter new size: ', self.pjs.processing_crop_size * 2, 0,
+                                                             'Enter new size: ', self.pjs.balloon_crop_size * 2, 0,
                                                              min(self.pjs.height, self.pjs.width))
         else:
             thesize = crop_size
             ok_flag = True
 
         if ok_flag and (thesize >= 0):
-            self.pjs.processing_crop_size = int(thesize / 2)
+            self.pjs.balloon_crop_size = int(thesize / 2)
             return True
         else:
             return False
