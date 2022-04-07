@@ -578,7 +578,14 @@ class RUtils:
         return int(xmin), int(ymin), int(xmax), int(ymax)
 
     @classmethod
-    def myboxplot(**kwargs):
+    def myboxplot(**kwargs) -> (matplotlib.axes.Axes, matplotlib.axes.Axes):
+        """
+        Draws a box plot with lines representing the mean, boxes representing sem, and error bars showing sd.
+        The individual observations for each group are also plotted as a stripplot.
+
+        :param kwargs: as in seaborn.boxplot: https://seaborn.pydata.org/generated/seaborn.boxplot.html
+        :return: (ax1, ax2), with ax1 the axes of the boxplot and ax2 the axes of the stripplot.
+        """
         medianprops = dict(linestyle='None', linewidth=0)
         meanprops = dict(linestyle='-', linewidth=2.5, color='k')
         ax1 = sns.boxplot(**kwargs, meanline=True, showmeans=True, medianprops=medianprops, meanprops=meanprops)
