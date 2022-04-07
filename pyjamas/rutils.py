@@ -24,10 +24,12 @@ import pickle
 import re
 from typing import Iterable, List, Optional, Tuple
 
+import matplotlib
 import numpy
 from PyQt5 import QtGui, QtWidgets
 from scipy.spatial import ConvexHull, Delaunay
 from scipy.spatial.distance import cdist
+import seaborn as sns
 
 import shapely.geometry
 
@@ -575,6 +577,54 @@ class RUtils:
         ymin = max(ymin, 1)
         return int(xmin), int(ymin), int(xmax), int(ymax)
 
+    @classmethod
+    def myboxplot(**kwargs):
+        medianprops = dict(linestyle='None', linewidth=0)
+        meanprops = dict(linestyle='-', linewidth=2.5, color='k')
+        ax1 = sns.boxplot(**kwargs, meanline=True, showmeans=True, medianprops=medianprops, meanprops=meanprops)
+        ax1.legend(frameon=False)
+
+        grouped_df = kwargs['data'].groupby([kwargs['x']])[kwargs['y']]
+        themeans = grouped_df.mean().to_numpy()
+        thestds = grouped_df.std().to_numpy()
+        thesems = grouped_df.sem().to_numpy()
+        themaxs = grouped_df.max().to_numpy()
+        themins = grouped_df.min().to_numpy()
+
+        ind_group = 0
+        plot_children = ax1.get_children()
+        for achild in plot_children:
+            # find and redraw boxes
+            if type(achild) == matplotlib.patches.PathPatch:
+                theboxvertices = achild.get_path().vertices
+
+                for achild2 in plot_children:
+                    # find and redraw error bars
+                    if type(achild2) == matplotlib.lines.Line2D:
+                        thelinevertices = achild2.get_xydata()
+                        if thelinevertices.shape == (2, 2) and thelinevertices[:, 0].mean() == ind_group:
+                            # vertical line: the y-coordinates of the two points are different.
+                            if thelinevertices[0, 1] != thelinevertices[1, 1]:
+                                achild2.set_ydata(numpy.array(
+                                    [themeans[ind_group] + thestds[ind_group],
+                                     themeans[ind_group] - thestds[ind_group]]))
+                            # horizontal line and not the mean line
+                            elif thelinevertices[0, 1] != themeans[ind_group]:
+                                if thelinevertices[0, 1] == themaxs[ind_group]:
+                                    achild2.set_ydata(numpy.array([themeans[ind_group] + thestds[ind_group],
+                                                                   themeans[ind_group] + thestds[ind_group]]))
+                                elif thelinevertices[0, 1] == themins[ind_group]:
+                                    achild2.set_ydata(numpy.array([themeans[ind_group] - thestds[ind_group],
+                                                                   themeans[ind_group] - thestds[ind_group]]))
+                theboxvertices[(0, 1, 4), 1] = themeans[ind_group] - thesems[ind_group]
+                theboxvertices[(2, 3), 1] = themeans[ind_group] + thesems[ind_group]
+                ind_group += 1
+
+        ax2 = sns.stripplot(x=kwargs['x'], y=kwargs['y'], data=kwargs['data'], color='k', alpha=0.75, size=6,
+                            dodge=False,
+                            jitter=0.05)
+        sns.despine()
+        return (ax1, ax2)
 
 
 class SizedStack(object):
