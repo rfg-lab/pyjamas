@@ -363,7 +363,6 @@ class PJSEventFilter(QtCore.QObject):
                 # Move with the mouse.
                 # Redraw polyline as the user moves the cursor.
                 elif event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton and self.x_prev > -1 and self.y_prev > -1:
-
                     if self.pjs._agraphicsitem_:
                         # self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
                         theshift = QtCore.QPointF(self.x - self.x_prev, self.y - self.y_prev)
