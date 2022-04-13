@@ -1394,7 +1394,8 @@ class RCBImage(RCallback):
 
             start = min(theparameters['first'], theparameters['last'])
             end = max(theparameters['first'], theparameters['last'])
-            self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (start - 1, end), 'index': (True, True),
+
+            self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (start - 1, end), 'index': (False, True),
                                       'details': self.pjs.copy_annotations((start - 1, end))})
 
             # self.propagateNInflateBalloons(theparameters, theslicenumbers)
@@ -1471,7 +1472,7 @@ class RCBImage(RCallback):
 
             # Check if the start point was inside an existing polyline and, in that case, delete the polyline
             # (and use it as seed to start balloon).
-            init_poly = self.pjs.removePolyline(x, y, theslices[i], paint=paint, pushundo=True)
+            init_poly = self.pjs.removePolyline(x, y, theslices[i], paint=paint, pushundo=paint)
 
             if not init_poly:
                 init_ls = numpy.zeros(theimage.shape, dtype=numpy.int8)
@@ -1508,7 +1509,7 @@ class RCBImage(RCallback):
                 self.pjs.filter.balloon_force = self.pjs.filter.INITIAL_BALLOON_FORCE
                 return False
 
-            self.pjs.addPolyline(apoly, theslices[i], paint=paint, pushundo=True)
+            self.pjs.addPolyline(apoly, theslices[i], paint=paint, pushundo=paint)
         return True
 
     def propagatePolylines(self, parameters: dict, theslices: numpy.ndarray,
