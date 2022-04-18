@@ -34,6 +34,7 @@ from scipy import ndimage
 import scipy.interpolate
 from PIL import Image
 from skimage import io
+from skimage.feature import peak_local_max
 from skimage.filters import threshold_local, gaussian
 from skimage.measure import find_contours, regionprops
 from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square
@@ -154,9 +155,26 @@ class rimutils:
         # Calculate distance transform.
         distance_im = ndimage.distance_transform_edt(thresholded_im_final)
 
-        # Extract the local maxima from the distance transform.
-        max_dist_im = distance_im >= min_distance_edge
-        max_dist_im = label(dilation(max_dist_im, square(5)))
+        # Detect seeds by globally thresholding distance transform and calculating centroids of connected components. -------
+        # max_dist_im = distance_im >= min_distance_edge
+        # max_dist_im = label(dilation(max_dist_im, square(5)))
+
+        # properties_msr = regionprops(max_dist_im)
+
+        # coords_maxima = numpy.asarray(
+        #    [[seed_props.centroid[0], seed_props.centroid[1]] for seed_props in properties_msr], dtype=numpy.int16)
+        # seed_im_bool = numpy.zeros(max_dist_im.shape, dtype=bool)
+
+        # try:
+        #    seed_im_bool[coords_maxima[:, 0], coords_maxima[:, 1]] = True
+        # except IndexError:
+        #    pass
+        # END detect seeds by globally thresholding distance transform and calculating centroids of connected components. ----
+
+        # Detect seeds by locally thresholding the distance transform -----------------------------
+        _, max_dist_im, thresholded_dt_final = cls.local_threshold(distance_im, window_size)
+        max_dist_im = label(max_dist_im)
+
         properties_msr = regionprops(max_dist_im)
 
         coords_maxima = numpy.asarray(
@@ -167,6 +185,13 @@ class rimutils:
             seed_im_bool[coords_maxima[:, 0], coords_maxima[:, 1]] = True
         except IndexError:
             pass
+        # End detect seeds by locally thresholding the distance transform -------------------------
+
+        # Detect seeds as the local maxima of the distance transform -----------------------------
+        # coords_maxima = peak_local_max(distance_im, labels=label(numpy.invert(thresholded_im)), num_peaks_per_label=1)
+        # seed_im_bool = numpy.zeros_like(distance_im, dtype=bool)
+        # seed_im_bool[tuple(coords_maxima.T)] = True
+        # End detect seeds as the local maxima of the distance transform -------------------------
 
         seed_im = label(seed_im_bool)
 
