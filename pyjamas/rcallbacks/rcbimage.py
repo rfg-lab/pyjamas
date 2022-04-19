@@ -358,6 +358,9 @@ class RCBImage(RCallback):
             self.pjs.slices = rimutils.rescale(self.pjs.slices, thescale)
             self.pjs.prepare_image()
 
+            # Resizing the window.
+            self.pjs.resize_window()
+
             self.pjs.image.cbGoTo(working_slice)
 
             self.pjs.displayData()

@@ -650,10 +650,7 @@ class PyJAMAS(QtCore.QObject):
             self.batch_classifier = BatchNeuralNet(self.n_frames, self.batch_classifier.image_classifier)
 
         # Resizing the window.
-        self.gScene.setSceneRect(0, 0, self.width, self.height)
-        self.MainWindow.resize(int(self.width * self.zoom_factors[self.zoom_index]),
-                               int(self.height * self.zoom_factors[self.zoom_index] + 60))
-        self.timeSlider.setGeometry(QtCore.QRect(0, self.height + 18, self.MainWindow.width(), 22))
+        self.resize_window()
 
         self.timeSlider.valueChanged.disconnect()
         self.timeSlider.setMinimum(1)
@@ -696,6 +693,14 @@ class PyJAMAS(QtCore.QObject):
             newShortcut.activated.connect(thecallbackfunction)
 
         themenu.addAction(newAction)
+
+        return True
+
+    def resize_window(self) -> bool:
+        self.gScene.setSceneRect(0, 0, self.width, self.height)
+        self.MainWindow.resize(int(self.width * self.zoom_factors[self.zoom_index]),
+                               int(self.height * self.zoom_factors[self.zoom_index] + 60))
+        self.timeSlider.setGeometry(QtCore.QRect(0, self.height + 18, self.MainWindow.width(), 22))
 
         return True
 
