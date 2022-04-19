@@ -21,7 +21,7 @@
 
 from enum import IntEnum
 import time
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 import numpy
 from PyQt5 import QtCore, QtWidgets, QtGui
@@ -317,6 +317,55 @@ class RCBImage(RCallback):
         self.pjs.displayData()
 
         return True
+
+    def cbRescaleImage(self, scale_factor: Tuple[float, float] = (1.0, 1.0)) -> bool:
+        """
+        Rescale image (and annotations) along the X, Y axes.
+
+        :param scale_factor: scale factors for rows and columns.
+        :return: True if the image was rescaled, False if the scale factor tuple is not properly formatted.
+        """
+
+        thescale: Tuple[float, float] = (0.0, 0.0)
+        ok_flag: bool = None
+
+        if scale_factor is not None and scale_factor is not False and len(scale_factor) == 2:
+            thescale = scale_factor
+            ok_flag = True
+        else:
+            # Read user input for fps.
+            thescale_str, ok_flag = QtWidgets.QInputDialog.getText(None, 'Rescale',
+                                                                   '(row, column) scale factor: ',
+                                                                   QtWidgets.QLineEdit.Normal,
+                                                                   f"{self.pjs.scale_factor}")
+            if ok_flag:
+                try:
+                    thescale = eval(thescale_str)
+                except:
+                    print(f"Incorrect input tuple.")
+                    ok_flag = False
+
+        if ok_flag and len(thescale) == 2:
+            self.pjs.scale_factor = thescale
+
+            self.pjs.undo_stack.push(
+                {'changetype': undo_modes.IMAGE, 'frame': self.pjs.slices,
+                 'index': self.pjs.curslice,
+                 'details': self.pjs.copy_annotations()})
+
+            working_slice = self.pjs.curslice
+
+            self.pjs.slices = rimutils.rescale(self.pjs.slices, thescale)
+            self.pjs.prepare_image()
+
+            self.pjs.image.cbGoTo(working_slice)
+
+            self.pjs.displayData()
+
+            return True
+
+        else:
+            return False
 
     # Inspiration for multithreading from: # Shamelessly stolen from https://www.mfitzp.com/article/multithreading-pyqt-applications-with-qthreadpool/
     def cbPlay(self) -> bool:

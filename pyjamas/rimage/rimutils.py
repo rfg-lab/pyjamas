@@ -34,12 +34,11 @@ from scipy import ndimage
 import scipy.interpolate
 from PIL import Image
 from skimage import io
-from skimage.feature import peak_local_max
 from skimage.filters import threshold_local, gaussian
 from skimage.measure import find_contours, regionprops
 from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square
 from skimage.segmentation import watershed, morphological_geodesic_active_contour
-from skimage.transform import warp, EuclideanTransform
+from skimage.transform import rescale, warp, EuclideanTransform
 import skimage.util
 import warnings
 
@@ -195,11 +194,6 @@ class rimutils:
 
         seed_im = label(seed_im_bool)
 
-        """if output_intermediate:
-            #fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
-            fig, ax = rimutils.figdisplay(((thresholded_im.astype(int), distance_im), (im, im)), image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
-            ax[1, 1].imshow(dilation(maxima_im, square(5)), cmap='jet', alpha=.5)
-            plt.show()"""
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
     @classmethod
@@ -1330,5 +1324,14 @@ class rimutils:
             return numpy.empty((0))
 
         return numpy.asarray(
-                            [gaussian(a_slice, sigma=a_sigma, preserve_range=True) for a_slice in image_array]
-                            ).astype(numpy.uint16)
+            [gaussian(a_slice, sigma=a_sigma, preserve_range=True) for a_slice in image_array],
+            dtype=numpy.uint16)
+
+    @classmethod
+    def rescale(cls, image_array: numpy.ndarray, scale_factor: Tuple[float, float] = (1.0, 1.0)) -> numpy.ndarray:
+        if image_array is None or image_array is False or \
+                scale_factor is None or scale_factor is False or len(scale_factor) != 2:
+            return numpy.empty((0))
+
+        return numpy.asarray(rescale(image_array, (1.,) + scale_factor, anti_aliasing=True, preserve_range=True),
+                             dtype=numpy.uint16)

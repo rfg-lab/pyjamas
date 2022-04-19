@@ -371,6 +371,9 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Register image', QtCore.Qt.SHIFT + QtCore.Qt.Key_R,
                          self.image.cbRegisterImage)
 
+        self.addMenuItem(self.menuImage, 'Rescale image ...', None,
+                         self.image.cbRescaleImage)
+
         self.menuImage.addSeparator()
         # Zoom action.
         self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self.image.cbZoom)
@@ -596,6 +599,7 @@ class PyJAMAS(QtCore.QObject):
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchML = None
         self.gaussian_sigma: float = 0.0
+        self.scale_factor: Tuple[float, float] = (1.0, 1.0)
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
