@@ -45,6 +45,8 @@ class RUtils:
     def circumcircle_radius(cls, points: numpy.ndarray, simplex: numpy.ndarray) -> float
     def squared_norm(cls, v)
     def concave_hull(cls, point_array: numpy.ndarray, alpha: float) -> numpy.ndarray
+    def parse_range_list(cls, rl: str) -> List[int]
+    def parse_2integer_tuple(cls, rl: str) -> Tuple[int, int]
     def pjsfiducials_to_array(cls, fiducials: List) -> numpy.ndarray
     def func_exp_2params(cls, x: numpy.ndarray, coeffs: Tuple[float, float]) -> numpy.ndarray
     def func_exp_3params(cls, x: numpy.ndarray, coeffs: Tuple[float, float, float]) -> numpy.ndarray

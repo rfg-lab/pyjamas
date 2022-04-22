@@ -356,6 +356,8 @@ class RCBImage(RCallback):
             working_slice = self.pjs.curslice
 
             self.pjs.slices = rimutils.rescale(self.pjs.slices, thescale)
+
+            self.scale_annotations(self.pjs.scale_factor)
             self.pjs.prepare_image()
 
             # Resizing the window.
@@ -425,6 +427,37 @@ class RCBImage(RCallback):
 
             for a_polyline in self.pjs.polylines[slice_index]:
                 a_polyline.translate(QtCore.QPointF(theshift[0], theshift[1]))
+
+        return True
+
+    def scale_annotations(self, scale_factor: Tuple[float, float]) -> bool:
+        if scale_factor is False or scale_factor is None or len(scale_factor) != 2:
+            return False
+
+        for slice_index in range(self.pjs.n_frames):
+            fiducial_array = numpy.asarray(self.pjs.fiducials[slice_index])
+            polyline_list = self.pjs.polylines[slice_index]
+
+            if fiducial_array.size > 0:
+                fiducial_array[:, 0] = (fiducial_array[:, 0] * scale_factor[1]).astype(int)
+                fiducial_array[:, 1] = (fiducial_array[:, 1] * scale_factor[0]).astype(int)
+
+                self.pjs.fiducials[slice_index] = fiducial_array.tolist()
+
+            if len(polyline_list) > 0:
+                for polyline_index, a_polyline in enumerate(polyline_list):
+                    coord_array = RUtils.qpolygonf2ndarray(a_polyline)
+                    coord_array[:, 0] *= scale_factor[
+                        1]  # qpolygonf2ndarray returns (x, y) coordinates, and scale_factor is (row, column)
+                    coord_array[:, 1] *= scale_factor[
+                        0]  # qpolygonf2ndarray returns (x, y) coordinates, and scale_factor is (row, column)
+
+                    thepolyline = QtGui.QPolygonF()
+
+                    for thepoint in coord_array:
+                        thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
+
+                    self.pjs.polylines[slice_index][polyline_index] = thepolyline
 
         return True
 
