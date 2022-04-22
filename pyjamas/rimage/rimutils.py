@@ -1333,5 +1333,5 @@ class rimutils:
                 scale_factor is None or scale_factor is False or len(scale_factor) != 2:
             return numpy.empty((0))
 
-        return numpy.asarray(rescale(image_array, (1.,) + scale_factor, anti_aliasing=True, preserve_range=True),
+        return numpy.asarray(rescale(image_array, (1.,) + scale_factor, anti_aliasing=False, preserve_range=True),
                              dtype=numpy.uint16)
