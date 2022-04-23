@@ -145,7 +145,7 @@ class rimutils:
     @classmethod
     def find_seeds(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
                    binary_dilation_radius: int = 0,
-                   min_distance_edge: float = 0.0) -> (numpy.ndarray, numpy.ndarray):
+                   min_distance_edge: float = -1.0) -> (numpy.ndarray, numpy.ndarray):
         if im is None or im is False:
             return numpy.empty((0))
 
@@ -154,25 +154,15 @@ class rimutils:
         # Calculate distance transform.
         distance_im = ndimage.distance_transform_edt(thresholded_im_final)
 
-        # Detect seeds by globally thresholding distance transform and calculating centroids of connected components. -------
-        # max_dist_im = distance_im >= min_distance_edge
-        # max_dist_im = label(dilation(max_dist_im, square(5)))
-
-        # properties_msr = regionprops(max_dist_im)
-
-        # coords_maxima = numpy.asarray(
-        #    [[seed_props.centroid[0], seed_props.centroid[1]] for seed_props in properties_msr], dtype=numpy.int16)
-        # seed_im_bool = numpy.zeros(max_dist_im.shape, dtype=bool)
-
-        # try:
-        #    seed_im_bool[coords_maxima[:, 0], coords_maxima[:, 1]] = True
-        # except IndexError:
-        #    pass
-        # END detect seeds by globally thresholding distance transform and calculating centroids of connected components. ----
-
         # Detect seeds by locally thresholding the distance transform -----------------------------
-        _, max_dist_im, thresholded_dt_final = cls.local_threshold(distance_im, window_size)
-        max_dist_im = label(max_dist_im)
+        if min_distance_edge < 0.0:
+            _, max_dist_im, thresholded_dt_final = cls.local_threshold(distance_im, window_size)
+            max_dist_im = label(max_dist_im)
+
+        else:
+            # Detect seeds by globally thresholding distance transform and calculating centroids of connected components. -------
+            max_dist_im = distance_im >= min_distance_edge
+            max_dist_im = label(dilation(max_dist_im, square(5)))
 
         properties_msr = regionprops(max_dist_im)
 

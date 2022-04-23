@@ -54,8 +54,8 @@ class RCBImage(RCallback):
 
     DEFAULT_WINDOW_SZ: int = 64
     DEFAULT_SMOOTHING_SIGMA: float = 0.8
-    DEFAULT_BINARY_DILATIONS: int = -4  # positive to segment dark objects with brigh background, negative for the opposite.
-    DEFAULT_MINIMUM_DISTANCE_TRANSFORM: float = 5.0
+    DEFAULT_BINARY_DILATIONS: int = 4  # positive to segment dark objects with brigh background, negative for the opposite.
+    DEFAULT_MINIMUM_DISTANCE_TRANSFORM: float = -1.0
     DEFAULT_MAX_SEED_NUMBER: int = 100
     DEFAULT_PREVIEW: bool = False
     DEFAULT_ALPHA_CONCAVE_HULL: int = 25  # Trial and error ...
@@ -697,7 +697,7 @@ class RCBImage(RCallback):
         :param sigma: standard deviation of the Gaussian filter applied to smoothen the image.
         :param window_size: width in pixels of the window size used to calculate the local threshold (useful when segmenting objects with bright boundaries and dark interiors - e.g. cells expressing fluorescent membrane markers).
         :param bindilation: positive values conduct binary closings after local thresholding to remove discontinuities in bright features, negative values conduct binary openings (useful when segmenting bright objects separated by a dark background - e.g. fluorescent cell nuclei).
-        :param mindist: minimum distance transform value to consider a pixel significantly far from edges.
+        :param mindist: minimum distance transform value to consider a pixel significantly far from edges and part of the local maxima; if negative, a local threshold of the distance transform is used to calculate its local maxima.
         :param preview: True to open a window with a preview of parameter values, False otherwise.
         :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
         :return: True if seed detection runs, False if the process is cancelled.
