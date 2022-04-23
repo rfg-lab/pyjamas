@@ -503,7 +503,6 @@ class PJSEventFilter(QtCore.QObject):
         """fn is one of self.pjs.image.cbCrop, self.pjs.image.cbKymograph and self.pjs.io.cbExportROIAndMasks"""
         if event.type() == QtCore.QEvent.MouseButtonPress:
             item_index = self.pjs.find_clicked_polyline(self.x, self.y)
-
             # ItemIndex of -1 means no polyline found, in which case, exit
             if item_index == -1:
                 return False

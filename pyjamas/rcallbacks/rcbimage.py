@@ -21,7 +21,7 @@
 
 from enum import IntEnum
 import time
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 import numpy
 from PyQt5 import QtCore, QtWidgets, QtGui
@@ -54,8 +54,8 @@ class RCBImage(RCallback):
 
     DEFAULT_WINDOW_SZ: int = 64
     DEFAULT_SMOOTHING_SIGMA: float = 0.8
-    DEFAULT_BINARY_DILATIONS: int = -4  # positive to segment dark objects with brigh background, negative for the opposite.
-    DEFAULT_MINIMUM_DISTANCE_TRANSFORM: float = 5.0
+    DEFAULT_BINARY_DILATIONS: int = 4  # positive to segment dark objects with brigh background, negative for the opposite.
+    DEFAULT_MINIMUM_DISTANCE_TRANSFORM: float = -1.0
     DEFAULT_MAX_SEED_NUMBER: int = 100
     DEFAULT_PREVIEW: bool = False
     DEFAULT_ALPHA_CONCAVE_HULL: int = 25  # Trial and error ...
@@ -318,6 +318,60 @@ class RCBImage(RCallback):
 
         return True
 
+    def cbRescaleImage(self, scale_factor: Tuple[float, float] = (1.0, 1.0)) -> bool:
+        """
+        Rescale image (and annotations) along the X, Y axes.
+
+        :param scale_factor: scale factors for rows and columns.
+        :return: True if the image was rescaled, False if the scale factor tuple is not properly formatted.
+        """
+
+        thescale: Tuple[float, float] = (0.0, 0.0)
+        ok_flag: bool = None
+
+        if scale_factor is not None and scale_factor is not False and len(scale_factor) == 2:
+            thescale = scale_factor
+            ok_flag = True
+        else:
+            # Read user input for fps.
+            thescale_str, ok_flag = QtWidgets.QInputDialog.getText(None, 'Rescale',
+                                                                   '(row, column) scale factor: ',
+                                                                   QtWidgets.QLineEdit.Normal,
+                                                                   f"{self.pjs.scale_factor}")
+            if ok_flag:
+                try:
+                    thescale = eval(thescale_str)
+                except:
+                    print(f"Incorrect input tuple.")
+                    ok_flag = False
+
+        if ok_flag and len(thescale) == 2:
+            self.pjs.scale_factor = thescale
+
+            self.pjs.undo_stack.push(
+                {'changetype': undo_modes.IMAGE, 'frame': self.pjs.slices,
+                 'index': self.pjs.curslice,
+                 'details': self.pjs.copy_annotations()})
+
+            working_slice = self.pjs.curslice
+
+            self.pjs.slices = rimutils.rescale(self.pjs.slices, thescale)
+
+            self.scale_annotations(self.pjs.scale_factor)
+            self.pjs.prepare_image()
+
+            # Resizing the window.
+            self.pjs.resize_window()
+
+            self.pjs.image.cbGoTo(working_slice)
+
+            self.pjs.displayData()
+
+            return True
+
+        else:
+            return False
+
     # Inspiration for multithreading from: # Shamelessly stolen from https://www.mfitzp.com/article/multithreading-pyqt-applications-with-qthreadpool/
     def cbPlay(self) -> bool:
         """
@@ -373,6 +427,37 @@ class RCBImage(RCallback):
 
             for a_polyline in self.pjs.polylines[slice_index]:
                 a_polyline.translate(QtCore.QPointF(theshift[0], theshift[1]))
+
+        return True
+
+    def scale_annotations(self, scale_factor: Tuple[float, float]) -> bool:
+        if scale_factor is False or scale_factor is None or len(scale_factor) != 2:
+            return False
+
+        for slice_index in range(self.pjs.n_frames):
+            fiducial_array = numpy.asarray(self.pjs.fiducials[slice_index])
+            polyline_list = self.pjs.polylines[slice_index]
+
+            if fiducial_array.size > 0:
+                fiducial_array[:, 0] = (fiducial_array[:, 0] * scale_factor[1]).astype(int)
+                fiducial_array[:, 1] = (fiducial_array[:, 1] * scale_factor[0]).astype(int)
+
+                self.pjs.fiducials[slice_index] = fiducial_array.tolist()
+
+            if len(polyline_list) > 0:
+                for polyline_index, a_polyline in enumerate(polyline_list):
+                    coord_array = RUtils.qpolygonf2ndarray(a_polyline)
+                    coord_array[:, 0] *= scale_factor[
+                        1]  # qpolygonf2ndarray returns (x, y) coordinates, and scale_factor is (row, column)
+                    coord_array[:, 1] *= scale_factor[
+                        0]  # qpolygonf2ndarray returns (x, y) coordinates, and scale_factor is (row, column)
+
+                    thepolyline = QtGui.QPolygonF()
+
+                    for thepoint in coord_array:
+                        thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
+
+                    self.pjs.polylines[slice_index][polyline_index] = thepolyline
 
         return True
 
@@ -612,7 +697,7 @@ class RCBImage(RCallback):
         :param sigma: standard deviation of the Gaussian filter applied to smoothen the image.
         :param window_size: width in pixels of the window size used to calculate the local threshold (useful when segmenting objects with bright boundaries and dark interiors - e.g. cells expressing fluorescent membrane markers).
         :param bindilation: positive values conduct binary closings after local thresholding to remove discontinuities in bright features, negative values conduct binary openings (useful when segmenting bright objects separated by a dark background - e.g. fluorescent cell nuclei).
-        :param mindist: minimum distance transform value to consider a pixel significantly far from edges.
+        :param mindist: minimum distance transform value to consider a pixel significantly far from edges and part of the local maxima; if negative, a local threshold of the distance transform is used to calculate its local maxima.
         :param preview: True to open a window with a preview of parameter values, False otherwise.
         :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
         :return: True if seed detection runs, False if the process is cancelled.

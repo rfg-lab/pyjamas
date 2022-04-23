@@ -31,12 +31,12 @@ from pyjamas.rimage.rimutils import rimutils
 
 
 class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
-    MIN_BINARY_DILATION: int = -10
-    MAX_BINARY_DILATION: int = 10
+    MIN_BINARY_DILATION: int = -20
+    MAX_BINARY_DILATION: int = 20
     MIN_SIGMA: float = 0.0
     MAX_SIGMA: float = 10.0
     STEP_SIGMA: float = 0.1
-    MIN_DT: float = 0.0
+    MIN_DT: float = -1.0
     MAX_DT: float = 5000.0
     STEP_DT: float = 0.1
 

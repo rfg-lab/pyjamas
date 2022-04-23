@@ -21,7 +21,8 @@ from . import measurepoly, propagateseeds, expandseeds, expandnpropagateseeds, b
 
 __all__ = [measurepoly.MeasurePolyDialog, propagateseeds.PropagateSeedsDialog, expandseeds.ExpandSeedsDialog,
            expandnpropagateseeds.ExpandNPropagateSeedsDialog, batchprojectconcat.BatchProjectConcatenateDialog,
-           svm.SVMDialog, nonmax_suppr.NonMaxDialog, timepoints.TimePointsDialog, findseeds.FindSeedsDialog,
+           svm.SVMDialog, nonmax_suppr.NonMaxDialog, timepoints.TimePointsDialog, textdialog.TextDialog,
+           findseeds.FindSeedsDialog,
            matplotlibdialog.MatplotlibDialog, logregression.LRDialog,
            adjustcontrast.AdjustContrastDialog, batchanalysis.BatchMeasureDialog,
            neuralnet.NeuralNetDialog]

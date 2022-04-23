@@ -124,7 +124,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2022.4.0'
+    __version__: str = '2022.4.1'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -371,6 +371,9 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Register image', QtCore.Qt.SHIFT + QtCore.Qt.Key_R,
                          self.image.cbRegisterImage)
 
+        self.addMenuItem(self.menuImage, 'Rescale image ...', None,
+                         self.image.cbRescaleImage)
+
         self.menuImage.addSeparator()
         # Zoom action.
         self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key_Z, self.image.cbZoom)
@@ -596,6 +599,7 @@ class PyJAMAS(QtCore.QObject):
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchML = None
         self.gaussian_sigma: float = 0.0
+        self.scale_factor: Tuple[float, float] = (1.0, 1.0)
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
@@ -646,10 +650,7 @@ class PyJAMAS(QtCore.QObject):
             self.batch_classifier = BatchNeuralNet(self.n_frames, self.batch_classifier.image_classifier)
 
         # Resizing the window.
-        self.gScene.setSceneRect(0, 0, self.width, self.height)
-        self.MainWindow.resize(int(self.width * self.zoom_factors[self.zoom_index]),
-                               int(self.height * self.zoom_factors[self.zoom_index] + 60))
-        self.timeSlider.setGeometry(QtCore.QRect(0, self.height + 18, self.MainWindow.width(), 22))
+        self.resize_window()
 
         self.timeSlider.valueChanged.disconnect()
         self.timeSlider.setMinimum(1)
@@ -692,6 +693,14 @@ class PyJAMAS(QtCore.QObject):
             newShortcut.activated.connect(thecallbackfunction)
 
         themenu.addAction(newAction)
+
+        return True
+
+    def resize_window(self) -> bool:
+        self.gScene.setSceneRect(0, 0, self.width, self.height)
+        self.MainWindow.resize(int(self.width * self.zoom_factors[self.zoom_index]),
+                               int(self.height * self.zoom_factors[self.zoom_index] + 60))
+        self.timeSlider.setGeometry(QtCore.QRect(0, self.height + 18, self.MainWindow.width(), 22))
 
         return True
 

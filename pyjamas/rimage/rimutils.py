@@ -38,7 +38,7 @@ from skimage.filters import threshold_local, gaussian
 from skimage.measure import find_contours, regionprops
 from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square
 from skimage.segmentation import watershed, morphological_geodesic_active_contour
-from skimage.transform import warp, EuclideanTransform
+from skimage.transform import rescale, warp, EuclideanTransform
 import skimage.util
 import warnings
 
@@ -145,7 +145,7 @@ class rimutils:
     @classmethod
     def find_seeds(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
                    binary_dilation_radius: int = 0,
-                   min_distance_edge: float = 0.0) -> (numpy.ndarray, numpy.ndarray):
+                   min_distance_edge: float = -1.0) -> (numpy.ndarray, numpy.ndarray):
         if im is None or im is False:
             return numpy.empty((0))
 
@@ -154,9 +154,16 @@ class rimutils:
         # Calculate distance transform.
         distance_im = ndimage.distance_transform_edt(thresholded_im_final)
 
-        # Extract the local maxima from the distance transform.
-        max_dist_im = distance_im >= min_distance_edge
-        max_dist_im = label(dilation(max_dist_im, square(5)))
+        # Detect seeds by locally thresholding the distance transform -----------------------------
+        if min_distance_edge < 0.0:
+            _, max_dist_im, thresholded_dt_final = cls.local_threshold(distance_im, window_size)
+            max_dist_im = label(max_dist_im)
+
+        else:
+            # Detect seeds by globally thresholding distance transform and calculating centroids of connected components. -------
+            max_dist_im = distance_im >= min_distance_edge
+            max_dist_im = label(dilation(max_dist_im, square(5)))
+
         properties_msr = regionprops(max_dist_im)
 
         coords_maxima = numpy.asarray(
@@ -167,14 +174,16 @@ class rimutils:
             seed_im_bool[coords_maxima[:, 0], coords_maxima[:, 1]] = True
         except IndexError:
             pass
+        # End detect seeds by locally thresholding the distance transform -------------------------
+
+        # Detect seeds as the local maxima of the distance transform -----------------------------
+        # coords_maxima = peak_local_max(distance_im, labels=label(numpy.invert(thresholded_im)), num_peaks_per_label=1)
+        # seed_im_bool = numpy.zeros_like(distance_im, dtype=bool)
+        # seed_im_bool[tuple(coords_maxima.T)] = True
+        # End detect seeds as the local maxima of the distance transform -------------------------
 
         seed_im = label(seed_im_bool)
 
-        """if output_intermediate:
-            #fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
-            fig, ax = rimutils.figdisplay(((thresholded_im.astype(int), distance_im), (im, im)), image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
-            ax[1, 1].imshow(dilation(maxima_im, square(5)), cmap='jet', alpha=.5)
-            plt.show()"""
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
     @classmethod
@@ -1305,5 +1314,14 @@ class rimutils:
             return numpy.empty((0))
 
         return numpy.asarray(
-                            [gaussian(a_slice, sigma=a_sigma, preserve_range=True) for a_slice in image_array]
-                            ).astype(numpy.uint16)
+            [gaussian(a_slice, sigma=a_sigma, preserve_range=True) for a_slice in image_array],
+            dtype=numpy.uint16)
+
+    @classmethod
+    def rescale(cls, image_array: numpy.ndarray, scale_factor: Tuple[float, float] = (1.0, 1.0)) -> numpy.ndarray:
+        if image_array is None or image_array is False or \
+                scale_factor is None or scale_factor is False or len(scale_factor) != 2:
+            return numpy.empty((0))
+
+        return numpy.asarray(rescale(image_array, (1.,) + scale_factor, anti_aliasing=False, preserve_range=True),
+                             dtype=numpy.uint16)
