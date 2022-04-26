@@ -32,6 +32,9 @@ python -m pip install -i https://test.pypi.org/simple/ pyjamas-rfglab
 python -m pip uninstall pyjamas-rfglab
 python -m pip install pyjamas-rfglab
 
+# Building the app:
+MacOS: pyinstaller -n pyjamas --hidden-import="skimage.filters.thresholding" --hidden-import="skimage.filters.edges" --hidden-import="sklearn.utils._typedefs" --add-data="pyjamas/pyjamas.tif:." --noconsole --icon=pyjamas/pyjamas.ico pyjamas/pjscore.py
+
 To fill in the install_requires field below, try pipreqs pyjamas from the src/pyjamas folder.
 NOTE: When installing a package from testPyPI, the dependencies are also installed from there.
 So you will get package not found errors.

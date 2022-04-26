@@ -144,6 +144,9 @@ class PyJAMAS(QtCore.QObject):
         self.MainWindow.setObjectName('PyJAMAS')
         self.MainWindow.resize(1183, 761)
         self.MainWindow.setWindowTitle('PyJAMAS')
+        # Windows app icon.
+        #self.pjsIcon = QtGui.QIcon('pyjamas.ico')
+        #self.MainWindow.setWindowIcon(self.pjsIcon)
 
         self.gScene = QtWidgets.QGraphicsScene(self.MainWindow)
         self.gScene.setSceneRect(0, 0, 1183, 761)
