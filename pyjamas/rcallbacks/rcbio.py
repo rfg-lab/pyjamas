@@ -50,19 +50,20 @@ class RCBIO(RCallback):
     DEFAULT_PICKLE_PROTOCOL: int = RUtils.DEFAULT_PICKLE_PROTOCOL
 
     def cbLoadTimeSeries(self, filename: Optional[str] = None, channel_method: Optional[rimutils.ChannelMethod] = None,
-                         index: int = -1) -> bool:
+                         index: int = -1, message: str = "Load image ...") -> bool:
         """
         Load an image from file using rimutils.read_stack.
 
         :param filename: file to open.
         :param channel_method: for a multi-channel sequence, determines whether to open a channel or a slice.
         :param index: index of the channel or slice to open (with origin at 0).
+        :param message: string to display as the dialog box title, if empty, 'Load image ...' displayed
         :return: True if the image was loaded with no problems, False otherwise.
         """
 
         # Get file name.
         if filename is None or filename is False:
-            fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load image ...', self.pjs.cwd,
+            fname = QtWidgets.QFileDialog.getOpenFileName(None, message, self.pjs.cwd,
                                                           filter='All files (*)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
