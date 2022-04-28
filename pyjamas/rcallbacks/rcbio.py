@@ -106,19 +106,20 @@ class RCBIO(RCallback):
         self.pjs.initImage()
 
     def cbLoadAnnotations(self, filenames: Optional[List[str]] = None, image_file: Optional[str] = None,
-                          replace: bool = True) -> bool:  # Handle IO errors
+                          replace: bool = True, message: str = "Load annotations ...") -> bool:  # Handle IO errors
         """
         Loads PyJAMAS annotation files.
 
         :param filenames: paths to the files containing the annotations.
         :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded. '' to create an empty image.
         :param replace: True if loaded annotations should replace existing ones, False if this is an additive load.
+        :param message: string to display as the dialog box title, if empty, 'Load annotations ...' displayed
         :return: True if the annotation file was loaded, False otherwise.
         """
 
         # Get file name.
         if filenames is None or filenames is False or filenames == []: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            dialog = QtWidgets.QFileDialog(None, "Load annotations ...")
+            dialog = QtWidgets.QFileDialog(None, message)
             dialog.setFileMode(QtWidgets.QFileDialog.ExistingFiles)
             dialog.setDirectory(self.pjs.cwd)
             dialog.setNameFilter('PyJAMAS data (*' + PyJAMAS.data_extension + ')')
@@ -210,17 +211,18 @@ class RCBIO(RCallback):
         
         return True
 
-    def cbSaveTimeSeries(self, filename: Optional[str] = None) -> bool:
+    def cbSaveTimeSeries(self, filename: Optional[str] = None, message: str = "Save time series ...") -> bool:
         '''
         Save the current image (pjs.slices) as a grayscale, multi-page TIFF.
 
         :param filename: path to the destination file.
+        :param message: string to display as the dialog box title, if empty, 'Save time series ...' displayed
         :return: True if the image was saved with no problems, False otherwise.
         '''
 
         # Get file name.
         if filename == '' or filename is False or filename is None:
-            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
+            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, message, self.pjs.cwd,
                                                           filter='TIFF files (*.tif *.tiff)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
         if filename == '':
@@ -277,7 +279,8 @@ class RCBIO(RCallback):
         return True
 
     def cbSaveROI(self, filename: Optional[str] = None, x_range: Tuple[int, int] = False,
-                  y_range: Tuple[int, int] = False, z_range: Tuple[int, int] = False) -> bool:
+                  y_range: Tuple[int, int] = False, z_range: Tuple[int, int] = False,
+                  message: str = "Save time series ...") -> bool:
         """
         Save a subregion of the image currently open (pjs.slices).
 
@@ -285,6 +288,7 @@ class RCBIO(RCallback):
         :param x_range: tuple containing the min and max X values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image width.
         :param y_range: tuple containing the min and max Y values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image height.
         :param z_range: tuple containing the min and max Z values to save. If False, use just the current Z.
+        :param message: string to display as the dialog box title, if empty, 'Save time series ...' displayed
         :return: True if the image was properly saved, False otherwise.
         """
 
@@ -308,7 +312,7 @@ class RCBIO(RCallback):
             y_range = tuple([int(thepolyline.y()), int(thepolyline.y() + thepolyline.height())])
         # Get file name.
         if filename is None or filename is False:
-            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save time series ...', self.pjs.cwd,
+            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, message, self.pjs.cwd,
                                                           filter='TIFF files (*.tif *.tiff)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
@@ -330,17 +334,18 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbSaveDisplay(self, filename: Optional[str] = None) -> bool:
+    def cbSaveDisplay(self, filename: Optional[str] = None, message: str = "Save display ...") -> bool:
         """
         Save the PyJAMAS display, including annotations, as a colour image.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :param message: string to display as the dialog box title, if empty, 'Save display ...' displayed
         :return: True if the display was properly saved, False otherwise.
         """
 
         # Get file name.
         if filename is False or filename is None:
-            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save display ...', self.pjs.cwd,
+            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, message, self.pjs.cwd,
                                                           filter='TIFF files (*.tif *.tiff)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
@@ -359,18 +364,19 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportMovie(self, filename: Optional[str] = None) -> bool:
+    def cbExportMovie(self, filename: Optional[str] = None, message: str = "Export movie with annotations ...") -> bool:
         """
         Save an avi file displaying the movie currently open and its annotations.
         The number of frames per second is determined by pjs.fps.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :param message: string to display as the dialog box title, if empty, 'Export movie with annotations ...' displayed
         :return: True if the display was properly saved, False otherwise.
         """
 
         # Get file name.
         if filename is False or filename is None:
-            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Export movie with annotations ...', self.pjs.cwd,
+            fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, message, self.pjs.cwd,
                                                           filter='AVI (*.avi)')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
@@ -440,7 +446,8 @@ class RCBIO(RCallback):
         return qimage_list
 
     def cbSaveAnnotations(self, filename: Optional[str] = None, polylines: Optional[List] = None,
-                          fiducials: Optional[List] = None, pickle_protocol: int = DEFAULT_PICKLE_PROTOCOL) -> bool:  # Handle IO errors.
+                          fiducials: Optional[List] = None, pickle_protocol: int = DEFAULT_PICKLE_PROTOCOL,
+                          message: str = "Save annotations ...") -> bool:  # Handle IO errors.
         """
         Save annotations on the current image in pjs format (pickled). These annotations CAN BE opened by PyJAMAS.
 
@@ -448,12 +455,13 @@ class RCBIO(RCallback):
         :param polylines: list of polylines to save (one slice per time point, one QtGui.QPolygonF per polyline).
         :param fiducials: list of fiducials to save (one slice per time point, one row with [x, y] coordinates per fiducial (int)).
         :param pickle_protocol: integer indicating the pickle protocol to use for saving (defaults to RCBIO.DEFAULT_PICKLE_PROTOCOL).
+        :param message: string to display as the dialog box title, if empty, 'Save annotations ...' displayed
         :return: True if the annotations were saved, False otherwise.
         """
 
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...', self.pjs.cwd,
+            fname = QtWidgets.QFileDialog.getSaveFileName(None, message, self.pjs.cwd,
                                                           filter='PyJAMAS data (*' + PyJAMAS.data_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
             # If cancel ...
@@ -507,16 +515,17 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportAnnotationsXML(self, filename: Optional[str] = None) -> bool:
+    def cbExportAnnotationsXML(self, filename: Optional[str] = None, message: str = 'Save annotations ...') -> bool:
         """
         Export annotations in XML format. These annotations CANNOT be opened with PyJAMAS.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
+        :param message: string to display as the dialog box title, if empty, 'Save annotations ...' displayed
         :return:
         """
         # Get file name.
         if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...',
+            fname = QtWidgets.QFileDialog.getSaveFileName(None, message,
                                                           self.pjs.cwd,
                                                           filter='XML file (*' + pascal_voc_io.XML_EXT + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
@@ -563,16 +572,19 @@ class RCBIO(RCallback):
         return True
 
     def cbExportCurrentAnnotationsBinaryImage(self, filename: Optional[str] = None,
-                                              polyline: Optional[numpy.ndarray] = None) -> bool:
+                                              polyline: Optional[numpy.ndarray] = None,
+                                              message: str = "Save annotations ...") -> bool:
         """
         Save current slice annotations as a binary image displaying one mask per object.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
-        :param polyline: ndarray with two columns containing the x, y coordinates of the ROI; if None or empty array, use the entire image as ROI.        :return:
+        :param polyline: ndarray with two columns containing the x, y coordinates of the ROI; if None or empty array, use the entire image as ROI.
+        :param message: string to display as the dialog box title, if empty, 'Save annotations ...' displayed
+        :return:
         """
         # Get file name.
         if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save annotations ...',
+            fname = QtWidgets.QFileDialog.getSaveFileName(None, message,
                                                           self.pjs.cwd,
                                                           filter='image file (*' + PyJAMAS.image_extensions[0] + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
@@ -616,12 +628,14 @@ class RCBIO(RCallback):
         return True
 
     def cbSaveClassifier(self, filename: Optional[str] = None,
-                         theclassifier: Optional[rimclassifier] = None) -> bool:  # Handle IO errors.
+                         theclassifier: Optional[rimclassifier] = None,
+                         message: str = "Save classifier ...") -> bool:  # Handle IO errors.
         """
         Save current classifier (pickled).
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :param theclassifier: True if the classifier saved, False otherwise.
+        :param message: string to display as the dialog box title, if empty, 'Save classifier ...' displayed
         :return: True if the classifier was saved, False otherwise.
         """
 
@@ -633,7 +647,7 @@ class RCBIO(RCallback):
 
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Save classifier ...', self.pjs.cwd,
+            fname = QtWidgets.QFileDialog.getSaveFileName(None, message, self.pjs.cwd,
                                                           filter='PyJAMAS classifier (*' + PyJAMAS.classifier_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
             # If cancel ...
@@ -656,17 +670,18 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbLoadClassifier(self, filename: Optional[str] = None) -> bool:  # Handle IO errors
+    def cbLoadClassifier(self, filename: Optional[str] = None, message: str = "Load classifier ...") -> bool:  # Handle IO errors
         """
         Load a classifier from disk.
 
         :param filename: name of the file containing a pickled classifier to be loaded.
+        :param message: string to display as the dialog box title, if empty, 'Load classifier ...' displayed
         :return: True if the classifier was loaded, False otherwise.
         """
 
         # Get file name.
         if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Load classifier ...', self.pjs.cwd,
+            fname = QtWidgets.QFileDialog.getOpenFileName(None, message, self.pjs.cwd,
                                                           filter='PyJAMAS classifier (*' + PyJAMAS.classifier_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
@@ -769,15 +784,17 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportAllPolylineAnnotations(self, folder_name: Optional[str] = None) -> bool:
+    def cbExportAllPolylineAnnotations(self, folder_name: Optional[str] = None,
+                                       message: str = "Export files to folder ...") -> bool:
         """
         Exports each polyline in the image containing a fiducial into a single PyJAMAS annotation file - including polylines containing the same fiducial in other slices.
 
         :param folder_name: folder where annotation files will be stored.
+        :param message: string to display as the dialog box title, if empty, 'Export files to folder ...' displayed
         :return: True if the export process completed normally, False otherwise.
         """
         if folder_name == '' or folder_name is False or folder_name is None: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            folder_name = QtWidgets.QFileDialog.getExistingDirectory(None, 'Export files to folder ...', self.pjs.cwd)
+            folder_name = QtWidgets.QFileDialog.getExistingDirectory(None, message, self.pjs.cwd)
 
         # If cancel ...
         if folder_name == '':
@@ -795,18 +812,20 @@ class RCBIO(RCallback):
             return False
 
     def cbImportSIESTAAnnotations(self, filenames: Optional[List[str]] = None,
-                                  image_file: Optional[str] = None, replace: bool = True) -> bool:
+                                  image_file: Optional[str] = None, replace: bool = True,
+                                  message: str = "Load annotations ...") -> bool:
         """
         Read Matlab-based annotations into PyJAMAS..
 
         :param filenames: path to the files that will contain the Matlab-based annotations.
         :param image_file: path to an image that can be loaded with the Matlab-based annotations. '' to use an empty image.
         :param replace: True if loaded annotations should replace existing ones, False if this is an additive load.
+        :param message: string to display as the dialog box title, if empty, 'Load annotations ...' displayed
         :return: True if the annotation file was properly loaded, False otherwise.
         """
         # Get file name.
         if filenames is None or filenames is False or filenames == []: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            dialog = QtWidgets.QFileDialog(None, "Load annotations ...")
+            dialog = QtWidgets.QFileDialog(None, message)
             dialog.setFileMode(QtWidgets.QFileDialog.ExistingFiles)
             dialog.setDirectory(self.pjs.cwd)
             dialog.setNameFilter('SIESTA annotations (*.mat)')
@@ -916,7 +935,8 @@ class RCBIO(RCallback):
         return True
 
 
-    def cbExportSIESTAAnnotations(self, filename: Optional[str] = None) -> bool:
+    def cbExportSIESTAAnnotations(self, filename: Optional[str] = None,
+                                  message: str = "Export SIESTA annotations ...") -> bool:
         """
         Export annotations in Matlab format. These annotations can be read by both Matlab and Python.
         See https://www.mathworks.com/help/matlab/matlab_external/handling-data-returned-from-python.html for details.
@@ -925,12 +945,13 @@ class RCBIO(RCallback):
         Matlab tries to conduct certain operations on the arrays.
 
         :param filename: name of the file used to store the annotations.
+        :param message: string to display as the dialog box title, if empty, 'Export SIESTA annotations ...' displayed
         :return: True if the annotations are exported, False otherwise.
         """
 
         # Get file name.
         if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            fname = QtWidgets.QFileDialog.getSaveFileName(None, 'Export SIESTA annotations ...',
+            fname = QtWidgets.QFileDialog.getSaveFileName(None, message,
                                                           self.pjs.cwd,
                                                           filter='SIESTA annotations (*.mat)')  # fname[0] is the full filename, fname[1] is the filter used.
             # If cancel ...
