@@ -7,6 +7,7 @@
 .. _Nodejs: https://nodejs.org/
 .. _pip: https://pip.pypa.io
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _pypi: https://pypi.org
 .. _Python: https://www.python.org/downloads/
 .. _Shapely: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely
 .. _venv: https://docs.python.org/3/library/venv.html
@@ -15,6 +16,8 @@
 ============
 Installation
 ============
+
+Follow the steps below to install PyJAMAS_ from the pypi_ repository. (Note that for MacOS, there is also an *experimental* PyJAMAS_ app that you can download `here <https://www.quantmorph.ca/software/pyjamas-python>`_).
 
 #. Install Python_ 3.8 or 3.9.
 

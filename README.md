@@ -6,20 +6,32 @@
 [**Py**JAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is **J**ust **A** **M**ore **A**wesome **S**iesta.
 
 ## Documentation
-You can find the official [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) documentation, with detailed installation instructions, [**here**](https://pyjamas.readthedocs.io). 
+
+You can find the official [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) documentation, with detailed
+installation instructions, [**here**](https://pyjamas.readthedocs.io).
 
 ## Installing PyJAMAS
-The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is using [PyPi](https://pypi.org/project/pyjamas-rfglab/). 
+
+The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is
+using [PyPi](https://pypi.org/project/pyjamas-rfglab/).
+
+Note that for MacOS, there is also an *experimental* [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) app
+that you can download [here](https://www.quantmorph.ca/software/pyjamas-python).
 
 ### A note on the *Python interpreter*
-[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) requires that you have [Python](https://www.python.org/downloads/) installed.  
 
-[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) has been extensively tested with [Python 3.8 and 3.9](https://www.python.org/downloads/).
+[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) requires that you
+have [Python](https://www.python.org/downloads/) installed.
 
-[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) does **NOT** work with Python 2. 
+[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) has been extensively tested
+with [Python 3.8 and 3.9](https://www.python.org/downloads/).
+
+[PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) does **NOT** work with Python 2.
 
 ### MacOS and Linux
-Open a terminal. If you had previously installed [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), we recommend uninstalling the previous version:
+
+Open a terminal. If you had previously installed [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), we
+recommend uninstalling the previous version:
 
 To install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), type:  
 
