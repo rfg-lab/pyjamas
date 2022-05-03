@@ -16,7 +16,7 @@ The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/m
 using [PyPi](https://pypi.org/project/pyjamas-rfglab/).
 
 Note that for MacOS, there is also an *experimental* [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) app
-that you can download [here](https://www.quantmorph.ca/software/pyjamas-python).
+that you can download [**here**](https://www.quantmorph.ca/software/pyjamas-python).
 
 ### A note on the *Python interpreter*
 
