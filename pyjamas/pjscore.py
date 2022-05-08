@@ -1005,6 +1005,13 @@ class PyJAMAS(QtCore.QObject):
         # pen.setWidth(self.brush_size)
         # pen.setColor(PyJAMAS.polyline_color)
 
+        # Paints temporary polylines (e.g. a livewire being drawn) when switching across slices.
+        if self._poly_ and type(self._poly_) == list:
+            apoly = self._poly_.copy()
+            apoly.append([self.filter.x, self.filter.y])
+            self._agraphicsitem_, _ = self.drawPath(apoly)
+
+        # Paints all other polylines.
         for i, thepoly in enumerate(self.polylines[self.curslice]):
             if thepoly == [] or list(thepoly) == []:
                 continue
