@@ -34,7 +34,7 @@ python -m pip install pyjamas-rfglab
 
 # Building the app:
 MacOS: pyinstaller -n pyjamas --hidden-import="skimage.filters.thresholding" --hidden-import="skimage.filters.edges" --hidden-import="sklearn.utils._typedefs" --add-data="pyjamas/pyjamas.tif:." --noconsole --icon=pyjamas/pyjamas.ico pyjamas/pjscore.py
-       You can then add the version number is pyjamas.spec as here (https://pyinstaller.org/en/stable/spec-files.html#spec-file-options-for-a-macos-bundle) and rerun pyinstaller pyjamas.spec
+       You can also add the version number in pyjamas.spec as here (https://pyinstaller.org/en/stable/spec-files.html#spec-file-options-for-a-macos-bundle) and rerun pyinstaller pyjamas.spec
        Then use DMG Canvas with the dist/pyjamas.dmgCanvas template to generate a dmg file.
 
 To fill in the install_requires field below, try pipreqs pyjamas from the src/pyjamas folder.
