@@ -57,7 +57,7 @@ class RCBIO(RCallback):
         :param filename: file to open.
         :param channel_method: for a multi-channel sequence, determines whether to open a channel or a slice.
         :param index: index of the channel or slice to open (with origin at 0).
-        :param message: string to display as the dialog box title, if empty, 'Load image ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the image was loaded with no problems, False otherwise.
         """
 
@@ -114,7 +114,7 @@ class RCBIO(RCallback):
         :param filenames: paths to the files containing the annotations.
         :param image_file: path to an image to be loaded with the annotation file. None if no image is to be loaded. '' to create an empty image.
         :param replace: True if loaded annotations should replace existing ones, False if this is an additive load.
-        :param message: string to display as the dialog box title, if empty, 'Load annotations ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the annotation file was loaded, False otherwise.
         """
 
@@ -217,7 +217,7 @@ class RCBIO(RCallback):
         Save the current image (pjs.slices) as a grayscale, multi-page TIFF.
 
         :param filename: path to the destination file.
-        :param message: string to display as the dialog box title, if empty, 'Save time series ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the image was saved with no problems, False otherwise.
         '''
 
@@ -289,7 +289,7 @@ class RCBIO(RCallback):
         :param x_range: tuple containing the min and max X values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image width.
         :param y_range: tuple containing the min and max Y values to save. If False, take the coordinates of the first polyline defined on the image. If no polygons, use the entire image height.
         :param z_range: tuple containing the min and max Z values to save. If False, use just the current Z.
-        :param message: string to display as the dialog box title, if empty, 'Save time series ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the image was properly saved, False otherwise.
         """
 
@@ -340,7 +340,7 @@ class RCBIO(RCallback):
         Save the PyJAMAS display, including annotations, as a colour image.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
-        :param message: string to display as the dialog box title, if empty, 'Save display ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the display was properly saved, False otherwise.
         """
 
@@ -371,7 +371,7 @@ class RCBIO(RCallback):
         The number of frames per second is determined by pjs.fps.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
-        :param message: string to display as the dialog box title, if empty, 'Export movie with annotations ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the display was properly saved, False otherwise.
         """
 
@@ -456,7 +456,7 @@ class RCBIO(RCallback):
         :param polylines: list of polylines to save (one slice per time point, one QtGui.QPolygonF per polyline).
         :param fiducials: list of fiducials to save (one slice per time point, one row with [x, y] coordinates per fiducial (int)).
         :param pickle_protocol: integer indicating the pickle protocol to use for saving (defaults to RCBIO.DEFAULT_PICKLE_PROTOCOL).
-        :param message: string to display as the dialog box title, if empty, 'Save annotations ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the annotations were saved, False otherwise.
         """
 
@@ -521,7 +521,7 @@ class RCBIO(RCallback):
         Export annotations in XML format. These annotations CANNOT be opened with PyJAMAS.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
-        :param message: string to display as the dialog box title, if empty, 'Save annotations ...' displayed
+        :param message: string to display as the dialog box title.
         :return:
         """
         # Get file name.
@@ -580,7 +580,7 @@ class RCBIO(RCallback):
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :param polyline: ndarray with two columns containing the x, y coordinates of the ROI; if None or empty array, use the entire image as ROI.
-        :param message: string to display as the dialog box title, if empty, 'Save annotations ...' displayed
+        :param message: string to display as the dialog box title.
         :return:
         """
         # Get file name.
@@ -636,7 +636,7 @@ class RCBIO(RCallback):
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :param theclassifier: True if the classifier saved, False otherwise.
-        :param message: string to display as the dialog box title, if empty, 'Save classifier ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the classifier was saved, False otherwise.
         """
 
@@ -676,7 +676,7 @@ class RCBIO(RCallback):
         Load a classifier from disk.
 
         :param filename: name of the file containing a pickled classifier to be loaded.
-        :param message: string to display as the dialog box title, if empty, 'Load classifier ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the classifier was loaded, False otherwise.
         """
 
@@ -791,7 +791,7 @@ class RCBIO(RCallback):
         Exports each polyline in the image containing a fiducial into a single PyJAMAS annotation file - including polylines containing the same fiducial in other slices.
 
         :param folder_name: folder where annotation files will be stored.
-        :param message: string to display as the dialog box title, if empty, 'Export files to folder ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the export process completed normally, False otherwise.
         """
         if folder_name == '' or folder_name is False or folder_name is None: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
@@ -821,7 +821,7 @@ class RCBIO(RCallback):
         :param filenames: path to the files that will contain the Matlab-based annotations.
         :param image_file: path to an image that can be loaded with the Matlab-based annotations. '' to use an empty image.
         :param replace: True if loaded annotations should replace existing ones, False if this is an additive load.
-        :param message: string to display as the dialog box title, if empty, 'Load annotations ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the annotation file was properly loaded, False otherwise.
         """
         # Get file name.
@@ -946,7 +946,7 @@ class RCBIO(RCallback):
         Matlab tries to conduct certain operations on the arrays.
 
         :param filename: name of the file used to store the annotations.
-        :param message: string to display as the dialog box title, if empty, 'Export SIESTA annotations ...' displayed
+        :param message: string to display as the dialog box title.
         :return: True if the annotations are exported, False otherwise.
         """
 
