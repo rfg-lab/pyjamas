@@ -31,6 +31,7 @@ class RPolyline(rannotation.RAnnotation):
     Represents a multisegment line (open) or polygon (closed) by providing a list of points (list, tuple, ndarray, etc),
     and a flag to indicate whether the curve is closed (1) or open (1).
     '''
+
     # Define static variables here.
 
     def __init__(self, point_list: object):
@@ -121,7 +122,8 @@ class RPolyline(rannotation.RAnnotation):
         edge_mask, inside_mask = self.tomask(image.shape,
                                              line_width)  # RPolyline.bresenham_wide_line2d(self.points, line_width)
         if edge_mask.size > 0:
-            perimeter_mean = numpy.mean(image[edge_mask[::, 0], edge_mask[::, 1]]) # image is indexed like this: image[(rows), (cols)]
+            perimeter_mean = numpy.mean(
+                image[edge_mask[::, 0], edge_mask[::, 1]])  # image is indexed like this: image[(rows), (cols)]
             perimeter_std = numpy.std(image[edge_mask[::, 0], edge_mask[::, 1]])
         if inside_mask.size > 0:
             interior_mean = numpy.mean(image[inside_mask[::, 0], inside_mask[::, 1]])
@@ -131,7 +133,7 @@ class RPolyline(rannotation.RAnnotation):
 
     @classmethod
     def bresenham_singlepix_line3d(cls, p1: numpy.ndarray, p2: numpy.ndarray, precision: numpy.double = 0.) -> (
-    numpy.ndarray, numpy.ndarray, numpy.ndarray):
+            numpy.ndarray, numpy.ndarray, numpy.ndarray):
         """"
         Generate X Y Z coordinates of a 3D Bresenham's line between
         two given points. The line has a width of one pixel.
@@ -322,7 +324,7 @@ class RPolyline(rannotation.RAnnotation):
 
     @classmethod
     def bresenham_wide_line2d(cls, p1: numpy.ndarray, p2: numpy.ndarray, width: numpy.uint = 0) -> (
-    numpy.ndarray, numpy.ndarray):
+            numpy.ndarray, numpy.ndarray):
         """
         Generate (x, y) coordinates of a 2D Bresenham line of arbitrary width.
 
@@ -350,12 +352,12 @@ class RPolyline(rannotation.RAnnotation):
                 y1new = y1 + ii
                 y2new = y2 + ii
                 tmpx, tmpy, _ = numpy.int16(cls.bresenham_singlepix_line3d(numpy.asarray([x1, y1new, 0]),
-                                                               numpy.asarray([x2, y2new, 0])))
+                                                                           numpy.asarray([x2, y2new, 0])))
             else:
                 x1new = x1 + ii
                 x2new = x2 + ii
                 tmpx, tmpy, _ = numpy.int16(cls.bresenham_singlepix_line3d(numpy.asarray([x1new, y1, 0]),
-                                                               numpy.asarray([x2new, y2, 0])))
+                                                                           numpy.asarray([x2new, y2, 0])))
             x = numpy.append(x, tmpx)
             y = numpy.append(y, tmpy)
         return x, y
@@ -376,7 +378,7 @@ class RPolyline(rannotation.RAnnotation):
         y = numpy.asarray([])
 
         # Find the coordinates of the points under the polyline.
-        for ii in range(len(self.points)-1):
+        for ii in range(len(self.points) - 1):
             thex, they = self.bresenham_wide_line2d(self.points[ii], self.points[ii + 1], brushsz)
 
             # Avoid repeating the start points by not including the first point of each segments.
@@ -393,7 +395,8 @@ class RPolyline(rannotation.RAnnotation):
         themask_perimeter = numpy.unique((y, x), axis=1)
 
         # Set all the pixels under the polyline to True in the mask.
-        perimeter_pixel_indices = [(numpy.int(x), numpy.int(y)) for x, y in zip(themask_perimeter[0], themask_perimeter[1])]
+        perimeter_pixel_indices = [(numpy.int(x), numpy.int(y)) for x, y in
+                                   zip(themask_perimeter[0], themask_perimeter[1])]
         perimeter_pixel_indices = numpy.asarray(perimeter_pixel_indices)
         binary_image[perimeter_pixel_indices[:, 0], perimeter_pixel_indices[:, 1]] = True
 
@@ -408,7 +411,7 @@ class RPolyline(rannotation.RAnnotation):
 
     def control_points(self, npoints: int) -> numpy.ndarray:
         """
-        Determines a set of poinnts approximately equispaced along the polyline.
+        Determines a set of points approximately equispaced along the polyline.
 
         :param npoints: how many points to identify.
         :return: numpy.ndarray containing indices of control points (for the actual coordinates, self.points[control_points_indices]).
@@ -424,7 +427,6 @@ class RPolyline(rannotation.RAnnotation):
 
         # Return the indices of the closest points in the polyline.
         return self.closest_points(thepoint_array)
-
 
     def closest_points(self, coordinates: numpy.ndarray) -> numpy.ndarray:
         """
