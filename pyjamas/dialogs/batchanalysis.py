@@ -47,7 +47,7 @@ class BatchMeasureDialog(object):
     plot_style_value: str = None
     plot_styles: List[str] = ['box', 'violin']
     brush_sz: int = None
-    max_brush_sz: int = 15
+    max_brush_sz: int = 41
     compile_data_flag: bool = None  # Read all data and compile into DataFrames.
     ci_value = None
     line_width: int = None
