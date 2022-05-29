@@ -53,7 +53,7 @@ class RCBPlugins(RCallback):
         """
 
         # Get file name.
-        if filename is None or filename is False or filename == '': # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+        if filename is None or filename is False or filename == '':  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getOpenFileName(None, 'Install plugin ...', self.pjs.cwd,
                                                           filter='PyJAMAS plugin (*' + pjscore.PyJAMAS.plugin_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
@@ -61,6 +61,8 @@ class RCBPlugins(RCallback):
             return False
 
         self.install_plugin(filename)
+
+        self.pjs.statusbar.showMessage(f'Installed plugin in {filename}.')
 
         return True
 
