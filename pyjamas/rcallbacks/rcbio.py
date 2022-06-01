@@ -849,30 +849,31 @@ class RCBIO(RCallback):
 
             ud = matlabVars['ud'][0][0]
 
-            n_frames = max(ud.rfiducials.size, ud.rpolygons.size)
             if ud.rfiducials.size > 0:
                 fiducials = numpy.transpose(ud.rfiducials, [2, 0, 1])
             else:
-                fiducials = [[] for _ in range(n_frames)]
+                fiducials = [[] for _ in range(self.pjs.n_frames)]
 
             if ud.rpolygons.size > 0:
                 polyline_list = numpy.transpose(ud.rpolygons, [2, 0, 1])
             else:
-                polyline_list = [[] for _ in range(n_frames)]
+                polyline_list = [[] for _ in range(self.pjs.n_frames)]
 
             if len(fiducials) != 0:
                 if allfiducials is None:
-                    allfiducials = [[] for _ in range(n_frames)]
+                    allfiducials = [[] for _ in range(self.pjs.n_frames)]
 
                 for i in range(len(fiducials)):
-                    allfiducials[i].extend(fiducials[i])
+                    if i < self.pjs.n_frames:
+                        allfiducials[i].extend(fiducials[i])
 
             if len(polyline_list) != 0:
                 if allpolylines is None:
-                    allpolylines = [[] for _ in range(n_frames)]
+                    allpolylines = [[] for _ in range(self.pjs.n_frames)]
 
                 for i in range(len(allpolylines)):
-                    allpolylines[i].extend(polyline_list[i])
+                    if i < self.pjs.n_frames:
+                        allpolylines[i].extend(polyline_list[i])
 
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
