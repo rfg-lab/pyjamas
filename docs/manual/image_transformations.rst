@@ -16,6 +16,14 @@ Image transformations
 
    If there is more than one polyline on the slice being displayed and the *Crop* option is selected, the polyline whose id is 1 will be used to determine the region to crop.
 
+#. To rescale an image, select *Rescale image ...* from the **Image** menu, and select the scaling factor for the rows (Y-axis) and columns (X-axis).
+
+        .. image:: ../images/rescale.gif
+            :width: 75%
+            :align: center
+
+   If there is more than one polyline on the slice being displayed and the *Crop* option is selected, the polyline whose id is 1 will be used to determine the region to crop.
+
 #. To create a kymograph, draw a rectangle around the region of the image to be included, and select *Kymograph* from the **Image** menu.
 
    It is possible to generate a kymograph using any type of polyline: the bounding box of the polyline will be used if the polyline is not rectangular.
