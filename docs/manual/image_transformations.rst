@@ -6,7 +6,7 @@
 Image transformations
 =====================
 
-#. To crop an image, draw a rectangle around the region of the image to be preserved, and select *Crop* from the **Image** menu.
+#. To crop an image, draw a rectangle around the region of the image to be preserved, and select *Crop* from the **Image** menu. Then click on the rectangle containing the region to be cropped.
 
    It is possible to crop an image using any type of polyline: the bounding box of the polyline will be used if the polyline is not rectangular.
 
@@ -14,25 +14,19 @@ Image transformations
             :width: 75%
             :align: center
 
-   If there is more than one polyline on the slice being displayed and the *Crop* option is selected, the polyline whose id is 1 will be used to determine the region to crop.
-
 #. To rescale an image, select *Rescale image ...* from the **Image** menu, and select the scaling factor for the rows (Y-axis) and columns (X-axis).
 
         .. image:: ../images/rescale.gif
             :width: 75%
             :align: center
 
-   If there is more than one polyline on the slice being displayed and the *Crop* option is selected, the polyline whose id is 1 will be used to determine the region to crop.
-
-#. To create a kymograph, draw a rectangle around the region of the image to be included, and select *Kymograph* from the **Image** menu.
+#. To create a kymograph, draw a rectangle around the region of the image to be included, and select *Kymograph* from the **Image** menu. Then click on the rectangle containing the region to include in the kymograph.
 
    It is possible to generate a kymograph using any type of polyline: the bounding box of the polyline will be used if the polyline is not rectangular.
 
         .. image:: ../images/kymograph.gif
             :width: 75%
             :align: center
-
-   If there is more than one polyline on the slice being displayed and the *Crop* option is selected, the polyline whose id is 1 will be used to determine the region to crop.
 
 #. To register the slices (Z planes or consecutive time points) that form an image sequence, add a constant number of fiducials to the slices to be registered, making sure that the fiducial ids of corresponding structures match. Move to the slice that will be the reference for image registration and select the *Register* option from the **Image** menu.
 
