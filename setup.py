@@ -36,7 +36,7 @@ python -m pip install pyjamas-rfglab
 MacOS: pyinstaller -n pyjamas --hidden-import="pyjamas.rplugins.base" --hidden-import="skimage.filters.thresholding" --hidden-import="skimage.filters.edges" --hidden-import="sklearn.utils._typedefs" --add-data="pyjamas/pyjamas.tif:." --noconsole --icon=pyjamas/pyjamas.ico pyjamas/pjscore.py
        You can also add the version number in pyjamas.spec as here (https://pyinstaller.org/en/stable/spec-files.html#spec-file-options-for-a-macos-bundle) and rerun pyinstaller pyjamas.spec
        Then use DMG Canvas with the dist/pyjamas.dmgCanvas template to generate a dmg file.
-Windows: pyinstaller.exe -n pyjamas --hidden-import="skimage.filters.thresholding" --hidden-import="skimage.filters.edges" --hidden-import="sklearn.utils._typedefs" --add-data=".\pyjamas\pyjamas.tif;.\" --noconsole --icon=.\pyjamas\pyjamas.ico --onefile .\pyjamas\pjscore.py
+Windows: pyinstaller.exe -n pyjamas --hidden-import="pyjamas.rplugins.base" --hidden-import="skimage.filters.thresholding" --hidden-import="skimage.filters.edges" --hidden-import="sklearn.utils._typedefs" --add-data=".\pyjamas\pyjamas.tif;.\" --noconsole --icon=.\pyjamas\pyjamas.ico --onefile .\pyjamas\pjscore.py
          Then compress the executable into a .zip file and use NSIS>Installer based on .ZIP file with C:\Program Files\pyjamas as the default folder.
 
 To fill in the install_requires field below, try pipreqs pyjamas from the src/pyjamas folder.
