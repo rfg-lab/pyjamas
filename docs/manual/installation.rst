@@ -17,7 +17,7 @@
 Installation
 ============
 
-Follow the steps below to install PyJAMAS_ from the pypi_ repository. (Note that for MacOS, there is also an *experimental* PyJAMAS_ app that you can download `here <https://www.quantmorph.ca/software/pyjamas-python>`_).
+Follow the steps below to install PyJAMAS_ from the pypi_ repository. (Note that for MacOS and Windows there is also a PyJAMAS_ app that you can download `here <https://www.quantmorph.ca/software/pyjamas-python>`_).
 
 #. Install Python_ 3.8 or 3.9.
 
