@@ -12,12 +12,12 @@ installation instructions, [**here**](https://pyjamas.readthedocs.io).
 
 ## Installing PyJAMAS
 
-The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is
-using [PyPi](https://pypi.org/project/pyjamas-rfglab/).
+The easiest way to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) is using the
+[**app**](https://www.quantmorph.ca/software/pyjamas-python) available for MacOS (Intel and M1 processors) and Windows
+10.
 
-Note that for MacOS (Intel processors) and Windows 10, there is also
-a [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) app that you can download [**
-here**](https://www.quantmorph.ca/software/pyjamas-python).
+You can also install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/)
+using [PyPi](https://pypi.org/project/pyjamas-rfglab/).
 
 ### A note on the *Python interpreter*
 
