@@ -365,6 +365,10 @@ class RCBBatchProcess(RCallback):
                                                  RCBBatchProcess.SAVE_RESULTS)  # Save the analysis script in each folder in which an analysis flag is saved.
         self.results_folder: str = parameters.get('results_folder',
                                                   RCBBatchProcess.RESULTS_FOLDER)  # Save the analysis script in each folder in which an analysis flag is saved.
+        # results_folder cannot be empty.
+        if self.results_folder == '':
+            self.results_folder = RCBBatchProcess.RESULTS_FOLDER
+
         self.script_filename_appendix: str = parameters.get('script_filename_appendix',
                                                             RCBBatchProcess.SCRIPT_FILENAME_APPENDIX_BM)
         self.intensity_flag: bool = parameters.get('intensity_flag',
