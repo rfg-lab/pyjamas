@@ -64,7 +64,7 @@ class RCBBatchProcess(RCallback):
     ANALYSIS_FILENAME_APPENDIX_BM: str = '_analysis'
     ANALYSIS_EXTENSION_BM: str = '.csv'
     SAVE_RESULTS: bool = True  # Save the analysis script in each folder in which an analysis flag is saved.
-    RESULTS_FOLDER: str = ''
+    RESULTS_FOLDER: str = './results'
     SCRIPT_EXTENSION_BM = '.py'
     SCRIPT_FILENAME_APPENDIX_BM: str = '_analysis_script' + PyJAMAS.notebook_extension
     INTENSITY_FLAG_BM: bool = True  # Run intensity section of the analysis/plots?
