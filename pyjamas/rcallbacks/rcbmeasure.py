@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import os
 import sys
 from typing import Optional
 
@@ -159,6 +160,15 @@ class RCBMeasure(RCallback):
         measurement_df: pd.DataFrame = pd.DataFrame(numpy.nan * numpy.zeros((rows, columns)), columns=slices + 1,
                                                     index=row_names)
 
+        # If supposed to use a background file, load it ...
+        if measurements.get('pixels') and not measurements.get('image') and not measurements.get('sample'):
+            bgfilepath = RUtils.set_extension(measurements.get('filename'), self.pjs.backgroundimage_extension)
+            if os.path.exists(bgfilepath):
+                bgstack = rimutils.read_stack(bgfilepath)
+            else:
+                self.pjs.statusbar.showMessage("Background file not found, reverting to image mean and mode.")
+                measurements['image'] = True
+
         # For every slice ...
         for i in slices:
             # When indexing a DataFrame, the i+1 is the name of the column, not an index.
@@ -209,5 +219,28 @@ class RCBMeasure(RCallback):
 
                 themode = rimutils.mode(theimage[mask])
                 measurement_df.loc['image_mode', i + 1] = themode
+
+            # If file-based background subtraction ...
+            if measurements.get('pixels') and not measurements.get('image') and not measurements.get('sample'):
+                # if the background files has as many slices as the image, use the corresponding slice
+                if bgstack.ndim == 3 and bgstack.shape[0] == self.pjs.slices.shape[0]:
+                    measurement_df.loc['image_mean', i + 1] = numpy.mean(bgstack[i])
+
+                    themode = rimutils.mode(bgstack[i])
+                    measurement_df.loc['image_mode', i + 1] = themode
+
+                # if the number of slices does not match, use the first slice for the background file
+                elif bgstack.ndim == 3:
+                    measurement_df.loc['image_mean', i + 1] = numpy.mean(bgstack[0])
+
+                    themode = rimutils.mode(bgstack[0])
+                    measurement_df.loc['image_mode', i + 1] = themode
+
+                # if the background file has a single slice, use that
+                elif bgstack.ndim == 2:
+                    measurement_df.loc['image_mean', i + 1] = numpy.mean(bgstack)
+
+                    themode = rimutils.mode(bgstack)
+                    measurement_df.loc['image_mode', i + 1] = themode
 
         return measurement_df

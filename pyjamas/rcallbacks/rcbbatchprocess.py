@@ -50,7 +50,7 @@ class normalization_modes(IntEnum):
     PHOTOBLEACHING: int = 1
     BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE: int = 2
     BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE: int = 3
-    FILE: int = 4
+    BACKGROUND_PHOTOBLEACHING_MEAN_FILE: int = 4
 
 
 class RCBBatchProcess(RCallback):
@@ -198,7 +198,7 @@ class RCBBatchProcess(RCallback):
                     ``PHOTOBLEACHING`` – divide by the image mean
                     ``BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE`` - subtract the image mode and divide by the image mean
                     ``BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE`` - detect the sample, subtract the sample mode and divide by the sample mean
-                    ``FILE`` - use a file with either a single slice or as many slices as the original image, and named as the original image
+                    ``BACKGROUND_PHOTOBLEACHING_MEAN_FILE`` - use a file with either a single slice or as many slices as the original image, and named as the original image with PyJAMAS.backgroundimage_extension.
             ``analysis_filename_appendix``:
                 suffix to be added to the name of the csv file used to save the analysis results, formatted as a string
             ``analysis_extension``:
@@ -425,7 +425,7 @@ class RCBBatchProcess(RCallback):
             elif self.normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE:
                 measurement_flags = {'area': True, 'perimeter': True, 'pixels': True, 'image': False,
                                      'sample': True}
-            elif self.normalize_intensity_flag == normalization_modes.FILE:
+            elif self.normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_FILE:
                 measurement_flags = {'area': True, 'perimeter': True, 'pixels': True, 'image': False,
                                      'sample': False}
             image_file_path = None
@@ -655,7 +655,7 @@ class RCBBatchProcess(RCallback):
 
         elif self.normalize_intensity_flag in [normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE,
                                                normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE,
-                                               normalization_modes.FILE]:
+                                               normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_FILE]:
             all_data['normalized pixel values interior'] = (all_data['raw pixel values interior'].values - all_data[
                 'image mode'].values) / all_data['image mean'].values
             all_data['normalized pixel values perimeter'] = (all_data['raw pixel values perimeter'] - all_data[

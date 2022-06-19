@@ -106,6 +106,7 @@ class PyJAMAS(QtCore.QObject):
     plugin_extension: str = '.py'
     notebook_extension: str = '.ipynb'
     classifier_extension: str = '.cfr'
+    backgroundimage_extension: str = '.bg'
 
     # Plotting constants.
     fiducial_color = QtCore.Qt.magenta
