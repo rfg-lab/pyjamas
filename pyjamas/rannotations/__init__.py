@@ -16,6 +16,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from . import rannotation, rpolyline
+from . import rannotation, rpolyline, rvector2d
 
-__all__ = [rannotation.RAnnotation, rpolyline.RPolyline]
+__all__ = [rannotation.RAnnotation, rpolyline.RPolyline, rvector2d.RVector2D]
