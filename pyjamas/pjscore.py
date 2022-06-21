@@ -98,6 +98,7 @@ class PyJAMAS(QtCore.QObject):
     select_polyline_exportroi: int = 11
     select_polyline_kymo: int = 12
     inflate_balloon: int = 13
+    select_polyline_erosion_dilation: int = 14
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -498,6 +499,9 @@ class PyJAMAS(QtCore.QObject):
 
         # Move polyline.
         self.addMenuItem(self.menuAnnotations, 'Move polyline', QtCore.Qt.Key_M, self.annotations.cbMovePolyline)
+
+        # Dilate/erode polyline
+        self.addMenuItem(self.menuAnnotations, 'Dilate/Erode polyline', None, self.annotations.cbDilateErodePolyline)
 
         self.menuAnnotations.addSeparator()
 

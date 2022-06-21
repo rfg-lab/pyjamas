@@ -17,7 +17,7 @@
 """
 
 import numpy
-from PyQt5 import QtCore, QtWidgets
+from PyQt5 import QtCore, QtWidgets, QtGui
 import skimage.filters as skif
 
 from pyjamas.pjscore import PyJAMAS
@@ -25,6 +25,10 @@ from pyjamas.pjscore import undo_modes
 from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 import pyjamas.rutils as rutils
+from pyjamas.rannotations.rpolyline import RPolyline
+from skimage.morphology import binary_erosion, binary_dilation, disk, label
+
+from matplotlib import pyplot as plt
 
 class PJSEventFilter(QtCore.QObject):
     POLYLINE_MOVE_STEP: int = 1
@@ -421,6 +425,10 @@ class PJSEventFilter(QtCore.QObject):
             elif self.pjs.annotation_mode == PyJAMAS.select_polyline_kymo and event.type() == QtCore.QEvent.MouseButtonPress:
                 self.process_polyline_roi(event, self.pjs.image.cbKymograph)
 
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_erosion_dilation and event.type() == QtCore.QEvent.MouseButtonPress:
+                self.dilate_erode_polyline(event)
+
+
             # Store current position as previous (for mouse tracking).
             if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
                 self.x_prev = self.x
@@ -526,4 +534,51 @@ class PJSEventFilter(QtCore.QObject):
         self.pjs.statusbar.showMessage(f"Inflation force {self.balloon_force:.2f}.")
 
         return
+
+    def dilate_erode_polyline(self, event):
+        """Left click for dilation, right click for erosion"""
+        item_index = self.pjs.find_clicked_polyline(self.x, self.y)
+        if item_index == -1:
+            return False
+
+        thepolyline = self.pjs.polylines[self.pjs.curslice][item_index]
+        try:
+            obj_mask = rimutils.mask_from_polylines((self.pjs.height, self.pjs.width), [thepolyline], brushsz=0)
+            self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo = True)
+        except IndexError:
+            self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
+            return
+
+        obj_mask = numpy.pad(obj_mask, pad_width=self.pjs.brush_size * 2, mode='constant', constant_values=0)
+        if event.buttons() == QtCore.Qt.LeftButton:  # Dilation
+            obj_mask = binary_dilation(obj_mask, disk(self.pjs.brush_size))
+        elif event.buttons() == QtCore.Qt.RightButton:  # Erosion
+            if self.pjs.brush_size <= 1:
+                return
+            obj_mask = binary_erosion(obj_mask, disk(self.pjs.brush_size - 1))
+
+        labelled_im, n_objs = label(obj_mask, connectivity=1, background=0, return_num=True)
+
+        contours = [None for _ in range(n_objs)]
+        for obj in range(n_objs):
+            contours[obj] = numpy.asarray(rimutils.extract_contours(numpy.where(labelled_im == obj, 1, 0)))
+
+        thepolyline = [QtGui.QPolygonF() for _ in range(len(contours))]
+        bounding_rect = QtGui.QPolygonF(QtCore.QRectF(self.pjs.brush_size*3, self.pjs.brush_size*3,
+                                                      self.pjs.width - self.pjs.brush_size - 1, self.pjs.height - self.pjs.brush_size - 1))
+        for c in range(0, len(contours)):
+            this_contour = contours[c][0]
+            if len(this_contour) > 0:
+                for thepoint in this_contour:
+                    thepolyline[c].append(QtCore.QPointF(thepoint[0], thepoint[1]))
+                thepolyline[c] = thepolyline[c].intersected(bounding_rect)
+                thepolyline[c].translate(-self.pjs.brush_size * 2, -self.pjs.brush_size * 2)  # Transform to og coords
+                testpolyline = RPolyline(thepolyline[c])
+                if testpolyline.area() > 0:
+                    self.pjs.addPolyline(testpolyline.points, self.pjs.curslice, paint=False, pushundo=True)
+
+        self.pjs.repaint()
+        return
+
+
 
