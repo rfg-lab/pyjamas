@@ -535,50 +535,52 @@ class PJSEventFilter(QtCore.QObject):
 
         return
 
-    def dilate_erode_polyline(self, event):
+    def dilate_erode_polyline(self, event) -> bool:
         """Left click for dilation, right click for erosion"""
         item_index = self.pjs.find_clicked_polyline(self.x, self.y)
         if item_index == -1:
             return False
 
         thepolyline = self.pjs.polylines[self.pjs.curslice][item_index]
+        # Try to make a mask of the polyline, if the polyline is too small it will fail, returning False
         try:
             obj_mask = rimutils.mask_from_polylines((self.pjs.height, self.pjs.width), [thepolyline], brushsz=0)
             self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo = True)
         except IndexError:
-            self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
-            return
+            return False
 
         obj_mask = numpy.pad(obj_mask, pad_width=self.pjs.brush_size * 2, mode='constant', constant_values=0)
         if event.buttons() == QtCore.Qt.LeftButton:  # Dilation
             obj_mask = binary_dilation(obj_mask, disk(self.pjs.brush_size))
         elif event.buttons() == QtCore.Qt.RightButton:  # Erosion
             if self.pjs.brush_size <= 1:
-                return
+                return False
             obj_mask = binary_erosion(obj_mask, disk(self.pjs.brush_size - 1))
 
         labelled_im, n_objs = label(obj_mask, connectivity=1, background=0, return_num=True)
 
-        contours = [None for _ in range(n_objs)]
-        for obj in range(n_objs):
-            contours[obj] = numpy.asarray(rimutils.extract_contours(numpy.where(labelled_im == obj, 1, 0)))
-
-        thepolyline = [QtGui.QPolygonF() for _ in range(len(contours))]
+        contours = numpy.asarray(rimutils.extract_contours(labelled_im, border_objects=True))
+        thepolylines = [QtGui.QPolygonF() for _ in range(len(contours))]
         bounding_rect = QtGui.QPolygonF(QtCore.QRectF(self.pjs.brush_size*3, self.pjs.brush_size*3,
                                                       self.pjs.width - self.pjs.brush_size - 1, self.pjs.height - self.pjs.brush_size - 1))
-        for c in range(0, len(contours)):
-            this_contour = contours[c][0]
-            if len(this_contour) > 0:
-                for thepoint in this_contour:
-                    thepolyline[c].append(QtCore.QPointF(thepoint[0], thepoint[1]))
-                thepolyline[c] = thepolyline[c].intersected(bounding_rect)
-                thepolyline[c].translate(-self.pjs.brush_size * 2, -self.pjs.brush_size * 2)  # Transform to og coords
-                testpolyline = RPolyline(thepolyline[c])
-                if testpolyline.area() > 0:
+        for c, this_contour in enumerate(contours):
+            if len(this_contour):
+                thepolylines[c] = rutils.RUtils.ndarray2qpolygonf(this_contour)
+                thepolylines[c] = thepolylines[c].intersected(bounding_rect)
+                thepolylines[c].translate(-self.pjs.brush_size * 2, -self.pjs.brush_size * 2)  # Transform to og coords
+
+                duplicate_polyline = False  # Extract contours returns multiple boundaries sometimes, remove these
+                for c_test in range(0, c):
+                    if thepolylines[c].intersects(thepolylines[c_test]):
+                        duplicate_polyline = True
+                        break
+
+                testpolyline = RPolyline(thepolylines[c])  # For ensuring area is nonzero
+                if testpolyline.area() > 0 and not duplicate_polyline:
                     self.pjs.addPolyline(testpolyline.points, self.pjs.curslice, paint=False, pushundo=True)
 
         self.pjs.repaint()
-        return
+        return True
 
 
 
