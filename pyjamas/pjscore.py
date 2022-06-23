@@ -1083,6 +1083,8 @@ class PyJAMAS(QtCore.QObject):
                 siestafiles.append(file_name_str)
             elif extension == PyJAMAS.classifier_extension:
                 self.io.cbLoadClassifier(file_name_str)
+            elif extension == PyJAMAS.plugin_extension:
+                self.plugins.cbInstallPlugin(file_name_str)
 
         if pjfiles:
             self.io.cbLoadAnnotations(pjfiles, replace=replace_flag)
