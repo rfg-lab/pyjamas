@@ -71,7 +71,7 @@ class RCBIO(RCallback):
 
         _, ext = os.path.splitext(filename)
 
-        if ext.lower() not in rimage.image_extensions:
+        if ext.lower() not in rimage.image_extensions + rimage.other_image_extensions:
             self.pjs.statusbar.showMessage("That does not look like an image.")
             return False
 
@@ -600,7 +600,7 @@ class RCBIO(RCallback):
 
         self.pjs.cwd = os.path.dirname(filename)
 
-        if filename[-4:] != PyJAMAS.image_extensions:
+        if filename[-4:] not in PyJAMAS.image_extensions:
             filename = RUtils.set_extension(filename, PyJAMAS.image_extensions[0])
 
         if (polyline is None) | (polyline == []):

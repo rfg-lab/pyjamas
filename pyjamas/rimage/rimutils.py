@@ -44,6 +44,7 @@ import warnings
 
 import pyjamas.rannotations.rpolyline as pjsannpol
 from pyjamas.rimage.csgraph import csgraph_from_dense
+import pyjamas.rimage.rimcore as rimcore
 
 
 class rimutils:
@@ -91,7 +92,12 @@ class rimutils:
         :return: numpy.ndarray with the open image.
         """
 
-        im = io.imread(filename)
+        _, ext = os.path.splitext(filename)
+
+        if ext in rimcore.rimage.image_extensions:
+            im = io.imread(filename)
+        elif ext in rimcore.rimage.other_image_extensions:
+            im = io.imread(filename, plugin='tifffile')
 
         # Multi-channel images: shift the number of channels (im.shape[2]) to the first dimension.
         if im.ndim == 3 and im.shape[2] == 3:
@@ -100,7 +106,8 @@ class rimutils:
         # Multi-channel time series.
         elif im.ndim == 4:
             if channel_method is None or channel_method is False:
-                channel_method, _ = QtWidgets.QInputDialog.getItem(None, "Multi-channel sequence", "Choose what to open:",
+                channel_method, _ = QtWidgets.QInputDialog.getItem(None, "Multi-channel sequence",
+                                                                   "Choose what to open:",
                                                                    [x.value for x in rimutils.ChannelMethod], 0, False)
             else:
                 channel_method = channel_method.value

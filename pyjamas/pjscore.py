@@ -1075,7 +1075,7 @@ class PyJAMAS(QtCore.QObject):
             file_name_str = str(file_name).lower()
             _, extension = os.path.splitext(file_name_str)
 
-            if extension in rimcore.rimage.image_extensions:
+            if extension in rimcore.rimage.image_extensions + rimcore.rimage.other_image_extensions:
                 self.io.cbLoadTimeSeries(file_name_str)
             elif extension == PyJAMAS.data_extension:
                 pjfiles.append(file_name_str)
