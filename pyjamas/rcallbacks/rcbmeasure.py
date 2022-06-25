@@ -162,7 +162,7 @@ class RCBMeasure(RCallback):
 
         # If supposed to use a background file, load it ...
         if measurements.get('pixels') and not measurements.get('image') and not measurements.get('sample'):
-            bgfilepath = RUtils.set_extension(measurements.get('filename'), self.pjs.backgroundimage_extension)
+            bgfilepath = RUtils.set_extension(self.pjs.filename, self.pjs.backgroundimage_extension)
             if os.path.exists(bgfilepath):
                 bgstack = rimutils.read_stack(bgfilepath)
             else:
