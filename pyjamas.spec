@@ -54,5 +54,5 @@ app = BUNDLE(
     name='pyjamas.app',
     icon='pyjamas/pyjamas.ico',
     bundle_identifier=None,
-    version='2022.6.1',
+    version='2022.6.2',
 )
