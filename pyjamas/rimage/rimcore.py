@@ -43,7 +43,6 @@ class rimage:
     """
 
     image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg', '.jpeg', '.gif', '.png', '.bmp')
-    other_image_extensions: Tuple[str] = ('.bg',)
 
     def __init__(self, image_in):
         self.image_array: numpy.array = image_in

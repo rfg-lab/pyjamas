@@ -102,7 +102,7 @@ class PyJAMAS(QtCore.QObject):
     # Data file extension.
     data_extension: str = '.pjs'
     matlab_extension: str = '.mat'
-    image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg', '.jpeg', '.gif', '.png', '.bmp')
+    image_extensions: Tuple[str] = rimcore.rimage.image_extensions
     plugin_extension: str = '.py'
     notebook_extension: str = '.ipynb'
     classifier_extension: str = '.cfr'
@@ -1075,7 +1075,7 @@ class PyJAMAS(QtCore.QObject):
             file_name_str = str(file_name).lower()
             _, extension = os.path.splitext(file_name_str)
 
-            if extension in rimcore.rimage.image_extensions + rimcore.rimage.other_image_extensions:
+            if extension in PyJAMAS.image_extensions + (PyJAMAS.backgroundimage_extension,):
                 self.io.cbLoadTimeSeries(file_name_str)
             elif extension == PyJAMAS.data_extension:
                 pjfiles.append(file_name_str)
