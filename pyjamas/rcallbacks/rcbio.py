@@ -71,12 +71,13 @@ class RCBIO(RCallback):
 
         _, ext = os.path.splitext(filename)
 
-        if ext.lower() not in rimage.image_extensions:
+        # Read image.
+        theimage = rimutils.read_stack(filename, channel_method, index)
+        if theimage is not None:
+            self.pjs.slices = theimage
+        else:
             self.pjs.statusbar.showMessage("That does not look like an image.")
             return False
-
-        # Read image.
-        self.pjs.slices = rimutils.read_stack(filename, channel_method, index)
 
         # Clear annotation undo stack.
         self.pjs.undo_stack.clear()
@@ -600,7 +601,7 @@ class RCBIO(RCallback):
 
         self.pjs.cwd = os.path.dirname(filename)
 
-        if filename[-4:] != PyJAMAS.image_extensions:
+        if filename[-4:] not in PyJAMAS.image_extensions:
             filename = RUtils.set_extension(filename, PyJAMAS.image_extensions[0])
 
         if (polyline is None) | (polyline == []):

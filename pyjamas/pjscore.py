@@ -102,10 +102,11 @@ class PyJAMAS(QtCore.QObject):
     # Data file extension.
     data_extension: str = '.pjs'
     matlab_extension: str = '.mat'
-    image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg', '.jpeg', '.gif', '.png', '.bmp')
+    image_extensions: Tuple[str] = rimcore.rimage.image_extensions
     plugin_extension: str = '.py'
     notebook_extension: str = '.ipynb'
     classifier_extension: str = '.cfr'
+    backgroundimage_extension: str = '.bg'
 
     # Plotting constants.
     fiducial_color = QtCore.Qt.magenta
@@ -124,7 +125,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2022.6.0'
+    __version__: str = '2022.6.1'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -1074,7 +1075,7 @@ class PyJAMAS(QtCore.QObject):
             file_name_str = str(file_name).lower()
             _, extension = os.path.splitext(file_name_str)
 
-            if extension in rimcore.rimage.image_extensions:
+            if extension in PyJAMAS.image_extensions + (PyJAMAS.backgroundimage_extension,):
                 self.io.cbLoadTimeSeries(file_name_str)
             elif extension == PyJAMAS.data_extension:
                 pjfiles.append(file_name_str)
@@ -1082,6 +1083,8 @@ class PyJAMAS(QtCore.QObject):
                 siestafiles.append(file_name_str)
             elif extension == PyJAMAS.classifier_extension:
                 self.io.cbLoadClassifier(file_name_str)
+            elif extension == PyJAMAS.plugin_extension:
+                self.plugins.cbInstallPlugin(file_name_str)
 
         if pjfiles:
             self.io.cbLoadAnnotations(pjfiles, replace=replace_flag)

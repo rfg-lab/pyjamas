@@ -44,6 +44,7 @@ import warnings
 
 import pyjamas.rannotations.rpolyline as pjsannpol
 from pyjamas.rimage.csgraph import csgraph_from_dense
+import pyjamas.rimage.rimcore as rimcore
 
 
 class rimutils:
@@ -65,7 +66,8 @@ class rimutils:
     # everywhere if, for instance, one day we decide to use a different method to read a stack, I created class methods
     # for them here.
     @classmethod
-    def read_stack(cls, filename: Optional[str] = None, channel_method: Optional[ChannelMethod] = None, index: int = -1) -> numpy.ndarray:
+    def read_stack(cls, filename: Optional[str] = None, channel_method: Optional[ChannelMethod] = None,
+                   index: int = -1) -> numpy.ndarray:
         """
         Reads an image using skimage.io.imread.
 
@@ -88,10 +90,20 @@ class rimutils:
         :param filename: input file path
         :param channel_method: one of the values in rimutils.ChannelMethods; for a multi-channel sequence, determines whether to open a channel or a slice
         :param index: index of the channel or slice to open (with origin at 0).
-        :return: numpy.ndarray with the open image.
+        :return: numpy.ndarray with the open image, None if failed to read the image.
         """
 
-        im = io.imread(filename)
+        _, ext = os.path.splitext(filename)
+
+        # First try to read images within the allowed extensions.
+        if ext in rimcore.rimage.image_extensions:
+            im = io.imread(filename)
+        # If the extension is unknown, try to read as a tiff file.
+        else:
+            try:
+                im = io.imread(filename, plugin='tifffile')
+            except:
+                return None
 
         # Multi-channel images: shift the number of channels (im.shape[2]) to the first dimension.
         if im.ndim == 3 and im.shape[2] == 3:
@@ -100,7 +112,8 @@ class rimutils:
         # Multi-channel time series.
         elif im.ndim == 4:
             if channel_method is None or channel_method is False:
-                channel_method, _ = QtWidgets.QInputDialog.getItem(None, "Multi-channel sequence", "Choose what to open:",
+                channel_method, _ = QtWidgets.QInputDialog.getItem(None, "Multi-channel sequence",
+                                                                   "Choose what to open:",
                                                                    [x.value for x in rimutils.ChannelMethod], 0, False)
             else:
                 channel_method = channel_method.value
@@ -115,11 +128,11 @@ class rimutils:
 
             if index < 0 or index >= im.shape[0]:
                 index, _ = QtWidgets.QInputDialog.getItem(None, "Multi-channel sequence", channel_method,
-                                                          [str(x+1) for x in range(im.shape[0])], 0,
+                                                          [str(x + 1) for x in range(im.shape[0])], 0,
                                                           False)
                 index = int(index)
 
-            im = im[index-1]
+            im = im[index - 1]
 
         return im
 
@@ -188,8 +201,8 @@ class rimutils:
 
     @classmethod
     def find_seeds_gwdt(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
-                   binary_dilation_radius: int = 0,
-                   min_distance_edge: float = 0.0) -> (numpy.ndarray, numpy.ndarray):
+                        binary_dilation_radius: int = 0,
+                        min_distance_edge: float = 0.0) -> (numpy.ndarray, numpy.ndarray):
         """
         Find seeds using a gradient-weighted distance transform instead of the regular distance transform.
 
@@ -203,9 +216,10 @@ class rimutils:
             return numpy.empty((0))
 
         # Calculate distance transform.
-        distance_im, thresholded_im = rimutils.distance_transform_gradient_weighted(im, window_size, binary_dilation_radius)
+        distance_im, thresholded_im = rimutils.distance_transform_gradient_weighted(im, window_size,
+                                                                                    binary_dilation_radius)
         # Extract the local maxima from the distance transform.
-        #cls.write_stack(f"/Users/rodrigo/Documents/WORK/SHUTDOWN/Delete/{str(binary_dilation_radius)}.tif", distance_im)
+        # cls.write_stack(f"/Users/rodrigo/Documents/WORK/SHUTDOWN/Delete/{str(binary_dilation_radius)}.tif", distance_im)
         max_dist_im = distance_im >= min_distance_edge
         max_dist_im = label(dilation(max_dist_im, square(5)))
         properties_msr = regionprops(max_dist_im)
@@ -229,7 +243,8 @@ class rimutils:
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
     @classmethod
-    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Optional[Tuple[str]] = None, color_map: str = 'gray',
+    def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Optional[Tuple[str]] = None,
+                   color_map: str = 'gray',
                    display: bool = True, font_size: int = 8) -> (Figure, Axes):
         """
 
@@ -563,11 +578,11 @@ class rimutils:
 
                     # If the user wants to interpolate the vector field in specific points, and none of those points is
                     # in a given interrogation window, just skip the window by leaving the while loop.
-                    #thewindow = mplpth.Path(
+                    # thewindow = mplpth.Path(
                     #    numpy.array([[mincoli, minrowi], [mincoli, maxrowi], [maxcoli, maxrowi], [maxcoli, minrowi],
                     #                 [mincoli, minrowi]]),
                     #    closed=True)
-                    #if points_flag and numpy.count_nonzero(thewindow.contains_points(desired_step_sz)) == 0:
+                    # if points_flag and numpy.count_nonzero(thewindow.contains_points(desired_step_sz)) == 0:
                     #    max_normxcorr = -1.0
                     #    break
                     # Do this only for the windows that we are interested
@@ -726,13 +741,15 @@ class rimutils:
         x0 = x0[good_indices]
 
         print("before")
-        Xvaldesired = scipy.interpolate.griddata(numpy.vstack((y0, x0)).T, xval, numpy.vstack((Yf, Xf)).T, method='linear', fill_value=0.0)
+        Xvaldesired = scipy.interpolate.griddata(numpy.vstack((y0, x0)).T, xval, numpy.vstack((Yf, Xf)).T,
+                                                 method='linear', fill_value=0.0)
         print("mid")
-        Yvaldesired = scipy.interpolate.griddata(numpy.vstack((y0, x0)).T, yval, numpy.vstack((Yf, Xf)).T, method='linear', fill_value=0.0)
+        Yvaldesired = scipy.interpolate.griddata(numpy.vstack((y0, x0)).T, yval, numpy.vstack((Yf, Xf)).T,
+                                                 method='linear', fill_value=0.0)
         print("after")
 
-        #Xvaldesired = RUtils.bicubic_interpolation(Y0[:, 0], X0[0, :], Xval, Yf, Xf)
-        #Yvaldesired = RUtils.bicubic_interpolation(Y0[:, 0], X0[0, :], Yval, Yf, Xf)
+        # Xvaldesired = RUtils.bicubic_interpolation(Y0[:, 0], X0[0, :], Xval, Yf, Xf)
+        # Yvaldesired = RUtils.bicubic_interpolation(Y0[:, 0], X0[0, :], Yval, Yf, Xf)
 
         if plots:
             # Calculate the end point of the flow field vector.
@@ -749,8 +766,8 @@ class rimutils:
 
     @classmethod
     def flow_at_points(cls, firstslice: numpy.ndarray, secondslice: numpy.ndarray, point_array: numpy.ndarray,
-             window_sz: numpy.ndarray = numpy.array([64, 64]), gradient_flag: bool = False,
-             min_normxcorr: numpy.double = 0.0) -> numpy.ndarray:
+                       window_sz: numpy.ndarray = numpy.array([64, 64]), gradient_flag: bool = False,
+                       min_normxcorr: numpy.double = 0.0) -> numpy.ndarray:
         """
         Calculates the flow field between firstslice and secondslice using local cross-correlation (PIV).
 
@@ -858,7 +875,8 @@ class rimutils:
                 # from the position where placing the top-left corner of the interrogation window (with respect
                 # to the search window) produced the maximum cross-correlation
                 # (mincols+max_loc[0], minrows+max_loc[1]).
-                flow_vectors[point_index, :] = numpy.asarray([minrows + max_loc[1] - minrowi, mincols + max_loc[0] - mincoli])
+                flow_vectors[point_index, :] = numpy.asarray(
+                    [minrows + max_loc[1] - minrowi, mincols + max_loc[0] - mincoli])
             else:
                 flow_vectors[point_index, :] = numpy.asarray([0, 0])
 
@@ -906,11 +924,11 @@ class rimutils:
             high = numpy.percentile(image_array, high)
 
         if high == low:
-            image_out[:] = (minimum+maximum)/2
+            image_out[:] = (minimum + maximum) / 2
             return image_out
 
         # Determine the scaling factor.
-        sc = (maximum - minimum)/(high - low)
+        sc = (maximum - minimum) / (high - low)
 
         # Linear stretch of image_in.
         if low != 0:
@@ -959,7 +977,8 @@ class rimutils:
         return numpy.hypot(x, y).astype(numpy.uint16)
 
     @classmethod
-    def local_threshold_segm(cls, im: Optional[numpy.ndarray] = None, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0, border_objects: bool = False) -> list:
+    def local_threshold_segm(cls, im: Optional[numpy.ndarray] = None, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
+                             binary_dilation_radius: int = 0, border_objects: bool = False) -> list:
         """
         Threshold-based segmentation of the image. Uses an adaptive threshold as implemented in
         skimage.filters.threshold_local.
@@ -979,7 +998,8 @@ class rimutils:
         return cls.extract_contours(labels, border_objects)
 
     @classmethod
-    def local_threshold(cls, im: Optional[numpy.ndarray] = None, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0) -> (numpy.ndarray, numpy.ndarray, numpy.ndarray):
+    def local_threshold(cls, im: Optional[numpy.ndarray] = None, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
+                        binary_dilation_radius: int = 0) -> (numpy.ndarray, numpy.ndarray, numpy.ndarray):
 
         if im is None or im is False:
             return numpy.empty((0))
@@ -1014,7 +1034,8 @@ class rimutils:
         return thresholded_im, thresholded_im_morph, thresholded_im_final
 
     @classmethod
-    def waterseed(cls, image: Optional[numpy.ndarray] = None, seeds: Optional[numpy.ndarray] = None, border_objects: bool = False) -> list:
+    def waterseed(cls, image: Optional[numpy.ndarray] = None, seeds: Optional[numpy.ndarray] = None,
+                  border_objects: bool = False) -> list:
         """
         Marker-based segmentation of the image. Uses the watershed, region growing algorithm as implemented in
         skimage.morphology.
@@ -1072,13 +1093,12 @@ class rimutils:
 
                 # Add polygon only if not touching edge.
                 if border_objects or not rimutils.border_object(
-                    aContour, labeled_image.shape[0], labeled_image.shape[1]
+                        aContour, labeled_image.shape[0], labeled_image.shape[1]
                 ):
                     aContour = (numpy.asarray(aContour)[:, ::-1]).tolist()
                     contour_list.append(aContour)
 
         return contour_list
-
 
     @classmethod
     def generate_subimages(cls, image: numpy.ndarray, subimage_sz: Tuple[int, int], step_sz: Tuple[int, int],
@@ -1132,7 +1152,7 @@ class rimutils:
     @classmethod
     def interior_object(cls, coordinates: numpy.ndarray, width: int, height: int) -> bool:
         return numpy.all((coordinates[:, 0] > 0) & (coordinates[:, 0] < (width - 1)) & (coordinates[:, 1] > 0) & (
-                    coordinates[:, 1] < (height - 1)))
+                coordinates[:, 1] < (height - 1)))
 
     @classmethod
     def shift_image(cls, image: numpy.ndarray, translation_vector: numpy.ndarray) -> numpy.ndarray:
@@ -1167,7 +1187,6 @@ class rimutils:
         n_fiducials_for_registration = sum(
             a_fiducial[0] != -1 for a_fiducial in reference_fiducials
         )
-
 
         for a_slice_index in range(image.shape[0]):
             target_fiducials = coordinates[a_slice_index]
@@ -1223,7 +1242,7 @@ class rimutils:
 
     @classmethod
     def register_flow(cls, image: numpy.ndarray, coordinates: numpy.ndarray,
-                     reference_slice_index: int = 0) -> numpy.ndarray:
+                      reference_slice_index: int = 0) -> numpy.ndarray:
         pass
 
     @classmethod
@@ -1260,7 +1279,8 @@ class rimutils:
     @classmethod
     def histogram_figure(cls, image: numpy.ndarray, display: bool = True) -> Figure:
         f = plt.figure()
-        plt.hist(image.flatten(), bins='auto', range=(0, image.max()), density=True, facecolor='green')  # arguments are passed to numpy.histogram
+        plt.hist(image.flatten(), bins='auto', range=(0, image.max()), density=True,
+                 facecolor='green')  # arguments are passed to numpy.histogram
 
         if display:
             plt.show()
@@ -1268,7 +1288,9 @@ class rimutils:
         return f
 
     @classmethod
-    def distance_transform_gradient_weighted(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE, binary_dilation_radius: int = 0, sigma: float = GRADMAG_DEFAULT_SIGMA) -> (numpy.ndarray, numpy.ndarray):
+    def distance_transform_gradient_weighted(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
+                                             binary_dilation_radius: int = 0, sigma: float = GRADMAG_DEFAULT_SIGMA) -> (
+            numpy.ndarray, numpy.ndarray):
         if im is None or im is False:
             return numpy.empty((0))
 
@@ -1283,7 +1305,7 @@ class rimutils:
         grad_min = gradient_im.min()
         grad_max = gradient_im.max()
 
-        weighted_distance_im = distance_im * numpy.exp(1. - (gradient_im-grad_min) / (grad_max-grad_min))
+        weighted_distance_im = distance_im * numpy.exp(1. - (gradient_im - grad_min) / (grad_max - grad_min))
 
         return weighted_distance_im, thresholded_im
 

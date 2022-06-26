@@ -19,13 +19,16 @@
 from typing import Tuple
 
 import matplotlib
+
 matplotlib.use('Qt5Agg')  # https://stackoverflow.com/questions/21784641/installation-issue-with-matplotlib-python
 import matplotlib.pyplot as plt
+
 plt.ioff()  # to keep figure windows from popping up unless show is invoked. Alternatively, use the 'Agg' backend (instead of 'Qt5Agg') above.
 from networkx.algorithms.shortest_paths.weighted import dijkstra_path
 import numpy
 from PIL import Image
-from pyjamas.rimage.rimutils import rimutils
+
+import pyjamas.rimage.rimutils as rimutils
 
 
 # SHOULD THIS BE CALLED RImageOps and all methods be static (similar to PIL.ImageOps)
@@ -42,7 +45,7 @@ class rimage:
     image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg', '.jpeg', '.gif', '.png', '.bmp')
 
     def __init__(self, image_in):
-        self.image_array:numpy.array = image_in
+        self.image_array: numpy.array = image_in
 
     # Return a tuple with all the points between thesrc and thedst. thesrc and thedst are in (r, c) format
     def livewire(self, thesrc, thedst, margin, xy=False):

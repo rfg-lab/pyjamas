@@ -50,7 +50,7 @@ Batch measurements
 
    f. **image extension**: the extension of the images in each subfolder.
 
-   g. **intensity normalization**: correct for photobleaching (by dividing by the mean image intensity), background (subtracting the image mode, or the mode of the region of the image occupied by the sample if there are empty regions) and photobleaching correction (as before, or restricting the calculation of the image mean to the pixels covered by the sample), or no normalization (none).
+   g. **intensity normalization**: correct for photobleaching (by dividing by the mean image intensity), background (subtracting the image mode, or the mode of the region of the image occupied by the sample if there are empty regions) and photobleaching correction (as before, or restricting the calculation of the image mean to the pixels covered by the sample), or no normalization (none). There is also a file-based normalization option that uses a file with the same name as the image being corrected and PyJAMAS.backgroundimage_extension (.bg). The file contains an image with one slice or as many slices as the image being analyzed. This background image is used to correct for background and photobleaching. If the file-based option is selected but the background image is not found, the analysis reverts to using the mode and mean of the image under analysis.
 
    h. **analysis file name suffix**: suffix to add to the file used to store the analysis results (in csv format).
 
