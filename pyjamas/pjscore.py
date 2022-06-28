@@ -945,7 +945,15 @@ class PyJAMAS(QtCore.QObject):
         for thepoint in coordinates:
             thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
 
+        old_poly = self.polylines[z][index]
         self.polylines[z][index] = thepolyline
+
+        if pushundo:
+            self.undo_stack.push(
+                {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': index, 'details': old_poly})
+            self.undo_stack.push(
+                {'changetype': undo_modes.POLYLINE_ADDED, 'frame': z, 'index': index,
+                 'details': None})
 
         # Draw the polyline if it is being added to the right time point.
         if paint and z == self.curslice:
@@ -989,6 +997,18 @@ class PyJAMAS(QtCore.QObject):
                 # If ids are on display, repaint them.
                 if self.display_fiducial_ids:
                     self.repaint()
+
+        return poly
+
+    def removePolylineByIndex(self, index: int, z: int, paint: bool = True, pushundo: bool = False):
+
+        poly = self.polylines[z].pop(index)
+        if pushundo:
+            self.undo_stack.push(
+                {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': index, 'details': poly})
+
+        if paint and self.curslice == z:
+            self.repaint()
 
         return poly
 

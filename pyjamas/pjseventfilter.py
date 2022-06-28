@@ -545,7 +545,6 @@ class PJSEventFilter(QtCore.QObject):
         # Try to make a mask of the polyline, if the polyline is too small it will fail, returning False
         try:
             obj_mask = rimutils.mask_from_polylines((self.pjs.height, self.pjs.width), [thepolyline], brushsz=0)
-            self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo = True)
         except IndexError:
             return False
 
@@ -560,24 +559,24 @@ class PJSEventFilter(QtCore.QObject):
         labelled_im, n_objs = label(obj_mask, connectivity=1, background=0, return_num=True)
 
         contours = numpy.asarray(rimutils.extract_contours(labelled_im, border_objects=True))
-        thepolylines = [QtGui.QPolygonF() for _ in range(len(contours))]
-        bounding_rect = QtGui.QPolygonF(QtCore.QRectF(self.pjs.brush_size*3, self.pjs.brush_size*3,
-                                                      self.pjs.width - self.pjs.brush_size - 1, self.pjs.height - self.pjs.brush_size - 1))
-        for c, this_contour in enumerate(contours):
-            if len(this_contour):
-                thepolylines[c] = rutils.RUtils.ndarray2qpolygonf(this_contour)
-                thepolylines[c] = thepolylines[c].intersected(bounding_rect)
-                thepolylines[c].translate(-self.pjs.brush_size * 2, -self.pjs.brush_size * 2)  # Transform to og coords
+        bounding_rect = QtGui.QPolygonF(QtCore.QRectF(self.pjs.brush_size * 3, self.pjs.brush_size * 3,
+                                                      self.pjs.width - self.pjs.brush_size - 1,
+                                                      self.pjs.height - self.pjs.brush_size - 1))
+        thepolylines = [rutils.RUtils.ndarray2qpolygonf(this_contour).
+                        intersected(bounding_rect).
+                        translated(-self.pjs.brush_size * 2, -self.pjs.brush_size * 2)
+                        for this_contour in contours]
 
-                duplicate_polyline = False  # Extract contours returns multiple boundaries sometimes, remove these
-                for c_test in range(0, c):
-                    if thepolylines[c].intersects(thepolylines[c_test]):
-                        duplicate_polyline = True
-                        break
-
-                testpolyline = RPolyline(thepolylines[c])  # For ensuring area is nonzero
-                if testpolyline.area() > 0 and not duplicate_polyline:
-                    self.pjs.addPolyline(testpolyline.points, self.pjs.curslice, paint=False, pushundo=True)
+        areas = numpy.array([RPolyline(this_polyline).area() for this_polyline in thepolylines])
+        thepolylines[:] = [thepolylines[index] for index in numpy.where(areas > 0)[0]]  # Remove polylines of 0 area
+        if len(thepolylines) > 0:  # Substitute the first new polyline in the same index as the previous, append others
+            self.pjs.replacePolyline(item_index, RPolyline(thepolylines[0]).points, self.pjs.curslice, paint=False,
+                                     pushundo=True)
+            if len(thepolylines) > 1:
+                [self.pjs.addPolyline(RPolyline(this_polyline).points, self.pjs.curslice, paint=False, pushundo=True)
+                 for this_polyline in thepolylines[1:]]
+        else:  # No polylines found, simply remove the old one
+            self.pjs.removePolylineByIndex(item_index, self.pjs.curslice, paint=False, pushundo=True)
 
         self.pjs.repaint()
         return True
