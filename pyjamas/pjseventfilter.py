@@ -548,7 +548,6 @@ class PJSEventFilter(QtCore.QObject):
         except IndexError:
             return False
 
-        obj_mask = numpy.pad(obj_mask, pad_width=self.pjs.brush_size * 2, mode='constant', constant_values=0)
         if event.buttons() == QtCore.Qt.LeftButton:  # Dilation
             obj_mask = binary_dilation(obj_mask, disk(self.pjs.brush_size))
         elif event.buttons() == QtCore.Qt.RightButton:  # Erosion
@@ -557,18 +556,16 @@ class PJSEventFilter(QtCore.QObject):
             obj_mask = binary_erosion(obj_mask, disk(self.pjs.brush_size - 1))
 
         labelled_im, n_objs = label(obj_mask, connectivity=1, background=0, return_num=True)
-
         contours = numpy.asarray(rimutils.extract_contours(labelled_im, border_objects=True))
-        bounding_rect = QtGui.QPolygonF(QtCore.QRectF(self.pjs.brush_size * 3, self.pjs.brush_size * 3,
-                                                      self.pjs.width - self.pjs.brush_size - 1,
-                                                      self.pjs.height - self.pjs.brush_size - 1))
-        thepolylines = [rutils.RUtils.ndarray2qpolygonf(this_contour).
-                        intersected(bounding_rect).
-                        translated(-self.pjs.brush_size * 2, -self.pjs.brush_size * 2)
-                        for this_contour in contours]
+        thepolylines = [rutils.RUtils.ndarray2qpolygonf(this_contour) for this_contour in contours]
 
+        # Boundary objects will not have closed contours, fix that
+        thepolylines[:] = [this_polyline if this_polyline.isClosed() else this_polyline << this_polyline[0]
+                           for this_polyline in thepolylines]
+
+        # Remove polylines of 0 area
         areas = numpy.array([RPolyline(this_polyline).area() for this_polyline in thepolylines])
-        thepolylines[:] = [thepolylines[index] for index in numpy.where(areas > 0)[0]]  # Remove polylines of 0 area
+        thepolylines[:] = [thepolylines[index] for index in numpy.where(areas > 0)[0]]
         if len(thepolylines) > 0:  # Substitute the first new polyline in the same index as the previous, append others
             self.pjs.replacePolyline(item_index, RPolyline(thepolylines[0]).points, self.pjs.curslice, paint=False,
                                      pushundo=True)
