@@ -1080,7 +1080,7 @@ class rimutils:
         :return:
         """
         contour_list = list([])
-        thelabels = numpy.unique(labeled_image)
+        thelabels = numpy.nonzero(numpy.unique(labeled_image))
 
         for aLabel in thelabels:
             bin_mask = numpy.asarray(labeled_image == aLabel,
