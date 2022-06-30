@@ -556,8 +556,8 @@ class PJSEventFilter(QtCore.QObject):
             obj_mask = binary_erosion(obj_mask, disk(self.pjs.brush_size - 1))
 
         labelled_im, n_objs = label(obj_mask, connectivity=1, background=0, return_num=True)
-        contours = numpy.asarray(rimutils.extract_contours(labelled_im, border_objects=True))
-        thepolylines = [rutils.RUtils.ndarray2qpolygonf(this_contour) for this_contour in contours]
+        contours = rimutils.extract_contours(labelled_im, border_objects=True)
+        thepolylines = [rutils.RUtils.ndarray2qpolygonf(numpy.asarray(this_contour)) for this_contour in contours]
 
         # Boundary objects will not have closed contours, fix that
         thepolylines[:] = [this_polyline if this_polyline.isClosed() else this_polyline << this_polyline[0]
@@ -570,8 +570,8 @@ class PJSEventFilter(QtCore.QObject):
             self.pjs.replacePolyline(item_index, RPolyline(thepolylines[0]).points, self.pjs.curslice, paint=False,
                                      pushundo=True)
             if len(thepolylines) > 1:
-                [self.pjs.addPolyline(RPolyline(this_polyline).points, self.pjs.curslice, paint=False, pushundo=True)
-                 for this_polyline in thepolylines[1:]]
+                for this_polyline in thepolylines[1:]:
+                    self.pjs.addPolyline(RPolyline(this_polyline).points, self.pjs.curslice, paint=False, pushundo=True)
         else:  # No polylines found, simply remove the old one
             self.pjs.removePolylineByIndex(item_index, self.pjs.curslice, paint=False, pushundo=True)
 
