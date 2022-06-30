@@ -78,7 +78,7 @@ class rimage:
         # Doing im = numpy.max(im) - im produces the same result, but reallocates the memory.
 
         # Create graph.
-        G = rimutils.makeGraphX(im)
+        G = rimutils.rimutils.makeGraphX(im)
         path = dijkstra_path(G, tuple(src), tuple(dst))
 
         # Generate coordinates.
