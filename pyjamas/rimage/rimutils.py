@@ -1059,7 +1059,8 @@ class rimutils:
         :return:
         """
         contour_list = list([])
-        thelabels = numpy.unique(labeled_image[numpy.nonzero(labeled_image)])
+        thelabels = numpy.unique(labeled_image)
+
         for aLabel in thelabels:
             bin_mask = numpy.asarray(labeled_image == aLabel,
                                      dtype=int)  # skimage.segmentation.find_boundaries can also be used for this.
