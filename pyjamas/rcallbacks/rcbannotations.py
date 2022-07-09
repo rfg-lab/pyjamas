@@ -166,6 +166,18 @@ class RCBAnnotations(RCallback):
 
         return True
 
+    def cbDilateErodePolyline(self) -> bool:
+        """
+        Set annotation mode to dilate or erode the polyline clicked on.
+
+        :return: True.
+        """
+
+        self.pjs.annotation_mode = PyJAMAS.select_polyline_erosion_dilation
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+
+        return True
+
     def cbTrackFiducials(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None, wait_for_thread: bool = False) -> bool:
         """
         Match fiducials across slices in a stack based on minimum distance. Requires a constant number of fiducials. Runs in a different thread.
