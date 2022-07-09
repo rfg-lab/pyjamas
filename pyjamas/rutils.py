@@ -26,7 +26,7 @@ from typing import Iterable, List, Optional, Tuple
 
 import matplotlib
 import numpy
-from PyQt5 import QtGui, QtWidgets
+from PyQt5 import QtGui, QtWidgets, QtCore
 from scipy.spatial import ConvexHull, Delaunay
 from scipy.spatial.distance import cdist
 import seaborn as sns
@@ -83,6 +83,13 @@ class RUtils:
     @classmethod
     def qpolygonf2ndarray(cls, aqpolygonf: QtGui.QPolygonF) -> numpy.ndarray:
         return numpy.asarray(RUtils.qpolygonf2list(aqpolygonf))
+
+    @classmethod
+    def ndarray2qpolygonf(cls, andarray: numpy.ndarray) -> QtGui.QPolygonF:
+        thepolyline = QtGui.QPolygonF()
+        for thepoint in andarray:
+            thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
+        return thepolyline
 
     @classmethod
     def isperipheralpoint(cls, point_array: numpy.ndarray, index: int, concave_hull: bool = False,
