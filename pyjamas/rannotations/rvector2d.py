@@ -33,8 +33,8 @@ class RVector2D(rannotation.RAnnotation):
         """
         Creates a 2D vector.
 
-        :param origin: list, tuple, ndarray, ... Internally, a numpy.ndarray.
-        :param components: list, tuple, ndarray, ... Internally, a numpy.ndarray.
+        :param origin: list, tuple, ndarray, ... Internally, a numpy.ndarray. (x, y) coordinates of the origin point.
+        :param components: list, tuple, ndarray, ... Internally, a numpy.ndarray. (x, y) coordinates of the vector components).
         """
 
         super().__init__()
@@ -42,5 +42,20 @@ class RVector2D(rannotation.RAnnotation):
         # Define object variables here.
         self.origin = numpy.asarray(origin)  # origin
         self.components = numpy.asarray(components)  # vector coordinates
-        self._magnitude = -1
-        self._orientation = -1
+        self._magnitude = RVector2D.calculate_magnitude(self.origin, self.components)
+        self._orientation = RVector2D.calculate_orientation(self.origin, self.components)
+
+    def magnitude(self) -> numpy.float:
+        return self._magnitude
+
+    def orientation(self) -> numpy.float:
+        return self._orientation
+
+    @classmethod
+    def calculate_magnitude(cls, origin: numpy.ndarray, components: numpy.ndarray) -> numpy.float:
+        return numpy.linalg.norm(components - origin)
+
+    @classmethod
+    def calculate_orientation(cls, origin: numpy.ndarray, components: numpy.ndarray) -> numpy.float:
+        thevectorcoords = components - origin
+        return numpy.rad2deg(numpy.arctan2(thevectorcoords[1], thevectorcoords[0]))
