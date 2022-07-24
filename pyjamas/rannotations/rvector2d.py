@@ -29,21 +29,21 @@ class RVector2D(rannotation.RAnnotation):
 
     # Define static variables here.
 
-    def __init__(self, origin: object, components: object):
+    def __init__(self, origin: object, end: object):
         """
         Creates a 2D vector.
 
         :param origin: list, tuple, ndarray, ... Internally, a numpy.ndarray. (x, y) coordinates of the origin point.
-        :param components: list, tuple, ndarray, ... Internally, a numpy.ndarray. (x, y) coordinates of the vector components).
+        :param end: list, tuple, ndarray, ... Internally, a numpy.ndarray. (x, y) coordinates of the vector components).
         """
 
         super().__init__()
 
         # Define object variables here.
         self.origin = numpy.asarray(origin)  # origin
-        self.components = numpy.asarray(components)  # vector coordinates
-        self._magnitude = RVector2D.calculate_magnitude(self.origin, self.components)
-        self._orientation = RVector2D.calculate_orientation(self.origin, self.components)
+        self.end = numpy.asarray(end)  # vector coordinates
+        self._magnitude = RVector2D.calculate_magnitude(self.origin, self.end)
+        self._orientation = RVector2D.calculate_orientation(self.origin, self.end)
 
     def magnitude(self) -> numpy.float:
         return self._magnitude
@@ -52,10 +52,10 @@ class RVector2D(rannotation.RAnnotation):
         return self._orientation
 
     @classmethod
-    def calculate_magnitude(cls, origin: numpy.ndarray, components: numpy.ndarray) -> numpy.float:
-        return numpy.linalg.norm(components - origin)
+    def calculate_magnitude(cls, origin: numpy.ndarray, end: numpy.ndarray) -> numpy.float:
+        return numpy.linalg.norm(end - origin)
 
     @classmethod
-    def calculate_orientation(cls, origin: numpy.ndarray, components: numpy.ndarray) -> numpy.float:
-        thevectorcoords = components - origin
+    def calculate_orientation(cls, origin: numpy.ndarray, end: numpy.ndarray) -> numpy.float:
+        thevectorcoords = end - origin
         return numpy.rad2deg(numpy.arctan2(thevectorcoords[1], thevectorcoords[0]))

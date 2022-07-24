@@ -173,7 +173,7 @@ class rimutils:
             max_dist_im = label(max_dist_im)
 
         else:
-            # Detect seeds by globally thresholding distance transform and calculating centroids of connected components. -------
+            # Detect seeds by globally thresholding distance transform and calculating centroids of connected end. -------
             max_dist_im = distance_im >= min_distance_edge
             max_dist_im = label(dilation(max_dist_im, square(5)))
 
@@ -498,8 +498,8 @@ class rimutils:
         :param min_normxcorr: minimum acceptable cross-correlation value (numpy.double).
         :rtype: (numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray)
         :return: (Xvaldesired, Yvaldesired, X0desired, Y0desired)
-        Xvaldesired: X components of the flow field vectors (numpy.ndarray).
-        Yvaldesired: Y components of the flow field vectors (numpy.ndarray).
+        Xvaldesired: X end of the flow field vectors (numpy.ndarray).
+        Yvaldesired: Y end of the flow field vectors (numpy.ndarray).
         Xf: X coordinates where the flow field was calculated (numpy.ndarray).
         Yf: Y coordinates where the flow field was calculated (numpy.ndarray).
         """
@@ -783,7 +783,7 @@ class rimutils:
         :param min_normxcorr: minimum acceptable cross-correlation value (numpy.double).
         :rtype: numpy.ndarray
         :return: flow_vectors
-        flow_vectors: [row, col] ([Y, X]) components of the flow at point_array points (numpy.ndarray).
+        flow_vectors: [row, col] ([Y, X]) end of the flow at point_array points (numpy.ndarray).
         """
 
         if isinstance(window_sz, numbers.Number):
@@ -800,7 +800,7 @@ class rimutils:
 
         ws0 = window_sz  # Store the original window size in case the pyramidal approach is used.
 
-        flow_vectors: numpy.ndarray = numpy.zeros(point_array.shape)  # Flow vector components.
+        flow_vectors: numpy.ndarray = numpy.zeros(point_array.shape)  # Flow vector end.
 
         for point_index, apoint in enumerate(point_array):
             ii = apoint[0]  # rows
