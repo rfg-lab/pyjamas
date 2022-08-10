@@ -2,11 +2,17 @@ import os.path
 
 import numpy
 import pytest
+import skimage
 
 from pyjamas.pjscore import PyJAMAS
 
+FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/unit/fixtures/'
+IMAGE_FIXTURE: str = 'image.tif'
+PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
 TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/tmp/'
-TMP_IMG_FILE: str = 'animage.tif'
+TMP_IMG_FILE: str = 'image.tif'
+TMP_PJS_FILE: str = 'annotations.pjs'
+TMP_MAT_FILE: str = 'annotations.mat'
 
 
 @pytest.fixture
@@ -15,23 +21,51 @@ def pjs_fixture():
 
 
 @pytest.fixture
-def im3Dfw_fixture():
-    return PyJAMAS().slices
+def image_fixture():
+    return skimage.io.imread(os.path.join((FIXTURE_DIR, IMAGE_FIXTURE)))
 
 
 @pytest.fixture
-def im3Dbw_fixture():
-    return PyJAMAS().slices[:, :, -1::-1]
+def pjsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, PJSANNOTATIONS_FIXTURE)
 
 
-def test_cbLoadArray(pjs_fixture, im3Dbw_fixture):
-    pjs_fixture.io.cbLoadArray(im3Dbw_fixture)
-    assert numpy.array_equal(pjs_fixture.slices, im3Dbw_fixture)
+@pytest.fixture
+def imagepath_fixture():
+    return os.path.join(FIXTURE_DIR, IMAGE_FIXTURE)
 
 
-def test_cbSaveTimeSeries(pjs_fixture, im3Dfw_fixture):
+def test_cbLoadArray(pjs_fixture, image_fixture):
+    assert pjs_fixture.io.cbLoadArray(image_fixture)
+
+
+def test_cbSaveTimeSeries(pjs_fixture):
     assert pjs_fixture.io.cbSaveTimeSeries(os.path.join(TMP_DIR, TMP_IMG_FILE))
 
 
-def test_cbLoadTimeSeries(pjs_fixture, im3Dfw_fixture):
-    assert numpy.array_equal(pjs_fixture.io.cbLoadTimeSeries(os.path.join(TMP_DIR, TMP_IMG_FILE)), im3Dfw_fixture)
+def test_cbLoadTimeSeries(pjs_fixture, imagepath_fixture):
+    assert pjs_fixture.io.cbLoadTimeSeries(imagepath_fixture)
+
+
+def test_cbLoadAnnotations(pjs_fixture, pjsannotationspath_fixture):
+    assert pjs_fixture.io.cbLoadAnnotations(pjsannotationspath_fixture)
+
+
+def test_cbSaveAnnotations(pjs_fixture):
+    assert pjs_fixture.io.cbSaveAnnotations(os.path.join(TMP_DIR, TMP_PJS_FILE))
+
+
+def test_cbLoadAnnotations_additive(pjs_fixture, pjsannotationspath_fixture):
+    assert pjs_fixture.io.cbLoadAnnotations(pjsannotationspath_fixture, replace=False)
+
+
+def test_cbImportSIESTAAnnotations(pjs_fixture):
+    assert pjs_fixture.io.cbImportSIESTAAnnotations(os.path.join(FIXTURE_DIR, PJSANNOTATIONS_FIXTURE))
+
+
+def test_cbExportSIESTAAnnotations(pjs_fixture):
+    assert pjs_fixture.io.cbExportSIESTAAnnotations(os.path.join(TMP_DIR, TMP_MAT_FILE))
+
+
+def test_cbImportSIESTAAnnotations_additive(pjs_fixture):
+    assert pjs_fixture.io.cbImportSIESTAAnnotations(os.path.join(FIXTURE_DIR, PJSANNOTATIONS_FIXTURE), replace=False)
