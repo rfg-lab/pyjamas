@@ -117,7 +117,7 @@ class RUtils:
         return index in hull.vertices
 
     @classmethod
-    def circumcircle(cls, points: numpy.ndarray, simplex: numpy.ndarray) -> ((numpy.float, numpy.float), numpy.float):
+    def circumcircle(cls, points: numpy.ndarray, simplex: numpy.ndarray) -> ((float, float), float):
         """
         A circle which passes through all three vertices of a triangle. Also "Circumscribed circle".
         Blatantly stolen from plotly: https://plot.ly/python/alpha-shapes/

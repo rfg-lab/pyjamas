@@ -473,7 +473,7 @@ class rimutils:
     def flow(cls, firstslice: numpy.ndarray, secondslice: numpy.ndarray,
              desired_step_sz: numpy.ndarray = numpy.array([16, 16]),
              window_sz: numpy.ndarray = numpy.array([64, 64]), plots: bool = False, gradient_flag: bool = False,
-             border_width: numpy.int = 1, calculated_step_sz=None, filter_output: bool = False,
+             border_width: int = 1, calculated_step_sz=None, filter_output: bool = False,
              min_normxcorr: numpy.double = 0.0) -> (numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray):
         """
         Calculates the flow field between firstslice and secondslice using local cross-correlation (PIV).

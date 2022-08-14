@@ -968,7 +968,7 @@ class RCBIO(RCallback):
         self.pjs.cwd = os.path.dirname(filename)
 
         # Find max number of fiducials and polygons in any frame.
-        rnfiducials = numpy.zeros(self.pjs.n_frames, dtype=numpy.float)
+        rnfiducials = numpy.zeros(self.pjs.n_frames, dtype=float)
         max_n_polylines = 0
         for iSlice, thefiducials in enumerate(self.pjs.fiducials):
             rnfiducials[iSlice] = len(thefiducials)
@@ -977,7 +977,7 @@ class RCBIO(RCallback):
 
         # Create the fiducial array to send to Matlab.
         max_n_fiducials = numpy.amax(rnfiducials)
-        rfiducials = -1. * numpy.ones([numpy.int(max_n_fiducials), 3, self.pjs.n_frames], dtype=numpy.float)
+        rfiducials = -1. * numpy.ones([int(max_n_fiducials), 3, self.pjs.n_frames], dtype=float)
 
         # rpolylines is a list, which in Matlab is a cell.
         # The right dimensions are (max_n_fiducials, 1, self.pjs.n_frames)
@@ -986,19 +986,19 @@ class RCBIO(RCallback):
 
         for iSlice, thefiducials in enumerate(self.pjs.fiducials):
             if thefiducials:
-                thefiducials_array = numpy.asarray(thefiducials, dtype=numpy.float)
+                thefiducials_array = numpy.asarray(thefiducials, dtype=float)
                 rfiducials[0:thefiducials_array.shape[0], 0:2, iSlice] = thefiducials_array
-                rfiducials[0:thefiducials_array.shape[0], 2, iSlice] = numpy.float(iSlice)
+                rfiducials[0:thefiducials_array.shape[0], 2, iSlice] = float(iSlice)
 
             thepolylines = self.pjs.polylines[iSlice]
 
             if thepolylines:
                 for iPoly, thePoly in enumerate(thepolylines):
-                    theintpoly = [[numpy.float(pnt.x()), numpy.float(pnt.y())] for pnt in thePoly]
+                    theintpoly = [[float(pnt.x()), float(pnt.y())] for pnt in thePoly]
 
                     rpolylines[iPoly][0][iSlice] = theintpoly
 
-        imsize = [numpy.float(self.pjs.width), numpy.float(self.pjs.height), numpy.float(self.pjs.n_frames)]
+        imsize = [float(self.pjs.width), float(self.pjs.height), float(self.pjs.n_frames)]
 
         # Build dictionary with the variables. Dictionaries are converted to structs
         ud = {

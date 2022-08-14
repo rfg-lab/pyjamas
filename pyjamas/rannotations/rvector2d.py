@@ -45,17 +45,17 @@ class RVector2D(rannotation.RAnnotation):
         self._magnitude = RVector2D.calculate_magnitude(self.origin, self.end)
         self._orientation = RVector2D.calculate_orientation(self.origin, self.end)
 
-    def magnitude(self) -> numpy.float:
+    def magnitude(self) -> float:
         return self._magnitude
 
-    def orientation(self) -> numpy.float:
+    def orientation(self) -> float:
         return self._orientation
 
     @classmethod
-    def calculate_magnitude(cls, origin: numpy.ndarray, end: numpy.ndarray) -> numpy.float:
+    def calculate_magnitude(cls, origin: numpy.ndarray, end: numpy.ndarray) -> float:
         return numpy.linalg.norm(end - origin)
 
     @classmethod
-    def calculate_orientation(cls, origin: numpy.ndarray, end: numpy.ndarray) -> numpy.float:
+    def calculate_orientation(cls, origin: numpy.ndarray, end: numpy.ndarray) -> float:
         thevectorcoords = end - origin
         return numpy.rad2deg(numpy.arctan2(thevectorcoords[1], thevectorcoords[0]))
