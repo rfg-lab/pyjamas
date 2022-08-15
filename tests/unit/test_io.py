@@ -10,6 +10,7 @@ FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/unit/fixtures/'
 IMAGE_FIXTURE: str = 'image.tif'
 DISPLAY_FIXTURE: str = 'display.tif'
 PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
+MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
 TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/tmp/'
 TMP_IMG_FILE: str = 'image.tif'
 TMP_DISP_FILE: str = 'display.tif'
@@ -32,6 +33,11 @@ def display_fixture():
 @pytest.fixture
 def pjsannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, PJSANNOTATIONS_FIXTURE)
+
+
+@pytest.fixture
+def matannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, MATANNOTATIONS_FIXTURE)
 
 
 @pytest.fixture
@@ -65,16 +71,16 @@ def test_cbLoadAnnotations_additive(pjsannotationspath_fixture):
     assert PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture], replace=False)
 
 
-def test_cbImportSIESTAAnnotations():
-    assert PyJAMAS_FIXTURE.io.cbImportSIESTAAnnotations([os.path.join(FIXTURE_DIR, PJSANNOTATIONS_FIXTURE)])
+def test_cbImportSIESTAAnnotations(matannotationspath_fixture):
+    assert PyJAMAS_FIXTURE.io.cbImportSIESTAAnnotations([matannotationspath_fixture])
 
 
 def test_cbExportSIESTAAnnotations():
     assert PyJAMAS_FIXTURE.io.cbExportSIESTAAnnotations(os.path.join(TMP_DIR, TMP_MAT_FILE))
 
 
-def test_cbImportSIESTAAnnotations_additive():
-    assert PyJAMAS_FIXTURE.io.cbImportSIESTAAnnotations([os.path.join(FIXTURE_DIR, PJSANNOTATIONS_FIXTURE)],
+def test_cbImportSIESTAAnnotations_additive(matannotationspath_fixture):
+    assert PyJAMAS_FIXTURE.io.cbImportSIESTAAnnotations([matannotationspath_fixture],
                                                         replace=False)
 
 
@@ -87,3 +93,6 @@ def test_cbSaveDisplay(display_fixture, imagepath_fixture, pjsannotationspath_fi
 
 def test_cbExportMovie():
     assert PyJAMAS_FIXTURE.io.cbExportMovie(os.path.join(TMP_DIR, TMP_MOVIE_FILE))
+
+
+PyJAMAS_FIXTURE.app.quit()
