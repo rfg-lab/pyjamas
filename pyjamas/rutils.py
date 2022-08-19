@@ -74,7 +74,7 @@ class RUtils:
     @classmethod
     def qpolygonf2list(cls, aqpolygonf: QtGui.QPolygonF) -> list:
         if aqpolygonf is False or type(aqpolygonf) != QtGui.QPolygonF:
-            return list(None)
+            return []
 
         qpointf_list = list(aqpolygonf)
 
