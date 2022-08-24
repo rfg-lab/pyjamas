@@ -2,6 +2,7 @@ import gzip
 import os.path
 import pickle
 
+import cv2
 import numpy
 import pytest
 import skimage
@@ -12,6 +13,7 @@ from pyjamas.rutils import RUtils
 FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/unit/fixtures/'
 IMAGE_FIXTURE: str = 'image.tif'
 DISPLAY_FIXTURE: str = 'display.tif'
+MOVIE_FIXTURE: str = 'movie.avi'
 PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
 MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
 TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/tmp/'
@@ -46,6 +48,20 @@ def matannotationspath_fixture():
 @pytest.fixture
 def imagepath_fixture():
     return os.path.join(FIXTURE_DIR, IMAGE_FIXTURE)
+
+
+@pytest.fixture
+def movie_fixture():
+    movie = cv2.VideoCapture(os.path.join(FIXTURE_DIR, MOVIE_FIXTURE))
+
+    success, movie_array = movie.read()
+    success, slice = movie.read()
+
+    while success:
+        movie_array = numpy.concatenate((movie_array, slice), axis=0)
+        success, slice = movie.read()
+
+    return movie_array
 
 
 def test_cbLoadArray(image_fixture):
@@ -154,9 +170,21 @@ def test_cbSaveDisplay(display_fixture, image_fixture, pjsannotationspath_fixtur
     assert numpy.array_equal(display_fixture, skimage.io.imread(os.path.join(TMP_DIR, TMP_DISP_FILE)))
 
 
-"""
-def test_cbExportMovie():
-    assert PyJAMAS_FIXTURE.io.cbExportMovie(os.path.join(TMP_DIR, TMP_MOVIE_FILE))
-"""
+def test_cbExportMovie(movie_fixture, image_fixture, pjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
+    PyJAMAS_FIXTURE.io.cbExportMovie(os.path.join(TMP_DIR, TMP_MOVIE_FILE))
+
+    movie = cv2.VideoCapture(os.path.join(FIXTURE_DIR, MOVIE_FIXTURE))
+
+    success, movie_array = movie.read()
+    success, slice = movie.read()
+
+    while success:
+        movie_array = numpy.concatenate((movie_array, slice), axis=0)
+        success, slice = movie.read()
+
+    assert numpy.array_equal(movie_fixture, movie_array)
+
 
 PyJAMAS_FIXTURE.app.quit()
