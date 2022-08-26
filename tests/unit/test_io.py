@@ -80,6 +80,22 @@ def test_cbSaveTimeSeries(image_fixture):
     assert numpy.array_equal(image_fixture, skimage.io.imread(os.path.join(TMP_DIR, TMP_IMG_FILE)))
 
 
+def test_cbSaveROI(image_fixture, pjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
+
+    roi_coords = RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][0])
+    x_range = (int(min(roi_coords[:, 0])), int(max(roi_coords[:, 0])))
+    y_range = (int(min(roi_coords[:, 1])), int(max(roi_coords[:, 1])))
+    z_range = (0, 0)
+
+    PyJAMAS_FIXTURE.io.cbSaveROI(os.path.join(TMP_DIR, TMP_IMG_FILE), x_range, y_range, z_range)
+
+    assert numpy.array_equal(
+        image_fixture[z_range[0]:z_range[1] + 1, y_range[0]:y_range[1] + 1, x_range[0]:x_range[1] + 1],
+        skimage.io.imread(os.path.join(TMP_DIR, TMP_IMG_FILE)))
+
+
 def test_cbLoadAnnotations(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
