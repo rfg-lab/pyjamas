@@ -591,8 +591,8 @@ class RCBImage(RCallback):
             self.pjs.zoom_index = (self.pjs.zoom_index + 1) % len(PyJAMAS.zoom_factors)
 
         self.pjs.gView.scale(PyJAMAS.zoom_factors[self.pjs.zoom_index], PyJAMAS.zoom_factors[self.pjs.zoom_index])
-        self.pjs.MainWindow.resize(self.pjs.width * self.pjs.zoom_factors[self.pjs.zoom_index],
-                                   self.pjs.height * self.pjs.zoom_factors[self.pjs.zoom_index] + 60)
+        self.pjs.MainWindow.resize(int(self.pjs.width * self.pjs.zoom_factors[self.pjs.zoom_index]),
+                                   int(self.pjs.height * self.pjs.zoom_factors[self.pjs.zoom_index]) + 60)
         self.pjs.statusbar.showMessage(str(self.pjs.curslice + 1) + '/' + str(self.pjs.n_frames) +
                                        ' zoom: ' + str(PyJAMAS.zoom_factors[self.pjs.zoom_index]) + 'x')
 

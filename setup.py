@@ -16,43 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-""" See this to build an executable:
-https://setuptools.readthedocs.io/en/latest/setuptools.html#eggsecutable-scripts"""
-
-"""Building the package:
-python setup.py sdist bdist_wheel #  build_sphinx
-python -m twine upload dist/*
-
-or
-
-python -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
-python -m pip install -i https://test.pypi.org/simple/ pyjamas-rfglab
-
-# To install, open a new terminal (not within pycharm) and do:
-python -m pip uninstall pyjamas-rfglab
-python -m pip install pyjamas-rfglab
-
-# Building the app:
-MacOS: pyinstaller -n pyjamas --hidden-import="pyjamas.rplugins.base" --hidden-import="skimage.filters.thresholding" --hidden-import="skimage.filters.edges" --hidden-import="sklearn.utils._typedefs" --add-data="pyjamas/pyjamas.tif:." --noconsole --icon=pyjamas/pyjamas.ico pyjamas/pjscore.py
-       You can also add the version number in pyjamas.spec as here (https://pyinstaller.org/en/stable/spec-files.html#spec-file-options-for-a-macos-bundle) and rerun pyinstaller pyjamas.spec
-       Then use DMG Canvas with the dist/pyjamas.dmgCanvas template to generate a dmg file.
-Windows: pyinstaller.exe -n pyjamas --hidden-import="pyjamas.rplugins.base" --hidden-import="skimage.filters.thresholding" --hidden-import="skimage.filters.edges" --hidden-import="sklearn.utils._typedefs" --add-data=".\pyjamas\pyjamas.tif;.\" --noconsole --icon=.\pyjamas\pyjamas.ico --onefile .\pyjamas\pjscore.py
-         Then compress the executable into a .zip file and use NSIS>Installer based on .ZIP file with C:\Program Files\pyjamas as the default folder.
-
-To fill in the install_requires field below, try pipreqs pyjamas from the src/pyjamas folder.
-NOTE: When installing a package from testPyPI, the dependencies are also installed from there.
-So you will get package not found errors.
-
-NOTE 2: Windows installation should be after installing CONDA, and "conda install shapely=1.6.4". This also installs
-geos (C library used by shapely) 3.7.1. Unfortunately geos is only available up to version 0.2.1 in pypi.
-Alternatively, there are shapely wheels at http://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely. 
-"""
-
 import os
 import setuptools
 import sys
-
-# from sphinx.setup_command import BuildDoc
 
 from pyjamas.pjscore import PyJAMAS
 
@@ -102,24 +68,3 @@ setuptools.setup(
         ]
     }
 )
-
-# Build sphinx docs.
-# If this block is not commented, pip install does not create an executable.
-# setuptools.setup(
-#     name=name,
-#     version=version,
-#     author="Negar Balaghi and Rodrigo Fernandez-Gonzalez",
-#     author_email="rodrigo.fernandez.gonzalez@utoronto.ca",
-#     description=description,
-#     long_description=long_description,
-#     long_description_content_type="text/markdown",
-#     url="https://bitbucket.org/rfg_lab/pyjamas",
-#     cmdclass={'build_sphinx': BuildDoc},
-#     command_options={
-#         'build_sphinx': {
-#             'project': ('setup.py', 'PyJAMAS'),
-#             'version': ('setup.py', version),
-#             'build_dir': ('setup.py', './build/docs'),
-#         }
-#     },
-# )

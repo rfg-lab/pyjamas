@@ -109,6 +109,26 @@ class rimutils:
         if im.ndim == 3 and im.shape[2] == 3:
             im = numpy.rollaxis(im, 2)
 
+        # Single slice colour images (e.g. those saved with "Save display ...", 3-dimensional, with the third dim == 4)
+        # or time series with only four columns.
+        elif im.ndim == 3 and im.shape[2] == 4:
+            if channel_method is None or channel_method is False:
+                channel_method, _ = QtWidgets.QInputDialog.getItem(None, "Multi-channel sequence",
+                                                                   "Choose what to open:",
+                                                                   [x.value for x in rimutils.ChannelMethod], 0, False)
+            else:
+                channel_method = channel_method.value
+
+            # open the each channel as a slice.
+            if channel_method == rimutils.ChannelMethod.CHANNEL.value:
+                # shift the number of channels (im.shape[2]) to the first dimension
+                # (and ignore the fourth slice, the alpha-channel).
+                im = numpy.rollaxis(im[:, :, 0:3], 2)
+
+            # or open a time series with four columns.
+            elif channel_method == rimutils.ChannelMethod.SLICE.value:
+                pass  # im = im
+
         # Multi-channel time series.
         elif im.ndim == 4:
             if channel_method is None or channel_method is False:
@@ -173,7 +193,7 @@ class rimutils:
             max_dist_im = label(max_dist_im)
 
         else:
-            # Detect seeds by globally thresholding distance transform and calculating centroids of connected components. -------
+            # Detect seeds by globally thresholding distance transform and calculating centroids of connected end. -------
             max_dist_im = distance_im >= min_distance_edge
             max_dist_im = label(dilation(max_dist_im, square(5)))
 
@@ -473,7 +493,7 @@ class rimutils:
     def flow(cls, firstslice: numpy.ndarray, secondslice: numpy.ndarray,
              desired_step_sz: numpy.ndarray = numpy.array([16, 16]),
              window_sz: numpy.ndarray = numpy.array([64, 64]), plots: bool = False, gradient_flag: bool = False,
-             border_width: numpy.int = 1, calculated_step_sz=None, filter_output: bool = False,
+             border_width: int = 1, calculated_step_sz=None, filter_output: bool = False,
              min_normxcorr: numpy.double = 0.0) -> (numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray):
         """
         Calculates the flow field between firstslice and secondslice using local cross-correlation (PIV).
@@ -498,8 +518,8 @@ class rimutils:
         :param min_normxcorr: minimum acceptable cross-correlation value (numpy.double).
         :rtype: (numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray)
         :return: (Xvaldesired, Yvaldesired, X0desired, Y0desired)
-        Xvaldesired: X components of the flow field vectors (numpy.ndarray).
-        Yvaldesired: Y components of the flow field vectors (numpy.ndarray).
+        Xvaldesired: X end of the flow field vectors (numpy.ndarray).
+        Yvaldesired: Y end of the flow field vectors (numpy.ndarray).
         Xf: X coordinates where the flow field was calculated (numpy.ndarray).
         Yf: Y coordinates where the flow field was calculated (numpy.ndarray).
         """
@@ -783,7 +803,7 @@ class rimutils:
         :param min_normxcorr: minimum acceptable cross-correlation value (numpy.double).
         :rtype: numpy.ndarray
         :return: flow_vectors
-        flow_vectors: [row, col] ([Y, X]) components of the flow at point_array points (numpy.ndarray).
+        flow_vectors: [row, col] ([Y, X]) end of the flow at point_array points (numpy.ndarray).
         """
 
         if isinstance(window_sz, numbers.Number):
@@ -800,7 +820,7 @@ class rimutils:
 
         ws0 = window_sz  # Store the original window size in case the pyramidal approach is used.
 
-        flow_vectors: numpy.ndarray = numpy.zeros(point_array.shape)  # Flow vector components.
+        flow_vectors: numpy.ndarray = numpy.zeros(point_array.shape)  # Flow vector end.
 
         for point_index, apoint in enumerate(point_array):
             ii = apoint[0]  # rows

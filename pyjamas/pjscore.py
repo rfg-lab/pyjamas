@@ -40,6 +40,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 from skimage.measure import points_in_poly
 
 from pyjamas.dragdropmainwindow import DragDropMainWindow
+from pyjamas.rannotations.rvector2d import RVector2D
 import pyjamas.rimage.rimcore as rimcore
 from pyjamas.rimage.rimml.batchml import BatchML
 from pyjamas.rimage.rimml.batchclassifier import BatchClassifier
@@ -113,6 +114,7 @@ class PyJAMAS(QtCore.QObject):
     fiducial_color = QtCore.Qt.magenta
     polyline_color = QtCore.Qt.green
     trajectory_color = QtCore.Qt.cyan
+    vector_color = QtCore.Qt.darkCyan
     fiducial_radius: int = 6
     fiducial_brush_style: QtGui.QBrush = QtGui.QBrush()  # No fill for fiducials (open circles).
     polyline_brush_style: QtGui.QBrush = QtGui.QBrush()
@@ -126,7 +128,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2022.7.0'
+    __version__: str = '2022.8.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -647,6 +649,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for _ in range(self.n_frames)]
         self.polylines = [[] for _ in range(self.n_frames)]
+        self.vectors = [[] for _ in range(self.n_frames)]
         self.slicetracker = None
 
         # Make sure to continue to store the classifier in memory.
@@ -916,6 +919,26 @@ class PyJAMAS(QtCore.QObject):
             aPath.addPolygon(aQPolygonF)
             pen.setColor(PyJAMAS.trajectory_color)
             return self.gScene.addPath(aPath, pen, PyJAMAS.polyline_brush_style)
+
+    def drawVector(self, aVector: RVector2D):
+        pen = QtGui.QPen()
+        pen.setWidth(self.brush_size)
+        pen.setColor(PyJAMAS.vector_color)
+
+        # draw an ellipse at the origin.
+        theItem = self.gScene.addEllipse(0, 0, PyJAMAS.fiducial_radius, PyJAMAS.fiducial_radius,
+                                         PyJAMAS.fiducial_color,
+                                         PyJAMAS.fiducial_brush_style)
+        theItem.setPos(aVector.origin[0] - PyJAMAS.fiducial_radius / 2, aVector.origin[1] - PyJAMAS.fiducial_radius / 2)
+
+        # and a line pointing in the appropriate direction
+        aPath = QtGui.QPainterPath()
+        apolygonf = QtGui.QPolygonF()
+        apolygonf.append(QtCore.QPointF(aVector.origin[0], aVector.origin[1]))
+        apolygonf.append(QtCore.QPointF(aVector.end[0], aVector.end[1]))
+
+        aPath.addPolygon(apolygonf)
+        return self.gScene.addPath(aPath, pen, PyJAMAS.polyline_brush_style)
 
     def addPolyline(self, coordinates: list, z: int, paint: bool = True, pushundo=False) -> bool:
         thepolyline = QtGui.QPolygonF()
