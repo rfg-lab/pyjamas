@@ -119,11 +119,13 @@ class rimutils:
             else:
                 channel_method = channel_method.value
 
+            # open the each channel as a slice.
             if channel_method == rimutils.ChannelMethod.CHANNEL.value:
                 # shift the number of channels (im.shape[2]) to the first dimension
                 # (and ignore the fourth slice, the alpha-channel).
                 im = numpy.rollaxis(im[:, :, 0:3], 2)
 
+            # or open a time series with four columns.
             elif channel_method == rimutils.ChannelMethod.SLICE.value:
                 pass  # im = im
 
