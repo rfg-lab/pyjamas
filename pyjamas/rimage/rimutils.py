@@ -109,6 +109,24 @@ class rimutils:
         if im.ndim == 3 and im.shape[2] == 3:
             im = numpy.rollaxis(im, 2)
 
+        # Single slice colour images (e.g. those saved with "Save display ...", 3-dimensional, with the third dim == 4)
+        # or time series with only four columns.
+        elif im.ndim == 3 and im.shape[2] == 4:
+            if channel_method is None or channel_method is False:
+                channel_method, _ = QtWidgets.QInputDialog.getItem(None, "Multi-channel sequence",
+                                                                   "Choose what to open:",
+                                                                   [x.value for x in rimutils.ChannelMethod], 0, False)
+            else:
+                channel_method = channel_method.value
+
+            if channel_method == rimutils.ChannelMethod.CHANNEL.value:
+                # shift the number of channels (im.shape[2]) to the first dimension
+                # (and ignore the fourth slice, the alpha-channel).
+                im = numpy.rollaxis(im[:, :, 0:3], 2)
+
+            elif channel_method == rimutils.ChannelMethod.SLICE.value:
+                pass  # im = im
+
         # Multi-channel time series.
         elif im.ndim == 4:
             if channel_method is None or channel_method is False:
