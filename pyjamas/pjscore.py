@@ -1016,7 +1016,8 @@ class PyJAMAS(QtCore.QObject):
                     {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': index_polyline, 'details': poly})
 
             if paint and self.curslice == z:
-                self.gScene.removeItem(self.findGraphicItem(x, y, QtWidgets.QGraphicsPolygonItem))
+                self.gScene.removeItem(
+                    self.findGraphicItem(x, y, (QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsPathItem)))
 
                 # If ids are on display, repaint them.
                 if self.display_fiducial_ids:
