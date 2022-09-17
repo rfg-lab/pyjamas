@@ -13,16 +13,19 @@ from pyjamas.rutils import RUtils
 FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/unit/fixtures/'
 IMAGE_FIXTURE: str = 'image.tif'
 DISPLAY_FIXTURE: str = 'display.tif'
+BINMASKS_FIXTURE: str = 'binmasks.tif'
 MOVIE_FIXTURE: str = 'movie.avi'
 PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
 MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
 TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/tmp/'
 TMP_IMG_FILE: str = 'image.tif'
 TMP_DISP_FILE: str = 'display.tif'
+TMP_BINMASKS_FILE: str = 'binmasks.tif'
 TMP_MOVIE_FILE: str = 'movie.avi'
 TMP_PJS_FILE: str = 'annotations.pjs'
 TMP_MAT_FILE: str = 'annotations.mat'
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
+PyJAMAS_FIXTURE.options.cbSetCWD(TMP_DIR)
 
 
 @pytest.fixture
@@ -33,6 +36,11 @@ def image_fixture():
 @pytest.fixture
 def display_fixture():
     return skimage.io.imread(os.path.join(FIXTURE_DIR, DISPLAY_FIXTURE))
+
+
+@pytest.fixture
+def binmasks_fixture():
+    return skimage.io.imread(os.path.join(FIXTURE_DIR, BINMASKS_FIXTURE))
 
 
 @pytest.fixture
@@ -201,6 +209,32 @@ def test_cbExportMovie(movie_fixture, image_fixture, pjsannotationspath_fixture)
         success, slice = movie.read()
 
     assert numpy.array_equal(movie_fixture, movie_array)
+
+
+def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
+
+    assert PyJAMAS_FIXTURE.io.cbExportROIAndMasks(RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][0]))
+
+
+def test_cbExportAnnotationsXML(image_fixture, pjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
+
+    assert PyJAMAS_FIXTURE.io.cbExportAnnotationsXML(os.path.join(TMP_DIR, TMP_DISP_FILE))
+
+
+def test_cbExportCurrentAnnotationsBinaryImage(binmasks_fixture, image_fixture, pjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
+
+    PyJAMAS_FIXTURE.image.cbExpandSeeds(1, 1, sigma=2.0)
+    PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
+
+    PyJAMAS_FIXTURE.io.cbExportCurrentAnnotationsBinaryImage(os.path.join(TMP_DIR, TMP_BINMASKS_FILE))
+
+    assert numpy.array_equal(binmasks_fixture, skimage.io.imread(os.path.join(TMP_DIR, TMP_BINMASKS_FILE)))
 
 
 PyJAMAS_FIXTURE.app.quit()
