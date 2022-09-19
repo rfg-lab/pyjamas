@@ -36,7 +36,6 @@ from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimml.batchclassifier import BatchClassifier
 from pyjamas.rimage.rimml.batchneuralnet import BatchNeuralNet
 from pyjamas.rimage.rimml.rimclassifier import rimclassifier
-from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimlr import lr
 from pyjamas.rimage.rimml.rimsvm import svm

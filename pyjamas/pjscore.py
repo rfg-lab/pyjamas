@@ -128,7 +128,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2022.8.0'
+    __version__: str = '2022.9.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -1016,7 +1016,8 @@ class PyJAMAS(QtCore.QObject):
                     {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': index_polyline, 'details': poly})
 
             if paint and self.curslice == z:
-                self.gScene.removeItem(self.findGraphicItem(x, y, QtWidgets.QGraphicsPolygonItem))
+                self.gScene.removeItem(
+                    self.findGraphicItem(x, y, (QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsPathItem)))
 
                 # If ids are on display, repaint them.
                 if self.display_fiducial_ids:
