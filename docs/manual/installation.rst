@@ -20,7 +20,7 @@ Installation
 The `app <https://www.quantmorph.ca/software/pyjamas-python>`_
 ==============================================================
 
-The easiest way to install PyJAMAS_ is using the app for MacOS-Intel, MacOS-M1 and Windows 10, which can be downloaded `here <https://www.quantmorph.ca/software/pyjamas-python>`_.
+The easiest way to install PyJAMAS_ is using the app for MacOS-Intel, MacOS-M1 and Windows 11, which can be downloaded `here <https://www.quantmorph.ca/software/pyjamas-python>`_.
 
 Using pypi_
 ==========================
