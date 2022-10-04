@@ -56,7 +56,7 @@ setuptools.setup(
     ],
     install_requires=["ipywidgets>=7.6.5",
                       "joblib>=1.1.0", "lxml>=4.7.1", "matplotlib>=3.5.0", "nbformat>=5.1.3",
-                      "networkx==2.6.3",
+                      "networkx==2.6.3", "numba>=0.55.1",
                       "numpy>=1.19.5", "opencv-python-headless>=4.5.1",
                       "pandas>=1.3.5", "pyqt5>=5.15.2", "scikit-image>=0.18.3", "scikit-learn>=1.0.2",
                       "scipy>=1.7.1", "seaborn>=0.11.2", "setuptools>=58.0.4", "shapely>=1.7.1",

@@ -18,6 +18,10 @@
 
 from typing import List
 
+import numba
+
+numba.warnings.filterwarnings('ignore', '', numba.NumbaWarning)
+
 import numpy
 import scipy.ndimage.morphology as morphology
 import PyQt5.QtGui
@@ -25,6 +29,7 @@ from shapely.geometry import LineString
 
 from pyjamas.rannotations import *
 from pyjamas.rutils import RUtils
+
 
 class RPolyline(rannotation.RAnnotation):
     '''
@@ -131,8 +136,9 @@ class RPolyline(rannotation.RAnnotation):
 
         return perimeter_mean, interior_mean, perimeter_std, interior_std
 
-    @classmethod
-    def bresenham_singlepix_line3d(cls, p1: numpy.ndarray, p2: numpy.ndarray, precision: numpy.double = 0.) -> (
+    @staticmethod
+    @numba.jit  # makes function 6x faster
+    def bresenham_singlepix_line3d(p1: numpy.ndarray, p2: numpy.ndarray, precision: numpy.double = 0.) -> (
             numpy.ndarray, numpy.ndarray, numpy.ndarray):
         """"
         Generate X Y Z coordinates of a 3D Bresenham's line between
@@ -358,6 +364,7 @@ class RPolyline(rannotation.RAnnotation):
                 x2new = x2 + ii
                 tmpx, tmpy, _ = numpy.int16(cls.bresenham_singlepix_line3d(numpy.asarray([x1new, y1, 0]),
                                                                            numpy.asarray([x2new, y2, 0])))
+
             x = numpy.append(x, tmpx)
             y = numpy.append(y, tmpy)
         return x, y
