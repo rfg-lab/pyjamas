@@ -229,7 +229,8 @@ def test_cbExportCurrentAnnotationsBinaryImage(binmasks_fixture, image_fixture, 
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
 
-    PyJAMAS_FIXTURE.image.cbExpandSeeds(1, 1, sigma=2.0)
+    PyJAMAS_FIXTURE.image.cbExpandSeeds(1, 1, sigma=2.0,
+                                        wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
     PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
 
     PyJAMAS_FIXTURE.io.cbExportCurrentAnnotationsBinaryImage(os.path.join(TMP_DIR, TMP_BINMASKS_FILE))
