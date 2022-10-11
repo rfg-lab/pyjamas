@@ -6,12 +6,22 @@ import cv2
 import numpy
 import pytest
 import skimage
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
+from tensorflow.keras.models import Model
 
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.rimage.rimml.batchclassifier import BatchClassifier
+from pyjamas.rimage.rimml.batchneuralnet import BatchNeuralNet
+from pyjamas.rimage.rimml.rimlr import lr
+from pyjamas.rimage.rimml.rimsvm import svm
+from pyjamas.rimage.rimml.rimunet import UNet
 from pyjamas.rutils import RUtils
 
 FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/unit/fixtures/'
 IMAGE_FIXTURE: str = 'image.tif'
+CLASSIFIER_LR_FIXTURE: str = 'classifier_lr.cfr'
+CLASSIFIER_SVM_FIXTURE: str = 'classifier_svm.cfr'
 DISPLAY_FIXTURE: str = 'display.tif'
 BINMASKS_FIXTURE: str = 'binmasks.tif'
 MOVIE_FIXTURE: str = 'movie.avi'
@@ -59,6 +69,11 @@ def imagepath_fixture():
 
 
 @pytest.fixture
+def classifierpath_fixture():
+    return os.path.join(FIXTURE_DIR, CLASSIFIER_LR_FIXTURE), os.path.join(FIXTURE_DIR, CLASSIFIER_SVM_FIXTURE)
+
+
+@pytest.fixture
 def movie_fixture():
     movie = cv2.VideoCapture(os.path.join(FIXTURE_DIR, MOVIE_FIXTURE))
 
@@ -80,6 +95,27 @@ def test_cbLoadArray(image_fixture):
 def test_cbLoadTimeSeries(imagepath_fixture, image_fixture):
     PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
     assert numpy.array_equal(PyJAMAS_FIXTURE.slices, image_fixture)
+
+
+def test_cbLoadClassifier(classifierpath_fixture):
+    thepjscoefs: numpy.ndarray = None
+    thetestcoefs: numpy.ndarray = None
+
+    for aclassifier in classifierpath_fixture:
+        PyJAMAS_FIXTURE.io.cbLoadClassifier(aclassifier)
+
+        with gzip.open(aclassifier, "rb") as fh:
+            theparameters = pickle.load(fh)
+            theclassifier = theparameters.get('classifier')
+
+            if type(theclassifier) is SVC:
+                thepjscoefs = PyJAMAS_FIXTURE.batch_classifier.image_classifier.classifier.dual_coef_
+                thetestcoefs = theclassifier.dual_coef_
+            elif type(theclassifier) is LogisticRegression:
+                thepjscoefs = PyJAMAS_FIXTURE.batch_classifier.image_classifier.classifier.coef_
+                thetestcoefs = theclassifier.coef_
+
+            assert numpy.array_equal(thepjscoefs, thetestcoefs)
 
 
 def test_cbSaveTimeSeries(image_fixture):

@@ -402,7 +402,7 @@ class RPolyline(rannotation.RAnnotation):
         themask_perimeter = numpy.unique((y, x), axis=1)
 
         # Set all the pixels under the polyline to True in the mask.
-        perimeter_pixel_indices = [(numpy.int(x), numpy.int(y)) for x, y in
+        perimeter_pixel_indices = [(int(x), int(y)) for x, y in
                                    zip(themask_perimeter[0], themask_perimeter[1])]
         perimeter_pixel_indices = numpy.asarray(perimeter_pixel_indices)
         binary_image[perimeter_pixel_indices[:, 0], perimeter_pixel_indices[:, 1]] = True
@@ -411,7 +411,7 @@ class RPolyline(rannotation.RAnnotation):
         binary_image2 = morphology.binary_fill_holes(binary_image) ^ binary_image
         themask_inside = binary_image2.nonzero()
 
-        inside_pixel_indices = [(numpy.int(x), numpy.int(y)) for x, y in zip(themask_inside[0], themask_inside[1])]
+        inside_pixel_indices = [(int(x), int(y)) for x, y in zip(themask_inside[0], themask_inside[1])]
         inside_pixel_indices = numpy.asarray(inside_pixel_indices)
 
         return perimeter_pixel_indices, inside_pixel_indices

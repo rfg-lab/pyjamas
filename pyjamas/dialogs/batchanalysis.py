@@ -38,7 +38,7 @@ class BatchMeasureDialog(object):
     normalization_modes: List[str] = ['none', 'photobleaching (divide by image mean)',
                                       'image background and photobleaching (subtract image mode and divide by image mean)',
                                       'sample background and photobleaching (autodetect sample, subtract sample mode and divide by sample mean)',
-                                      'file (load additional image, subtract image mode and divide by image sample)']
+                                      'file (load additional image, subtract image mode and divide by image mean)']
     t_res: float = None  # Time resolution in seconds.
     xy_res: float = None  # Spatial resolution in microns.
     index_time_zero: int = None  # Number of time points before treatment (e.g. number of images before wounding).
