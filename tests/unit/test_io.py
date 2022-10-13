@@ -118,6 +118,11 @@ def test_cbLoadClassifier(classifierpath_fixture):
             assert numpy.array_equal(thepjscoefs, thetestcoefs)
 
 
+# todo:
+def test_cbSaveClassifier():
+    pass
+
+
 def test_cbSaveTimeSeries(image_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbSaveTimeSeries(os.path.join(TMP_DIR, TMP_IMG_FILE))
@@ -167,6 +172,16 @@ def test_cbSaveAnnotations(image_fixture, pjsannotationspath_fixture):
            numpy.array_equal(
                numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines]),
                numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
+
+
+# todo:
+def test_cbExportPolylineAnnotations():
+    pass
+
+
+# todo:
+def test_cbExportAllPolylineAnnotations():
+    pass
 
 
 def test_cbImportSIESTAAnnotations(matannotationspath_fixture, imagepath_fixture, pjsannotationspath_fixture):
@@ -247,6 +262,7 @@ def test_cbExportMovie(movie_fixture, image_fixture, pjsannotationspath_fixture)
     assert numpy.array_equal(movie_fixture, movie_array)
 
 
+#  todo:
 def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -254,6 +270,7 @@ def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture):
     assert PyJAMAS_FIXTURE.io.cbExportROIAndMasks(RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][0]))
 
 
+# todo:
 def test_cbExportAnnotationsXML(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])

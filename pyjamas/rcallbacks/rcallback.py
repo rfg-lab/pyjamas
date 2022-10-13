@@ -119,7 +119,7 @@ class RCallback:
             maxx, maxy = numpy.max(coordinates, axis=0)
 
         # Make sure you are working with integers to prevent errors when slicing the original image.
-        minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
+        minx, miny, maxx, maxy = int(minx), int(miny), int(maxx), int(maxy)
 
         # Adjust for margin
         minx, miny, maxx, maxy = minx - margin_size, miny - margin_size, maxx + margin_size, maxy + margin_size
