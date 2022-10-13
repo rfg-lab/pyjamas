@@ -1,3 +1,26 @@
+"""
+    PyJAMAS is Just A More Awesome Siesta
+    Copyright (C) 2018  Rodrigo Fernandez-Gonzalez (rodrigo.fernandez.gonzalez@utoronto.ca)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+"""
+
+# tests for io module
+# for coverage, run:
+# coverage run -m pytest
+# coverage report -i
+
 import gzip
 import os.path
 import pickle
@@ -8,14 +31,8 @@ import pytest
 import skimage
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
-from tensorflow.keras.models import Model
 
 from pyjamas.pjscore import PyJAMAS
-from pyjamas.rimage.rimml.batchclassifier import BatchClassifier
-from pyjamas.rimage.rimml.batchneuralnet import BatchNeuralNet
-from pyjamas.rimage.rimml.rimlr import lr
-from pyjamas.rimage.rimml.rimsvm import svm
-from pyjamas.rimage.rimml.rimunet import UNet
 from pyjamas.rutils import RUtils
 
 FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/unit/fixtures/'
@@ -27,6 +44,7 @@ BINMASKS_FIXTURE: str = 'binmasks.tif'
 MOVIE_FIXTURE: str = 'movie.avi'
 PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
 MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
+SINGLE_CELL_PJSANNOTATIONS_FIXTURE: str = 'cell_00001.pjs'
 TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/tmp/'
 TMP_IMG_FILE: str = 'image.tif'
 TMP_DISP_FILE: str = 'display.tif'
@@ -34,6 +52,7 @@ TMP_BINMASKS_FILE: str = 'binmasks.tif'
 TMP_MOVIE_FILE: str = 'movie.avi'
 TMP_PJS_FILE: str = 'annotations.pjs'
 TMP_MAT_FILE: str = 'annotations.mat'
+TMP_SINGLE_CELL_PJS_FILE: str = 'cell_00001.pjs'
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
 PyJAMAS_FIXTURE.options.cbSetCWD(TMP_DIR)
 
@@ -56,6 +75,11 @@ def binmasks_fixture():
 @pytest.fixture
 def pjsannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, PJSANNOTATIONS_FIXTURE)
+
+
+@pytest.fixture
+def singlecellpjsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, SINGLE_CELL_PJSANNOTATIONS_FIXTURE)
 
 
 @pytest.fixture
@@ -175,13 +199,35 @@ def test_cbSaveAnnotations(image_fixture, pjsannotationspath_fixture):
 
 
 # todo:
-def test_cbExportPolylineAnnotations():
-    pass
+def test_cbExportPolylineAnnotations(image_fixture, pjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
+    PyJAMAS_FIXTURE.image.cbExpandSeeds(1, 1, sigma=2.0,
+                                        wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
+    PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
+
+    assert PyJAMAS_FIXTURE.io.cbExportPolylineAnnotations(TMP_DIR)
 
 
-# todo:
-def test_cbExportAllPolylineAnnotations():
-    pass
+def test_cbExportAllPolylineAnnotations(image_fixture, pjsannotationspath_fixture,
+                                        singlecellpjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
+    PyJAMAS_FIXTURE.image.cbExpandSeeds(1, 1, sigma=2.0,
+                                        wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
+    PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
+    PyJAMAS_FIXTURE.io.cbExportAllPolylineAnnotations(TMP_DIR)
+
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([os.path.join(TMP_DIR, TMP_SINGLE_CELL_PJS_FILE)])
+
+    with gzip.open(singlecellpjsannotationspath_fixture, "rb") as fh:
+        fiducials = pickle.load(fh)
+        polylines = pickle.load(fh)
+
+    assert numpy.array_equal(fiducials, PyJAMAS_FIXTURE.fiducials) and \
+           numpy.array_equal(
+               numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines]),
+               numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
 
 
 def test_cbImportSIESTAAnnotations(matannotationspath_fixture, imagepath_fixture, pjsannotationspath_fixture):
