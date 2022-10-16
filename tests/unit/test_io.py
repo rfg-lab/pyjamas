@@ -27,12 +27,12 @@ import pickle
 
 import cv2
 import numpy
-from PyQt5 import QtCore
 import pytest
 import skimage
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
 
+from pyjamas.external.pascal_voc_io import PascalVocReader
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rutils import RUtils
 
@@ -46,6 +46,7 @@ MOVIE_FIXTURE: str = 'movie.avi'
 PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
 MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
 SINGLE_CELL_PJSANNOTATIONS_FIXTURE: str = 'cell_00001.pjs'
+XMLROIS_FIXTURE: str = 'rois.xml'
 TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/tmp/'
 TMP_IMG_FILE: str = 'image.tif'
 TMP_DISP_FILE: str = 'display.tif'
@@ -54,6 +55,7 @@ TMP_MOVIE_FILE: str = 'movie.avi'
 TMP_PJS_FILE: str = 'annotations.pjs'
 TMP_MAT_FILE: str = 'annotations.mat'
 TMP_SINGLE_CELL_PJS_FILE: str = 'cell_00001.pjs'
+TMP_XML_FILE: str = 'rois.xml'
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
 PyJAMAS_FIXTURE.options.cbSetCWD(TMP_DIR)
 
@@ -96,6 +98,11 @@ def imagepath_fixture():
 @pytest.fixture
 def classifierpath_fixture():
     return os.path.join(FIXTURE_DIR, CLASSIFIER_LR_FIXTURE), os.path.join(FIXTURE_DIR, CLASSIFIER_SVM_FIXTURE)
+
+
+@pytest.fixture
+def xmlroispath_fixture():
+    return os.path.join(FIXTURE_DIR, )
 
 
 @pytest.fixture
@@ -333,12 +340,15 @@ def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture):
     assert PyJAMAS_FIXTURE.io.cbExportROIAndMasks(RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][0]))
 
 
-# todo:
-def test_cbExportAnnotationsXML(image_fixture, pjsannotationspath_fixture):
+def test_cbExportAnnotationsXML(image_fixture, pjsannotationspath_fixture, xmlroispath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
+    PyJAMAS_FIXTURE.io.cbExportAnnotationsXML(os.path.join(TMP_DIR, TMP_XML_FILE))
 
-    assert PyJAMAS_FIXTURE.io.cbExportAnnotationsXML(os.path.join(TMP_DIR, TMP_DISP_FILE))
+    xmlreader_pjs = PascalVocReader(os.path.join(TMP_DIR, TMP_XML_FILE))
+    xmlreader_fixture = PascalVocReader(xmlroispath_fixture)
+
+    assert xmlreader_pjs.getShapes() == xmlreader_fixture.getShapes()
 
 
 def test_cbExportCurrentAnnotationsBinaryImage(binmasks_fixture, image_fixture, pjsannotationspath_fixture):
