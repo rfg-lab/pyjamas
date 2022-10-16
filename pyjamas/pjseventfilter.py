@@ -54,7 +54,6 @@ class PJSEventFilter(QtCore.QObject):
         self.balloon_force: float = self.INITIAL_BALLOON_FORCE
 
     def eventFilter(self, source, event: QtCore.QEvent):
-        # sourcery skip: hoist-statement-from-if, merge-nested-ifs
         """
         Returns False for events that should not be processed, and the event itself otherwise.
         :param source:

@@ -27,6 +27,7 @@ import pickle
 
 import cv2
 import numpy
+from PyQt5 import QtCore
 import pytest
 import skimage
 from sklearn.linear_model import LogisticRegression
@@ -198,7 +199,6 @@ def test_cbSaveAnnotations(image_fixture, pjsannotationspath_fixture):
                numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
 
 
-# todo:
 def test_cbExportPolylineAnnotations(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -206,7 +206,24 @@ def test_cbExportPolylineAnnotations(image_fixture, pjsannotationspath_fixture):
                                         wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
     PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
 
-    assert PyJAMAS_FIXTURE.io.cbExportPolylineAnnotations(TMP_DIR)
+    PyJAMAS_FIXTURE.options.cbSetCWD(TMP_DIR)
+
+    # mimic click on first fiducial.
+    x, y = PyJAMAS_FIXTURE.fiducials[0][0]
+    PyJAMAS_FIXTURE.io.export_polyline_annotations(x, y)
+
+    with gzip.open(os.path.join(TMP_DIR, TMP_SINGLE_CELL_PJS_FILE), "rb") as fexp, \
+            gzip.open(os.path.join(TMP_DIR, TMP_SINGLE_CELL_PJS_FILE), "rb") as ffix:
+        fiducials_exp = pickle.load(fexp)
+        polylines_exp = pickle.load(fexp)
+
+        fiducials_fix = pickle.load(ffix)
+        polylines_fix = pickle.load(ffix)
+
+        assert numpy.array_equal(fiducials_exp, fiducials_fix) and \
+               numpy.array_equal(
+                   numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines_exp]),
+                   numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines_fix]))
 
 
 def test_cbExportAllPolylineAnnotations(image_fixture, pjsannotationspath_fixture,
