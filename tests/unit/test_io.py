@@ -24,6 +24,7 @@
 import gzip
 import os.path
 import pickle
+from typing import Tuple
 
 import cv2
 import numpy
@@ -38,8 +39,7 @@ from pyjamas.rutils import RUtils
 
 FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/unit/fixtures/'
 IMAGE_FIXTURE: str = 'image.tif'
-CLASSIFIER_LR_FIXTURE: str = 'classifier_lr.cfr'
-CLASSIFIER_SVM_FIXTURE: str = 'classifier_svm.cfr'
+CLASSIFIER_FIXTURE: Tuple[str] = ('classifier_lr.cfr', 'classifier_svm.cfr')
 DISPLAY_FIXTURE: str = 'display.tif'
 BINMASKS_FIXTURE: str = 'binmasks.tif'
 MOVIE_FIXTURE: str = 'movie.avi'
@@ -97,8 +97,8 @@ def imagepath_fixture():
 
 @pytest.fixture
 def classifierpath_fixture():
-    return os.path.join(FIXTURE_DIR, CLASSIFIER_LR_FIXTURE), os.path.join(FIXTURE_DIR, CLASSIFIER_SVM_FIXTURE)
-
+    return (os.path.join(FIXTURE_DIR, classifier_fixture_filename) for classifier_fixture_filename in
+            CLASSIFIER_FIXTURE)
 
 @pytest.fixture
 def xmlroispath_fixture():
@@ -150,9 +150,28 @@ def test_cbLoadClassifier(classifierpath_fixture):
             assert numpy.array_equal(thepjscoefs, thetestcoefs)
 
 
-# todo:
-def test_cbSaveClassifier():
-    pass
+def test_cbSaveClassifier(classifierpath_fixture):
+    thepjscoefs: numpy.ndarray = None
+    thetestcoefs: numpy.ndarray = None
+
+    for aclassifier, afilename in zip(classifierpath_fixture, CLASSIFIER_FIXTURE):
+        PyJAMAS_FIXTURE.io.cbLoadClassifier(aclassifier)
+        theclassifier = PyJAMAS_FIXTURE.batch_classifier.image_classifier.classifier
+        if type(theclassifier) is SVC:
+            thepjscoefs = theclassifier.dual_coef_
+        elif type(theclassifier) is LogisticRegression:
+            thepjscoefs = theclassifier.coef_
+
+        PyJAMAS_FIXTURE.io.cbSaveClassifier(os.path.join(TMP_DIR, afilename))
+        PyJAMAS_FIXTURE.io.cbLoadClassifier(os.path.join(TMP_DIR, afilename))
+
+        theclassifier = PyJAMAS_FIXTURE.batch_classifier.image_classifier.classifier
+        if type(theclassifier) is SVC:
+            thetestcoefs = theclassifier.dual_coef_
+        elif type(theclassifier) is LogisticRegression:
+            thetestcoefs = theclassifier.coef_
+
+        assert numpy.array_equal(thepjscoefs, thetestcoefs)
 
 
 def test_cbSaveTimeSeries(image_fixture):
@@ -336,6 +355,9 @@ def test_cbExportMovie(movie_fixture, image_fixture, pjsannotationspath_fixture)
 def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
+    PyJAMAS_FIXTURE.image.cbExpandSeeds(1, 1, sigma=2.0,
+                                        wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
+    PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
 
     assert PyJAMAS_FIXTURE.io.cbExportROIAndMasks(RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][0]))
 
