@@ -125,11 +125,14 @@ class RCallback:
         minx, miny, maxx, maxy = minx - margin_size, miny - margin_size, maxx + margin_size, maxy + margin_size
 
         # Check if within the image bounds, and set to max/min possible value if not
-        if (maxx > self.pjs.width) or (maxy > self.pjs.height) or (min(minx, miny) < 0):
-            minx = max(minx, 0)
-            miny = max(miny, 0)
-        maxx = min(maxx, self.pjs.width)
-        maxy = min(maxy, self.pjs.height)
+        if maxx >= self.pjs.width:
+            maxx = self.pjs.width - 1
+        if maxy >= self.pjs.height:
+            maxy = self.pjs.height - 1
+        if minx < 0:
+            minx = 0
+        if miny < 0:
+            miny = 0
 
         return minx, miny, maxx, maxy
 
@@ -141,7 +144,8 @@ class RCallback:
         new_polylines = [[] for _ in range(self.pjs.n_frames)]
 
         # A box around the entire image.
-        im_box: QtCore.QRectF = QtCore.QRectF(0, 0, im_dimensions[0], im_dimensions[1])
+        im_box: QtCore.QRectF = QtCore.QRectF(0, 0, im_dimensions[0] + self.pjs.margin_size,
+                                              im_dimensions[1] + self.pjs.margin_size)
 
         for ii in range(self.pjs.n_frames):
             currFids = self.pjs.fiducials[ii]
@@ -165,7 +169,8 @@ class RCallback:
         _, fname = os.path.split(self.pjs.filename)
         fname, _ = os.path.splitext(fname)
 
-        fname += '_X' + str(x_range[0]) + '_' + str(x_range[1] - 1) + '_Y' + str(y_range[0]) + '_' + str(y_range[1] - 1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1] - 1) + extension
+        fname += '_X' + str(x_range[0]) + '_' + str(x_range[1]) + '_Y' + str(y_range[0]) + '_' + str(
+            y_range[1]) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]) + extension
 
         return os.path.join(self.pjs.cwd, fname) if not relative else fname
 

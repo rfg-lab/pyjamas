@@ -272,7 +272,7 @@ class RCBIO(RCallback):
         self.pjs.io.cbSaveROI(path_to_image, (minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice))
 
         # Export mask.
-        self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, polyline)
+        self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, numpy.array([[minx, miny], [maxx, maxy]]))
 
         # Important, as cbSaveROI and cbExportCurrentAnnotationsBinaryImage may affect the cwd.
         self.pjs.cwd = cwd
@@ -606,8 +606,8 @@ class RCBIO(RCallback):
         if (polyline is None) | (polyline == []):
             minx = 0
             miny = 0
-            maxx = self.pjs.width-1
-            maxy = self.pjs.height-1
+            maxx = self.pjs.width - 1
+            maxy = self.pjs.height - 1
         else:
             minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline)
 
@@ -615,13 +615,13 @@ class RCBIO(RCallback):
         transform = QtGui.QTransform()
         transform.translate(-minx, -miny)
 
-        # Transform using a smaller image size such that the polyline thaat determines the ROI (if there was one)
-        # is not included in the regions within the image.
-        _, new_polylines = self.transform_annotations(transform, (maxx-minx-1, maxy-miny-1))
+        # Transform using a one pixel less wide and less tall size such that the polyline that determines the ROI
+        # (if there was one) is not included in the regions within the image.
+        _, new_polylines = self.transform_annotations(transform, (maxx - minx - 1, maxy - miny - 1))
 
         thepolylines = new_polylines[self.pjs.curslice]
 
-        mask_image = rimutils.mask_from_polylines((maxy-miny+1, maxx-minx+1), thepolylines, self.pjs.brush_size)
+        mask_image = rimutils.mask_from_polylines((maxy - miny + 1, maxx - minx + 1), thepolylines, self.pjs.brush_size)
         rimutils.write_stack(filename, mask_image)
 
         self.pjs.statusbar.showMessage(f"Saved {filename}.")

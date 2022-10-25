@@ -102,7 +102,7 @@ def classifierpath_fixture():
 
 @pytest.fixture
 def xmlroispath_fixture():
-    return os.path.join(FIXTURE_DIR, )
+    return os.path.join(FIXTURE_DIR, XMLROIS_FIXTURE)
 
 
 @pytest.fixture
@@ -351,16 +351,17 @@ def test_cbExportMovie(movie_fixture, image_fixture, pjsannotationspath_fixture)
     assert numpy.array_equal(movie_fixture, movie_array)
 
 
-#  todo:
-def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture):
+def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture, binmasks_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
     PyJAMAS_FIXTURE.image.cbExpandSeeds(1, 1, sigma=2.0,
                                         wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
     PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
 
-    assert PyJAMAS_FIXTURE.io.cbExportROIAndMasks(RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][0]))
+    PyJAMAS_FIXTURE.options.cbSetCWD(TMP_DIR)
 
+    assert PyJAMAS_FIXTURE.io.cbExportROIAndMasks(
+        numpy.array([[0, 0], [PyJAMAS_FIXTURE.width - 1, PyJAMAS_FIXTURE.height - 1]]))
 
 def test_cbExportAnnotationsXML(image_fixture, pjsannotationspath_fixture, xmlroispath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
@@ -381,7 +382,9 @@ def test_cbExportCurrentAnnotationsBinaryImage(binmasks_fixture, image_fixture, 
                                         wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
     PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
 
-    PyJAMAS_FIXTURE.io.cbExportCurrentAnnotationsBinaryImage(os.path.join(TMP_DIR, TMP_BINMASKS_FILE))
+    PyJAMAS_FIXTURE.io.cbExportCurrentAnnotationsBinaryImage(os.path.join(TMP_DIR, TMP_BINMASKS_FILE),
+                                                             numpy.array([[0, 0], [PyJAMAS_FIXTURE.width - 1,
+                                                                                   PyJAMAS_FIXTURE.height - 1]]))
 
     assert numpy.array_equal(binmasks_fixture, skimage.io.imread(os.path.join(TMP_DIR, TMP_BINMASKS_FILE)))
 
