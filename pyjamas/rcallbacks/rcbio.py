@@ -262,7 +262,8 @@ class RCBIO(RCallback):
         minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline, margin_size=margin_size)
 
         # Where to save?
-        filenameext = self.generate_ROI_filename((minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice+1), PyJAMAS.image_extensions[0], relative=True)
+        filenameext = self.generate_ROI_filename((minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice),
+                                                 PyJAMAS.image_extensions[0], relative=True)
         filename, _ = os.path.splitext(filenameext)
         path_to_image: str = os.path.join(self.pjs.cwd, filename, "image", filenameext)
         path_to_mask: str = os.path.join(self.pjs.cwd, filename, "mask", filenameext)

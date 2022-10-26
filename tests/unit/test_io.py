@@ -360,8 +360,21 @@ def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture, binmasks
 
     PyJAMAS_FIXTURE.options.cbSetCWD(TMP_DIR)
 
-    assert PyJAMAS_FIXTURE.io.cbExportROIAndMasks(
+    PyJAMAS_FIXTURE.io.cbExportROIAndMasks(
         numpy.array([[0, 0], [PyJAMAS_FIXTURE.width - 1, PyJAMAS_FIXTURE.height - 1]]))
+
+    filenameext = os.path.join(
+        PyJAMAS_FIXTURE.io.generate_ROI_filename((0, PyJAMAS_FIXTURE.width - 1), (0, PyJAMAS_FIXTURE.height - 1),
+                                                 (PyJAMAS_FIXTURE.curslice, PyJAMAS_FIXTURE.curslice),
+                                                 PyJAMAS.image_extensions[0], relative=True))
+    filename, _ = os.path.splitext(filenameext)
+    path_to_image: str = os.path.join(TMP_DIR, filename, "image", filenameext)
+    path_to_mask: str = os.path.join(TMP_DIR, filename, "mask", filenameext)
+
+    assert numpy.array_equal(image_fixture[PyJAMAS_FIXTURE.curslice:PyJAMAS_FIXTURE.curslice + 1],
+                             skimage.io.imread(path_to_image)) and \
+           numpy.array_equal(binmasks_fixture, skimage.io.imread(path_to_mask))
+
 
 def test_cbExportAnnotationsXML(image_fixture, pjsannotationspath_fixture, xmlroispath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
