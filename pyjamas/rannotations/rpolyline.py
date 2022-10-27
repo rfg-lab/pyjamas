@@ -345,7 +345,7 @@ class RPolyline(rannotation.RAnnotation):
         y1 = p1[1]
         y2 = p2[1]
 
-        hw = numpy.int(numpy.floor(width / 2.))
+        hw = int(numpy.floor(width / 2.))
 
         dx = numpy.abs(x2 - x1)
         dy = numpy.abs(y2 - y1)
