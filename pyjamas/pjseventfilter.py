@@ -168,8 +168,10 @@ class PJSEventFilter(QtCore.QObject):
                         x1, x0 = x0, x1
                     if y0 > y1:
                         y1, y0 = y0, y1
-                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice, pushundo=True)
                     self.pjs._poly_ = []
+                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice,
+                                         pushundo=True)
+
 
             elif self.pjs.annotation_mode == PyJAMAS.polyline_annotations:
                 if event.type() == QtCore.QEvent.MouseButtonPress:
