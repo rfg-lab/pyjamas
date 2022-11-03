@@ -290,59 +290,6 @@ class RCBAnnotations(RCallback):
 
         return True
 
-    def cbUndo(self) -> bool:
-        """
-        Undo the most recent action: individual fiducials added or deleted; polylines added, deleted or moved; or multiple fiducials or polylines added or deleted simultaneously (e.g. after finding seeds, segmenting cells, or deleting all annotations). Also, image projections, inversion, smoothing, gradient, registration, crop or kymograph.
-
-        :return: True if undo finished correctly, False if there was an error.
-        """
-
-        undoInfo = self.pjs.undo_stack.pop()
-        if undoInfo is None:
-            return False
-
-        changetype = undoInfo.get("changetype")
-        frame = undoInfo.get("frame")
-        index = undoInfo.get("index")
-        details = undoInfo.get("details")
-
-        try:
-            if changetype == undo_modes.FIDUCIAL_ADDED:
-                self.pjs.fiducials[frame].pop(index)
-            elif changetype == undo_modes.FIDUCIAL_DELETED:
-                self.pjs.fiducials[frame].insert(index, details)
-            elif changetype == undo_modes.POLYLINE_ADDED:
-                self.pjs.polylines[frame].pop(index)
-            elif changetype == undo_modes.POLYLINE_DELETED:
-                self.pjs.polylines[frame].insert(index, details)
-            elif changetype == undo_modes.POLYLINE_MOVED:
-                curcoords = self.pjs.polylines[frame][index][0]
-                shift = QtCore.QPointF(details.x() - curcoords.x(), details.y() - curcoords.y())
-                for i in range(self.pjs.polylines[frame][index].size()):
-                    self.pjs.polylines[frame][index][i] += shift
-            elif changetype == undo_modes.MULTI:
-                if index[0]:
-                    self.pjs.fiducials[frame[0]:frame[1]] = details[0]
-                if index[1]:
-                    self.pjs.polylines[frame[0]:frame[1]] = details[1]
-            elif changetype == undo_modes.IMAGE:
-                self.pjs.io.cbLoadArray(frame)
-                self.pjs.fiducials = details[0]
-                self.pjs.polylines = details[1]
-                self.pjs.image.cbGoTo(index)
-
-            if changetype == undo_modes.IMAGE or changetype == undo_modes.MULTI or frame == self.pjs.curslice:
-                self.pjs.repaint()
-
-        except Exception as an_exception:
-            print(an_exception)
-            self.pjs.undo_stack.clear()
-            self.pjs.statusbar.showMessage("Something went wrong with the undo function. Undo stack cleared.")
-
-            return False
-
-        return True
-
     def cbDeleteAllAnn(self) -> bool:
         """
         Delete annotations from all image slices.

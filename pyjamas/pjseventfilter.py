@@ -168,6 +168,7 @@ class PJSEventFilter(QtCore.QObject):
                         x1, x0 = x0, x1
                     if y0 > y1:
                         y1, y0 = y0, y1
+
                     self.pjs._poly_ = []
                     self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice,
                                          pushundo=True)
@@ -225,8 +226,9 @@ class PJSEventFilter(QtCore.QObject):
                     if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
                         apoly.append([self.pjs._poly_[0][0], self.pjs._poly_[0][1]])
 
-                    self.pjs.addPolyline(apoly, self.pjs.curslice, pushundo=True)
                     self.pjs._poly_ = []
+                    self.pjs.addPolyline(apoly, self.pjs.curslice, pushundo=True)
+
 
             elif self.pjs.annotation_mode == PyJAMAS.delete_fiducials_outside_polyline:
                 if event.type() == QtCore.QEvent.MouseButtonPress:
@@ -327,11 +329,13 @@ class PJSEventFilter(QtCore.QObject):
                             thesource = self.pjs._poly_[-1][::-1]
                             thedest = self.pjs._poly_[0][::-1]
                             thepoints = rimage(self.pjs.imagedata).livewire(thesource, thedest,
-                                                                                           PyJAMAS.livewire_margin, xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
+                                                                            PyJAMAS.livewire_margin,
+                                                                            xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
                             self.pjs._poly_.extend(thepoints)
 
-                        self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
                         self.pjs._poly_ = []
+                        self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
+
 
                 else:
                     self.pjs._poly_ = []

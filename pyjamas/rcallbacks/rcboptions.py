@@ -30,7 +30,7 @@ from pyjamas.rcallbacks.rcallback import RCallback
 class RCBOptions(RCallback):
     def cbUndo(self) -> bool:
         """
-        Undo the most recent action: individual fiducials added or deleted; polylines added, deleted or moved; or multiple fiducials or polylines added or deleted simultaneously (e.g. after finding seeds, segmenting cells, or deleting all annotations). Also, image projections, gradient, registration, crop or kymograph.
+        Undo the most recent action: individual fiducials added or deleted; polylines added, deleted or moved; or multiple fiducials or polylines added or deleted simultaneously (e.g. after finding seeds, segmenting cells, or deleting all annotations). Also, image projections, inversion, smoothing, gradient, registration, crop or kymograph.
 
         :return: True if undo finished correctly, False if there was an error.
         """
@@ -51,8 +51,10 @@ class RCBOptions(RCallback):
                 self.pjs.fiducials[frame].insert(index, details)
             elif changetype == undo_modes.POLYLINE_ADDED:
                 self.pjs.polylines[frame].pop(index)
+                self.pjs.polyline_ids[frame].pop(index)
             elif changetype == undo_modes.POLYLINE_DELETED:
-                self.pjs.polylines[frame].insert(index, details)
+                self.pjs.polylines[frame].append(details)
+                self.pjs.polyline_ids[frame].append(index)
             elif changetype == undo_modes.POLYLINE_MOVED:
                 curcoords = self.pjs.polylines[frame][index][0]
                 shift = QtCore.QPointF(details.x() - curcoords.x(), details.y() - curcoords.y())

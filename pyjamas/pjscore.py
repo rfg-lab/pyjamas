@@ -287,11 +287,11 @@ class PyJAMAS(QtCore.QObject):
         # Set brush size.
         self.options = rcallbacks.rcboptions.RCBOptions(self)
 
-        self.addMenuItem(self.menuAnnotations, 'Undo',
+        self.addMenuItem(self.menuOptions, 'Undo',
                          QtCore.Qt.ControlModifier + QtCore.Qt.Key_Z,
                          self.options.cbUndo)
 
-        self.menuAnnotations.addSeparator()
+        self.menuOptions.addSeparator()
 
         self.addMenuItem(self.menuOptions, 'Set brush size ...', None,
                          self.options.cbSetBrushSize)
@@ -649,6 +649,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.fiducials = [[] for _ in range(self.n_frames)]
         self.polylines = [[] for _ in range(self.n_frames)]
+        self.polyline_ids = [[] for _ in range(self.n_frames)]
         self.vectors = [[] for _ in range(self.n_frames)]
         self.slicetracker = None
 
@@ -890,10 +891,8 @@ class PyJAMAS(QtCore.QObject):
         )
 
     def drawPath(self, coordinates):
-        thepolyline = QtGui.QPolygonF()
-
-        for thepoint in coordinates:
-            thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
+        # Crashes after adding three polylines, deleting one (any) and adding a fourth.
+        thepolyline = RUtils.list2qpolygonf(coordinates)
 
         thepath = QtGui.QPainterPath()
         thepath.addPolygon(thepolyline)
@@ -941,12 +940,11 @@ class PyJAMAS(QtCore.QObject):
         return self.gScene.addPath(aPath, pen, PyJAMAS.polyline_brush_style)
 
     def addPolyline(self, coordinates: list, z: int, paint: bool = True, pushundo=False) -> bool:
-        thepolyline = QtGui.QPolygonF()
-
-        for thepoint in coordinates:
-            thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
+        thepolyline: QtGui.QPolygonF = RUtils.list2qpolygonf(coordinates)
 
         self.polylines[z].append(thepolyline)
+        polyline_id = max(self.polyline_ids[z]) + 1 if len(self.polyline_ids[z]) else 1
+        self.polyline_ids[z].append(polyline_id)
         if pushundo:
             self.undo_stack.push(
                 {'changetype': undo_modes.POLYLINE_ADDED, 'frame': z, 'index': len(self.polylines[z]) - 1,
@@ -964,10 +962,7 @@ class PyJAMAS(QtCore.QObject):
 
     def replacePolyline(self, index: int, coordinates: list, z: int, paint: bool = True,
                         pushundo: bool = False) -> bool:
-        thepolyline = QtGui.QPolygonF()
-
-        for thepoint in coordinates:
-            thepolyline.append(QtCore.QPointF(thepoint[0], thepoint[1]))
+        thepolyline: QtGui.QPolygonF = RUtils.list2qpolygonf(coordinates)
 
         old_poly = self.polylines[z][index]
         self.polylines[z][index] = thepolyline
@@ -1011,9 +1006,10 @@ class PyJAMAS(QtCore.QObject):
 
         if found_one_polyline:
             poly = self.polylines[z].pop(index_polyline)
+            poly_id = self.polyline_ids[z].pop(index_polyline)
             if pushundo:
                 self.undo_stack.push(
-                    {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': index_polyline, 'details': poly})
+                    {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': poly_id, 'details': poly})
 
             if paint and self.curslice == z:
                 self.gScene.removeItem(
@@ -1070,7 +1066,7 @@ class PyJAMAS(QtCore.QObject):
 
             if self.display_fiducial_ids:
                 polygon = RUtils.qpolygonf2polygon(thepoly)
-                theItem = self.gScene.addText(str(i + 1), PyJAMAS.fiducial_font)
+                theItem = self.gScene.addText(str(self.polyline_ids[self.curslice][i]), PyJAMAS.fiducial_font)
                 theItem.setPos(polygon.centroid.x, polygon.centroid.y)
                 if thepoly.isClosed():
                     theItem.setDefaultTextColor(self.polyline_color)
