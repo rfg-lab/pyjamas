@@ -367,7 +367,11 @@ class PJSEventFilter(QtCore.QObject):
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index < 0:
                         return False
-                    self.pjs.undo_stack.push({'changetype': undo_modes.POLYLINE_MOVED, 'frame': self.pjs.curslice, 'index': index, 'details': self.pjs._poly_[0]}) #push pre-move position to the stack
+
+                    # push pre-move position to the stack
+                    self.pjs.undo_stack.push({'changetype': undo_modes.POLYLINE_REPLACED, 'frame': self.pjs.curslice,
+                                              'index': self.pjs.polyline_ids[self.pjs.curslice][index],
+                                              'details': QtGui.QPolygonF(self.pjs.polylines[self.pjs.curslice][index])})
 
                 # Move with the mouse.
                 # Redraw polyline as the user moves the cursor.

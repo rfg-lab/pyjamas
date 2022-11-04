@@ -58,10 +58,9 @@ class undo_modes(IntEnum):
     FIDUCIAL_DELETED: int = 1
     POLYLINE_ADDED: int = 2
     POLYLINE_DELETED: int = 3
-    POLYLINE_MOVED: int = 4
-    POLYLINE_REPLACED: int = 5
-    MULTI: int = 6
-    IMAGE: int = 7
+    POLYLINE_REPLACED: int = 4
+    MULTI: int = 5
+    IMAGE: int = 6
 
 
 class PyJAMAS(QtCore.QObject):
@@ -969,7 +968,7 @@ class PyJAMAS(QtCore.QObject):
 
         if pushundo:
             self.undo_stack.push(
-                {'changetype': undo_modes.POLYLINE_REPLACED, 'frame': z, 'index': index,
+                {'changetype': undo_modes.POLYLINE_REPLACED, 'frame': z, 'index': self.polyline_ids[z][index],
                  'details': old_poly})
         # Draw the polyline if it is being added to the right time point.
         if paint and z == self.curslice:

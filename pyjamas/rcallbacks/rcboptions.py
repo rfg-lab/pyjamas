@@ -55,13 +55,11 @@ class RCBOptions(RCallback):
             elif changetype == undo_modes.POLYLINE_DELETED:
                 self.pjs.polylines[frame].append(details)
                 self.pjs.polyline_ids[frame].append(index)
-            elif changetype == undo_modes.POLYLINE_MOVED:
-                curcoords = self.pjs.polylines[frame][index][0]
-                shift = QtCore.QPointF(details.x() - curcoords.x(), details.y() - curcoords.y())
-                for i in range(self.pjs.polylines[frame][index].size()):
-                    self.pjs.polylines[frame][index][i] += shift
             elif changetype == undo_modes.POLYLINE_REPLACED:
-                self.pjs.polylines[frame][index] = details
+                ind_list = [anind for anind in range(len(self.pjs.polyline_ids[frame]))
+                            if self.pjs.polyline_ids[frame][anind] == index]
+                for anind in ind_list:
+                    self.pjs.polylines[frame][anind] = details
             elif changetype == undo_modes.MULTI:
                 if index[0]:
                     self.pjs.fiducials[frame[0]:frame[1]] = details[0]
