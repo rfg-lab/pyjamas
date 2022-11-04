@@ -60,6 +60,8 @@ class RCBOptions(RCallback):
                 shift = QtCore.QPointF(details.x() - curcoords.x(), details.y() - curcoords.y())
                 for i in range(self.pjs.polylines[frame][index].size()):
                     self.pjs.polylines[frame][index][i] += shift
+            elif changetype == undo_modes.POLYLINE_REPLACED:
+                self.pjs.polylines[frame][index] = details
             elif changetype == undo_modes.MULTI:
                 if index[0]:
                     self.pjs.fiducials[frame[0]:frame[1]] = details[0]

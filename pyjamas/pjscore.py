@@ -59,8 +59,9 @@ class undo_modes(IntEnum):
     POLYLINE_ADDED: int = 2
     POLYLINE_DELETED: int = 3
     POLYLINE_MOVED: int = 4
-    MULTI: int = 5
-    IMAGE: int = 6
+    POLYLINE_REPLACED: int = 5
+    MULTI: int = 6
+    IMAGE: int = 7
 
 
 class PyJAMAS(QtCore.QObject):
@@ -891,7 +892,6 @@ class PyJAMAS(QtCore.QObject):
         )
 
     def drawPath(self, coordinates):
-        # Crashes after adding three polylines, deleting one (any) and adding a fourth.
         thepolyline = RUtils.list2qpolygonf(coordinates)
 
         thepath = QtGui.QPainterPath()
@@ -969,11 +969,8 @@ class PyJAMAS(QtCore.QObject):
 
         if pushundo:
             self.undo_stack.push(
-                {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': index, 'details': old_poly})
-            self.undo_stack.push(
-                {'changetype': undo_modes.POLYLINE_ADDED, 'frame': z, 'index': index,
-                 'details': None})
-
+                {'changetype': undo_modes.POLYLINE_REPLACED, 'frame': z, 'index': index,
+                 'details': old_poly})
         # Draw the polyline if it is being added to the right time point.
         if paint and z == self.curslice:
             self.drawPolyline(thepolyline)
