@@ -1141,16 +1141,6 @@ class PyJAMAS(QtCore.QObject):
 
         return thenewpjs
 
-    def duplicate_polylines(self) -> List[List[QtGui.QPolygonF]]:
-        polyline_list = RUtils.qpolygonfs2coordinatelists(self.polylines)
-
-        polyline_copy = [[] for _ in range(self.n_frames)]
-
-        for i in range(len(polyline_copy)):
-            polyline_copy[i].extend([RUtils.list2qpolygonf(apolylinelist) for apolylinelist in polyline_list[i]])
-
-        return polyline_copy
-
     def __copy__(self):
         newone = type(self)()
         newone.__dict__.update(self.__dict__)

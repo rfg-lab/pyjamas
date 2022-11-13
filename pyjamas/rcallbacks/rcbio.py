@@ -138,9 +138,7 @@ class RCBIO(RCallback):
         maxid: int = 0
 
         if not replace:
-            allfiducials = deepcopy(self.pjs.fiducials)
-            allpolylines = self.pjs.duplicate_polylines()
-            allpolyline_ids = deepcopy(self.pjs.polyline_ids)
+            [allfiducials, allpolylines, allpolyline_ids] = self.pjs.copy_annotations()
 
             maxid = max([0] + [max(slice_ids) for slice_ids in allpolyline_ids if
                                slice_ids])  # the [0] ensures no error if there are no annotations.
@@ -150,6 +148,10 @@ class RCBIO(RCallback):
             allpolylines = [[] for _ in range(self.pjs.n_frames)]
             allpolyline_ids = [[] for _ in range(self.pjs.n_frames)]
 
+        curfiducials: List[List[int]] = None
+        curpolylines: List[List[int]] = None
+        curpolyline_ids: List[List[int]] = None
+
         for fname in filenames:
             try:
                 fh = gzip.open(fname, "rb")
@@ -157,22 +159,41 @@ class RCBIO(RCallback):
                 curpolylines = pickle.load(fh)
                 curpolyline_ids = pickle.load(fh)
 
-                for i in range(len(allfiducials)):
-                    allfiducials[i].extend(curfiducials[i])
-
-                for i in range(len(allpolylines)):
-                    allpolylines[i].extend([RUtils.list2qpolygonf(apolylinelist) for apolylinelist in curpolylines[i]])
-                    allpolyline_ids[i].extend((numpy.asarray(curpolyline_ids[i]) + maxid).tolist())
-
-                # MAXID NEEDS TO BE CALCULATED ELSEWHERE? this work for multiple files if you are replacing the existing annotations, but not if you are adding files onto existing annotations.
-                themaxid = max([max(slice_ids) for slice_ids in curpolyline_ids if slice_ids])
-                maxid = max(maxid, themaxid)
-
             except (IOError, OSError) as ex:
                 if fh is not None:
                     fh.close()
                 print(ex)
                 return False
+
+            except EOFError as ex:
+                if not curfiducials:
+                    curfiducials = [[] for _ in range(self.pjs.n_frames)]
+                    curpolylines = [[] for _ in range(self.pjs.n_frames)]
+                    curpolyline_ids = [[] for _ in range(self.pjs.n_frames)]
+
+                elif not curpolylines:
+                    curpolylines = [[] for _ in range(self.pjs.n_frames)]
+                    curpolyline_ids = [[] for _ in range(self.pjs.n_frames)]
+
+                # this takes care of old annotation files with no polyline_ids.
+                elif not curpolyline_ids:
+                    curpolyline_ids = [[] for _ in range(len(curpolylines))]
+
+                    for slice_index, slice_polylines in enumerate(curpolylines):
+                        for thepolyline_index, thepolyline in enumerate(slice_polylines):
+                            if thepolyline:
+                                curpolyline_ids[slice_index].append(thepolyline_index + 1)
+
+            for i in range(len(allfiducials)):
+                allfiducials[i].extend(curfiducials[i])
+
+            for i in range(len(allpolylines)):
+                allpolylines[i].extend([RUtils.list2qpolygonf(apolylinelist) for apolylinelist in curpolylines[i]])
+                allpolyline_ids[i].extend((numpy.asarray(curpolyline_ids[i]) + maxid).tolist())
+
+            # MAXID NEEDS TO BE CALCULATED ELSEWHERE? this work for multiple files if you are replacing the existing annotations, but not if you are adding files onto existing annotations.
+            themaxid = max([max(slice_ids) for slice_ids in curpolyline_ids if slice_ids])
+            maxid = max(maxid, themaxid)
 
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
