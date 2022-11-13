@@ -18,7 +18,6 @@
 
 import numpy
 from PyQt5 import QtCore, QtWidgets, QtGui
-import skimage.filters as skif
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjscore import undo_modes
@@ -560,9 +559,10 @@ class PJSEventFilter(QtCore.QObject):
         if event.buttons() == QtCore.Qt.LeftButton:  # Dilation
             obj_mask = binary_dilation(obj_mask, disk(self.pjs.brush_size))
         elif event.buttons() == QtCore.Qt.RightButton:  # Erosion
-            if self.pjs.brush_size <= 1:
+            if self.pjs.brush_size > 1:
+                obj_mask = binary_erosion(obj_mask, disk(self.pjs.brush_size - 1))
+            else:
                 return False
-            obj_mask = binary_erosion(obj_mask, disk(self.pjs.brush_size - 1))
 
         labelled_im, n_objs = label(obj_mask, connectivity=1, background=0, return_num=True)
         contours = rimutils.extract_contours(labelled_im, border_objects=True)

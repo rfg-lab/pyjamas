@@ -1020,9 +1020,10 @@ class PyJAMAS(QtCore.QObject):
     def removePolylineByIndex(self, index: int, z: int, paint: bool = True, pushundo: bool = False):
 
         poly = self.polylines[z].pop(index)
+        poly_id = self.polyline_ids[z].pop(index)
         if pushundo:
             self.undo_stack.push(
-                {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': index, 'details': poly})
+                {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': poly_id, 'details': poly})
 
         if paint and self.curslice == z:
             self.repaint()
@@ -1140,6 +1141,16 @@ class PyJAMAS(QtCore.QObject):
 
         return thenewpjs
 
+    def duplicate_polylines(self) -> List[List[QtGui.QPolygonF]]:
+        polyline_list = RUtils.qpolygonfs2coordinatelists(self.polylines)
+
+        polyline_copy = [[] for _ in range(self.n_frames)]
+
+        for i in range(len(polyline_copy)):
+            polyline_copy[i].extend([RUtils.list2qpolygonf(apolylinelist) for apolylinelist in polyline_list[i]])
+
+        return polyline_copy
+
     def __copy__(self):
         newone = type(self)()
         newone.__dict__.update(self.__dict__)
@@ -1178,7 +1189,8 @@ class PyJAMAS(QtCore.QObject):
 
         return (copy.deepcopy(self.fiducials[arange[0]:arange[1]]),
                 [[QtGui.QPolygonF(apolyline) for apolyline in atimepoint]
-                 for atimepoint in self.polylines[arange[0]:arange[1]]])
+                 for atimepoint in self.polylines[arange[0]:arange[1]]],
+                copy.deepcopy(self.polyline_ids[arange[0]:arange[1]]))
 
 
 def main():

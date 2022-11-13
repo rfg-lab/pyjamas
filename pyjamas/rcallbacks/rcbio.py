@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from copy import deepcopy
 import gzip
 import os
 import pickle
@@ -131,26 +132,41 @@ class RCBIO(RCallback):
                 return False
 
         filenames.sort(key=RUtils.natural_sort)
-        
+
         # # Open file names and read annotations.
         fh = None
-        allfiducials = []
-        allpolylines = []
+        maxid: int = 0
+
+        if not replace:
+            allfiducials = deepcopy(self.pjs.fiducials)
+            allpolylines = self.pjs.duplicate_polylines()
+            allpolyline_ids = deepcopy(self.pjs.polyline_ids)
+
+            maxid = max([0] + [max(slice_ids) for slice_ids in allpolyline_ids if
+                               slice_ids])  # the [0] ensures no error if there are no annotations.
+
+        else:
+            allfiducials = [[] for _ in range(self.pjs.n_frames)]
+            allpolylines = [[] for _ in range(self.pjs.n_frames)]
+            allpolyline_ids = [[] for _ in range(self.pjs.n_frames)]
 
         for fname in filenames:
             try:
                 fh = gzip.open(fname, "rb")
                 curfiducials = pickle.load(fh)
                 curpolylines = pickle.load(fh)
+                curpolyline_ids = pickle.load(fh)
 
-                if allfiducials == []:
-                    allfiducials = curfiducials
-                    allpolylines = curpolylines
+                for i in range(len(allfiducials)):
+                    allfiducials[i].extend(curfiducials[i])
 
-                else:                   
-                    for i in range(len(allfiducials)):
-                        allfiducials[i].extend(curfiducials[i])
-                        allpolylines[i].extend(curpolylines[i])
+                for i in range(len(allpolylines)):
+                    allpolylines[i].extend([RUtils.list2qpolygonf(apolylinelist) for apolylinelist in curpolylines[i]])
+                    allpolyline_ids[i].extend((numpy.asarray(curpolyline_ids[i]) + maxid).tolist())
+
+                # MAXID NEEDS TO BE CALCULATED ELSEWHERE? this work for multiple files if you are replacing the existing annotations, but not if you are adding files onto existing annotations.
+                themaxid = max([max(slice_ids) for slice_ids in curpolyline_ids if slice_ids])
+                maxid = max(maxid, themaxid)
 
             except (IOError, OSError) as ex:
                 if fh is not None:
@@ -187,6 +203,7 @@ class RCBIO(RCallback):
             self.pjs.undo_stack.clear()
             self.pjs.fiducials = allfiducials
             self.pjs.polylines = [[] for _ in range(self.pjs.n_frames)]
+            self.pjs.polyline_ids = [[] for _ in range(self.pjs.n_frames)]
         else:
             self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True), 'details': self.pjs.copy_annotations()})
 
@@ -197,12 +214,8 @@ class RCBIO(RCallback):
             if i < self.pjs.n_frames:
                 for j, thepolyline in enumerate(theframepolylines):
                     if thepolyline != [[]]:
-                        self.pjs.polylines[i].append(QtGui.QPolygonF())
-                        for thepoint in thepolyline:
-                            self.pjs.polylines[i][-1].append(QtCore.QPointF(thepoint[0], thepoint[1]))
-
-                        if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
-                            self.pjs.polylines[i][-1].append(QtCore.QPointF(thepolyline[0][0], thepolyline[0][1]))
+                        self.pjs.polylines[i].append(thepolyline)
+                        self.pjs.polyline_ids[i].append(allpolyline_ids[i][j])
 
         #self.pjs.image.cbZoom(0)
         self.pjs.repaint()
@@ -448,6 +461,7 @@ class RCBIO(RCallback):
         return qimage_list
 
     def cbSaveAnnotations(self, filename: Optional[str] = None, polylines: Optional[List] = None,
+                          polyline_ids: Optional[List] = None,
                           fiducials: Optional[List] = None, pickle_protocol: int = DEFAULT_PICKLE_PROTOCOL,
                           message: str = "Save annotations ...") -> bool:  # Handle IO errors.
         """
@@ -455,6 +469,7 @@ class RCBIO(RCallback):
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :param polylines: list of polylines to save (one slice per time point, one QtGui.QPolygonF per polyline).
+        :param polyline_ids: list of polylines ids to save (one slice per time point, one integer per polyline).
         :param fiducials: list of fiducials to save (one slice per time point, one row with [x, y] coordinates per fiducial (int)).
         :param pickle_protocol: integer indicating the pickle protocol to use for saving (defaults to RCBIO.DEFAULT_PICKLE_PROTOCOL).
         :param message: string to display as the dialog box title.
@@ -483,18 +498,16 @@ class RCBIO(RCallback):
         if not polylines:
             polylines = self.pjs.polylines
 
+        if not polyline_ids:
+            polyline_ids = self.pjs.polyline_ids
+
         if not fiducials:
             fiducials = self.pjs.fiducials
 
         # Prepare polygons to be stored: pickle does not support QPolygonF, so we convert the polygons to a list.
         # We store the polygons as QPolygonF because QGraphicsScene does have an addPolygon method that takes a
         # QPolygonF as the parameter.
-        polyline_list = [[] for _ in polylines]
-        for iframe, theframepolylines in enumerate(polylines):
-            for ipoly, thepolyline in enumerate(theframepolylines):
-                polyline_list[iframe].append([])
-                for ipnt, thepoint in enumerate(thepolyline):
-                    polyline_list[iframe][ipoly].append([thepoint.x(), thepoint.y()])
+        polyline_list = RUtils.qpolygonfs2coordinatelists(polylines)
 
         # Open file for writing.
         fh = None
@@ -503,6 +516,7 @@ class RCBIO(RCallback):
             fh = gzip.open(filename, "wb")
             pickle.dump(fiducials, fh, protocol=pickle_protocol)
             pickle.dump(polyline_list, fh, protocol=pickle_protocol)
+            pickle.dump(polyline_ids, fh, protocol=pickle_protocol)
 
         except (IOError, OSError) as ex:
             if fh is not None:
@@ -909,7 +923,9 @@ class RCBIO(RCallback):
             self.pjs.fiducials = [[] for _ in range(self.pjs.n_frames)]
             self.pjs.polylines = [[] for _ in range(self.pjs.n_frames)]
         else:
-            self.pjs.undo_stack.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details': self.pjs.copy_annotations()})
+            self.pjs.undo_stack.push(
+                {'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True),
+                 'details': self.pjs.copy_annotations()})
 
         for slice_fiducials in allfiducials:
             for afiducial in slice_fiducials:

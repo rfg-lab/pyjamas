@@ -299,6 +299,7 @@ class RCBAnnotations(RCallback):
         self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True), 'details': self.pjs.copy_annotations()})
         self.pjs.fiducials = [[] for _ in range(self.pjs.n_frames)]
         self.pjs.polylines = [[] for _ in range(self.pjs.n_frames)]
+        self.pjs.polyline_ids = [[] for _ in range(self.pjs.n_frames)]
 
         self.pjs.repaint()
 
@@ -318,6 +319,7 @@ class RCBAnnotations(RCallback):
         self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (index, index + 1), 'index': (True, True), 'details': self.pjs.copy_annotations((index, index+1))})
         self.pjs.fiducials[index] = []
         self.pjs.polylines[index] = []
+        self.pjs.polyline_ids[index] = []
 
         self.pjs.repaint()
 
@@ -336,6 +338,7 @@ class RCBAnnotations(RCallback):
 
         self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (index, index + 1), 'index': (False, True), 'details': self.pjs.copy_annotations((index, index+1))})
         self.pjs.polylines[index] = []
+        self.pjs.polyline_ids[index] = []
 
         self.pjs.repaint()
 

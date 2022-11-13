@@ -58,17 +58,19 @@ class RCBOptions(RCallback):
             elif changetype == undo_modes.POLYLINE_REPLACED:
                 ind_list = [anind for anind in range(len(self.pjs.polyline_ids[frame]))
                             if self.pjs.polyline_ids[frame][anind] == index]
-                for anind in ind_list:
-                    self.pjs.polylines[frame][anind] = details
+                self.pjs.polylines[frame][ind_list[0]] = details
             elif changetype == undo_modes.MULTI:
                 if index[0]:
                     self.pjs.fiducials[frame[0]:frame[1]] = details[0]
                 if index[1]:
                     self.pjs.polylines[frame[0]:frame[1]] = details[1]
+                if index[2]:
+                    self.pjs.polyline_ids[frame[0]:frame[1]] = details[2]
             elif changetype == undo_modes.IMAGE:
                 self.pjs.io.cbLoadArray(frame)
                 self.pjs.fiducials = details[0]
                 self.pjs.polylines = details[1]
+                self.pjs.polyline_ids = details[2]
                 self.pjs.image.cbGoTo(index)
 
             if changetype == undo_modes.IMAGE or changetype == undo_modes.MULTI or frame == self.pjs.curslice:

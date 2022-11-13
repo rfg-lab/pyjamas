@@ -38,6 +38,7 @@ class RUtils:
     """
     def qpolygonf2polygon(cls, aqpolygonf: QtGui.QPolygonF) -> shapely.geometry.Polygon
     def qpolygonf2list(cls, aqpolygonf: QtGui.QPolygonF) -> list
+    def qpolygonfs2coordinatelists(cls, theqpolygonfs: List[List[QtQui.QPolygonF]]) -> List[List[int]]
     def list2qpolygonf(cls, alist: list) -> QtGui.QPolygonF
     def qpolygonf2ndarray(cls, aqpolygonf: QtGui.QPolygonF) -> numpy.ndarray
     def isperipheralpoint(cls, point_array: numpy.ndarray, index: int, concave_hull: bool = False,
@@ -80,6 +81,15 @@ class RUtils:
         qpointf_list = list(aqpolygonf)
 
         return [[qpointf.x(), qpointf.y()] for qpointf in qpointf_list]
+
+    @classmethod
+    def qpolygonfs2coordinatelists(cls, theqpolygonfs: List[List[QtGui.QPolygonF]]) -> List[List[int]]:
+        polyline_list = [[] for _ in theqpolygonfs]
+        for iframe, theframepolylines in enumerate(theqpolygonfs):
+            for thepolyline in theframepolylines:
+                polyline_list[iframe].append(RUtils.qpolygonf2list(thepolyline))
+
+        return polyline_list
 
     @classmethod
     def qpolygonf2ndarray(cls, aqpolygonf: QtGui.QPolygonF) -> numpy.ndarray:
