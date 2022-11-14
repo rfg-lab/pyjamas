@@ -142,6 +142,7 @@ class RCallback:
 
         new_fiducials = [[] for _ in range(self.pjs.n_frames)]
         new_polylines = [[] for _ in range(self.pjs.n_frames)]
+        new_polyline_ids = [[] for _ in range(self.pjs.n_frames)]
 
         # A box around the entire image.
         im_box: QtCore.QRectF = QtCore.QRectF(0, 0, im_dimensions[0] + self.pjs.margin_size,
@@ -150,6 +151,7 @@ class RCallback:
         for ii in range(self.pjs.n_frames):
             currFids = self.pjs.fiducials[ii]
             currPols = self.pjs.polylines[ii]
+            currIDs = self.pjs.polyline_ids[ii]
             for aFid in currFids:
                 fp = QtCore.QPointF(aFid[0], aFid[1])
                 nf = transform.map(fp)
@@ -158,12 +160,13 @@ class RCallback:
                 if im_box.contains(new_fid[0], new_fid[1]):
                     new_fiducials[ii].append(new_fid)
 
-            for aPol in currPols:
+            for aPol, anID in zip(currPols, currIDs):
                 np = transform.map(aPol)
                 if im_box.contains(np.boundingRect()):
                     new_polylines[ii].append(np)
+                    new_polyline_ids[ii].append(anID)
 
-        return new_fiducials, new_polylines
+        return new_fiducials, new_polylines, new_polyline_ids
 
     def generate_ROI_filename(self, x_range: Tuple[int, int], y_range: Tuple[int, int], z_range: Tuple[int, int], extension: str, relative: bool = False) -> str:
         _, fname = os.path.split(self.pjs.filename)

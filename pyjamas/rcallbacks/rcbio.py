@@ -653,7 +653,7 @@ class RCBIO(RCallback):
 
         # Transform using a one pixel less wide and less tall size such that the polyline that determines the ROI
         # (if there was one) is not included in the regions within the image.
-        _, new_polylines = self.transform_annotations(transform, (maxx - minx - 1, maxy - miny - 1))
+        _, new_polylines, _ = self.transform_annotations(transform, (maxx - minx - 1, maxy - miny - 1))
 
         thepolylines = new_polylines[self.pjs.curslice]
 
@@ -784,6 +784,7 @@ class RCBIO(RCallback):
         # List of polygons and fiducials for new annotation file.
         fiducial_list: list = [[] for _ in range(self.pjs.n_frames)]
         polyline_list: list = [[] for _ in range(self.pjs.n_frames)]
+        polyline_id_list: list = [[] for _ in range(self.pjs.n_frames)]
 
         # If no polyline encloses the fiducial, return False.
         found_one_polyline: bool = False
@@ -802,13 +803,14 @@ class RCBIO(RCallback):
                 for index_polyline, one_polyline in enumerate(thepolylines):
                     if one_polyline.containsPoint(QtCore.QPointF(thefiducial[0], thefiducial[1]), QtCore.Qt.OddEvenFill):
                         polyline_list[slice].append(self.pjs.polylines[slice][index_polyline])
+                        polyline_id_list[slice].append(self.pjs.polyline_ids[slice][index_polyline])
                         found_one_polyline = True
                         break
 
         # Save new annotation file.
         if found_one_polyline:
             filename: str = os.path.join(self.pjs.cwd, self.FILENAME_BASE + str(fiducial_index+1).zfill(self.FILENAME_FIDUCIAL_LENGTH))
-            self.pjs.io.cbSaveAnnotations(filename, polyline_list, fiducial_list)
+            self.pjs.io.cbSaveAnnotations(filename, polyline_list, polyline_id_list, fiducial_list)
 
         return True
 
