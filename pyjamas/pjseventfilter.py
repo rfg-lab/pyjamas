@@ -332,9 +332,8 @@ class PJSEventFilter(QtCore.QObject):
                                                                             xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
                             self.pjs._poly_.extend(thepoints)
 
-                        self.pjs._poly_ = []
                         self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
-
+                        self.pjs._poly_ = []
 
                 else:
                     self.pjs._poly_ = []
