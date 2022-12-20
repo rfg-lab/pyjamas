@@ -119,7 +119,7 @@ class rimutils:
             else:
                 channel_method = channel_method.value
 
-            # open the each channel as a slice.
+            # open each channel as a slice.
             if channel_method == rimutils.ChannelMethod.CHANNEL.value:
                 # shift the number of channels (im.shape[2]) to the first dimension
                 # (and ignore the fourth slice, the alpha-channel).
