@@ -24,7 +24,6 @@
 import gzip
 import os.path
 import pickle
-from typing import Tuple
 
 import cv2
 import numpy
@@ -36,99 +35,26 @@ from sklearn.svm import SVC
 from pyjamas.external.pascal_voc_io import PascalVocReader
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rutils import RUtils
+import tests.unit.pjsfixtures as pjsfixtures
 
-FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/unit/fixtures/'
-IMAGE_FIXTURE: str = 'image.tif'
-CLASSIFIER_FIXTURE: Tuple[str] = ('classifier_lr.cfr', 'classifier_svm.cfr')
-DISPLAY_FIXTURE: str = 'display.tif'
-BINMASKS_FIXTURE: str = 'binmasks.tif'
-MOVIE_FIXTURE: str = 'movie.avi'
-PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
-MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
-SINGLE_CELL_PJSANNOTATIONS_FIXTURE: str = 'cell_00001.pjs'
-XMLROIS_FIXTURE: str = 'rois.xml'
-TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/tmp/'
-TMP_IMG_FILE: str = 'image.tif'
-TMP_DISP_FILE: str = 'display.tif'
-TMP_BINMASKS_FILE: str = 'binmasks.tif'
-TMP_MOVIE_FILE: str = 'movie.avi'
-TMP_PJS_FILE: str = 'annotations.pjs'
-TMP_MAT_FILE: str = 'annotations.mat'
-TMP_SINGLE_CELL_PJS_FILE: str = 'cell_00001.pjs'
-TMP_XML_FILE: str = 'rois.xml'
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
-PyJAMAS_FIXTURE.options.cbSetCWD(TMP_DIR)
+PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 
 
-@pytest.fixture
-def image_fixture():
-    return skimage.io.imread(os.path.join(FIXTURE_DIR, IMAGE_FIXTURE))
-
-
-@pytest.fixture
-def display_fixture():
-    return skimage.io.imread(os.path.join(FIXTURE_DIR, DISPLAY_FIXTURE))
-
-
-@pytest.fixture
-def binmasks_fixture():
-    return skimage.io.imread(os.path.join(FIXTURE_DIR, BINMASKS_FIXTURE))
-
-
-@pytest.fixture
-def pjsannotationspath_fixture():
-    return os.path.join(FIXTURE_DIR, PJSANNOTATIONS_FIXTURE)
-
-
-@pytest.fixture
-def singlecellpjsannotationspath_fixture():
-    return os.path.join(FIXTURE_DIR, SINGLE_CELL_PJSANNOTATIONS_FIXTURE)
-
-
-@pytest.fixture
-def matannotationspath_fixture():
-    return os.path.join(FIXTURE_DIR, MATANNOTATIONS_FIXTURE)
-
-
-@pytest.fixture
-def imagepath_fixture():
-    return os.path.join(FIXTURE_DIR, IMAGE_FIXTURE)
-
-
-@pytest.fixture
-def classifierpath_fixture():
-    return (os.path.join(FIXTURE_DIR, classifier_fixture_filename) for classifier_fixture_filename in
-            CLASSIFIER_FIXTURE)
-
-@pytest.fixture
-def xmlroispath_fixture():
-    return os.path.join(FIXTURE_DIR, XMLROIS_FIXTURE)
-
-
-@pytest.fixture
-def movie_fixture():
-    movie = cv2.VideoCapture(os.path.join(FIXTURE_DIR, MOVIE_FIXTURE))
-
-    success, movie_array = movie.read()
-    success, slice = movie.read()
-
-    while success:
-        movie_array = numpy.concatenate((movie_array, slice), axis=0)
-        success, slice = movie.read()
-
-    return movie_array
-
-
+@pytest.mark.usefixtures("image_fixture")
 def test_cbLoadArray(image_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     assert numpy.array_equal(PyJAMAS_FIXTURE.slices, image_fixture)
 
 
+@pytest.mark.usefixtures("imagepath_fixture")
+@pytest.mark.usefixtures("image_fixture")
 def test_cbLoadTimeSeries(imagepath_fixture, image_fixture):
     PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
     assert numpy.array_equal(PyJAMAS_FIXTURE.slices, image_fixture)
 
 
+@pytest.mark.usefixtures("classifierpath_fixture")
 def test_cbLoadClassifier(classifierpath_fixture):
     thepjscoefs: numpy.ndarray = None
     thetestcoefs: numpy.ndarray = None
@@ -150,11 +76,12 @@ def test_cbLoadClassifier(classifierpath_fixture):
             assert numpy.array_equal(thepjscoefs, thetestcoefs)
 
 
+@pytest.mark.usefixtures("classifierpath_fixture")
 def test_cbSaveClassifier(classifierpath_fixture):
     thepjscoefs: numpy.ndarray = None
     thetestcoefs: numpy.ndarray = None
 
-    for aclassifier, afilename in zip(classifierpath_fixture, CLASSIFIER_FIXTURE):
+    for aclassifier, afilename in zip(classifierpath_fixture, pjsfixtures.CLASSIFIER_FIXTURE):
         PyJAMAS_FIXTURE.io.cbLoadClassifier(aclassifier)
         theclassifier = PyJAMAS_FIXTURE.batch_classifier.image_classifier.classifier
         if type(theclassifier) is SVC:
@@ -162,8 +89,8 @@ def test_cbSaveClassifier(classifierpath_fixture):
         elif type(theclassifier) is LogisticRegression:
             thepjscoefs = theclassifier.coef_
 
-        PyJAMAS_FIXTURE.io.cbSaveClassifier(os.path.join(TMP_DIR, afilename))
-        PyJAMAS_FIXTURE.io.cbLoadClassifier(os.path.join(TMP_DIR, afilename))
+        PyJAMAS_FIXTURE.io.cbSaveClassifier(os.path.join(pjsfixtures.TMP_DIR, afilename))
+        PyJAMAS_FIXTURE.io.cbLoadClassifier(os.path.join(pjsfixtures.TMP_DIR, afilename))
 
         theclassifier = PyJAMAS_FIXTURE.batch_classifier.image_classifier.classifier
         if type(theclassifier) is SVC:
@@ -174,12 +101,16 @@ def test_cbSaveClassifier(classifierpath_fixture):
         assert numpy.array_equal(thepjscoefs, thetestcoefs)
 
 
+@pytest.mark.usefixtures("image_fixture")
 def test_cbSaveTimeSeries(image_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
-    PyJAMAS_FIXTURE.io.cbSaveTimeSeries(os.path.join(TMP_DIR, TMP_IMG_FILE))
-    assert numpy.array_equal(image_fixture, skimage.io.imread(os.path.join(TMP_DIR, TMP_IMG_FILE)))
+    PyJAMAS_FIXTURE.io.cbSaveTimeSeries(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_IMG_FILE))
+    assert numpy.array_equal(image_fixture,
+                             skimage.io.imread(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_IMG_FILE)))
 
 
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbSaveROI(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -189,13 +120,15 @@ def test_cbSaveROI(image_fixture, pjsannotationspath_fixture):
     y_range = (int(min(roi_coords[:, 1])), int(max(roi_coords[:, 1])))
     z_range = (0, 0)
 
-    PyJAMAS_FIXTURE.io.cbSaveROI(os.path.join(TMP_DIR, TMP_IMG_FILE), x_range, y_range, z_range)
+    PyJAMAS_FIXTURE.io.cbSaveROI(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_IMG_FILE), x_range, y_range, z_range)
 
     assert numpy.array_equal(
         image_fixture[z_range[0]:z_range[1] + 1, y_range[0]:y_range[1] + 1, x_range[0]:x_range[1] + 1],
-        skimage.io.imread(os.path.join(TMP_DIR, TMP_IMG_FILE)))
+        skimage.io.imread(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_IMG_FILE)))
 
 
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbLoadAnnotations(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -210,12 +143,14 @@ def test_cbLoadAnnotations(image_fixture, pjsannotationspath_fixture):
                numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
 
 
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbSaveAnnotations(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
-    PyJAMAS_FIXTURE.io.cbSaveAnnotations(os.path.join(TMP_DIR, TMP_PJS_FILE))
+    PyJAMAS_FIXTURE.io.cbSaveAnnotations(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_PJS_FILE))
 
-    with gzip.open(os.path.join(TMP_DIR, TMP_PJS_FILE), "rb") as fh:
+    with gzip.open(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_PJS_FILE), "rb") as fh:
         fiducials = pickle.load(fh)
         polylines = pickle.load(fh)
 
@@ -225,6 +160,8 @@ def test_cbSaveAnnotations(image_fixture, pjsannotationspath_fixture):
                numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
 
 
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbExportPolylineAnnotations(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -232,14 +169,14 @@ def test_cbExportPolylineAnnotations(image_fixture, pjsannotationspath_fixture):
                                         wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
     PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
 
-    PyJAMAS_FIXTURE.options.cbSetCWD(TMP_DIR)
+    PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 
     # mimic click on first fiducial.
     x, y = PyJAMAS_FIXTURE.fiducials[0][0]
     PyJAMAS_FIXTURE.io.export_polyline_annotations(x, y)
 
-    with gzip.open(os.path.join(TMP_DIR, TMP_SINGLE_CELL_PJS_FILE), "rb") as fexp, \
-            gzip.open(os.path.join(TMP_DIR, TMP_SINGLE_CELL_PJS_FILE), "rb") as ffix:
+    with gzip.open(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_SINGLE_CELL_PJS_FILE), "rb") as fexp, \
+            gzip.open(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_SINGLE_CELL_PJS_FILE), "rb") as ffix:
         fiducials_exp = pickle.load(fexp)
         polylines_exp = pickle.load(fexp)
 
@@ -252,6 +189,9 @@ def test_cbExportPolylineAnnotations(image_fixture, pjsannotationspath_fixture):
                    numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines_fix]))
 
 
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
+@pytest.mark.usefixtures("singlecellpjsannotationspath_fixture")
 def test_cbExportAllPolylineAnnotations(image_fixture, pjsannotationspath_fixture,
                                         singlecellpjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
@@ -259,9 +199,9 @@ def test_cbExportAllPolylineAnnotations(image_fixture, pjsannotationspath_fixtur
     PyJAMAS_FIXTURE.image.cbExpandSeeds(1, 1, sigma=2.0,
                                         wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
     PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
-    PyJAMAS_FIXTURE.io.cbExportAllPolylineAnnotations(TMP_DIR)
+    PyJAMAS_FIXTURE.io.cbExportAllPolylineAnnotations(pjsfixtures.TMP_DIR)
 
-    PyJAMAS_FIXTURE.io.cbLoadAnnotations([os.path.join(TMP_DIR, TMP_SINGLE_CELL_PJS_FILE)])
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_SINGLE_CELL_PJS_FILE)])
 
     with gzip.open(singlecellpjsannotationspath_fixture, "rb") as fh:
         fiducials = pickle.load(fh)
@@ -273,6 +213,9 @@ def test_cbExportAllPolylineAnnotations(image_fixture, pjsannotationspath_fixtur
                numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
 
 
+@pytest.mark.usefixtures("matannotationspath_fixture")
+@pytest.mark.usefixtures("imagepath_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbImportSIESTAAnnotations(matannotationspath_fixture, imagepath_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -287,6 +230,8 @@ def test_cbImportSIESTAAnnotations(matannotationspath_fixture, imagepath_fixture
            numpy.array_equal(polylines, PyJAMAS_FIXTURE.polylines)
 
 
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbExportSIESTAAnnotations(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -294,8 +239,8 @@ def test_cbExportSIESTAAnnotations(image_fixture, pjsannotationspath_fixture):
     fiducials = PyJAMAS_FIXTURE.fiducials.copy()
     polylines = PyJAMAS_FIXTURE.polylines.copy()
 
-    PyJAMAS_FIXTURE.io.cbExportSIESTAAnnotations(os.path.join(TMP_DIR, TMP_PJS_FILE))
-    PyJAMAS_FIXTURE.io.cbImportSIESTAAnnotations([os.path.join(TMP_DIR, TMP_PJS_FILE)])
+    PyJAMAS_FIXTURE.io.cbExportSIESTAAnnotations(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_PJS_FILE))
+    PyJAMAS_FIXTURE.io.cbImportSIESTAAnnotations([os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_PJS_FILE)])
 
     assert numpy.array_equal(fiducials, PyJAMAS_FIXTURE.fiducials) and \
            numpy.array_equal(
@@ -303,6 +248,8 @@ def test_cbExportSIESTAAnnotations(image_fixture, pjsannotationspath_fixture):
                numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
 
 
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbLoadAnnotations_additive(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -310,6 +257,9 @@ def test_cbLoadAnnotations_additive(image_fixture, pjsannotationspath_fixture):
     assert PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture], replace=False)
 
 
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("matannotationspath_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbImportSIESTAAnnotations_additive(image_fixture, matannotationspath_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -327,19 +277,26 @@ def test_cbImportSIESTAAnnotations_additive(image_fixture, matannotationspath_fi
                numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
 
 
+@pytest.mark.usefixtures("display_fixture")
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbSaveDisplay(display_fixture, image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
-    PyJAMAS_FIXTURE.io.cbSaveDisplay(os.path.join(TMP_DIR, TMP_DISP_FILE))
-    assert numpy.array_equal(display_fixture, skimage.io.imread(os.path.join(TMP_DIR, TMP_DISP_FILE)))
+    PyJAMAS_FIXTURE.io.cbSaveDisplay(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_DISP_FILE))
+    assert numpy.array_equal(display_fixture,
+                             skimage.io.imread(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_DISP_FILE)))
 
 
+@pytest.mark.usefixtures("movie_fixture")
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbExportMovie(movie_fixture, image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
-    PyJAMAS_FIXTURE.io.cbExportMovie(os.path.join(TMP_DIR, TMP_MOVIE_FILE))
+    PyJAMAS_FIXTURE.io.cbExportMovie(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_MOVIE_FILE))
 
-    movie = cv2.VideoCapture(os.path.join(FIXTURE_DIR, MOVIE_FIXTURE))
+    movie = cv2.VideoCapture(os.path.join(pjsfixtures.FIXTURE_DIR, pjsfixtures.MOVIE_FIXTURE))
 
     success, movie_array = movie.read()
     success, slice = movie.read()
@@ -351,6 +308,9 @@ def test_cbExportMovie(movie_fixture, image_fixture, pjsannotationspath_fixture)
     assert numpy.array_equal(movie_fixture, movie_array)
 
 
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
+@pytest.mark.usefixtures("binmasks_fixture")
 def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture, binmasks_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -358,7 +318,7 @@ def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture, binmasks
                                         wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
     PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
 
-    PyJAMAS_FIXTURE.options.cbSetCWD(TMP_DIR)
+    PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 
     PyJAMAS_FIXTURE.io.cbExportROIAndMasks(
         numpy.array([[0, 0], [PyJAMAS_FIXTURE.width - 1, PyJAMAS_FIXTURE.height - 1]]))
@@ -368,25 +328,31 @@ def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture, binmasks
                                                  (PyJAMAS_FIXTURE.curslice, PyJAMAS_FIXTURE.curslice),
                                                  PyJAMAS.image_extensions[0], relative=True))
     filename, _ = os.path.splitext(filenameext)
-    path_to_image: str = os.path.join(TMP_DIR, filename, "image", filenameext)
-    path_to_mask: str = os.path.join(TMP_DIR, filename, "mask", filenameext)
+    path_to_image: str = os.path.join(pjsfixtures.TMP_DIR, filename, "image", filenameext)
+    path_to_mask: str = os.path.join(pjsfixtures.TMP_DIR, filename, "mask", filenameext)
 
     assert numpy.array_equal(image_fixture[PyJAMAS_FIXTURE.curslice:PyJAMAS_FIXTURE.curslice + 1],
                              skimage.io.imread(path_to_image)) and \
            numpy.array_equal(binmasks_fixture, skimage.io.imread(path_to_mask))
 
 
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
+@pytest.mark.usefixtures("xmlroispath_fixture")
 def test_cbExportAnnotationsXML(image_fixture, pjsannotationspath_fixture, xmlroispath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
-    PyJAMAS_FIXTURE.io.cbExportAnnotationsXML(os.path.join(TMP_DIR, TMP_XML_FILE))
+    PyJAMAS_FIXTURE.io.cbExportAnnotationsXML(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_XML_FILE))
 
-    xmlreader_pjs = PascalVocReader(os.path.join(TMP_DIR, TMP_XML_FILE))
+    xmlreader_pjs = PascalVocReader(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_XML_FILE))
     xmlreader_fixture = PascalVocReader(xmlroispath_fixture)
 
     assert xmlreader_pjs.getShapes() == xmlreader_fixture.getShapes()
 
 
+@pytest.mark.usefixtures("binmasks_fixture")
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbExportCurrentAnnotationsBinaryImage(binmasks_fixture, image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
@@ -395,11 +361,13 @@ def test_cbExportCurrentAnnotationsBinaryImage(binmasks_fixture, image_fixture, 
                                         wait_for_thread=True)  # you need to wait, otherwise the test fails!!!
     PyJAMAS_FIXTURE.removePolylineByIndex(0, 0)
 
-    PyJAMAS_FIXTURE.io.cbExportCurrentAnnotationsBinaryImage(os.path.join(TMP_DIR, TMP_BINMASKS_FILE),
-                                                             numpy.array([[0, 0], [PyJAMAS_FIXTURE.width - 1,
-                                                                                   PyJAMAS_FIXTURE.height - 1]]))
+    PyJAMAS_FIXTURE.io.cbExportCurrentAnnotationsBinaryImage(
+        os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_BINMASKS_FILE),
+        numpy.array([[0, 0], [PyJAMAS_FIXTURE.width - 1,
+                              PyJAMAS_FIXTURE.height - 1]]))
 
-    assert numpy.array_equal(binmasks_fixture, skimage.io.imread(os.path.join(TMP_DIR, TMP_BINMASKS_FILE)))
+    assert numpy.array_equal(binmasks_fixture,
+                             skimage.io.imread(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_BINMASKS_FILE)))
 
 
 PyJAMAS_FIXTURE.app.quit()

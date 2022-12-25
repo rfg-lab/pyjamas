@@ -1,3 +1,3 @@
 import os, sys
 
-sys.path.insert(0, os.path.abspath('/Users/rodrigo/src/pyjamas_dev'))
+# sys.path.insert(0, os.path.abspath('/Users/rodrigo/src/pyjamas_dev'))
