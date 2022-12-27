@@ -23,8 +23,10 @@
 
 import numpy
 import pytest
+import skimage
 
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.rcallbacks.rcbimage import projection_types
 import tests.unit.pjsfixtures as pjsfixtures
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
@@ -33,8 +35,12 @@ PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 
 @pytest.mark.usefixtures("projectionpath_fixture")
 def test_cbProjectImage(projectionpath_fixture):
-    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
-    assert numpy.array_equal(PyJAMAS_FIXTURE.slices, image_fixture)
+        for aprojectionpath, aprojectiontype in zip(projectionpath_fixture, projection_types):
+                PyJAMAS_FIXTURE.image.cbProjectImage([], aprojectiontype)
+                theproj = PyJAMAS_FIXTURE.slices.copy()
+                PyJAMAS_FIXTURE.options.cbUndo()
+
+                assert numpy.array_equal(theproj, skimage.io.imread(aprojectionpath))
 
 
 PyJAMAS_FIXTURE.app.quit()
