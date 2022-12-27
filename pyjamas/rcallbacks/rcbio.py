@@ -234,6 +234,8 @@ class RCBIO(RCallback):
             if i < self.pjs.n_frames:  # this allows opening annotation files with extra time poinnts.
                 for thepolyline in theframepolylines:
                     if thepolyline != []:
+                        if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
+                            thepolyline.append(thepolyline[0])
                         self.pjs.addPolyline(thepolyline, i, paint=False)
                         # self.pjs.polylines[i].append(thepolyline)
                         # self.pjs.polyline_ids[i].append(allpolyline_ids[i][j])
@@ -922,7 +924,7 @@ class RCBIO(RCallback):
                         curpolyline_ids[slice_index].append(thepolyline_index + 1)
 
             for i in range(len(allfiducials)):
-                allfiducials[i].extend(curfiducials[i].tolist())
+                allfiducials[i].extend(curfiducials[i])
 
             for i in range(len(allpolylines)):
                 allpolylines[i].extend([apolylinearray[0].tolist() for apolylinearray in curpolylines[i]])
@@ -971,6 +973,8 @@ class RCBIO(RCallback):
             if i < self.pjs.n_frames:
                 for thepolyline in theframepolylines:
                     if thepolyline != []:
+                        if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
+                            thepolyline.append(thepolyline[0])
                         self.pjs.addPolyline(thepolyline, i, paint=False)
 
         self.pjs.repaint()
