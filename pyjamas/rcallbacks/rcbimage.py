@@ -534,6 +534,8 @@ class RCBImage(RCallback):
             # apply transformed fiducials/polylines
             new_pjs.fiducials = new_fiducials
             new_pjs.polylines = new_polylines
+            new_pjs.polyline_ids = new_polyline_ids
+
             new_pjs.repaint()
 
         return True
