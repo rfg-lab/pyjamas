@@ -144,9 +144,6 @@ class RCBMeasure(RCallback):
         n_polyline_metrics: int = 6
         # Find the maximum polyline id.
         max_n_polylines = max(max(self.pjs.polyline_ids))
-        """for i in slices:
-            polygon_slice = self.pjs.polylines[i]
-            max_n_polylines = max(max_n_polylines, len(polygon_slice))"""
 
         row_names = ['slice_number', 'image_mean', 'image_mode']
         row_names.extend(['area_' + str(i) for i in range(1, max_n_polylines + 1)])
