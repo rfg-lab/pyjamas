@@ -178,8 +178,6 @@ class RCBMeasure(RCallback):
             # Find the polylines in this slice.
             polygon_slice = self.pjs.polylines[i]
 
-            n_polylines = len(polygon_slice)
-
             # For every polyline ...
             for thepolyid in range(1, max_n_polylines + 1):
                 try:

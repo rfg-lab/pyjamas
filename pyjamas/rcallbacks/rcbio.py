@@ -133,6 +133,9 @@ class RCBIO(RCallback):
 
         filenames.sort(key=RUtils.natural_sort)
 
+        if image_file is not False and image_file is not None and image_file != '':
+            self.pjs.io.cbLoadTimeSeries(image_file)
+
         # # Open file names and read annotations.
         fh = None
         maxid: int = 0
@@ -217,8 +220,8 @@ class RCBIO(RCallback):
             virtual_image = numpy.zeros((maxz, int(maxy + 1), int(maxx + 1)), dtype=int)
             self.pjs.io.cbLoadArray(virtual_image)
 
-        elif image_file is not False and image_file is not None:
-            self.pjs.io.cbLoadTimeSeries(image_file)
+        # elif image_file is not False and image_file is not None:
+        #    self.pjs.io.cbLoadTimeSeries(image_file)
 
         self.pjs.annotations.cbDeleteAllAnn()
 
@@ -232,13 +235,13 @@ class RCBIO(RCallback):
 
         for i, theframepolylines in enumerate(allpolylines):
             if i < self.pjs.n_frames:  # this allows opening annotation files with extra time poinnts.
-                for thepolyline in theframepolylines:
+                for j, thepolyline in enumerate(theframepolylines):
                     if thepolyline != []:
                         if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
                             thepolyline.append(thepolyline[0])
                         self.pjs.addPolyline(thepolyline, i, paint=False)
                         # self.pjs.polylines[i].append(thepolyline)
-                        # self.pjs.polyline_ids[i].append(allpolyline_ids[i][j])
+                        self.pjs.polyline_ids[i][-1] = allpolyline_ids[i][j]
 
         # self.pjs.image.cbZoom(0)
         self.pjs.repaint()
