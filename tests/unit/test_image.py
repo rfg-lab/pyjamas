@@ -22,10 +22,12 @@
 # coverage report -i
 
 import numpy
+from PyQt5.QtCore import QBuffer, QIODevice
 import pytest
 import skimage
 
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rcallbacks.rcbimage import projection_types
 import tests.unit.pjsfixtures as pjsfixtures
 
@@ -33,14 +35,33 @@ PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
 PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 
 
+@pytest.mark.usefixtures("contrastlimits_fixture")
+def test_cbAdjustContrast(contrastlimits_fixture):
+    PyJAMAS_FIXTURE.image.cbAdjustContrast(contrastlimits_fixture[0], contrastlimits_fixture[1])
+
+    theqimage = PyJAMAS_FIXTURE._imageItem.pixmap().toImage()
+    displayed_image = numpy.empty((PyJAMAS_FIXTURE.height, PyJAMAS_FIXTURE.width), dtype=numpy.uint8)
+
+    for row_index in range(PyJAMAS_FIXTURE.height):
+        for col_index in range(PyJAMAS_FIXTURE.width):
+            displayed_image[row_index, col_index] = theqimage.pixel(col_index, row_index)
+
+    assert numpy.array_equal(displayed_image,
+                             numpy.array(
+                                 rimutils.stretch(PyJAMAS_FIXTURE.imagedata,
+                                                  contrastlimits_fixture[0],
+                                                  contrastlimits_fixture[1]),
+                                 dtype=numpy.uint8))
+
+
 @pytest.mark.usefixtures("projectionpath_fixture")
 def test_cbProjectImage(projectionpath_fixture):
-        for aprojectionpath, aprojectiontype in zip(projectionpath_fixture, projection_types):
-                PyJAMAS_FIXTURE.image.cbProjectImage([], aprojectiontype)
-                theproj = PyJAMAS_FIXTURE.slices.copy()
-                PyJAMAS_FIXTURE.options.cbUndo()
+    for aprojectionpath, aprojectiontype in zip(projectionpath_fixture, projection_types):
+        PyJAMAS_FIXTURE.image.cbProjectImage([], aprojectiontype)
+        theproj = PyJAMAS_FIXTURE.slices.copy()
+        PyJAMAS_FIXTURE.options.cbUndo()
 
-                assert numpy.array_equal(theproj, skimage.io.imread(aprojectionpath))
+        assert numpy.array_equal(theproj, skimage.io.imread(aprojectionpath))
 
 
 PyJAMAS_FIXTURE.app.quit()

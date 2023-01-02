@@ -63,7 +63,7 @@ class RCBImage(RCallback):
     _MAX_CELL_AREA: int = 10000
     CENTER_SEEDS_CLOSER_TO_THE_EDGE: float = 6.0
 
-    def cbAdjustContrast(self, min_percentile=None, max_percentile=None) -> bool:
+    def cbAdjustContrast(self, min_percentile: Optional[int] = None, max_percentile: Optional[int] = None) -> bool:
         """
         Stretch the displayed pixel values between a certain minimum and maximum percentiles.
 

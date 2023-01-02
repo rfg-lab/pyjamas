@@ -26,6 +26,7 @@ TMP_PJS_FILE: str = 'annotations.pjs'
 TMP_MAT_FILE: str = 'annotations.mat'
 TMP_SINGLE_CELL_PJS_FILE: str = 'cell_00001.pjs'
 TMP_XML_FILE: str = 'rois.xml'
+PIX_PERCENTILE_LIMITS: Tuple[int, int] = (10, 90)
 
 
 @pytest.fixture
@@ -92,3 +93,8 @@ def movie_fixture():
 def projectionpath_fixture():
     return (os.path.join(FIXTURE_DIR, projection_fixture_filename) for projection_fixture_filename in
             PROJECTION_FIXTURE)
+
+
+@pytest.fixture
+def contrastlimits_fixture():
+    return PIX_PERCENTILE_LIMITS
