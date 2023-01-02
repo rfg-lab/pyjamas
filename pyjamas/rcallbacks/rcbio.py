@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from copy import deepcopy
 import gzip
 import os
 import pickle
@@ -131,32 +132,71 @@ class RCBIO(RCallback):
                 return False
 
         filenames.sort(key=RUtils.natural_sort)
-        
+
+        if image_file is not False and image_file is not None and image_file != '':
+            self.pjs.io.cbLoadTimeSeries(image_file)
+
         # # Open file names and read annotations.
         fh = None
-        allfiducials = []
-        allpolylines = []
+        maxid: int = 0
+
+        if not replace:
+            [allfiducials, allqpolygonfs, allpolyline_ids] = self.pjs.copy_annotations()
+            allpolylines = RUtils.qpolygonfs2coordinatelists(allqpolygonfs)
+
+            maxid = max([0] + [max(slice_ids) for slice_ids in allpolyline_ids if
+                               slice_ids])  # the [0] ensures no error if there are no annotations.
+
+        else:
+            allfiducials = [[] for _ in range(self.pjs.n_frames)]
+            allpolylines = [[] for _ in range(self.pjs.n_frames)]
+            allpolyline_ids = [[] for _ in range(self.pjs.n_frames)]
+
+        curfiducials: List[List[int]] = None
+        curpolylines: List[List[int]] = None
+        curpolyline_ids: List[List[int]] = None
 
         for fname in filenames:
             try:
                 fh = gzip.open(fname, "rb")
                 curfiducials = pickle.load(fh)
                 curpolylines = pickle.load(fh)
-
-                if allfiducials == []:
-                    allfiducials = curfiducials
-                    allpolylines = curpolylines
-
-                else:                   
-                    for i in range(len(allfiducials)):
-                        allfiducials[i].extend(curfiducials[i])
-                        allpolylines[i].extend(curpolylines[i])
+                curpolyline_ids = pickle.load(fh)
 
             except (IOError, OSError) as ex:
                 if fh is not None:
                     fh.close()
                 print(ex)
                 return False
+
+            except EOFError as ex:
+                if not curfiducials:
+                    curfiducials = [[] for _ in range(self.pjs.n_frames)]
+                    curpolylines = [[] for _ in range(self.pjs.n_frames)]
+                    curpolyline_ids = [[] for _ in range(self.pjs.n_frames)]
+
+                elif not curpolylines:
+                    curpolylines = [[] for _ in range(self.pjs.n_frames)]
+                    curpolyline_ids = [[] for _ in range(self.pjs.n_frames)]
+
+                # this takes care of old annotation files with no polyline_ids.
+                elif not curpolyline_ids:
+                    curpolyline_ids = [[] for _ in range(len(curpolylines))]
+
+                    for slice_index, slice_polylines in enumerate(curpolylines):
+                        for thepolyline_index, thepolyline in enumerate(slice_polylines):
+                            if thepolyline:
+                                curpolyline_ids[slice_index].append(thepolyline_index + 1)
+
+            for i in range(len(allfiducials)):
+                allfiducials[i].extend(curfiducials[i])
+
+            for i in range(len(allpolylines)):
+                allpolylines[i].extend([apolylinelist for apolylinelist in curpolylines[i]])
+                allpolyline_ids[i].extend((numpy.asarray(curpolyline_ids[i]) + maxid).tolist())
+
+            themaxid = max([max(slice_ids) for slice_ids in curpolyline_ids if slice_ids])
+            maxid = max(maxid, themaxid)
 
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
@@ -177,39 +217,38 @@ class RCBIO(RCallback):
                         maxx = max(maxx, afiducial[0])
                         maxy = max(maxy, afiducial[1])
 
-            virtual_image = numpy.zeros((maxz, int(maxy+1), int(maxx+1)), dtype=int)
+            virtual_image = numpy.zeros((maxz, int(maxy + 1), int(maxx + 1)), dtype=int)
             self.pjs.io.cbLoadArray(virtual_image)
 
-        elif image_file is not False and image_file is not None:
-            self.pjs.io.cbLoadTimeSeries(image_file)
+        # elif image_file is not False and image_file is not None:
+        #    self.pjs.io.cbLoadTimeSeries(image_file)
 
-        if replace:
-            self.pjs.undo_stack.clear()
-            self.pjs.fiducials = allfiducials
-            self.pjs.polylines = [[] for _ in range(self.pjs.n_frames)]
-        else:
-            self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True), 'details': self.pjs.copy_annotations()})
+        self.pjs.annotations.cbDeleteAllAnn()
 
-            for i in range(len(allfiducials)):
-                self.pjs.fiducials[i].extend(allfiducials[i])
+        self.pjs.undo_stack.push(
+            {'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True),
+             'details': self.pjs.copy_annotations()})
+
+        for slice_index, slice_fiducials in enumerate(allfiducials):
+            for afiducial in slice_fiducials:
+                self.pjs.addFiducial(int(afiducial[0]), int(afiducial[1]), slice_index, paint=False)
 
         for i, theframepolylines in enumerate(allpolylines):
-            if i < self.pjs.n_frames:
+            if i < self.pjs.n_frames:  # this allows opening annotation files with extra time poinnts.
                 for j, thepolyline in enumerate(theframepolylines):
-                    if thepolyline != [[]]:
-                        self.pjs.polylines[i].append(QtGui.QPolygonF())
-                        for thepoint in thepolyline:
-                            self.pjs.polylines[i][-1].append(QtCore.QPointF(thepoint[0], thepoint[1]))
-
+                    if thepolyline != []:
                         if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
-                            self.pjs.polylines[i][-1].append(QtCore.QPointF(thepolyline[0][0], thepolyline[0][1]))
+                            thepolyline.append(thepolyline[0])
+                        self.pjs.addPolyline(thepolyline, i, paint=False)
+                        # self.pjs.polylines[i].append(thepolyline)
+                        self.pjs.polyline_ids[i][-1] = allpolyline_ids[i][j]
 
-        #self.pjs.image.cbZoom(0)
+        # self.pjs.image.cbZoom(0)
         self.pjs.repaint()
 
         # Modify current path.
         self.pjs.cwd = os.path.dirname(filenames[0])
-        
+
         return True
 
     def cbSaveTimeSeries(self, filename: Optional[str] = None, message: str = "Save time series ...") -> bool:
@@ -262,7 +301,8 @@ class RCBIO(RCallback):
         minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline, margin_size=margin_size)
 
         # Where to save?
-        filenameext = self.generate_ROI_filename((minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice+1), PyJAMAS.image_extensions[0], relative=True)
+        filenameext = self.generate_ROI_filename((minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice),
+                                                 PyJAMAS.image_extensions[0], relative=True)
         filename, _ = os.path.splitext(filenameext)
         path_to_image: str = os.path.join(self.pjs.cwd, filename, "image", filenameext)
         path_to_mask: str = os.path.join(self.pjs.cwd, filename, "mask", filenameext)
@@ -272,7 +312,7 @@ class RCBIO(RCallback):
         self.pjs.io.cbSaveROI(path_to_image, (minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice))
 
         # Export mask.
-        self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, polyline)
+        self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, numpy.array([[minx, miny], [maxx, maxy]]))
 
         # Important, as cbSaveROI and cbExportCurrentAnnotationsBinaryImage may affect the cwd.
         self.pjs.cwd = cwd
@@ -447,6 +487,7 @@ class RCBIO(RCallback):
         return qimage_list
 
     def cbSaveAnnotations(self, filename: Optional[str] = None, polylines: Optional[List] = None,
+                          polyline_ids: Optional[List] = None,
                           fiducials: Optional[List] = None, pickle_protocol: int = DEFAULT_PICKLE_PROTOCOL,
                           message: str = "Save annotations ...") -> bool:  # Handle IO errors.
         """
@@ -454,6 +495,7 @@ class RCBIO(RCallback):
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :param polylines: list of polylines to save (one slice per time point, one QtGui.QPolygonF per polyline).
+        :param polyline_ids: list of polylines ids to save (one slice per time point, one integer per polyline).
         :param fiducials: list of fiducials to save (one slice per time point, one row with [x, y] coordinates per fiducial (int)).
         :param pickle_protocol: integer indicating the pickle protocol to use for saving (defaults to RCBIO.DEFAULT_PICKLE_PROTOCOL).
         :param message: string to display as the dialog box title.
@@ -482,18 +524,16 @@ class RCBIO(RCallback):
         if not polylines:
             polylines = self.pjs.polylines
 
+        if not polyline_ids:
+            polyline_ids = self.pjs.polyline_ids
+
         if not fiducials:
             fiducials = self.pjs.fiducials
 
         # Prepare polygons to be stored: pickle does not support QPolygonF, so we convert the polygons to a list.
         # We store the polygons as QPolygonF because QGraphicsScene does have an addPolygon method that takes a
         # QPolygonF as the parameter.
-        polyline_list = [[] for _ in polylines]
-        for iframe, theframepolylines in enumerate(polylines):
-            for ipoly, thepolyline in enumerate(theframepolylines):
-                polyline_list[iframe].append([])
-                for ipnt, thepoint in enumerate(thepolyline):
-                    polyline_list[iframe][ipoly].append([thepoint.x(), thepoint.y()])
+        polyline_list = RUtils.qpolygonfs2coordinatelists(polylines)
 
         # Open file for writing.
         fh = None
@@ -502,6 +542,7 @@ class RCBIO(RCallback):
             fh = gzip.open(filename, "wb")
             pickle.dump(fiducials, fh, protocol=pickle_protocol)
             pickle.dump(polyline_list, fh, protocol=pickle_protocol)
+            pickle.dump(polyline_ids, fh, protocol=pickle_protocol)
 
         except (IOError, OSError) as ex:
             if fh is not None:
@@ -606,8 +647,8 @@ class RCBIO(RCallback):
         if (polyline is None) | (polyline == []):
             minx = 0
             miny = 0
-            maxx = self.pjs.width-1
-            maxy = self.pjs.height-1
+            maxx = self.pjs.width - 1
+            maxy = self.pjs.height - 1
         else:
             minx, miny, maxx, maxy = self.get_coordinate_bounds(coordinates=polyline)
 
@@ -615,13 +656,13 @@ class RCBIO(RCallback):
         transform = QtGui.QTransform()
         transform.translate(-minx, -miny)
 
-        # Transform using a smaller image size such that the polyline thaat determines the ROI (if there was one)
-        # is not included in the regions within the image.
-        _, new_polylines = self.transform_annotations(transform, (maxx-minx-1, maxy-miny-1))
+        # Transform using a one pixel less wide and less tall size such that the polyline that determines the ROI
+        # (if there was one) is not included in the regions within the image.
+        _, new_polylines, _ = self.transform_annotations(transform, (maxx - minx - 1, maxy - miny - 1))
 
         thepolylines = new_polylines[self.pjs.curslice]
 
-        mask_image = rimutils.mask_from_polylines((maxy-miny+1, maxx-minx+1), thepolylines, self.pjs.brush_size)
+        mask_image = rimutils.mask_from_polylines((maxy - miny + 1, maxx - minx + 1), thepolylines, self.pjs.brush_size)
         rimutils.write_stack(filename, mask_image)
 
         self.pjs.statusbar.showMessage(f"Saved {filename}.")
@@ -748,6 +789,7 @@ class RCBIO(RCallback):
         # List of polygons and fiducials for new annotation file.
         fiducial_list: list = [[] for _ in range(self.pjs.n_frames)]
         polyline_list: list = [[] for _ in range(self.pjs.n_frames)]
+        polyline_id_list: list = [[] for _ in range(self.pjs.n_frames)]
 
         # If no polyline encloses the fiducial, return False.
         found_one_polyline: bool = False
@@ -766,13 +808,14 @@ class RCBIO(RCallback):
                 for index_polyline, one_polyline in enumerate(thepolylines):
                     if one_polyline.containsPoint(QtCore.QPointF(thefiducial[0], thefiducial[1]), QtCore.Qt.OddEvenFill):
                         polyline_list[slice].append(self.pjs.polylines[slice][index_polyline])
+                        polyline_id_list[slice].append(self.pjs.polyline_ids[slice][index_polyline])
                         found_one_polyline = True
                         break
 
         # Save new annotation file.
         if found_one_polyline:
             filename: str = os.path.join(self.pjs.cwd, self.FILENAME_BASE + str(fiducial_index+1).zfill(self.FILENAME_FIDUCIAL_LENGTH))
-            self.pjs.io.cbSaveAnnotations(filename, polyline_list, fiducial_list)
+            self.pjs.io.cbSaveAnnotations(filename, polyline_list, polyline_id_list, fiducial_list)
 
         return True
 
@@ -836,13 +879,30 @@ class RCBIO(RCallback):
             if filenames is None or filenames == [] or filenames[0] == '':
                 return False
 
-        allfiducials = None
-        allpolylines = None
+        filenames.sort(key=RUtils.natural_sort)
 
-        # Open file name and read annotations.
-        for filename in filenames:
+        # # Open file names and read annotations.
+        maxid: int = 0
+
+        if not replace:
+            [allfiducials, allqpolygonfs, allpolyline_ids] = self.pjs.copy_annotations()
+            allpolylines = RUtils.qpolygonfs2coordinatelists(allqpolygonfs)
+
+            maxid = max([0] + [max(slice_ids) for slice_ids in allpolyline_ids if
+                               slice_ids])  # the [0] ensures no error if there are no annotations.
+
+        else:
+            allfiducials = [[] for _ in range(self.pjs.n_frames)]
+            allpolylines = [[] for _ in range(self.pjs.n_frames)]
+            allpolyline_ids = [[] for _ in range(self.pjs.n_frames)]
+
+        curfiducials: List[List[int]] = None
+        curpolylines: List[List[int]] = None
+        curpolyline_ids: List[List[int]] = None
+
+        for fname in filenames:
             try:
-                matlabVars = scipy.io.loadmat(filename, struct_as_record=False)
+                matlabVars = scipy.io.loadmat(fname, struct_as_record=False)
             except (IOError, OSError) as ex:
                 print(ex)
                 return False
@@ -850,34 +910,35 @@ class RCBIO(RCallback):
             ud = matlabVars['ud'][0][0]
 
             if ud.rfiducials.size > 0:
-                fiducials = numpy.transpose(ud.rfiducials, [2, 0, 1])
+                curfiducials = numpy.asarray(numpy.transpose(ud.rfiducials, [2, 0, 1]), dtype=int)
             else:
-                fiducials = [[] for _ in range(self.pjs.n_frames)]
+                curfiducials = [[] for _ in range(self.pjs.n_frames)]
 
             if ud.rpolygons.size > 0:
-                polyline_list = numpy.transpose(ud.rpolygons, [2, 0, 1])
+                curpolylines = numpy.transpose(ud.rpolygons, [2, 0, 1])
             else:
-                polyline_list = [[] for _ in range(self.pjs.n_frames)]
+                curpolylines = [[] for _ in range(self.pjs.n_frames)]
 
-            if len(fiducials) != 0:
-                if allfiducials is None:
-                    allfiducials = [[] for _ in range(self.pjs.n_frames)]
+            curpolyline_ids = [[] for _ in range(self.pjs.n_frames)]
 
-                for i in range(len(fiducials)):
-                    if i < self.pjs.n_frames:
-                        allfiducials[i].extend(fiducials[i])
+            for slice_index, slice_polylines in enumerate(curpolylines):
+                for thepolyline_index, thepolyline in enumerate(slice_polylines):
+                    if thepolyline[0].size > 0:
+                        curpolyline_ids[slice_index].append(thepolyline_index + 1)
 
-            if len(polyline_list) != 0:
-                if allpolylines is None:
-                    allpolylines = [[] for _ in range(self.pjs.n_frames)]
+            for i in range(len(allfiducials)):
+                allfiducials[i].extend(curfiducials[i])
 
-                for i in range(len(allpolylines)):
-                    if i < self.pjs.n_frames:
-                        allpolylines[i].extend(polyline_list[i])
+            for i in range(len(allpolylines)):
+                allpolylines[i].extend([apolylinearray[0].tolist() for apolylinearray in curpolylines[i]])
+                allpolyline_ids[i].extend((numpy.asarray(curpolyline_ids[i]) + maxid).tolist())
+
+            themaxid = max([max(slice_ids) for slice_ids in curpolyline_ids if slice_ids])
+            maxid = max(maxid, themaxid)
 
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
-            maxz = len(fiducials)
+            maxz = len(allfiducials)
             maxx = 0
             maxy = 0
 
@@ -890,12 +951,9 @@ class RCBIO(RCallback):
 
             for slice_polylines in allpolylines:
                 for apolyline in slice_polylines:
-                    # For some reason, loadmat puts the polygons within a list.
-                    if len(apolyline) == 1:
-                        for afiducial in apolyline[0]:
-                            if len(afiducial) > 0:
-                                maxx = max(maxx, afiducial[0])
-                                maxy = max(maxy, afiducial[1])
+                    for afiducial in apolyline:
+                        maxx = max(maxx, afiducial[0])
+                        maxy = max(maxy, afiducial[1])
 
             virtual_image = numpy.zeros((maxz, int(maxy + 1), int(maxx + 1)), dtype=int)
             self.pjs.io.cbLoadArray(virtual_image)
@@ -903,35 +961,29 @@ class RCBIO(RCallback):
         elif image_file is not False and image_file is not None:
             self.pjs.io.cbLoadTimeSeries(image_file)
 
-        if replace:
-            self.pjs.undo_stack.clear()
-            self.pjs.fiducials = [[] for _ in range(self.pjs.n_frames)]
-            self.pjs.polylines = [[] for _ in range(self.pjs.n_frames)]
-        else:
-            self.pjs.undo_stack.push({'changetype':undo_modes.MULTI, 'frame':(0, self.pjs.n_frames), 'index':(True, True), 'details': self.pjs.copy_annotations()})
+        self.pjs.annotations.cbDeleteAllAnn()
 
-        for slice_fiducials in allfiducials:
+        self.pjs.undo_stack.push(
+            {'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True),
+             'details': self.pjs.copy_annotations()})
+
+        for slice_index, slice_fiducials in enumerate(allfiducials):
             for afiducial in slice_fiducials:
                 if afiducial[-1] >= 0:
-                    self.pjs.addFiducial(int(afiducial[0]), int(afiducial[1]), int(afiducial[2]))
+                    self.pjs.addFiducial(int(afiducial[0]), int(afiducial[1]), slice_index, paint=False)
 
-        for z, slice_polylines in enumerate(allpolylines):
-            for apolyline in slice_polylines:
-                # For some reason, loadmat puts the polygons within a list.
-                if len(apolyline[0]) > 1:
-                    apolyline_list = apolyline[0].tolist()
-
-                    if self.pjs.close_all_polylines and apolyline_list[0] != apolyline_list[-1]:
-                        apolyline_list.append([apolyline_list[0][0], apolyline_list[0][1]])
-
-                    self.pjs.addPolyline(apolyline_list, z)
+        for i, theframepolylines in enumerate(allpolylines):
+            if i < self.pjs.n_frames:
+                for thepolyline in theframepolylines:
+                    if thepolyline != []:
+                        if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
+                            thepolyline.append(thepolyline[0])
+                        self.pjs.addPolyline(thepolyline, i, paint=False)
 
         self.pjs.repaint()
 
         # Modify current path.
         self.pjs.cwd = os.path.dirname(filenames[0])
-
-        self.pjs.statusbar.showMessage(f'Imported annotations in {filename}.')
 
         return True
 

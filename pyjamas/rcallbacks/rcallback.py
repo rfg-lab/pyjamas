@@ -119,17 +119,20 @@ class RCallback:
             maxx, maxy = numpy.max(coordinates, axis=0)
 
         # Make sure you are working with integers to prevent errors when slicing the original image.
-        minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
+        minx, miny, maxx, maxy = int(minx), int(miny), int(maxx), int(maxy)
 
         # Adjust for margin
         minx, miny, maxx, maxy = minx - margin_size, miny - margin_size, maxx + margin_size, maxy + margin_size
 
         # Check if within the image bounds, and set to max/min possible value if not
-        if (maxx > self.pjs.width) or (maxy > self.pjs.height) or (min(minx, miny) < 0):
-            minx = max(minx, 0)
-            miny = max(miny, 0)
-        maxx = min(maxx, self.pjs.width)
-        maxy = min(maxy, self.pjs.height)
+        if maxx >= self.pjs.width:
+            maxx = self.pjs.width - 1
+        if maxy >= self.pjs.height:
+            maxy = self.pjs.height - 1
+        if minx < 0:
+            minx = 0
+        if miny < 0:
+            miny = 0
 
         return minx, miny, maxx, maxy
 
@@ -139,13 +142,16 @@ class RCallback:
 
         new_fiducials = [[] for _ in range(self.pjs.n_frames)]
         new_polylines = [[] for _ in range(self.pjs.n_frames)]
+        new_polyline_ids = [[] for _ in range(self.pjs.n_frames)]
 
         # A box around the entire image.
-        im_box: QtCore.QRectF = QtCore.QRectF(0, 0, im_dimensions[0], im_dimensions[1])
+        im_box: QtCore.QRectF = QtCore.QRectF(0, 0, im_dimensions[0] + self.pjs.margin_size,
+                                              im_dimensions[1] + self.pjs.margin_size)
 
         for ii in range(self.pjs.n_frames):
             currFids = self.pjs.fiducials[ii]
             currPols = self.pjs.polylines[ii]
+            currIDs = self.pjs.polyline_ids[ii]
             for aFid in currFids:
                 fp = QtCore.QPointF(aFid[0], aFid[1])
                 nf = transform.map(fp)
@@ -154,18 +160,20 @@ class RCallback:
                 if im_box.contains(new_fid[0], new_fid[1]):
                     new_fiducials[ii].append(new_fid)
 
-            for aPol in currPols:
+            for aPol, anID in zip(currPols, currIDs):
                 np = transform.map(aPol)
                 if im_box.contains(np.boundingRect()):
                     new_polylines[ii].append(np)
+                    new_polyline_ids[ii].append(anID)
 
-        return new_fiducials, new_polylines
+        return new_fiducials, new_polylines, new_polyline_ids
 
     def generate_ROI_filename(self, x_range: Tuple[int, int], y_range: Tuple[int, int], z_range: Tuple[int, int], extension: str, relative: bool = False) -> str:
         _, fname = os.path.split(self.pjs.filename)
         fname, _ = os.path.splitext(fname)
 
-        fname += '_X' + str(x_range[0]) + '_' + str(x_range[1] - 1) + '_Y' + str(y_range[0]) + '_' + str(y_range[1] - 1) + '_Z' + str(z_range[0]) + '_' + str(z_range[1] - 1) + extension
+        fname += '_X' + str(x_range[0]) + '_' + str(x_range[1]) + '_Y' + str(y_range[0]) + '_' + str(
+            y_range[1]) + '_Z' + str(z_range[0]) + '_' + str(z_range[1]) + extension
 
         return os.path.join(self.pjs.cwd, fname) if not relative else fname
 

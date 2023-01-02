@@ -18,7 +18,6 @@
 
 import numpy
 from PyQt5 import QtCore, QtWidgets, QtGui
-import skimage.filters as skif
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjscore import undo_modes
@@ -54,7 +53,6 @@ class PJSEventFilter(QtCore.QObject):
         self.balloon_force: float = self.INITIAL_BALLOON_FORCE
 
     def eventFilter(self, source, event: QtCore.QEvent):
-        # sourcery skip: hoist-statement-from-if, merge-nested-ifs
         """
         Returns False for events that should not be processed, and the event itself otherwise.
         :param source:
@@ -169,8 +167,11 @@ class PJSEventFilter(QtCore.QObject):
                         x1, x0 = x0, x1
                     if y0 > y1:
                         y1, y0 = y0, y1
-                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice, pushundo=True)
+
                     self.pjs._poly_ = []
+                    self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice,
+                                         pushundo=True)
+
 
             elif self.pjs.annotation_mode == PyJAMAS.polyline_annotations:
                 if event.type() == QtCore.QEvent.MouseButtonPress:
@@ -224,8 +225,9 @@ class PJSEventFilter(QtCore.QObject):
                     if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
                         apoly.append([self.pjs._poly_[0][0], self.pjs._poly_[0][1]])
 
-                    self.pjs.addPolyline(apoly, self.pjs.curslice, pushundo=True)
                     self.pjs._poly_ = []
+                    self.pjs.addPolyline(apoly, self.pjs.curslice, pushundo=True)
+
 
             elif self.pjs.annotation_mode == PyJAMAS.delete_fiducials_outside_polyline:
                 if event.type() == QtCore.QEvent.MouseButtonPress:
@@ -326,7 +328,8 @@ class PJSEventFilter(QtCore.QObject):
                             thesource = self.pjs._poly_[-1][::-1]
                             thedest = self.pjs._poly_[0][::-1]
                             thepoints = rimage(self.pjs.imagedata).livewire(thesource, thedest,
-                                                                                           PyJAMAS.livewire_margin, xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
+                                                                            PyJAMAS.livewire_margin,
+                                                                            xy=True)  # Make livewire a static method? Or make self.imagedata an RImage?
                             self.pjs._poly_.extend(thepoints)
 
                         self.pjs.addPolyline(self.pjs._poly_, self.pjs.curslice, pushundo=True)
@@ -362,7 +365,11 @@ class PJSEventFilter(QtCore.QObject):
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index < 0:
                         return False
-                    self.pjs.undo_stack.push({'changetype': undo_modes.POLYLINE_MOVED, 'frame': self.pjs.curslice, 'index': index, 'details': self.pjs._poly_[0]}) #push pre-move position to the stack
+
+                    # push pre-move position to the stack
+                    self.pjs.undo_stack.push({'changetype': undo_modes.POLYLINE_REPLACED, 'frame': self.pjs.curslice,
+                                              'index': self.pjs.polyline_ids[self.pjs.curslice][index],
+                                              'details': QtGui.QPolygonF(self.pjs.polylines[self.pjs.curslice][index])})
 
                 # Move with the mouse.
                 # Redraw polyline as the user moves the cursor.
@@ -551,9 +558,10 @@ class PJSEventFilter(QtCore.QObject):
         if event.buttons() == QtCore.Qt.LeftButton:  # Dilation
             obj_mask = binary_dilation(obj_mask, disk(self.pjs.brush_size))
         elif event.buttons() == QtCore.Qt.RightButton:  # Erosion
-            if self.pjs.brush_size <= 1:
+            if self.pjs.brush_size > 1:
+                obj_mask = binary_erosion(obj_mask, disk(self.pjs.brush_size - 1))
+            else:
                 return False
-            obj_mask = binary_erosion(obj_mask, disk(self.pjs.brush_size - 1))
 
         labelled_im, n_objs = label(obj_mask, connectivity=1, background=0, return_num=True)
         contours = rimutils.extract_contours(labelled_im, border_objects=True)

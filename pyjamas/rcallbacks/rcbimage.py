@@ -63,7 +63,7 @@ class RCBImage(RCallback):
     _MAX_CELL_AREA: int = 10000
     CENTER_SEEDS_CLOSER_TO_THE_EDGE: float = 6.0
 
-    def cbAdjustContrast(self, min_percentile=None, max_percentile=None) -> bool:
+    def cbAdjustContrast(self, min_percentile: Optional[int] = None, max_percentile: Optional[int] = None) -> bool:
         """
         Stretch the displayed pixel values between a certain minimum and maximum percentiles.
 
@@ -122,10 +122,14 @@ class RCBImage(RCallback):
             transform.translate(-self.pjs.width, 0)
             self.pjs.slices = numpy.rot90(self.pjs.slices, 1, (1, 2))
 
-        new_fiducials, new_polylines = self.transform_annotations(transform, (self.pjs.height, self.pjs.width))
+        new_fiducials, new_polylines, new_polyline_ids = self.transform_annotations(transform,
+                                                                                    (self.pjs.height, self.pjs.width))
         self.pjs.initImage()
+
         self.pjs.polylines = new_polylines
         self.pjs.fiducials = new_fiducials
+        self.pjs.polyline_ids = new_polyline_ids
+
         self.pjs.repaint()
 
         return True
@@ -152,10 +156,13 @@ class RCBImage(RCallback):
             # self.pjs.slices = numpy.fliplr(self.pjs.slices)  # Could have used flip with parameter 1, but this is faster. Unfortunately, there is no fast function to flip with parameter 2. Still, slower than below.
             self.pjs.slices = self.pjs.slices[..., ::-1, :]
 
-        new_fiducials, new_polylines = self.transform_annotations(transform)
+        new_fiducials, new_polylines, new_polyline_ids = self.transform_annotations(transform)
         self.pjs.initImage()
+
         self.pjs.polylines = new_polylines
         self.pjs.fiducials = new_fiducials
+        self.pjs.polyline_ids = new_polyline_ids
+
         self.pjs.repaint()
 
         return True
@@ -500,7 +507,8 @@ class RCBImage(RCallback):
         transform = QtGui.QTransform()
         transform.translate(-minx, -miny)
 
-        new_fiducials, new_polylines = self.transform_annotations(transform, (cropped_image.shape[2], cropped_image.shape[1]))
+        new_fiducials, new_polylines, new_polyline_ids = self.transform_annotations(transform, (
+        cropped_image.shape[2], cropped_image.shape[1]))
 
         # Open in current window or new window?
         if not new_window:
@@ -511,9 +519,12 @@ class RCBImage(RCallback):
 
             # Crop.
             self.pjs.io.cbLoadArray(cropped_image)
+
             # apply transformed fiducials/polylines
             self.pjs.fiducials = new_fiducials
             self.pjs.polylines = new_polylines
+            self.pjs.polyline_ids = new_polyline_ids
+
             self.pjs.repaint()
 
         else:
@@ -523,6 +534,8 @@ class RCBImage(RCallback):
             # apply transformed fiducials/polylines
             new_pjs.fiducials = new_fiducials
             new_pjs.polylines = new_polylines
+            new_pjs.polyline_ids = new_polyline_ids
+
             new_pjs.repaint()
 
         return True

@@ -121,10 +121,12 @@ class RCBMeasure(RCallback):
                 # RUtils.write_dict_csv(filename, theresults)
                 # results_df = pd.DataFrame(theresults)
                 theresults.to_csv(themeasurements['path'])
+                self.pjs.statusbar.showMessage(f'Saved measurements to {themeasurements.get("path")}.')
 
             else:
                 with pd.option_context('display.max_columns', sys.maxsize):
                     print(theresults)
+                self.pjs.statusbar.showMessage(f'Measurement results displayed in terminal.')
 
         return theresults
 
@@ -140,11 +142,8 @@ class RCBMeasure(RCallback):
         # Create dictionary with results.
         n_image_metrics: int = 3
         n_polyline_metrics: int = 6
-        # Find the maximum number of polygons in a slice
-        max_n_polylines = 0
-        for i in slices:
-            polygon_slice = self.pjs.polylines[i]
-            max_n_polylines = max(max_n_polylines, len(polygon_slice))
+        # Find the maximum polyline id.
+        max_n_polylines = max(max(self.pjs.polyline_ids))
 
         row_names = ['slice_number', 'image_mean', 'image_mode']
         row_names.extend(['area_' + str(i) for i in range(1, max_n_polylines + 1)])
@@ -179,29 +178,32 @@ class RCBMeasure(RCallback):
             # Find the polylines in this slice.
             polygon_slice = self.pjs.polylines[i]
 
-            n_polylines = len(polygon_slice)
-
             # For every polyline ...
-            for j in range(n_polylines):
+            for thepolyid in range(1, max_n_polylines + 1):
+                try:
+                    thepolyindex = self.pjs.polyline_ids[i].index(thepolyid)
+                except ValueError:
+                    continue
+
                 # Create a polyline and measure it:
-                thepolyline = rpolyline.RPolyline(polygon_slice[j])
+                thepolyline = rpolyline.RPolyline(polygon_slice[thepolyindex])
 
                 # Areas.
                 if measurements.get('area'):
                     # Create a polyline and calculate the area.
-                    measurement_df.loc['area_' + str(j + 1), i + 1] = thepolyline.area()
+                    measurement_df.loc['area_' + str(thepolyid), i + 1] = thepolyline.area()
 
                 # Perimeters.
                 if measurements.get('perimeter'):
-                    measurement_df.loc['perimeter_' + str(j + 1), i + 1] = thepolyline.perimeter()
+                    measurement_df.loc['perimeter_' + str(thepolyid), i + 1] = thepolyline.perimeter()
 
                 # Pixel values.
                 if measurements.get('pixels'):
                     intensities = thepolyline.pixel_values(theimage, self.pjs.brush_size)
-                    measurement_df.loc['pixel_values_perimeter_' + str(j + 1), i + 1] = intensities[0]
-                    measurement_df.loc['pixel_values_interior_' + str(j + 1), i + 1] = intensities[1]
-                    measurement_df.loc['std_perimeter_' + str(j + 1), i + 1] = intensities[2]
-                    measurement_df.loc['std_interior_' + str(j + 1), i + 1] = intensities[3]
+                    measurement_df.loc['pixel_values_perimeter_' + str(thepolyid), i + 1] = intensities[0]
+                    measurement_df.loc['pixel_values_interior_' + str(thepolyid), i + 1] = intensities[1]
+                    measurement_df.loc['std_perimeter_' + str(thepolyid), i + 1] = intensities[2]
+                    measurement_df.loc['std_interior_' + str(thepolyid), i + 1] = intensities[3]
 
             # Image statistics.
             if measurements.get('image'):

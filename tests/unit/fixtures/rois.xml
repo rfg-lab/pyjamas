@@ -1,0 +1,26 @@
+<annotation>
+	<folder>fixtures</folder>
+	<filename>image.tif</filename>
+	<path>/Users/rodrigo/src/pyjamas_dev/tests/unit/fixtures/image.tif</path>
+	<source>
+		<database>Unknown</database>
+	</source>
+	<size>
+		<width>150</width>
+		<height>150</height>
+		<depth>1</depth>
+	</size>
+	<segmented>0</segmented>
+	<object>
+		<name>cell</name>
+		<pose>Unspecified</pose>
+		<truncated>0</truncated>
+		<difficult>0</difficult>
+		<bndbox>
+			<xmin>27</xmin>
+			<ymin>14</ymin>
+			<xmax>127</xmax>
+			<ymax>127</ymax>
+		</bndbox>
+	</object>
+</annotation>
