@@ -22,7 +22,6 @@
 # coverage report -i
 
 import numpy
-from PyQt5.QtCore import QBuffer, QIODevice
 import pytest
 import skimage
 
