@@ -20,6 +20,7 @@ PROJECTION_FIXTURE: Tuple[str, str] = ('max_projection.tif', 'sum_projection.tif
 ROTATED_CW_FIXTURE: str = 'rotated_cw.tif'
 FLIPPED_LR_FIXTURE: str = 'flipped_lr.tif'
 FLIPPED_UD_FIXTURE: str = 'flipped_ud.tif'
+INVERTED_FIXTURE: str = 'inverted.tif'
 TMP_IMG_FILE: str = 'image.tif'
 TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/tmp/'
 TMP_DISP_FILE: str = 'display.tif'
@@ -105,6 +106,11 @@ def fliplrpath_fixture():
 @pytest.fixture
 def flipudpath_fixture():
     return os.path.join(FIXTURE_DIR, FLIPPED_UD_FIXTURE)
+
+
+@pytest.fixture
+def invertpath_fixture():
+    return os.path.join(FIXTURE_DIR, INVERTED_FIXTURE)
 
 
 @pytest.fixture

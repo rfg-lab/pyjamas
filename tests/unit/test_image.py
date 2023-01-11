@@ -85,6 +85,15 @@ def test_cbFlipImage(fliplrpath_fixture, flipudpath_fixture):
     assert numpy.array_equal(PyJAMAS_FIXTURE.slices, original_image)
 
 
+@pytest.mark.usefixtures("invertpath_fixture")
+def test_cbInvertImage(invertpath_fixture):
+    PyJAMAS_FIXTURE.image.cbInvertImage()
+    theinv = PyJAMAS_FIXTURE.slices.copy()
+    PyJAMAS_FIXTURE.options.cbUndo()
+
+    assert numpy.array_equal(theinv, skimage.io.imread(invertpath_fixture))
+
+
 @pytest.mark.usefixtures("projectionpath_fixture")
 def test_cbProjectImage(projectionpath_fixture):
     for aprojectionpath, aprojectiontype in zip(projectionpath_fixture, projection_types):
