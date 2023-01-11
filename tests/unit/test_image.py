@@ -53,6 +53,38 @@ def test_cbAdjustContrast(contrastlimits_fixture):
                                  dtype=numpy.uint8))
 
 
+def test_cbPlay():
+    assert PyJAMAS_FIXTURE.image.cbPlay()
+
+
+@pytest.mark.usefixtures("rotatecwpath_fixture")
+def test_cbRotateImage(rotatecwpath_fixture):
+    original_image = PyJAMAS_FIXTURE.slices.copy()
+
+    PyJAMAS_FIXTURE.image.cbRotateImage(PyJAMAS_FIXTURE.image.CW)
+    assert numpy.array_equal(PyJAMAS_FIXTURE.slices, skimage.io.imread(rotatecwpath_fixture))
+
+    PyJAMAS_FIXTURE.image.cbRotateImage(PyJAMAS_FIXTURE.image.CCW)
+    assert numpy.array_equal(PyJAMAS_FIXTURE.slices, original_image)
+
+
+@pytest.mark.usefixtures("fliplrpath_fixture", "flipudpath_fixture")
+def test_cbFlipImage(fliplrpath_fixture, flipudpath_fixture):
+    original_image = PyJAMAS_FIXTURE.slices.copy()
+
+    PyJAMAS_FIXTURE.image.cbFlipImage(PyJAMAS_FIXTURE.image.LEFT_RIGHT)
+    assert numpy.array_equal(PyJAMAS_FIXTURE.slices, skimage.io.imread(fliplrpath_fixture))
+
+    PyJAMAS_FIXTURE.image.cbFlipImage(PyJAMAS_FIXTURE.image.LEFT_RIGHT)
+    assert numpy.array_equal(PyJAMAS_FIXTURE.slices, original_image)
+
+    PyJAMAS_FIXTURE.image.cbFlipImage(PyJAMAS_FIXTURE.image.UP_DOWN)
+    assert numpy.array_equal(PyJAMAS_FIXTURE.slices, skimage.io.imread(flipudpath_fixture))
+
+    PyJAMAS_FIXTURE.image.cbFlipImage(PyJAMAS_FIXTURE.image.UP_DOWN)
+    assert numpy.array_equal(PyJAMAS_FIXTURE.slices, original_image)
+
+
 @pytest.mark.usefixtures("projectionpath_fixture")
 def test_cbProjectImage(projectionpath_fixture):
     for aprojectionpath, aprojectiontype in zip(projectionpath_fixture, projection_types):
