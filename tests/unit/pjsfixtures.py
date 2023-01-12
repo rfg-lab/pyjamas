@@ -31,6 +31,7 @@ TMP_MAT_FILE: str = 'annotations.mat'
 TMP_SINGLE_CELL_PJS_FILE: str = 'cell_00001.pjs'
 TMP_XML_FILE: str = 'rois.xml'
 PIX_PERCENTILE_LIMITS: Tuple[int, int] = (10, 90)
+GAUSSIAN_SIGMA: float = 3.0
 
 
 @pytest.fixture
@@ -122,3 +123,8 @@ def projectionpath_fixture():
 @pytest.fixture
 def contrastlimits_fixture():
     return PIX_PERCENTILE_LIMITS
+
+
+@pytest.fixture
+def gaussiansigma_fixture():
+    return GAUSSIAN_SIGMA

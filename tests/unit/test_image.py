@@ -24,6 +24,7 @@
 import numpy
 import pytest
 import skimage
+import skimage.filters as skif
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils
@@ -92,6 +93,18 @@ def test_cbInvertImage(invertpath_fixture):
     PyJAMAS_FIXTURE.options.cbUndo()
 
     assert numpy.array_equal(theinv, skimage.io.imread(invertpath_fixture))
+
+
+@pytest.mark.usefixtures("gaussiansigma_fixture")
+def test_cbGaussianImage(gaussiansigma_fixture):
+    PyJAMAS_FIXTURE.image.cbGaussianImage(gaussiansigma_fixture)
+    theimage = PyJAMAS_FIXTURE.slices.copy()
+    PyJAMAS_FIXTURE.options.cbUndo()
+
+    assert numpy.array_equal(theimage, numpy.asarray(
+        [skif.gaussian(a_slice, sigma=gaussiansigma_fixture, preserve_range=True) for a_slice in
+         PyJAMAS_FIXTURE.slices],
+        dtype=numpy.uint16))
 
 
 @pytest.mark.usefixtures("projectionpath_fixture")
