@@ -89,10 +89,19 @@ def test_cbFlipImage(fliplrpath_fixture, flipudpath_fixture):
 @pytest.mark.usefixtures("invertpath_fixture")
 def test_cbInvertImage(invertpath_fixture):
     PyJAMAS_FIXTURE.image.cbInvertImage()
-    theinv = PyJAMAS_FIXTURE.slices.copy()
+    theimage = PyJAMAS_FIXTURE.slices.copy()
     PyJAMAS_FIXTURE.options.cbUndo()
 
-    assert numpy.array_equal(theinv, skimage.io.imread(invertpath_fixture))
+    assert numpy.array_equal(theimage, skimage.io.imread(invertpath_fixture))
+
+
+@pytest.mark.usefixtures("gradientpath_fixture")
+def test_cbGradientImage(gradientpath_fixture):
+    PyJAMAS_FIXTURE.image.cbGradientImage()
+    theimage = PyJAMAS_FIXTURE.slices.copy()
+    PyJAMAS_FIXTURE.options.cbUndo()
+
+    assert numpy.array_equal(theimage, skimage.io.imread(gradientpath_fixture))
 
 
 @pytest.mark.usefixtures("gaussiansigma_fixture")
