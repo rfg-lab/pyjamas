@@ -28,6 +28,7 @@ import skimage.filters as skif
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils
+from pyjamas.rutils import RUtils
 from pyjamas.rcallbacks.rcbimage import projection_types
 import tests.unit.pjsfixtures as pjsfixtures
 
@@ -135,6 +136,19 @@ def test_cbCropImage():
          [0, PyJAMAS_FIXTURE.height], [0, 0]]))
 
     assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.slices)
+
+
+@pytest.mark.usefixtures("logoannotationspath_fixture")
+@pytest.mark.usefixtures("kymographpath_fixture")
+def test_cbKymograph(logoannotationspath_fixture, kymographpath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([logoannotationspath_fixture])
+
+    PyJAMAS_FIXTURE.image.cbKymograph(RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][0]))
+    theimage = PyJAMAS_FIXTURE.slices.copy()
+
+    PyJAMAS_FIXTURE.options.cbUndo()
+
+    assert numpy.array_equal(theimage, skimage.io.imread(kymographpath_fixture))
 
 
 PyJAMAS_FIXTURE.app.quit()
