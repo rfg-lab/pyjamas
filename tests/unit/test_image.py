@@ -126,4 +126,15 @@ def test_cbProjectImage(projectionpath_fixture):
         assert numpy.array_equal(theproj, skimage.io.imread(aprojectionpath))
 
 
+def test_cbCropImage():
+    theimage = PyJAMAS_FIXTURE.slices.copy()
+
+    # crop around the entire image.
+    PyJAMAS_FIXTURE.image.cbCrop(numpy.asarray(
+        [[0, 0], [PyJAMAS_FIXTURE.width, 0], [PyJAMAS_FIXTURE.width, PyJAMAS_FIXTURE.height],
+         [0, PyJAMAS_FIXTURE.height], [0, 0]]))
+
+    assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.slices)
+
+
 PyJAMAS_FIXTURE.app.quit()
