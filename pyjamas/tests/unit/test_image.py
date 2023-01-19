@@ -30,7 +30,7 @@ from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
 from pyjamas.rcallbacks.rcbimage import projection_types
-import tests.unit.pjsfixtures as pjsfixtures
+import pyjamas.tests.unit.pjsfixtures as pjsfixtures
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
 PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)

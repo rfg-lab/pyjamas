@@ -35,7 +35,7 @@ from sklearn.svm import SVC
 from pyjamas.external.pascal_voc_io import PascalVocReader
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rutils import RUtils
-import tests.unit.pjsfixtures as pjsfixtures
+import pyjamas.tests.unit.pjsfixtures as pjsfixtures
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
 PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)

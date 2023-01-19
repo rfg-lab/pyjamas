@@ -18,4 +18,4 @@
 
 import pytest
 
-from tests.unit.pjsfixtures import *
+from pyjamas.tests.unit.pjsfixtures import *

@@ -6,7 +6,7 @@ import numpy
 import pytest
 import skimage
 
-FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/unit/fixtures/'
+FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/pyjamas/tests/unit/fixtures/'
 IMAGE_FIXTURE: str = 'image.tif'
 CLASSIFIER_FIXTURE: Tuple[str, str] = ('classifier_lr.cfr', 'classifier_svm.cfr')
 DISPLAY_FIXTURE: str = 'display.tif'
@@ -25,7 +25,7 @@ INVERTED_FIXTURE: str = 'inverted.tif'
 GRADIENT_FIXTURE: str = 'gradient.tif'
 KYMOGRAPH_FIXTURE: str = 'kymograph.tif'
 TMP_IMG_FILE: str = 'image.tif'
-TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/tests/tmp/'
+TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/pyjamas/tests/tmp/'
 TMP_DISP_FILE: str = 'display.tif'
 TMP_BINMASKS_FILE: str = 'binmasks.tif'
 TMP_MOVIE_FILE: str = 'movie.avi'
