@@ -111,10 +111,7 @@ def test_cbGaussianImage(gaussiansigma_fixture):
     theimage = PyJAMAS_FIXTURE.slices.copy()
     PyJAMAS_FIXTURE.options.cbUndo()
 
-    assert numpy.array_equal(theimage, numpy.asarray(
-        [skif.gaussian(a_slice, sigma=gaussiansigma_fixture, preserve_range=True) for a_slice in
-         PyJAMAS_FIXTURE.slices],
-        dtype=numpy.uint16))
+    assert numpy.array_equal(theimage, rimutils.gaussian_smoothing(PyJAMAS_FIXTURE.slices, gaussiansigma_fixture))
 
 
 @pytest.mark.usefixtures("projectionpath_fixture")
@@ -149,6 +146,15 @@ def test_cbKymograph(logoannotationspath_fixture, kymographpath_fixture):
     PyJAMAS_FIXTURE.options.cbUndo()
 
     assert numpy.array_equal(theimage, skimage.io.imread(kymographpath_fixture))
+
+
+@pytest.mark.usefixtures("rescaletuple_fixture")
+def test_cbRescaleImage(rescaletuple_fixture):
+    PyJAMAS_FIXTURE.image.cbRescaleImage(rescaletuple_fixture)
+    theimage = PyJAMAS_FIXTURE.slices.copy()
+    PyJAMAS_FIXTURE.options.cbUndo()
+
+    assert numpy.array_equal(theimage, rimutils.rescale(PyJAMAS_FIXTURE.slices, rescaletuple_fixture))
 
 
 PyJAMAS_FIXTURE.app.quit()

@@ -35,7 +35,7 @@ TMP_SINGLE_CELL_PJS_FILE: str = 'cell_00001.pjs'
 TMP_XML_FILE: str = 'rois.xml'
 PIX_PERCENTILE_LIMITS: Tuple[int, int] = (10, 90)
 GAUSSIAN_SIGMA: float = 3.0
-
+RESCALE_TUPLE: Tuple[float, float] = (3.0, 0.5)
 
 @pytest.fixture
 def image_fixture():
@@ -146,3 +146,8 @@ def gaussiansigma_fixture():
 @pytest.fixture
 def kymographpath_fixture():
     return os.path.join(FIXTURE_DIR, KYMOGRAPH_FIXTURE)
+
+
+@pytest.fixture
+def rescaletuple_fixture():
+    return RESCALE_TUPLE
