@@ -92,7 +92,13 @@ class OrthogonalViewsWindow(object):
         self.pjs.MainWindow.activateWindow()
 
         return True
-    
+
+    def closeViews(self):
+        self.xWindow.close()
+        self.yWindow.close()
+
+        return True
+
     def saveView(self, image_stack):
         fname: tuple = QtWidgets.QFileDialog.getSaveFileName(None, 'Save YZ slice ...', self.pjs.cwd,
                                                              filter='TIFF files (*.tif *.tiff)')

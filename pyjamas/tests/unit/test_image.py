@@ -96,15 +96,6 @@ def test_cbInvertImage(invertpath_fixture):
     assert numpy.array_equal(theimage, skimage.io.imread(invertpath_fixture))
 
 
-@pytest.mark.usefixtures("gradientpath_fixture")
-def test_cbGradientImage(gradientpath_fixture):
-    PyJAMAS_FIXTURE.image.cbGradientImage()
-    theimage = PyJAMAS_FIXTURE.slices.copy()
-    PyJAMAS_FIXTURE.options.cbUndo()
-
-    assert numpy.array_equal(theimage, skimage.io.imread(gradientpath_fixture))
-
-
 @pytest.mark.usefixtures("gaussiansigma_fixture")
 def test_cbGaussianImage(gaussiansigma_fixture):
     PyJAMAS_FIXTURE.image.cbGaussianImage(gaussiansigma_fixture)
@@ -112,6 +103,15 @@ def test_cbGaussianImage(gaussiansigma_fixture):
     PyJAMAS_FIXTURE.options.cbUndo()
 
     assert numpy.array_equal(theimage, rimutils.gaussian_smoothing(PyJAMAS_FIXTURE.slices, gaussiansigma_fixture))
+
+
+@pytest.mark.usefixtures("gradientpath_fixture")
+def test_cbGradientImage(gradientpath_fixture):
+    PyJAMAS_FIXTURE.image.cbGradientImage()
+    theimage = PyJAMAS_FIXTURE.slices.copy()
+    PyJAMAS_FIXTURE.options.cbUndo()
+
+    assert numpy.array_equal(theimage, skimage.io.imread(gradientpath_fixture))
 
 
 @pytest.mark.usefixtures("projectionpath_fixture")
@@ -122,6 +122,15 @@ def test_cbProjectImage(projectionpath_fixture):
         PyJAMAS_FIXTURE.options.cbUndo()
 
         assert numpy.array_equal(theproj, skimage.io.imread(aprojectionpath))
+
+
+@pytest.mark.usefixtures("rescaletuple_fixture")
+def test_cbRescaleImage(rescaletuple_fixture):
+    PyJAMAS_FIXTURE.image.cbRescaleImage(rescaletuple_fixture)
+    theimage = PyJAMAS_FIXTURE.slices.copy()
+    PyJAMAS_FIXTURE.options.cbUndo()
+
+    assert numpy.array_equal(theimage, rimutils.rescale(PyJAMAS_FIXTURE.slices, rescaletuple_fixture))
 
 
 def test_cbCropImage():
@@ -148,13 +157,14 @@ def test_cbKymograph(logoannotationspath_fixture, kymographpath_fixture):
     assert numpy.array_equal(theimage, skimage.io.imread(kymographpath_fixture))
 
 
-@pytest.mark.usefixtures("rescaletuple_fixture")
-def test_cbRescaleImage(rescaletuple_fixture):
-    PyJAMAS_FIXTURE.image.cbRescaleImage(rescaletuple_fixture)
-    theimage = PyJAMAS_FIXTURE.slices.copy()
-    PyJAMAS_FIXTURE.options.cbUndo()
+def test_cbOrthogonalViews():
+    PyJAMAS_FIXTURE.image.cbOrthogonalViews()
 
-    assert numpy.array_equal(theimage, rimutils.rescale(PyJAMAS_FIXTURE.slices, rescaletuple_fixture))
+    assert PyJAMAS_FIXTURE.orthogonal_views and PyJAMAS_FIXTURE.slicetracker
+
+    PyJAMAS_FIXTURE.image.cbOrthogonalViews()
+
+    assert (not PyJAMAS_FIXTURE.orthogonal_views) and (not PyJAMAS_FIXTURE.slicetracker)
 
 
 PyJAMAS_FIXTURE.app.quit()

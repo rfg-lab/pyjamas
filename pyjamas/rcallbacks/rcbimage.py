@@ -1422,7 +1422,7 @@ class RCBImage(RCallback):
         """
         Display the XZ and YZ planes of a stack at a given point in the 3D image. The XZ and YZ viewers will update automatically as the lines in the main window are moved.
 
-        :return: True if the viewers were successfully opened, False otherwise.
+        :return: True if the viewers were successfully opened or closed.
         """
 
         if self.pjs.slicetracker is None:
@@ -1430,7 +1430,7 @@ class RCBImage(RCallback):
             
             xWindow = orthogonalViews.MyWidget(self.pjs)
             yWindow = orthogonalViews.MyWidget(self.pjs)
-            
+
             self.pjs.orthogonal_views = orthogonalViews.OrthogonalViewsWindow(self.pjs)
             self.pjs.orthogonal_views.setupUI(xWindow, yWindow)
 
@@ -1441,9 +1441,12 @@ class RCBImage(RCallback):
 
             self.pjs.orthogonal_views.reloadViews()
 
-            return True
+        else:
+            self.pjs.orthogonal_views.closeViews()
+            self.pjs.orthogonal_views = None
+            self.pjs.slicetracker = None
 
-        return False
+        return True
 
     def cbPropagateBalloons(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
                             xcorrWindowSize: Optional[int] = None,
