@@ -157,12 +157,18 @@ def test_cbKymograph(logoannotationspath_fixture, kymographpath_fixture):
     assert numpy.array_equal(theimage, skimage.io.imread(kymographpath_fixture))
 
 
-def test_cbOrthogonalViews():
+@pytest.mark.usefixtures("zprojectionspath_fixture")
+def test_cbOrthogonalViews(zprojectionspath_fixture):
     PyJAMAS_FIXTURE.image.cbOrthogonalViews()
 
     assert PyJAMAS_FIXTURE.orthogonal_views and PyJAMAS_FIXTURE.slicetracker
 
+    zx, zy = PyJAMAS_FIXTURE.orthogonal_views.zx.copy(), PyJAMAS_FIXTURE.orthogonal_views.zy.copy()
+
     PyJAMAS_FIXTURE.image.cbOrthogonalViews()
+
+    assert numpy.array_equal(zx, skimage.io.imread(zprojectionspath_fixture[0]))
+    assert numpy.array_equal(zy, skimage.io.imread(zprojectionspath_fixture[1]))
 
     assert (not PyJAMAS_FIXTURE.orthogonal_views) and (not PyJAMAS_FIXTURE.slicetracker)
 

@@ -18,6 +18,7 @@ MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
 SINGLE_CELL_PJSANNOTATIONS_FIXTURE: str = 'cell_00001.pjs'
 XMLROIS_FIXTURE: str = 'rois.xml'
 PROJECTION_FIXTURE: Tuple[str, str] = ('max_projection.tif', 'sum_projection.tif')
+ZPROJECTIONS_FIXTURE: Tuple[str, str] = ('XZ.tif', 'YZ.tif')
 ROTATED_CW_FIXTURE: str = 'rotated_cw.tif'
 FLIPPED_LR_FIXTURE: str = 'flipped_lr.tif'
 FLIPPED_UD_FIXTURE: str = 'flipped_ud.tif'
@@ -151,3 +152,8 @@ def kymographpath_fixture():
 @pytest.fixture
 def rescaletuple_fixture():
     return RESCALE_TUPLE
+
+
+@pytest.fixture
+def zprojectionspath_fixture():
+    return os.path.join(FIXTURE_DIR, ZPROJECTIONS_FIXTURE[0]), os.path.join(FIXTURE_DIR, ZPROJECTIONS_FIXTURE[1])
