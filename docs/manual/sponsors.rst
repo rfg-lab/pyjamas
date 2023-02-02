@@ -3,7 +3,7 @@
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 
 ========
-SPONSORS
+Sponsors
 ========
 
 We are grateful for the generous support from the following agencies and institutions, which contribute to the
