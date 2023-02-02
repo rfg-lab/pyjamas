@@ -41,6 +41,7 @@ use of PyJAMAS_ in Python programs and scripts.
    manual/heterogeneityplugin
    manual/api
    manual/citing
+   manual/sponsors
 
 
 
