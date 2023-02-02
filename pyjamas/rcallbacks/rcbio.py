@@ -195,8 +195,12 @@ class RCBIO(RCallback):
                 allpolylines[i].extend([apolylinelist for apolylinelist in curpolylines[i]])
                 allpolyline_ids[i].extend((numpy.asarray(curpolyline_ids[i]) + maxid).tolist())
 
-            themaxid = max([max(slice_ids) for slice_ids in curpolyline_ids if slice_ids])
-            maxid = max(maxid, themaxid)
+            max_id_list = [max(slice_ids) for slice_ids in curpolyline_ids if slice_ids]
+
+            # this takes care of the scenario with no polylines defined on any slice.
+            if max_id_list:
+                themaxid = max(max_id_list)
+                maxid = max(maxid, themaxid)
 
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.

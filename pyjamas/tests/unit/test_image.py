@@ -133,6 +133,17 @@ def test_cbRescaleImage(rescaletuple_fixture):
     assert numpy.array_equal(theimage, rimutils.rescale(PyJAMAS_FIXTURE.slices, rescaletuple_fixture))
 
 
+@pytest.mark.usefixtures("registrationannotationspath_fixture")
+@pytest.mark.usefixtures("registeredpath_fixture")
+def test_cbRegisterImage(registrationannotationspath_fixture, registeredpath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([registrationannotationspath_fixture])
+    PyJAMAS_FIXTURE.image.cbRegisterImage()
+    theimage = PyJAMAS_FIXTURE.slices.copy()
+    PyJAMAS_FIXTURE.options.cbUndo()
+
+    assert numpy.array_equal(theimage, skimage.io.imread(registeredpath_fixture))
+
+
 def test_cbCropImage():
     theimage = PyJAMAS_FIXTURE.slices.copy()
 

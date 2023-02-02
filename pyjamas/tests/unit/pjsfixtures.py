@@ -14,6 +14,7 @@ BINMASKS_FIXTURE: str = 'binmasks.tif'
 MOVIE_FIXTURE: str = 'movie.avi'
 PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
 LOGOANNOTATIONS_FIXTURE: str = 'logoannotations.pjs'
+REGISTRATIONANNOTATIONS_FIXTURE: str = 'logoregannotations.pjs'
 MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
 SINGLE_CELL_PJSANNOTATIONS_FIXTURE: str = 'cell_00001.pjs'
 XMLROIS_FIXTURE: str = 'rois.xml'
@@ -25,6 +26,7 @@ FLIPPED_UD_FIXTURE: str = 'flipped_ud.tif'
 INVERTED_FIXTURE: str = 'inverted.tif'
 GRADIENT_FIXTURE: str = 'gradient.tif'
 KYMOGRAPH_FIXTURE: str = 'kymograph.tif'
+REGISTERED_FIXTURE: str = 'registered.tif'
 TMP_IMG_FILE: str = 'image.tif'
 TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/pyjamas/tests/tmp/'
 TMP_DISP_FILE: str = 'display.tif'
@@ -71,6 +73,11 @@ def singlecellpjsannotationspath_fixture():
 @pytest.fixture
 def matannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, MATANNOTATIONS_FIXTURE)
+
+
+@pytest.fixture
+def registrationannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, REGISTRATIONANNOTATIONS_FIXTURE)
 
 
 @pytest.fixture
@@ -132,6 +139,11 @@ def gradientpath_fixture():
 def projectionpath_fixture():
     return (os.path.join(FIXTURE_DIR, projection_fixture_filename) for projection_fixture_filename in
             PROJECTION_FIXTURE)
+
+
+@pytest.fixture
+def registeredpath_fixture():
+    return os.path.join(FIXTURE_DIR, REGISTERED_FIXTURE)
 
 
 @pytest.fixture
