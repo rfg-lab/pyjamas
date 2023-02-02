@@ -23,7 +23,7 @@ import numba
 numba.warnings.filterwarnings('ignore', '', numba.NumbaWarning)
 
 import numpy
-import scipy.ndimage.morphology as morphology
+import scipy.ndimage as sciim
 import PyQt5.QtGui
 from shapely.geometry import LineString
 
@@ -408,7 +408,7 @@ class RPolyline(rannotation.RAnnotation):
         binary_image[perimeter_pixel_indices[:, 0], perimeter_pixel_indices[:, 1]] = True
 
         # The internal mask is the difference between a solid fill of the polyline and the polyline.
-        binary_image2 = morphology.binary_fill_holes(binary_image) ^ binary_image
+        binary_image2 = sciim.binary_fill_holes(binary_image) ^ binary_image
         themask_inside = binary_image2.nonzero()
 
         inside_pixel_indices = [(int(x), int(y)) for x, y in zip(themask_inside[0], themask_inside[1])]

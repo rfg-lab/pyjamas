@@ -69,7 +69,7 @@ The last step is to install [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/
 
     $ python -m pip install --no-deps pyjamas-rfglab
 
-### GPU support on the Apple M1
+#### GPU support on the Apple M1
 [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) supports the use of the GPU on the M1 chip. To do this, install tensorflow-metal (version 0.2 if you are on Big Sur - OSX 11, version 0.3 if you are on Monterey - OSX 12). For example, on Big Sur:
 
     $ python -m pip install tensorflow-metal==0.2
@@ -106,13 +106,24 @@ If the executable fails to run, you can also try to execute [PyJAMAS](https://bi
 
 **Known problems**: CUDA and cuDNN are picky with the version of each other that they talk to. If [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/) displays an error that cusolver64_10.dll is not found:
 
-1. Go to the folder C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\V11.2\bin (replacing V11.2 by whichever version you installed).
+1. Go to the folder C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\V11.2\bin (replacing V11.2 by whichever version
+   you installed).
 
 2. Create a copy of the file cusolver64_11.dll.
 
 3. Rename the copy as cusolver64_10.dll.
 
-#### Citing PyJAMAS
+## Citing PyJAMAS
+
 If you use [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/), please cite:
 
-Fernandez-Gonzalez R, Balaghi N, Wang K, Hawkins R, Rothenberg K, McFaul C, Schimmer C, Ly M, do Carmo A, Scepanovic G, Erdemci-Tandogan G, Castle V. **PyJAMAS: open-source, multimodal segmentation and analysis of microscopy images**. *Bioinformatics*. 2021 Aug 13:btab589. doi: 10.1093/bioinformatics/btab589.
+Fernandez-Gonzalez R, Balaghi N, Wang K, Hawkins R, Rothenberg K, McFaul C, Schimmer C, Ly M, do Carmo A, Scepanovic G,
+Erdemci-Tandogan G, Castle V. **PyJAMAS: open-source, multimodal segmentation and analysis of microscopy images**. *
+Bioinformatics*. 2021 Aug 13:btab589. doi: 10.1093/bioinformatics/btab589.
+
+## Sponsors
+
+We are grateful for the generous support from the following agencies and institutions, which contribute to the
+development and maintenance of [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/):
+
+![Sponsors](./docs/images/sponsors.png)
