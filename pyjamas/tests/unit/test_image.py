@@ -184,4 +184,10 @@ def test_cbOrthogonalViews(zprojectionspath_fixture):
     assert (not PyJAMAS_FIXTURE.orthogonal_views) and (not PyJAMAS_FIXTURE.slicetracker)
 
 
+def test_cbZoom():
+    for izoom in range(len(PyJAMAS_FIXTURE.zoom_factors)):
+        PyJAMAS_FIXTURE.image.cbZoom(izoom)
+        assert PyJAMAS_FIXTURE.zoom_index == izoom
+
+
 PyJAMAS_FIXTURE.app.quit()
