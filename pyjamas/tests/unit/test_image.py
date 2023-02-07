@@ -190,4 +190,29 @@ def test_cbZoom():
         assert PyJAMAS_FIXTURE.zoom_index == izoom
 
 
+def test_cbNextFrame():
+    theimage = PyJAMAS_FIXTURE.slices[PyJAMAS_FIXTURE.curslice + 1]
+    PyJAMAS_FIXTURE.image.cbNextFrame()
+
+    assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.imagedata)
+
+
+# this should always be after test_cbNextFrame
+def test_cbPrevFrame():
+    theimage = PyJAMAS_FIXTURE.slices[PyJAMAS_FIXTURE.curslice - 1]
+    PyJAMAS_FIXTURE.image.cbPrevFrame()
+
+    assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.imagedata)
+
+
+def test_cbGoTo():
+    theimage = PyJAMAS_FIXTURE.slices[-1]
+    PyJAMAS_FIXTURE.image.cbGoTo(PyJAMAS_FIXTURE.n_frames - 1)
+    assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.imagedata)
+
+    theimage = PyJAMAS_FIXTURE.slices[0]
+    PyJAMAS_FIXTURE.image.cbGoTo(0)
+    assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.imagedata)
+
+
 PyJAMAS_FIXTURE.app.quit()
