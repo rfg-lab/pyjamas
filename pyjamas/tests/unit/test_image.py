@@ -19,12 +19,14 @@
 # tests for image module
 # for coverage, run:
 # coverage run -m pytest
+# or if you want to include branches:
+# coverage run --branch -m pytest
+# followed by:
 # coverage report -i
 
 import numpy
 import pytest
 import skimage
-import skimage.filters as skif
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils
