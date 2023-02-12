@@ -373,8 +373,4 @@ def test_cbExportCurrentAnnotationsBinaryImage(binmasks_fixture, image_fixture, 
                              skimage.io.imread(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_BINMASKS_FILE)))
 
 
-def test_cbDisplayInfo():
-    assert PyJAMAS_FIXTURE.image.cbDisplayInfo()
-
-
 PyJAMAS_FIXTURE.app.quit()

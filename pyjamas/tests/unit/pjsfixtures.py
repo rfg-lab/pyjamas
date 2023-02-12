@@ -39,6 +39,14 @@ TMP_XML_FILE: str = 'rois.xml'
 PIX_PERCENTILE_LIMITS: Tuple[int, int] = (10, 90)
 GAUSSIAN_SIGMA: float = 3.0
 RESCALE_TUPLE: Tuple[float, float] = (3.0, 0.5)
+FINDSEEDS_SIGMA: float = 2.0
+FINDSEEDS_WINDOWSIZE: int = 16
+FINDSEEDS_MINDIST: float = 3.0
+FINDSEEDS_BINCLOSINGS: int = 2
+FINDSEEDS_ANNOTATIONSPATH: str = 'fiducials_sigma2_window16_closings2_mindist3.pjs'
+PROPAGATESEEDS_ANNOTATIONSPATH: str = 'propagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
+PROPAGATESEEDS0_ANNOTATIONSPATH: str = 'propagatedfiducials0_sigma2_window16_closings2_mindist3.pjs'
+
 
 @pytest.fixture
 def image_fixture():
@@ -169,3 +177,28 @@ def rescaletuple_fixture():
 @pytest.fixture
 def zprojectionspath_fixture():
     return os.path.join(FIXTURE_DIR, ZPROJECTIONS_FIXTURE[0]), os.path.join(FIXTURE_DIR, ZPROJECTIONS_FIXTURE[1])
+
+
+@pytest.fixture
+def findseeds_parameters():
+    return 1, 1, FINDSEEDS_SIGMA, FINDSEEDS_WINDOWSIZE, FINDSEEDS_BINCLOSINGS, FINDSEEDS_MINDIST
+
+
+@pytest.fixture
+def findseedsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, FINDSEEDS_ANNOTATIONSPATH)
+
+
+@pytest.fixture
+def propagateseeds_parameters():
+    return 1, 20, FINDSEEDS_WINDOWSIZE
+
+
+@pytest.fixture
+def propagateseedsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, PROPAGATESEEDS_ANNOTATIONSPATH)
+
+
+@pytest.fixture
+def propagateseeds0annotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, PROPAGATESEEDS_ANNOTATIONSPATH)
