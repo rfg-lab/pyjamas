@@ -46,6 +46,7 @@ FINDSEEDS_BINCLOSINGS: int = 2
 FINDSEEDS_ANNOTATIONSPATH: str = 'fiducials_sigma2_window16_closings2_mindist3.pjs'
 PROPAGATESEEDS_ANNOTATIONSPATH: str = 'propagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
 PROPAGATESEEDS0_ANNOTATIONSPATH: str = 'propagatedfiducials0_sigma2_window16_closings2_mindist3.pjs'
+EXPANDSEEDS_ANNOTATIONSPATH: str = 'expandedfiducials_sigma2_window16_closings2_mindist3.pjs'
 
 
 @pytest.fixture
@@ -195,10 +196,20 @@ def propagateseeds_parameters():
 
 
 @pytest.fixture
+def propagateseeds0annotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, PROPAGATESEEDS0_ANNOTATIONSPATH)
+
+
+@pytest.fixture
 def propagateseedsannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, PROPAGATESEEDS_ANNOTATIONSPATH)
 
 
 @pytest.fixture
-def propagateseeds0annotationspath_fixture():
-    return os.path.join(FIXTURE_DIR, PROPAGATESEEDS_ANNOTATIONSPATH)
+def expandseedsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, EXPANDSEEDS_ANNOTATIONSPATH)
+
+
+@pytest.fixture
+def expandseeds_parameters():
+    return 1, 1, FINDSEEDS_SIGMA

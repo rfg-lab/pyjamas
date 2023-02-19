@@ -35,7 +35,6 @@ class NeuralNetDialog(ClassifierDialogABC):
     notebook_path: str = ''
     step_sz: Tuple[int, int] = UNet.STEP_SIZE
 
-
     def __init__(self):
         super().__init__()
 
@@ -68,7 +67,7 @@ class NeuralNetDialog(ClassifierDialogABC):
         self.buttonBox = QtWidgets.QDialogButtonBox(NNet)
         self.buttonBox.setGeometry(QtCore.QRect(240, 275, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
+        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel | QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
         self.groupBox_2 = QtWidgets.QGroupBox(NNet)
         self.groupBox_2.setGeometry(QtCore.QRect(30, 26, 551, 66))

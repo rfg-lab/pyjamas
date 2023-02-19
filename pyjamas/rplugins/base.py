@@ -35,5 +35,5 @@ class PJSPluginABC(ABC, RCallback):
 
     @abstractmethod
     def run(self, parameters: dict) -> bool:
-        ## callback code
+        # callback code
         pass
