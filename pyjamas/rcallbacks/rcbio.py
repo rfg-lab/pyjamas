@@ -107,6 +107,8 @@ class RCBIO(RCallback):
 
         self.pjs.initImage()
 
+        return True
+
     def cbLoadAnnotations(self, filenames: Optional[List[str]] = None, image_file: Optional[str] = None,
                           replace: bool = True, message: str = "Load annotations ...") -> bool:  # Handle IO errors
         """
