@@ -27,6 +27,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 from networkx import DiGraph
+from networkx.algorithms.shortest_paths import astar_path
 from networkx.generators.classic import empty_graph
 import numpy
 from PyQt5 import QtGui, QtWidgets
@@ -414,6 +415,16 @@ class rimutils:
                                   for pi, i in cls.pairwise_noncyclic(rows) for j in cols_minus1)
 
         return G
+
+    @classmethod
+    def path_astar(cls, agraph, src, dst):
+        return astar_path(agraph, tuple(src), tuple(dst), heuristic=rimutils.astar_heuristic_euclidean)
+
+    @classmethod
+    def astar_heuristic_euclidean(cls, a, b):
+        (x1, y1) = a
+        (x2, y2) = b
+        return ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
 
     # 4 neighbours (removing pixels outside the image).
     @classmethod
