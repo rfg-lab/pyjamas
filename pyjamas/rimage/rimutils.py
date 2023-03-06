@@ -417,14 +417,28 @@ class rimutils:
         return G
 
     @classmethod
-    def path_astar(cls, agraph, src, dst):
-        return astar_path(agraph, tuple(src), tuple(dst), heuristic=rimutils.astar_heuristic_euclidean)
-
-    @classmethod
     def astar_heuristic_euclidean(cls, a, b):
         (x1, y1) = a
         (x2, y2) = b
         return ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
+
+    @classmethod
+    def astar_heuristic_manhattan(cls, a, b):
+        (x1, y1) = a
+        (x2, y2) = b
+        return abs(x1 - x2) + abs(y1 - y2)
+
+    @classmethod
+    def astar_heuristic_diagonal(cls, a, b):
+        (x1, y1) = a
+        (x2, y2) = b
+        return max(abs(x1 - x2), abs(y1 - y2))
+
+    @classmethod
+    def path_astar(cls, agraph, src, dst, heuristic_fn=None):
+        if not heuristic_fn:
+            heuristic_fn = cls.astar_heuristic_manhattan
+        return astar_path(agraph, tuple(src), tuple(dst), heuristic=heuristic_fn)
 
     # 4 neighbours (removing pixels outside the image).
     @classmethod

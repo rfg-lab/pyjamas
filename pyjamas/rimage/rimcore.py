@@ -48,7 +48,7 @@ class rimage:
         self.image_array: numpy.array = image_in
 
     # Return a tuple with all the points between thesrc and thedst. thesrc and thedst are in (r, c) format
-    def livewire(self, thesrc, thedst, margin, xy=False, path_func=dijkstra_path):
+    def livewire(self, thesrc, thedst, margin, xy=False, path_func=rimutils.rimutils.path_astar):
         # Copy parameters. This is critical. I had a headache, because the function was modifying the parameter values.
         src = thesrc.copy()
         dst = thedst.copy()
