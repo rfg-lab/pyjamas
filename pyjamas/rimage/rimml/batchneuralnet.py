@@ -39,7 +39,6 @@ class BatchNeuralNet(BatchML):
         if stop_signal is not None:
             stop_signal.emit('Launching classifier training ...')
 
-
         self.image_classifier.fit()
 
         if stop_signal is not None:
@@ -62,5 +61,12 @@ class BatchNeuralNet(BatchML):
 
             if progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
+
+        return True
+
+    def reset_objects(self, n_frames: int):
+        self.n_frames = n_frames
+        self.object_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
+        self.prob_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
 
         return True

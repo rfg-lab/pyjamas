@@ -83,3 +83,11 @@ class BatchClassifier(BatchML):
             )
 
         return True
+
+    def reset_objects(self, n_frames: int):
+        self.n_frames = n_frames
+        self.prob_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
+        self.box_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
+        self.good_box_indices = [None for i in range(self.n_frames)]
+
+        return True
