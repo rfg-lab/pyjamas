@@ -123,6 +123,7 @@ class PyJAMAS(QtCore.QObject):
     zoom_factors: tuple = (1., 2., 4., 8., .125, .25, .5)
 
     livewire_margin: int = 5
+    livewire_heuristic_weight: float = 0.  # defaults to Dijkstra.
     balloon_crop_size: int = 50  # crop size used to inflate balloons
 
     undo_stack_size: int = 500
@@ -312,7 +313,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuOptions, 'Set balloon crop size ...', None,
                          self.options.cbSetImageProcessingCropSize)
 
-        self.addMenuItem(self.menuOptions, 'A* heuristic weight ...', None,
+        self.addMenuItem(self.menuOptions, 'LiveWire heuristic weight ...', None,
                          self.options.cbSetLiveWireHeuristicWeight)
 
         self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline', None, self.options.cbCropTracked)
@@ -606,7 +607,6 @@ class PyJAMAS(QtCore.QObject):
         self.show_annotations: bool = True  # display or not annotations.
         self.display_fiducial_ids: bool = False  # display an identifier next to each fiducial
         self.margin_size: int = 0  # margin size for cropping
-        self.livewire_heuristic_weight: float = 0.  # defaults to Dijkstra.
         self.crop_tracked_polyline: bool = False  # crop function takes polyline on one slice or all slices
         self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie
         self.close_all_polylines: bool = False  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
