@@ -424,18 +424,6 @@ class rimutils:
         return cls.HEURISTIC_WEIGHT * ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
 
     @classmethod
-    def astar_heuristic_manhattan(cls, a, b):
-        (x1, y1) = a
-        (x2, y2) = b
-        return cls.HEURISTIC_WEIGHT * abs(x1 - x2) + abs(y1 - y2)
-
-    @classmethod
-    def astar_heuristic_diagonal(cls, a, b):
-        (x1, y1) = a
-        (x2, y2) = b
-        return cls.HEURISTIC_WEIGHT * max(abs(x1 - x2), abs(y1 - y2))
-
-    @classmethod
     def path_astar(cls, agraph, src, dst, heuristic_weight=0.0):
         cls.HEURISTIC_WEIGHT = heuristic_weight
         return astar_path(agraph, tuple(src), tuple(dst), heuristic=cls.astar_heuristic_euclidean)
