@@ -1239,7 +1239,9 @@ files.download('/content/'+MODEL_FILE_NAME)"""
     def cbApplyTrackingClassifier(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
                                   wait_for_thread: bool = False) -> bool:    # Handle IO errors.
         """
-        Apply the current classifier to detect and track objects in the open image.
+        Apply the current classifier to detect and track objects in the open image. Currently only compatible with
+        ReSCU-Nets, this option will give each polyline mask to the network as individual inputs, rather than the
+        mask including all of the polylines, allowing the network to produce outputs that correspond to each object.
 
         :param firstSlice: slice number for the first slice to use (minimum is 1); a dialog will open if this parameter is None.
         :param lastSlice: slice number for the last slice to use; a dialog will open if this parameter is None.
@@ -1334,6 +1336,14 @@ files.download('/content/'+MODEL_FILE_NAME)"""
         return True
 
     def cbPlotUNetLoss(self):
+        """
+        Plots the training and validation loss of the network vs. epoch number to visualize training performance of
+        the neural network.
+
+        :return: True if the classifier has training history to plot, false if there is no classifier, the classifier is
+        an incompatible type, or if there is no training history to plot.
+        """
+
         theclassifier = self.pjs.batch_classifier.image_classifier
         if theclassifier is None:
             return False
