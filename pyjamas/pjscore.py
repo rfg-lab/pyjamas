@@ -123,12 +123,13 @@ class PyJAMAS(QtCore.QObject):
     zoom_factors: tuple = (1., 2., 4., 8., .125, .25, .5)
 
     livewire_margin: int = 5
+    livewire_heuristic_weight: float = 0.  # defaults to Dijkstra.
     balloon_crop_size: int = 50  # crop size used to inflate balloons
 
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2023.2.0'
+    __version__: str = '2023.3.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -311,6 +312,9 @@ class PyJAMAS(QtCore.QObject):
 
         self.addMenuItem(self.menuOptions, 'Set balloon crop size ...', None,
                          self.options.cbSetImageProcessingCropSize)
+
+        self.addMenuItem(self.menuOptions, 'LiveWire heuristic weight ...', None,
+                         self.options.cbSetLiveWireHeuristicWeight)
 
         self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline', None, self.options.cbCropTracked)
 

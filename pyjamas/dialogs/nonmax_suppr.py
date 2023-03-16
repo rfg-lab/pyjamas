@@ -53,7 +53,7 @@ class NonMaxDialog(object):
         self.buttonBox = QtWidgets.QDialogButtonBox(self.Dialog)
         self.buttonBox.setGeometry(QtCore.QRect(-60, 193, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
+        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel | QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
         self.max_num_objects_dial = QtWidgets.QDial(self.Dialog)
         self.max_num_objects_dial.setGeometry(QtCore.QRect(195, 4, 50, 64))
@@ -66,13 +66,13 @@ class NonMaxDialog(object):
         self.prob_threshold_dial.setObjectName("prob_threshold")
         self.prob_threshold_dial.setMinimum(0)
         self.prob_threshold_dial.setMaximum(100)
-        self.prob_threshold_dial.setValue(NonMaxDialog.prob_threshold*100)
+        self.prob_threshold_dial.setValue(NonMaxDialog.prob_threshold * 100)
         self.iou_threshold_dial = QtWidgets.QDial(self.Dialog)
         self.iou_threshold_dial.setGeometry(QtCore.QRect(195, 124, 50, 64))
         self.iou_threshold_dial.setObjectName("iou_threshold")
         self.iou_threshold_dial.setMinimum(0)
-        self.iou_threshold_dial.setMaximum(NonMaxDialog.MAX_POSSIBLE_IOU_THRESHOLD*100)
-        self.iou_threshold_dial.setValue(NonMaxDialog.iou_threshold*100)
+        self.iou_threshold_dial.setMaximum(NonMaxDialog.MAX_POSSIBLE_IOU_THRESHOLD * 100)
+        self.iou_threshold_dial.setValue(NonMaxDialog.iou_threshold * 100)
         self.label_8 = QtWidgets.QLabel(self.Dialog)
         self.label_8.setGeometry(QtCore.QRect(13, 24, 181, 24))
         self.label_8.setObjectName("label_8")
@@ -156,8 +156,8 @@ class NonMaxDialog(object):
 
     def parameters(self) -> dict:
         NonMaxDialog.max_num_objects = self.max_num_objects_dial.value()
-        NonMaxDialog.prob_threshold = self.prob_threshold_dial.value()/100.
-        NonMaxDialog.iou_threshold = self.iou_threshold_dial.value()/100.
+        NonMaxDialog.prob_threshold = self.prob_threshold_dial.value() / 100.
+        NonMaxDialog.iou_threshold = self.iou_threshold_dial.value() / 100.
 
         return {'max_num_objects': NonMaxDialog.max_num_objects,
                 'prob_threshold': NonMaxDialog.prob_threshold,
@@ -178,9 +178,8 @@ class NonMaxDialog(object):
         )
 
         self.pjs.annotations.cbDeleteSliceAnn()
-        self.pjs.classifiers.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[curslice][
-                                                             self.pjs.batch_classifier.good_box_indices[
-                                                                 curslice]], curslice, True)
+        self.pjs.classifiers.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[curslice]
+                                                  [self.pjs.batch_classifier.good_box_indices[curslice]],
+                                                  curslice, True)
 
         return True
-

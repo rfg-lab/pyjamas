@@ -34,7 +34,6 @@ class PropagateSeedsDialog(object):
     def __init__(self):
         super().__init__()
 
-
     def setupUi(self, Dialog, firstslice=None, lastslice=None, xcorrwinsz=None):
         import pyjamas.rcallbacks as rcallbacks
 
@@ -66,7 +65,7 @@ class PropagateSeedsDialog(object):
         self.sbLast.setGeometry(QtCore.QRect(95, 70, 48, 24))
         self.sbLast.setMinimum(1)
         self.sbLast.setMaximum(lastslice)
-        self.sbLast.setValue(firstslice+1)
+        self.sbLast.setValue(firstslice + 1)
         self.sbLast.setObjectName("sbLast")
         self.sbFirst = QtWidgets.QSpinBox(self.groupBox_2)
         self.sbFirst.setGeometry(QtCore.QRect(95, 26, 48, 24))

@@ -48,7 +48,7 @@ class rimage:
         self.image_array: numpy.array = image_in
 
     # Return a tuple with all the points between thesrc and thedst. thesrc and thedst are in (r, c) format
-    def livewire(self, thesrc, thedst, margin, xy=False):
+    def livewire(self, thesrc, thedst, margin, xy=False, heuristic_weight=0.0):
         # Copy parameters. This is critical. I had a headache, because the function was modifying the parameter values.
         src = thesrc.copy()
         dst = thedst.copy()
@@ -79,14 +79,13 @@ class rimage:
 
         # Create graph.
         G = rimutils.rimutils.makeGraphX(im)
-        path = dijkstra_path(G, tuple(src), tuple(dst))
+        path = rimutils.rimutils.path_astar(G, tuple(src), tuple(dst), heuristic_weight)
 
         # Generate coordinates.
         if xy:
             return [[c + minc, r + minr] for (r, c) in path]
         else:
             return [[r + minr, c + minc] for (r, c) in path]
-
 
     def show(self):
         plt.imshow(Image.fromarray(self.image_array))

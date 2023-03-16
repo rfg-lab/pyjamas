@@ -19,12 +19,17 @@
 # tests for image module
 # for coverage, run:
 # coverage run -m pytest
+# or if you want to include branches:
+# coverage run --branch -m pytest
+# followed by:
 # coverage report -i
+
+import gzip
+import pickle
 
 import numpy
 import pytest
 import skimage
-import skimage.filters as skif
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils
@@ -133,6 +138,17 @@ def test_cbRescaleImage(rescaletuple_fixture):
     assert numpy.array_equal(theimage, rimutils.rescale(PyJAMAS_FIXTURE.slices, rescaletuple_fixture))
 
 
+@pytest.mark.usefixtures("registrationannotationspath_fixture")
+@pytest.mark.usefixtures("registeredpath_fixture")
+def test_cbRegisterImage(registrationannotationspath_fixture, registeredpath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([registrationannotationspath_fixture])
+    PyJAMAS_FIXTURE.image.cbRegisterImage()
+    theimage = PyJAMAS_FIXTURE.slices.copy()
+    PyJAMAS_FIXTURE.options.cbUndo()
+
+    assert numpy.array_equal(theimage, skimage.io.imread(registeredpath_fixture))
+
+
 def test_cbCropImage():
     theimage = PyJAMAS_FIXTURE.slices.copy()
 
@@ -171,6 +187,93 @@ def test_cbOrthogonalViews(zprojectionspath_fixture):
     assert numpy.array_equal(zy, skimage.io.imread(zprojectionspath_fixture[1]))
 
     assert (not PyJAMAS_FIXTURE.orthogonal_views) and (not PyJAMAS_FIXTURE.slicetracker)
+
+
+def test_cbZoom():
+    for izoom in range(len(PyJAMAS_FIXTURE.zoom_factors)):
+        PyJAMAS_FIXTURE.image.cbZoom(izoom)
+        assert PyJAMAS_FIXTURE.zoom_index == izoom
+
+
+def test_cbNextFrame():
+    theimage = PyJAMAS_FIXTURE.slices[PyJAMAS_FIXTURE.curslice + 1]
+    PyJAMAS_FIXTURE.image.cbNextFrame()
+
+    assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.imagedata)
+
+
+# this should always be after test_cbNextFrame
+def test_cbPrevFrame():
+    theimage = PyJAMAS_FIXTURE.slices[PyJAMAS_FIXTURE.curslice - 1]
+    PyJAMAS_FIXTURE.image.cbPrevFrame()
+
+    assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.imagedata)
+
+
+def test_cbGoTo():
+    theimage = PyJAMAS_FIXTURE.slices[-1]
+    PyJAMAS_FIXTURE.image.cbGoTo(PyJAMAS_FIXTURE.n_frames - 1)
+    assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.imagedata)
+
+    theimage = PyJAMAS_FIXTURE.slices[0]
+    PyJAMAS_FIXTURE.image.cbGoTo(0)
+    assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.imagedata)
+
+
+@pytest.mark.usefixtures("imagepath_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
+@pytest.mark.usefixtures("findseeds_parameters")
+@pytest.mark.usefixtures("findseedsannotationspath_fixture")
+def test_cbFindSeeds(imagepath_fixture, pjsannotationspath_fixture, findseeds_parameters,
+                     findseedsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
+    PyJAMAS_FIXTURE.image.cbFindSeeds(findseeds_parameters[0], findseeds_parameters[1], findseeds_parameters[2],
+                                      findseeds_parameters[3], findseeds_parameters[4], findseeds_parameters[5],
+                                      preview=False,
+                                      wait_for_thread=True)
+
+    with gzip.open(findseedsannotationspath_fixture, "rb") as fh:
+        fiducials = pickle.load(fh)
+
+    assert numpy.array_equal(fiducials[0], PyJAMAS_FIXTURE.fiducials[0])
+
+
+@pytest.mark.usefixtures("imagepath_fixture")
+@pytest.mark.usefixtures("propagateseeds0annotationspath_fixture")
+@pytest.mark.usefixtures("propagateseeds_parameters")
+@pytest.mark.usefixtures("propagateseedsannotationspath_fixture")
+def test_cbPropagateSeeds(imagepath_fixture, propagateseeds0annotationspath_fixture, propagateseeds_parameters,
+                          propagateseedsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([propagateseeds0annotationspath_fixture])
+    PyJAMAS_FIXTURE.image.cbPropagateSeeds(propagateseeds_parameters[0], propagateseeds_parameters[1],
+                                           propagateseeds_parameters[2], wait_for_thread=True)
+
+    with gzip.open(propagateseedsannotationspath_fixture, "rb") as fh:
+        fiducials = pickle.load(fh)
+
+    assert numpy.array_equal(fiducials, PyJAMAS_FIXTURE.fiducials)
+
+
+@pytest.mark.usefixtures("imagepath_fixture")
+@pytest.mark.usefixtures("propagateseeds0annotationspath_fixture")
+@pytest.mark.usefixtures("expandseeds_parameters")
+@pytest.mark.usefixtures("expandseedsannotationspath_fixture")
+def test_cbExpandSeeds(imagepath_fixture, propagateseeds0annotationspath_fixture, expandseeds_parameters,
+                       expandseedsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([propagateseeds0annotationspath_fixture])
+    PyJAMAS_FIXTURE.image.cbExpandSeeds(expandseeds_parameters[0], expandseeds_parameters[1], expandseeds_parameters[2],
+                                        wait_for_thread=True)
+
+    polylines = PyJAMAS_FIXTURE.polylines.copy()
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([expandseedsannotationspath_fixture])
+
+    assert numpy.array_equal(polylines, PyJAMAS_FIXTURE.polylines)
+
+
+def test_cbDisplayInfo():
+    assert PyJAMAS_FIXTURE.image.cbDisplayInfo()
 
 
 PyJAMAS_FIXTURE.app.quit()
