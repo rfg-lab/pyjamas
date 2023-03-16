@@ -53,6 +53,7 @@ class rimutils:
     GRADMAG_DEFAULT_SIGMA = 1.0
     FINDSEEDS_DEFAULT_WINSIZE = 32
     BALLOON_ITERS: int = 300
+    HEURISTIC_WEIGHT: float = 500.
 
     class RegistrationMethod(Enum):
         CRUDE = auto()
@@ -420,25 +421,24 @@ class rimutils:
     def astar_heuristic_euclidean(cls, a, b):
         (x1, y1) = a
         (x2, y2) = b
-        return ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
+        return cls.HEURISTIC_WEIGHT * ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
 
     @classmethod
     def astar_heuristic_manhattan(cls, a, b):
         (x1, y1) = a
         (x2, y2) = b
-        return abs(x1 - x2) + abs(y1 - y2)
+        return cls.HEURISTIC_WEIGHT * abs(x1 - x2) + abs(y1 - y2)
 
     @classmethod
     def astar_heuristic_diagonal(cls, a, b):
         (x1, y1) = a
         (x2, y2) = b
-        return max(abs(x1 - x2), abs(y1 - y2))
+        return cls.HEURISTIC_WEIGHT * max(abs(x1 - x2), abs(y1 - y2))
 
     @classmethod
-    def path_astar(cls, agraph, src, dst, heuristic_fn=None):
-        if not heuristic_fn:
-            heuristic_fn = cls.astar_heuristic_manhattan
-        return astar_path(agraph, tuple(src), tuple(dst), heuristic=heuristic_fn)
+    def path_astar(cls, agraph, src, dst, heuristic_weight=0.0):
+        cls.HEURISTIC_WEIGHT = heuristic_weight
+        return astar_path(agraph, tuple(src), tuple(dst), heuristic=cls.astar_heuristic_euclidean)
 
     # 4 neighbours (removing pixels outside the image).
     @classmethod

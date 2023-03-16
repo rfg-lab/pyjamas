@@ -312,6 +312,9 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuOptions, 'Set balloon crop size ...', None,
                          self.options.cbSetImageProcessingCropSize)
 
+        self.addMenuItem(self.menuOptions, 'A* heuristic weight ...', None,
+                         self.options.cbSetLiveWireHeuristicWeight)
+
         self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline', None, self.options.cbCropTracked)
 
         self.addMenuItem(self.menuOptions, 'Dark/light display theme', None,
@@ -603,6 +606,7 @@ class PyJAMAS(QtCore.QObject):
         self.show_annotations: bool = True  # display or not annotations.
         self.display_fiducial_ids: bool = False  # display an identifier next to each fiducial
         self.margin_size: int = 0  # margin size for cropping
+        self.livewire_heuristic_weight: float = 0.  # defaults to Dijkstra.
         self.crop_tracked_polyline: bool = False  # crop function takes polyline on one slice or all slices
         self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie
         self.close_all_polylines: bool = False  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
