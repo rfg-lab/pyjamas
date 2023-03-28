@@ -25,15 +25,15 @@ from pyjamas.rimage.rimml.classifier_types import classifier_types
 class ClassifierTypeDialog(object):
     # These are class variables so that, when their values change, they change, and next time the same dialog is
     # open, the most recent values are preserved.
-    classifier_type = 0
+    classifier_type = classifier_types.identities[0]
 
     def __init__(self):
         super().__init__()
 
-    def setupUi(self, Dialog, classifier_type: int = 0):
+    def setupUi(self, Dialog, classifier_type: int = classifier_types.identities[0]):
 
         if classifier_type not in classifier_types.identities:
-            self.classifier_type = 0
+            self.classifier_type = classifier_types.identities[0]
         else:
             self.classifier_type = classifier_type
 

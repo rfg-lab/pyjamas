@@ -1315,7 +1315,7 @@ files.download('/content/'+MODEL_FILE_NAME)"""
             if ids is None:
                 self.pjs.addPolyline(aPoly, slice_index, paint=paint)
             else:
-                self.pjs.addPolyline(aPoly, slice_index, set_id=ids[p], paint=paint)
+                self.pjs.addPolyline(aPoly, slice_index, theid=ids[p], paint=paint)
 
         return True
 

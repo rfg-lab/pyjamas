@@ -949,12 +949,12 @@ class PyJAMAS(QtCore.QObject):
         aPath.addPolygon(apolygonf)
         return self.gScene.addPath(aPath, pen, PyJAMAS.polyline_brush_style)
 
-    def addPolyline(self, coordinates: list, z: int, set_id: int = None, paint: bool = True, pushundo=False) -> bool:
+    def addPolyline(self, coordinates: list, z: int, theid: int = None, paint: bool = True, pushundo=False) -> bool:
         thepolyline: QtGui.QPolygonF = RUtils.list2qpolygonf(coordinates)
 
         self.polylines[z].append(thepolyline)
-        if set_id is not None and type(set_id) == int and set_id > 0:
-            polyline_id = set_id
+        if theid is not None and type(theid) == int and theid > 0:
+            polyline_id = theid
         else:
             polyline_id = max(self.polyline_ids[z]) + 1 if len(self.polyline_ids[z]) else 1
 
