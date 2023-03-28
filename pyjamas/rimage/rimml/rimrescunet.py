@@ -34,7 +34,7 @@ import tensorflow.keras.utils as ku
 import numpy
 
 import pyjamas.pjscore
-from pyjamas.classifier_types import classifier_types
+from pyjamas.rimage.rimml.classifier_types import classifier_types
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimrecurrentneuralnet import rimrecurrentneuralnet
 from pyjamas.rutils import RUtils
@@ -405,8 +405,8 @@ class ReSCUNet(rimrecurrentneuralnet):
 
         if self.EROSION_WIDTH != 0:
             self.object_array = numpy.asarray(rimutils.extract_contours(
-                sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(ReSCUNet.EROSION_WIDTH)), connectivity=1),
-                            sm.square(ReSCUNet.EROSION_WIDTH))), dtype=object)
+                sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.EROSION_WIDTH)), connectivity=1),
+                            sm.square(self.EROSION_WIDTH))), dtype=object)
         else:
             self.object_array = numpy.asarray(rimutils.extract_contours(sm.label(testLabel)), dtype=object)
         self.prob_array = testProb

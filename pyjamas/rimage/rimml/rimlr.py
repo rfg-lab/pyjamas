@@ -21,7 +21,7 @@ from typing import Optional
 from sklearn.linear_model import LogisticRegression
 
 from pyjamas.rimage.rimml.rimclassifier import rimclassifier
-from pyjamas.classifier_types import classifier_types
+from pyjamas.rimage.rimml.classifier_types import classifier_types
 
 
 class lr(rimclassifier):

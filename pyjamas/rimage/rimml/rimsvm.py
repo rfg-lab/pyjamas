@@ -21,7 +21,7 @@ from typing import Optional
 from sklearn.svm import SVC
 
 from pyjamas.rimage.rimml.rimclassifier import rimclassifier
-from pyjamas.classifier_types import classifier_types
+from pyjamas.rimage.rimml.classifier_types import classifier_types
 
 
 class svm(rimclassifier):

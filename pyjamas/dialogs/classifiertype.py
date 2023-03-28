@@ -16,10 +16,10 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Optional, Tuple
+from typing import Tuple
 
 from PyQt5 import QtCore, QtWidgets
-from pyjamas.classifier_types import classifier_types
+from pyjamas.rimage.rimml.classifier_types import classifier_types
 
 
 class ClassifierTypeDialog(object):

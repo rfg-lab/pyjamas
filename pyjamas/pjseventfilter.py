@@ -172,7 +172,6 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs.addPolyline([[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], self.pjs.curslice,
                                          pushundo=True)
 
-
             elif self.pjs.annotation_mode == PyJAMAS.polyline_annotations:
                 if event.type() == QtCore.QEvent.MouseButtonPress:
                     # Store coordinate if left click ...
@@ -414,7 +413,6 @@ class PJSEventFilter(QtCore.QObject):
                 # Update polyline as mouse button is released.
                 #elif event.type() == QtCore.QEvent.MouseButtonRelease and self.pjs._poly_ != []:
                 #    self.pjs._poly_ = []
-
 
             elif self.pjs.annotation_mode == PyJAMAS.export_fiducial_polyline:
                 self.process_export_fiducial_polyline(event)

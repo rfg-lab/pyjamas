@@ -35,7 +35,7 @@ import pyjamas.rimage.rimml.rimsvm as rimsvm
 import pyjamas.rimage.rimml.rimunet as rimunet
 import pyjamas.rimage.rimml.rimrescunet as rimrescunet
 from pyjamas.rutils import RUtils
-from pyjamas.classifier_types import classifier_types
+from pyjamas.rimage.rimml.classifier_types import classifier_types
 
 
 class RCBClassifiers(RCallback):
@@ -1298,7 +1298,6 @@ files.download('/content/'+MODEL_FILE_NAME)"""
 
         # For every slice ...
         for index in theslices:
-            print(self.pjs.batch_classifier.object_ids[index])
             self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index],
                                          self.pjs.batch_classifier.object_ids[index], index, False)
 

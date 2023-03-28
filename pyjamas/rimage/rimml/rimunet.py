@@ -36,7 +36,7 @@ import pyjamas.pjscore
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
 from pyjamas.rutils import RUtils
-from pyjamas.classifier_types import  classifier_types
+from pyjamas.rimage.rimml.classifier_types import  classifier_types
 
 
 class UNet(rimneuralnet):
