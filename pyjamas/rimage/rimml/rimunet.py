@@ -330,6 +330,7 @@ class UNet(rimneuralnet):
     def plot_training_loss(self):
         # summarize history for loss
         if self.training_results is not None:
+            plt.figure()
             plt.plot(self.training_results[0])
             plt.plot(self.training_results[1])
             plt.title('model loss')
