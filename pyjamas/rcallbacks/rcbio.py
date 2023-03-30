@@ -778,13 +778,13 @@ class RCBIO(RCallback):
         while loading:  # Ask for classifier type until successfully built or cancelled
             try:
                 assert classifier_type in classifier_identities
-                if classifier_type == ClassifierTypes.SupportVectorMachine and type(theclassifier) == svm:
+                if classifier_type == ClassifierTypes.SupportVectorMachine.value and type(theclassifier) == svm:
                     self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, svm(theparameters))
-                elif classifier_type == ClassifierTypes.LogisticRegression and type(theclassifier) == lr:
+                elif classifier_type == ClassifierTypes.LogisticRegression.value and type(theclassifier) == lr:
                     self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
-                elif classifier_type == ClassifierTypes.UNet and type(theclassifier) == list:
+                elif classifier_type == ClassifierTypes.UNet.value and type(theclassifier) == list:
                     self.pjs.batch_classifier = BatchNeuralNet(self.pjs.n_frames, UNet(theparameters))
-                elif classifier_type == ClassifierTypes.ReSCUNet and type(theclassifier) == list:
+                elif classifier_type == ClassifierTypes.ReSCUNet.value and type(theclassifier) == list:
                     concatenation_level = theparameters.get('concatenation_level', None)
                     if concatenation_level is None:  # compatibility with older classifiers without concatenation_level
                         build_success = False  # Iterate over possible values to find proper construction
@@ -807,7 +807,7 @@ class RCBIO(RCallback):
             except:  # Classifier type non-existent, unknown, or incorrect
                 dialog = QtWidgets.QDialog()
                 ui = ClassifierTypeDialog()
-                ui.setupUi(dialog, classifier_type=ClassifierTypes.Unknown)
+                ui.setupUi(dialog, classifier_type=ClassifierTypes.Unknown.value)
                 dialog.exec_()
                 dialog.show()
                 continue_flag = dialog.result() == QtWidgets.QDialog.Accepted

@@ -42,7 +42,7 @@ from pyjamas.rimage.rimml.classifier_types import ClassifierTypes
 class UNet(rimneuralnet):
 
     EROSION_WIDTH: int = 7
-    CLASSIFIER_TYPE: str = ClassifierTypes.UNet
+    CLASSIFIER_TYPE: str = ClassifierTypes.UNet.value
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)

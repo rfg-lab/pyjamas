@@ -43,7 +43,7 @@ from pyjamas.rutils import RUtils
 class ReSCUNet(rimrecurrentneuralnet):
 
     EROSION_WIDTH: int = 7
-    CLASSIFIER_TYPE: str = ClassifierTypes.ReSCUNet
+    CLASSIFIER_TYPE: str = ClassifierTypes.ReSCUNet.value
     CONCATENATION_LEVEL: int = 0
 
     def __init__(self, parameters: Optional[dict] = None):

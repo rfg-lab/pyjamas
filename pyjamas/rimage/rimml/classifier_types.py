@@ -1,7 +1,7 @@
-from strenum import StrEnum
+from enum import Enum
 
 
-class ClassifierTypes(StrEnum):
+class ClassifierTypes(Enum):
     # Classifier types.
     Unknown = "Unknown"
     SupportVectorMachine = "SVM"

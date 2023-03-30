@@ -26,7 +26,7 @@ from pyjamas.rimage.rimml.classifier_types import ClassifierTypes
 
 class svm(rimclassifier):
     KERNEL_TYPES = ('linear', 'rbf')
-    CLASSIFIER_TYPE: str = ClassifierTypes.SupportVectorMachine
+    CLASSIFIER_TYPE: str = ClassifierTypes.SupportVectorMachine.value
 
     DEFAULT_KERNEL_TYPE: int = 1
 
