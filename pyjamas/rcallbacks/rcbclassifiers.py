@@ -35,7 +35,7 @@ import pyjamas.rimage.rimml.rimsvm as rimsvm
 import pyjamas.rimage.rimml.rimunet as rimunet
 import pyjamas.rimage.rimml.rimrescunet as rimrescunet
 from pyjamas.rutils import RUtils
-from pyjamas.rimage.rimml.classifier_types import classifier_types
+from pyjamas.rimage.rimml.classifier_types import ClassifierTypes
 
 
 class RCBClassifiers(RCallback):
@@ -219,7 +219,7 @@ class RCBClassifiers(RCallback):
 
         fname = RUtils.set_extension(filepath+RCBClassifiers.COLAB_NOTEBOOK_APPENDIX, PyJAMAS.notebook_extension)
 
-        if arch == classifier_types.ReSCUNet:
+        if arch == ClassifierTypes.ReSCUNet:
             nb: NotebookNode = self._save_rescunet_notebook(fname, parameters)
         else:
             nb: NotebookNode = self._save_unet_notebook(fname, parameters)
@@ -327,7 +327,7 @@ class RCBClassifiers(RCallback):
 
         rows, cols = parameters.get('train_image_size', rimunet.UNet.TRAIN_IMAGE_SIZE[0:2])
         code =  f"BATCH_SIZE = {parameters.get('mini_batch_size', rimunet.UNet.BATCH_SIZE)}\n" \
-                f"CLASSIFIER_TYPE = {classifier_types.UNet}\n" \
+                f"CLASSIFIER_TYPE = {ClassifierTypes.UNet}\n" \
                 f"EPOCHS = {parameters.get('epochs', rimunet.UNet.EPOCHS)}\n" \
                 f"LEARNING_RATE = {parameters.get('learning_rate', rimunet.UNet.LEARNING_RATE)}\n" \
                 f"IMG_WIDTH = {cols}\n" \
@@ -729,7 +729,7 @@ files.download('/content/'+MODEL_FILE_NAME)"""
         code =  f"BATCH_SIZE = {parameters.get('mini_batch_size', rimrescunet.ReSCUNet.BATCH_SIZE)}\n" \
                 f"EPOCHS = {parameters.get('epochs', rimrescunet.ReSCUNet.EPOCHS)}\n" \
                 f"LEARNING_RATE = {parameters.get('learning_rate', rimrescunet.ReSCUNet.LEARNING_RATE)}\n" \
-                f"CLASSIFIER_TYPE = {classifier_types.ReSCUNet}\n" \
+                f"CLASSIFIER_TYPE = {ClassifierTypes.ReSCUNet}\n" \
                 f"CONCATENATION_LEVEL = {parameters.get('concatenation_level', rimrescunet.ReSCUNet.CONCATENATION_LEVEL)}\n" \
                 f"IMG_WIDTH = {cols}\n" \
                 f"IMG_HEIGHT = {rows}\n" \
@@ -1225,11 +1225,12 @@ files.download('/content/'+MODEL_FILE_NAME)"""
         for index in theslices:
             if type(self.pjs.batch_classifier.image_classifier) in [rimlr.lr, rimsvm.svm]:
                 self.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index], index, False)
-            elif type(self.pjs.batch_classifier.image_classifier) in [rimrescunet.ReSCUNet]:
+            elif type(self.pjs.batch_classifier.image_classifier) is rimrescunet.ReSCUNet:
                 self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index],
                                              self.pjs.batch_classifier.object_ids[index], index, False)
-            elif type(self.pjs.batch_classifier.image_classifier) in [rimunet.UNet]:
-                self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index], index, False)
+            elif type(self.pjs.batch_classifier.image_classifier) is rimunet.UNet:
+                self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index], slice_index=index,
+                                             paint=False)
             else:
                 self.pjs.statusbar.showMessage(f"Wrong classifier type.")
                 return False

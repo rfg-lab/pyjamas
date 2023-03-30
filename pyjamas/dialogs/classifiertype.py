@@ -19,21 +19,22 @@
 from typing import Tuple
 
 from PyQt5 import QtCore, QtWidgets
-from pyjamas.rimage.rimml.classifier_types import classifier_types
+from pyjamas.rimage.rimml.classifier_types import ClassifierTypes
 
 
 class ClassifierTypeDialog(object):
     # These are class variables so that, when their values change, they change, and next time the same dialog is
     # open, the most recent values are preserved.
-    classifier_type = classifier_types.identities[0]
+    classifier_type = ClassifierTypes.Unknown
 
     def __init__(self):
         super().__init__()
 
-    def setupUi(self, Dialog, classifier_type: int = classifier_types.identities[0]):
+    def setupUi(self, Dialog, classifier_type: str = ClassifierTypes.Unknown):
 
-        if classifier_type not in classifier_types.identities:
-            self.classifier_type = classifier_types.identities[0]
+        classifier_identities = set(thetype.value for thetype in ClassifierTypes)
+        if classifier_type not in classifier_identities:
+            self.classifier_type = ClassifierTypes.Unknown
         else:
             self.classifier_type = classifier_type
 
@@ -53,7 +54,8 @@ class ClassifierTypeDialog(object):
 
         self.comboBox = QtWidgets.QComboBox(Dialog)
         self.comboBox.setGeometry(QtCore.QRect(20, 20, 170, 30))
-        self.comboBox.addItems(classifier_types.names)
+        self.comboBox.addItems(classifier_identities)
+        self.comboBox.setCurrentText(self.classifier_type)
         self.comboBox.setObjectName("combobox")
 
         self.retranslateUi(Dialog)
@@ -66,7 +68,6 @@ class ClassifierTypeDialog(object):
         Dialog.setWindowTitle(_translate("Dialog", "Select classifier type"))
 
     def parameters(self) -> Tuple[int, int]:
-        classifier_name_index = self.comboBox.currentIndex()
-        ClassifierTypeDialog.classifier_type = classifier_types.identities[classifier_name_index]
+        ClassifierTypeDialog.classifier_type = self.comboBox.currentText()
 
         return ClassifierTypeDialog.classifier_type

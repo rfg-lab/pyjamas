@@ -40,7 +40,7 @@ from pyjamas.rimage.rimml.rimlr import lr
 from pyjamas.rimage.rimml.rimsvm import svm
 from pyjamas.rimage.rimml.rimunet import UNet
 from pyjamas.rutils import RUtils
-from pyjamas.rimage.rimml.classifier_types import classifier_types
+from pyjamas.rimage.rimml.classifier_types import ClassifierTypes
 from pyjamas.dialogs.classifiertype import ClassifierTypeDialog
 from pyjamas.rimage.rimml.batchrecurrentneuralnet import BatchRecurrentNeuralNet
 from pyjamas.rimage.rimml.rimrescunet import ReSCUNet
@@ -730,56 +730,10 @@ class RCBIO(RCallback):
         :return: True if the classifier was loaded, False otherwise.
         """
 
-        theparameters, filename = self.load_classifier(filename, message)
-        if theparameters is None:
-            return False
-        theclassifier = theparameters.get('classifier', None)
-        classifier_type = theparameters.get('classifier_type', None)
+        filename = self.load_classifier(filename, message)
 
-        if type(theclassifier) in [SVC, LogisticRegression]:
-            if type(theclassifier) is SVC:
-                self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, svm(theparameters))
-            elif type(theclassifier) is LogisticRegression:
-                self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
-        else:
-            if (classifier_type is None or classifier_type not in classifier_types.identities) and self.pjs is not None:
-                dialog = QtWidgets.QDialog()
-                ui = ClassifierTypeDialog()
-                ui.setupUi(dialog, classifier_type=0)
-                dialog.exec_()
-                dialog.show()
-                continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
-                classifier_type = ui.parameters()
-                dialog.close()
-                if not continue_flag:
-                    self.pjs.statusbar.showMessage("Unknown classifier type.")
-                    return False
-            try:
-                if classifier_type == classifier_types.UNet:
-                    self.pjs.batch_classifier = BatchNeuralNet(self.pjs.n_frames, UNet(theparameters))
-                elif classifier_type == classifier_types.ReSCUNet:
-                    concatenation_level = theparameters.get('concatenation_level', None)
-                    if concatenation_level is None:  # compatibility with older classifiers without concatenation_level
-                        # Iterate over possible values to find proper construction
-                        build_success = False
-                        concatenation_level = 0
-                        while not build_success and concatenation_level <= 4:
-                            try:
-                                theparameters['concatenation_level'] = concatenation_level
-                                self.pjs.batch_classifier = BatchRecurrentNeuralNet(self.pjs.n_frames, ReSCUNet(theparameters))
-                                build_success = True
-                            except:
-                                concatenation_level += 1
-                        if not build_success:
-                            raise TypeError("Wrong classifier type.")
-                    else:
-                        self.pjs.batch_classifier = BatchRecurrentNeuralNet(self.pjs.n_frames, ReSCUNet(theparameters))
-                else:
-                    self.pjs.statusbar.showMessage("Unknown classifier type.")
-                    return False
-            except:
-                self.pjs.statusbar.showMessage("Wrong classifier type.")
-                return False
+        if filename is None or filename is False:
+            return False
 
         # Modify current path.
         self.pjs.cwd = os.path.dirname(filename)
@@ -805,7 +759,6 @@ class RCBIO(RCallback):
             fh = gzip.open(filename, "rb")
             theparameters = pickle.load(fh)
             fh.close()
-            return theparameters, filename
 
         except (IOError, OSError) as ex:
             if fh is not None:
@@ -813,6 +766,56 @@ class RCBIO(RCallback):
 
             print(ex)
             return None
+
+        if theparameters is None:
+            return False
+
+        theclassifier = theparameters.get('classifier', None)
+        classifier_type = theparameters.get('classifier_type', None)
+
+        classifier_identities = set(thetype.value for thetype in ClassifierTypes)
+        loading = True
+        while loading:  # Ask for classifier type until successfully built or cancelled
+            try:
+                assert classifier_type in classifier_identities
+                if classifier_type == ClassifierTypes.SupportVectorMachine and type(theclassifier) == svm:
+                    self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, svm(theparameters))
+                elif classifier_type == ClassifierTypes.LogisticRegression and type(theclassifier) == lr:
+                    self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
+                elif classifier_type == ClassifierTypes.UNet and type(theclassifier) == list:
+                    self.pjs.batch_classifier = BatchNeuralNet(self.pjs.n_frames, UNet(theparameters))
+                elif classifier_type == ClassifierTypes.ReSCUNet and type(theclassifier) == list:
+                    concatenation_level = theparameters.get('concatenation_level', None)
+                    if concatenation_level is None:  # compatibility with older classifiers without concatenation_level
+                        build_success = False  # Iterate over possible values to find proper construction
+                        concatenation_level = 0
+                        while not build_success and concatenation_level <= 4:
+                            try:
+                                theparameters['concatenation_level'] = concatenation_level
+                                self.pjs.batch_classifier = BatchRecurrentNeuralNet(self.pjs.n_frames, ReSCUNet(theparameters))
+                                build_success = True
+                            except:
+                                concatenation_level += 1
+                        if not build_success:
+                            raise TypeError("Wrong classifier type.")
+                    else:
+                        self.pjs.batch_classifier = BatchRecurrentNeuralNet(self.pjs.n_frames, ReSCUNet(theparameters))
+                else:
+                    raise TypeError("Wrong classifier type.")
+                return filename
+
+            except:  # Classifier type non-existent, unknown, or incorrect
+                dialog = QtWidgets.QDialog()
+                ui = ClassifierTypeDialog()
+                ui.setupUi(dialog, classifier_type=ClassifierTypes.Unknown)
+                dialog.exec_()
+                dialog.show()
+                continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+                classifier_type = ui.parameters()
+                dialog.close()
+                if not continue_flag:
+                    self.pjs.statusbar.showMessage("Unknown classifier type.")
+                    return False
 
     def cbExportPolylineAnnotations(self, folder_name: Optional[str] = None) -> bool:
         """

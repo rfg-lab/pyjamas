@@ -63,7 +63,7 @@ setuptools.setup(
                       "pandas>=1.3.5,<=1.5.2", "pyqt5>=5.15.2", "scikit-image>=0.18.3,<=0.19.3",
                       "scikit-learn>=1.0.2,<=1.2.0",
                       "scipy>=1.7.1,<=1.9.3", "seaborn>=0.11.2,<=0.12.1", "setuptools>=58.0.4,<=59.6.0",
-                      "shapely>=1.7.1,<=2.0.0",
+                      "shapely>=1.7.1,<=2.0.0", "strenum<=0.4.10"
                       "tensorflow>=2.6.0,<=2.11.0"],
     python_requires='>=3.8',
     entry_points={
