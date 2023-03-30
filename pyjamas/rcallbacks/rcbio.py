@@ -40,7 +40,7 @@ from pyjamas.rimage.rimml.rimlr import lr
 from pyjamas.rimage.rimml.rimsvm import svm
 from pyjamas.rimage.rimml.rimunet import UNet
 from pyjamas.rutils import RUtils
-from pyjamas.rimage.rimml.classifier_types import ClassifierTypes
+from pyjamas.rimage.rimml.classifier_types import classifier_types
 from pyjamas.dialogs.classifiertype import ClassifierTypeDialog
 from pyjamas.rimage.rimml.batchrecurrentneuralnet import BatchRecurrentNeuralNet
 from pyjamas.rimage.rimml.rimrescunet import ReSCUNet
@@ -732,7 +732,7 @@ class RCBIO(RCallback):
 
         filename = self.load_classifier(filename, message)
 
-        if filename is None or filename is False:
+        if filename is None:
             return False
 
         # Modify current path.
@@ -742,7 +742,7 @@ class RCBIO(RCallback):
 
         return True
 
-    def load_classifier(self, filename: Optional[str] = None, message: str = "Load classifier ..."):
+    def load_classifier(self, filename: Optional[str] = None, message: str = "Load classifier ...") -> str:
         # Get file name.
         if filename is None or filename is False:
             fname = QtWidgets.QFileDialog.getOpenFileName(None, message, self.pjs.cwd,
@@ -768,23 +768,22 @@ class RCBIO(RCallback):
             return None
 
         if theparameters is None:
-            return False
+            return None
 
         theclassifier = theparameters.get('classifier', None)
         classifier_type = theparameters.get('classifier_type', None)
 
-        classifier_identities = set(thetype.value for thetype in ClassifierTypes)
+        classifier_identities = set(thetype.value for thetype in classifier_types)
         loading = True
         while loading:  # Ask for classifier type until successfully built or cancelled
             try:
-                assert classifier_type in classifier_identities
-                if classifier_type == ClassifierTypes.SupportVectorMachine.value and type(theclassifier) == svm:
+                if classifier_type == classifier_types.SupportVectorMachine.value and type(theclassifier) == svm:
                     self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, svm(theparameters))
-                elif classifier_type == ClassifierTypes.LogisticRegression.value and type(theclassifier) == lr:
+                elif classifier_type == classifier_types.LogisticRegression.value and type(theclassifier) == lr:
                     self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
-                elif classifier_type == ClassifierTypes.UNet.value and type(theclassifier) == list:
+                elif classifier_type == classifier_types.UNet.value and type(theclassifier) == list:
                     self.pjs.batch_classifier = BatchNeuralNet(self.pjs.n_frames, UNet(theparameters))
-                elif classifier_type == ClassifierTypes.ReSCUNet.value and type(theclassifier) == list:
+                elif classifier_type == classifier_types.ReSCUNet.value and type(theclassifier) == list:
                     concatenation_level = theparameters.get('concatenation_level', None)
                     if concatenation_level is None:  # compatibility with older classifiers without concatenation_level
                         build_success = False  # Iterate over possible values to find proper construction
@@ -807,7 +806,7 @@ class RCBIO(RCallback):
             except:  # Classifier type non-existent, unknown, or incorrect
                 dialog = QtWidgets.QDialog()
                 ui = ClassifierTypeDialog()
-                ui.setupUi(dialog, classifier_type=ClassifierTypes.Unknown.value)
+                ui.setupUi(dialog, classifier_type=classifier_types.Unknown.value)
                 dialog.exec_()
                 dialog.show()
                 continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
@@ -815,7 +814,7 @@ class RCBIO(RCallback):
                 dialog.close()
                 if not continue_flag:
                     self.pjs.statusbar.showMessage("Unknown classifier type.")
-                    return False
+                    return None
 
     def cbExportPolylineAnnotations(self, folder_name: Optional[str] = None) -> bool:
         """

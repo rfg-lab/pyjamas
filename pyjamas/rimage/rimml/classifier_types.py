@@ -1,7 +1,7 @@
 from enum import Enum
 
 
-class ClassifierTypes(Enum):
+class classifier_types(Enum):
     # Classifier types.
     Unknown = "Unknown"
     SupportVectorMachine = "SVM"

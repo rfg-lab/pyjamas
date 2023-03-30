@@ -34,7 +34,7 @@ import tensorflow.keras.utils as ku
 import numpy
 
 import pyjamas.pjscore
-from pyjamas.rimage.rimml.classifier_types import ClassifierTypes
+from pyjamas.rimage.rimml.classifier_types import classifier_types
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimrecurrentneuralnet import rimrecurrentneuralnet
 from pyjamas.rutils import RUtils
@@ -43,7 +43,7 @@ from pyjamas.rutils import RUtils
 class ReSCUNet(rimrecurrentneuralnet):
 
     EROSION_WIDTH: int = 7
-    CLASSIFIER_TYPE: str = ClassifierTypes.ReSCUNet.value
+    CLASSIFIER_TYPE: str = classifier_types.ReSCUNet.value
     CONCATENATION_LEVEL: int = 0
 
     def __init__(self, parameters: Optional[dict] = None):

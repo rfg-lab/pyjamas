@@ -36,13 +36,13 @@ import pyjamas.pjscore
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
 from pyjamas.rutils import RUtils
-from pyjamas.rimage.rimml.classifier_types import ClassifierTypes
+from pyjamas.rimage.rimml.classifier_types import classifier_types
 
 
 class UNet(rimneuralnet):
 
     EROSION_WIDTH: int = 7
-    CLASSIFIER_TYPE: str = ClassifierTypes.UNet.value
+    CLASSIFIER_TYPE: str = classifier_types.UNet.value
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)

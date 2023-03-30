@@ -21,12 +21,12 @@ from typing import Optional
 from sklearn.svm import SVC
 
 from pyjamas.rimage.rimml.rimclassifier import rimclassifier
-from pyjamas.rimage.rimml.classifier_types import ClassifierTypes
+from pyjamas.rimage.rimml.classifier_types import classifier_types
 
 
 class svm(rimclassifier):
     KERNEL_TYPES = ('linear', 'rbf')
-    CLASSIFIER_TYPE: str = ClassifierTypes.SupportVectorMachine.value
+    CLASSIFIER_TYPE: str = classifier_types.SupportVectorMachine.value
 
     DEFAULT_KERNEL_TYPE: int = 1
 
