@@ -44,7 +44,6 @@ class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         else:
             ExpandNPropagateSeedsDialog.window_size = xcorrwinsz
 
-
         Dialog.setObjectName("Dialog")
         Dialog.resize(210, 274)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
@@ -55,7 +54,7 @@ class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.buttonBox = QtWidgets.QDialogButtonBox(Dialog)
         self.buttonBox.setGeometry(QtCore.QRect(-160, 230, 341, 32))
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
+        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel | QtWidgets.QDialogButtonBox.Ok)
         self.buttonBox.setObjectName("buttonBox")
         self.groupBox_2 = QtWidgets.QGroupBox(Dialog)
         self.groupBox_2.setGeometry(QtCore.QRect(20, 20, 171, 101))

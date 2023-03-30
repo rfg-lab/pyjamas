@@ -27,6 +27,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 from networkx import DiGraph
+from networkx.algorithms.shortest_paths import astar_path
 from networkx.generators.classic import empty_graph
 import numpy
 from PyQt5 import QtGui, QtWidgets
@@ -52,6 +53,7 @@ class rimutils:
     GRADMAG_DEFAULT_SIGMA = 1.0
     FINDSEEDS_DEFAULT_WINSIZE = 32
     BALLOON_ITERS: int = 300
+    HEURISTIC_WEIGHT: float = 500.
 
     class RegistrationMethod(Enum):
         CRUDE = auto()
@@ -414,6 +416,17 @@ class rimutils:
                                   for pi, i in cls.pairwise_noncyclic(rows) for j in cols_minus1)
 
         return G
+
+    @classmethod
+    def astar_heuristic_euclidean(cls, a, b):
+        (x1, y1) = a
+        (x2, y2) = b
+        return cls.HEURISTIC_WEIGHT * ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
+
+    @classmethod
+    def path_astar(cls, agraph, src, dst, heuristic_weight=0.0):
+        cls.HEURISTIC_WEIGHT = heuristic_weight
+        return astar_path(agraph, tuple(src), tuple(dst), heuristic=cls.astar_heuristic_euclidean)
 
     # 4 neighbours (removing pixels outside the image).
     @classmethod

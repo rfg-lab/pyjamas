@@ -21,7 +21,7 @@ from typing import Optional
 
 import matplotlib.pyplot as plt
 import matplotlib as mpl
-from PyQt5 import QtCore, QtWidgets
+from PyQt5 import QtWidgets
 
 from pyjamas.pjscore import undo_modes
 from pyjamas.rcallbacks.rcallback import RCallback
@@ -317,3 +317,28 @@ class RCBOptions(RCallback):
 
         return True
 
+    def cbSetLiveWireHeuristicWeight(self, weight: Optional[float] = None) -> bool:
+        """
+        Set the weight of the distance heuristic used in the A* algorithm for LiveWire segmentation.
+        A weight of 0.0 is equivalent to Dijkstra's algorithm.
+
+        :param weight: weight assigned to distance heuristic.
+        :return: True if heuristic weight was changed, False otherwise.
+        """
+        theweight: float = 0.
+        ok_flag: bool = True
+
+        if weight is None or not weight:
+            # Read user input for margin size.
+            theweight, ok_flag = QtWidgets.QInputDialog.getDouble(None, 'Set heuristic weight: ',
+                                                                  'Enter new weight: ',
+                                                                  self.pjs.livewire_heuristic_weight, 0)
+        else:
+            theweight = weight
+            ok_flag = True
+
+        if ok_flag and (theweight >= 0.):
+            self.pjs.livewire_heuristic_weight = theweight
+            return True
+        else:
+            return False

@@ -17,9 +17,6 @@
 """
 
 import os
-import sys
-
-from PyQt5.QtWidgets import QDialog
 
 import pyjamas.pjscore as pjscore
 from pyjamas.dialogs.textdialog import TextDialog

@@ -144,13 +144,11 @@ class RCBImage(RCallback):
         transform = QtGui.QTransform()
 
         if direction == self.LEFT_RIGHT:
-            transform.scale(-1,1)
-            transform.scale(-1,1)
-            transform.translate(-self.pjs.width,0)
+            transform.scale(-1, 1)
+            transform.translate(-self.pjs.width, 0)
             # self.pjs.slices = numpy.flip(self.pjs.slices, 2)  # Order or magnitude slower than the code below.
             self.pjs.slices = self.pjs.slices[..., ::-1]
         elif direction == self.UP_DOWN:
-            transform = QtGui.QTransform()
             transform.scale(1, -1)
             transform.translate(0, -self.pjs.height)
             # self.pjs.slices = numpy.fliplr(self.pjs.slices)  # Could have used flip with parameter 1, but this is faster. Unfortunately, there is no fast function to flip with parameter 2. Still, slower than below.

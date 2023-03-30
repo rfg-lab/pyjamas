@@ -14,17 +14,19 @@ BINMASKS_FIXTURE: str = 'binmasks.tif'
 MOVIE_FIXTURE: str = 'movie.avi'
 PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
 LOGOANNOTATIONS_FIXTURE: str = 'logoannotations.pjs'
+REGISTRATIONANNOTATIONS_FIXTURE: str = 'logoregannotations.pjs'
 MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
 SINGLE_CELL_PJSANNOTATIONS_FIXTURE: str = 'cell_00001.pjs'
 XMLROIS_FIXTURE: str = 'rois.xml'
 PROJECTION_FIXTURE: Tuple[str, str] = ('max_projection.tif', 'sum_projection.tif')
-ZPROJECTIONS_FIXTURE: Tuple[str, str] = ('XZ.tif', 'YZ.tif')
+ZPROJECTIONS_FIXTURE: Tuple[str, str] = ('xz.tif', 'yz.tif')
 ROTATED_CW_FIXTURE: str = 'rotated_cw.tif'
 FLIPPED_LR_FIXTURE: str = 'flipped_lr.tif'
 FLIPPED_UD_FIXTURE: str = 'flipped_ud.tif'
 INVERTED_FIXTURE: str = 'inverted.tif'
 GRADIENT_FIXTURE: str = 'gradient.tif'
 KYMOGRAPH_FIXTURE: str = 'kymograph.tif'
+REGISTERED_FIXTURE: str = 'registered.tif'
 TMP_IMG_FILE: str = 'image.tif'
 TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/pyjamas/tests/tmp/'
 TMP_DISP_FILE: str = 'display.tif'
@@ -37,6 +39,15 @@ TMP_XML_FILE: str = 'rois.xml'
 PIX_PERCENTILE_LIMITS: Tuple[int, int] = (10, 90)
 GAUSSIAN_SIGMA: float = 3.0
 RESCALE_TUPLE: Tuple[float, float] = (3.0, 0.5)
+FINDSEEDS_SIGMA: float = 2.0
+FINDSEEDS_WINDOWSIZE: int = 16
+FINDSEEDS_MINDIST: float = 3.0
+FINDSEEDS_BINCLOSINGS: int = 2
+FINDSEEDS_ANNOTATIONSPATH: str = 'fiducials_sigma2_window16_closings2_mindist3.pjs'
+PROPAGATESEEDS_ANNOTATIONSPATH: str = 'propagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
+PROPAGATESEEDS0_ANNOTATIONSPATH: str = 'propagatedfiducials0_sigma2_window16_closings2_mindist3.pjs'
+EXPANDSEEDS_ANNOTATIONSPATH: str = 'expandedfiducials_sigma2_window16_closings2_mindist3.pjs'
+
 
 @pytest.fixture
 def image_fixture():
@@ -71,6 +82,11 @@ def singlecellpjsannotationspath_fixture():
 @pytest.fixture
 def matannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, MATANNOTATIONS_FIXTURE)
+
+
+@pytest.fixture
+def registrationannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, REGISTRATIONANNOTATIONS_FIXTURE)
 
 
 @pytest.fixture
@@ -135,6 +151,11 @@ def projectionpath_fixture():
 
 
 @pytest.fixture
+def registeredpath_fixture():
+    return os.path.join(FIXTURE_DIR, REGISTERED_FIXTURE)
+
+
+@pytest.fixture
 def contrastlimits_fixture():
     return PIX_PERCENTILE_LIMITS
 
@@ -157,3 +178,38 @@ def rescaletuple_fixture():
 @pytest.fixture
 def zprojectionspath_fixture():
     return os.path.join(FIXTURE_DIR, ZPROJECTIONS_FIXTURE[0]), os.path.join(FIXTURE_DIR, ZPROJECTIONS_FIXTURE[1])
+
+
+@pytest.fixture
+def findseeds_parameters():
+    return 1, 1, FINDSEEDS_SIGMA, FINDSEEDS_WINDOWSIZE, FINDSEEDS_BINCLOSINGS, FINDSEEDS_MINDIST
+
+
+@pytest.fixture
+def findseedsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, FINDSEEDS_ANNOTATIONSPATH)
+
+
+@pytest.fixture
+def propagateseeds_parameters():
+    return 1, 20, FINDSEEDS_WINDOWSIZE
+
+
+@pytest.fixture
+def propagateseeds0annotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, PROPAGATESEEDS0_ANNOTATIONSPATH)
+
+
+@pytest.fixture
+def propagateseedsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, PROPAGATESEEDS_ANNOTATIONSPATH)
+
+
+@pytest.fixture
+def expandseedsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, EXPANDSEEDS_ANNOTATIONSPATH)
+
+
+@pytest.fixture
+def expandseeds_parameters():
+    return 1, 1, FINDSEEDS_SIGMA

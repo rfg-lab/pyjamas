@@ -16,9 +16,12 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-# tests for io module
+# tests for image module
 # for coverage, run:
 # coverage run -m pytest
+# or if you want to include branches:
+# coverage run --branch -m pytest
+# followed by:
 # coverage report -i
 
 import gzip
