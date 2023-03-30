@@ -448,9 +448,6 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuClassifiers, 'Apply tracking classifier ...', None,
                          self.classifiers.cbApplyTrackingClassifier)
 
-        self.addMenuItem(self.menuClassifiers, 'Plot training loss ...', None,
-                         self.classifiers.cbPlotUNetLoss)
-
         self.menuClassifiers.addSeparator()
 
         self.addMenuItem(self.menuClassifiers, 'Non-maximum suppression ...', None,

@@ -65,11 +65,6 @@ class ReSCUNet(rimrecurrentneuralnet):
         self.EROSION_WIDTH: int = parameters.get('erosion_width')
         self.CONCATENATION_LEVEL: int = parameters.get('concatenation_level')
 
-        try:
-            self.training_results = parameters.get('training_results')
-        except KeyError:
-            self.training_results = None
-
         classifier_representation = parameters.get('classifier')
         if type(classifier_representation) is km.Model:
             self.classifier = classifier_representation
@@ -255,9 +250,8 @@ class ReSCUNet(rimrecurrentneuralnet):
                                dtype=numpy.float32)
             wmap[..., 0] = self.W_train.squeeze()
             wmap[..., 1] = self.W_train.squeeze()
-            history = self.classifier.fit([self.X_train, wmap, self.X_train_mask], ycat, batch_size=self.mini_batch_size,
-                                          validation_split=0.1, epochs=self.epochs)
-            self.training_results = [history.history["loss"], history.history["val_loss"]]
+            self.classifier.fit([self.X_train, wmap, self.X_train_mask], ycat, batch_size=self.mini_batch_size,
+                                validation_split=0.1, epochs=self.epochs)
 
         return True
 
@@ -426,24 +420,8 @@ class ReSCUNet(rimrecurrentneuralnet):
             'learning_rate': kb.eval(self.classifier.optimizer.lr),
             'classifier': self.classifier.get_weights(),
             'step_sz': self.step_sz,
-            'training_results': self.training_results,
             'erosion_width': self.EROSION_WIDTH,
             'concatenation_level': self.CONCATENATION_LEVEL
         }
 
         return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, pyjamas.pjscore.PyJAMAS.classifier_extension))
-
-    def plot_training_loss(self):
-        # summarize history for loss
-        if self.training_results is not None:
-            plt.figure()
-            plt.plot(self.training_results[0])
-            plt.plot(self.training_results[1])
-            plt.title('model loss')
-            plt.ylabel('loss')
-            plt.xlabel('epoch')
-            plt.legend(['train', 'validation'], loc='upper left')
-            plt.show()
-            return True
-        else:
-            return False

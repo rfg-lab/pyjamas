@@ -57,11 +57,6 @@ class UNet(rimneuralnet):
         self.epochs: int = parameters.get('epochs', UNet.EPOCHS)
         self.mini_batch_size: int = parameters.get('mini_batch_size', UNet.BATCH_SIZE)
 
-        try:
-            self.training_results = parameters.get('training_results')
-        except KeyError:
-            self.training_results = None
-
         classifier_representation = parameters.get('classifier')
         if type(classifier_representation) is km.Model:
             self.classifier = classifier_representation
@@ -178,9 +173,8 @@ class UNet(rimneuralnet):
         wmap[..., 0] = self.W_train.squeeze()
         wmap[..., 1] = self.W_train.squeeze()
 
-        history = self.classifier.fit([self.X_train, wmap], ycat, batch_size=self.mini_batch_size, epochs=self.epochs,
-                                      validation_split=0.1)
-        self.training_results = [history.history["loss"], history.history["val_loss"]]
+        self.classifier.fit([self.X_train, wmap], ycat, batch_size=self.mini_batch_size, epochs=self.epochs,
+                            validation_split=0.1)
 
         return True
 
@@ -322,22 +316,6 @@ class UNet(rimneuralnet):
             'learning_rate': kb.eval(self.classifier.optimizer.lr),
             'classifier': self.classifier.get_weights(),
             'step_sz': self.step_sz,
-            'training_results': self.training_results,
         }
 
         return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, pyjamas.pjscore.PyJAMAS.classifier_extension))
-
-    def plot_training_loss(self):
-        # summarize history for loss
-        if self.training_results is not None:
-            plt.figure()
-            plt.plot(self.training_results[0])
-            plt.plot(self.training_results[1])
-            plt.title('model loss')
-            plt.ylabel('loss')
-            plt.xlabel('epoch')
-            plt.legend(['train', 'validation'], loc='upper left')
-            plt.show()
-            return True
-        else:
-            return False

@@ -1335,24 +1335,6 @@ files.download('/content/'+MODEL_FILE_NAME)"""
 
         return True
 
-    def cbPlotUNetLoss(self):
-        """
-        Plots the training and validation loss of the network vs. epoch number to visualize training performance of
-        the neural network.
-
-        :return: True if the classifier has training history to plot, false if there is no classifier, the classifier is
-        an incompatible type, or if there is no training history to plot.
-        """
-
-        theclassifier = self.pjs.batch_classifier.image_classifier
-        if theclassifier is None:
-            return False
-        elif type(theclassifier) in [rimunet.UNet, rimrescunet.ReSCUNet]:
-            return_val = theclassifier.plot_training_loss()
-            return return_val
-        else:
-            return False
-
     def cbNonMaxSuppression(self, parameters: Optional[dict] = None, firstSlice: Optional[int] = None,
                             lastSlice: Optional[int] = None) -> bool:
         """
