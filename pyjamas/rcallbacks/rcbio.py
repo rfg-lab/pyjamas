@@ -203,8 +203,12 @@ class RCBIO(RCallback):
                 allpolylines[i].extend([apolylinelist for apolylinelist in curpolylines[i]])
                 allpolyline_ids[i].extend((numpy.asarray(curpolyline_ids[i]) + maxid).tolist())
 
-            themaxid = max([max(slice_ids) for slice_ids in curpolyline_ids if slice_ids])
-            maxid = max(maxid, themaxid)
+            max_id_list = [max(slice_ids) for slice_ids in curpolyline_ids if slice_ids]
+
+            # this takes care of the scenario with no polylines defined on any slice
+            if max_id_list:
+                themaxid = max(max_id_list)
+                maxid = max(maxid, themaxid)
 
         if image_file == '':  # Create a blank image.
             # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
@@ -777,13 +781,13 @@ class RCBIO(RCallback):
         loading = True
         while loading:  # Ask for classifier type until successfully built or cancelled
             try:
-                if classifier_type == classifier_types.SupportVectorMachine.value and type(theclassifier) == svm:
+                if classifier_type == classifier_types.SUPPORT_VECTOR_MACHINE.value and type(theclassifier) == svm:
                     self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, svm(theparameters))
-                elif classifier_type == classifier_types.LogisticRegression.value and type(theclassifier) == lr:
+                elif classifier_type == classifier_types.LOGISTIC_REGRESSION.value and type(theclassifier) == lr:
                     self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
-                elif classifier_type == classifier_types.UNet.value and type(theclassifier) == list:
+                elif classifier_type == classifier_types.UNET.value and type(theclassifier) == list:
                     self.pjs.batch_classifier = BatchNeuralNet(self.pjs.n_frames, UNet(theparameters))
-                elif classifier_type == classifier_types.ReSCUNet.value and type(theclassifier) == list:
+                elif classifier_type == classifier_types.RESCUNET.value and type(theclassifier) == list:
                     concatenation_level = theparameters.get('concatenation_level', None)
                     if concatenation_level is None:  # compatibility with older classifiers without concatenation_level
                         build_success = False  # Iterate over possible values to find proper construction
@@ -801,12 +805,12 @@ class RCBIO(RCallback):
                         self.pjs.batch_classifier = BatchRecurrentNeuralNet(self.pjs.n_frames, ReSCUNet(theparameters))
                 else:
                     raise TypeError("Wrong classifier type.")
-                return filename
+                loading = False  # Passed through if/else's without error so the classifier was loaded, exit the loop
 
             except:  # Classifier type non-existent, unknown, or incorrect
                 dialog = QtWidgets.QDialog()
                 ui = ClassifierTypeDialog()
-                ui.setupUi(dialog, classifier_type=classifier_types.Unknown.value)
+                ui.setupUi(dialog, classifier_type=classifier_types.UNKNOWN.value)
                 dialog.exec_()
                 dialog.show()
                 continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
@@ -814,7 +818,10 @@ class RCBIO(RCallback):
                 dialog.close()
                 if not continue_flag:
                     self.pjs.statusbar.showMessage("Unknown classifier type.")
-                    return None
+                    loading = False  # User cancelled loading, exit loop and return None as filename
+                    filename = None
+
+        return filename
 
     def cbExportPolylineAnnotations(self, folder_name: Optional[str] = None) -> bool:
         """

@@ -219,7 +219,7 @@ class RCBClassifiers(RCallback):
 
         fname = RUtils.set_extension(filepath+RCBClassifiers.COLAB_NOTEBOOK_APPENDIX, PyJAMAS.notebook_extension)
 
-        if architecture == classifier_types.ReSCUNet.value:
+        if architecture == classifier_types.RESCUNET.value:
             nb: NotebookNode = self._save_rescunet_notebook(fname, parameters)
         else:
             nb: NotebookNode = self._save_unet_notebook(fname, parameters)
@@ -327,7 +327,7 @@ class RCBClassifiers(RCallback):
 
         rows, cols = parameters.get('train_image_size', rimunet.UNet.TRAIN_IMAGE_SIZE[0:2])
         code =  f"BATCH_SIZE = {parameters.get('mini_batch_size', rimunet.UNet.BATCH_SIZE)}\n" \
-                f"CLASSIFIER_TYPE = {classifier_types.UNet.value}\n" \
+                f"CLASSIFIER_TYPE = {classifier_types.UNET.value}\n" \
                 f"EPOCHS = {parameters.get('epochs', rimunet.UNet.EPOCHS)}\n" \
                 f"LEARNING_RATE = {parameters.get('learning_rate', rimunet.UNet.LEARNING_RATE)}\n" \
                 f"IMG_WIDTH = {cols}\n" \
@@ -729,7 +729,7 @@ files.download('/content/'+MODEL_FILE_NAME)"""
         code =  f"BATCH_SIZE = {parameters.get('mini_batch_size', rimrescunet.ReSCUNet.BATCH_SIZE)}\n" \
                 f"EPOCHS = {parameters.get('epochs', rimrescunet.ReSCUNet.EPOCHS)}\n" \
                 f"LEARNING_RATE = {parameters.get('learning_rate', rimrescunet.ReSCUNet.LEARNING_RATE)}\n" \
-                f"CLASSIFIER_TYPE = {classifier_types.ReSCUNet.value}\n" \
+                f"CLASSIFIER_TYPE = {classifier_types.RESCUNET.value}\n" \
                 f"CONCATENATION_LEVEL = {parameters.get('concatenation_level', rimrescunet.ReSCUNet.CONCATENATION_LEVEL)}\n" \
                 f"IMG_WIDTH = {cols}\n" \
                 f"IMG_HEIGHT = {rows}\n" \

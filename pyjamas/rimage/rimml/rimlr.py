@@ -28,7 +28,7 @@ class lr(rimclassifier):
     # Missed class penalty: small values (0.05) result in some additional nuclei detected and others
     # not. Large values (100) do not seem to change the result with respect to 1.0.
     DEFAULT_C: float = 1.0
-    CLASSIFIER_TYPE: str = classifier_types.LogisticRegression.value
+    CLASSIFIER_TYPE: str = classifier_types.LOGISTIC_REGRESSION.value
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
