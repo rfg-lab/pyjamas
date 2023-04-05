@@ -297,8 +297,8 @@ class UNet(rimneuralnet):
             (thecol - half_width):(thecol + half_width)] = p  # This is not really correct: one should select the probability that makes the pixel get its final value (or an average of those).
 
         self.object_array = numpy.asarray(rimutils.extract_contours(
-            sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(UNet.EROSION_WIDTH)), connectivity=1),
-                        sm.square(UNet.EROSION_WIDTH))), dtype=object)
+            sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.EROSION_WIDTH)), connectivity=1),
+                        sm.square(self.EROSION_WIDTH))), dtype=object)
         self.prob_array = testProb
 
         return self.object_array.copy(), self.prob_array.copy()
