@@ -244,14 +244,13 @@ class ReSCUNet(rimrecurrentneuralnet):
     def fit(self) -> bool:
         self._process_training_data()
 
-        if self.train_network_flag:
-            ycat = ku.to_categorical(self.Y_train)
-            wmap = numpy.zeros((self.X_train.shape[0], self.train_image_size[0], self.train_image_size[1], 2),
-                               dtype=numpy.float32)
-            wmap[..., 0] = self.W_train.squeeze()
-            wmap[..., 1] = self.W_train.squeeze()
-            self.classifier.fit([self.X_train, wmap, self.X_train_mask], ycat, batch_size=self.mini_batch_size,
-                                validation_split=0.1, epochs=self.epochs)
+        ycat = ku.to_categorical(self.Y_train)
+        wmap = numpy.zeros((self.X_train.shape[0], self.train_image_size[0], self.train_image_size[1], 2),
+                           dtype=numpy.float32)
+        wmap[..., 0] = self.W_train.squeeze()
+        wmap[..., 1] = self.W_train.squeeze()
+        self.classifier.fit([self.X_train, wmap, self.X_train_mask], ycat, batch_size=self.mini_batch_size,
+                            validation_split=0.1, epochs=self.epochs)
 
         return True
 
