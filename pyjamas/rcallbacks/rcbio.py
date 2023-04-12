@@ -16,7 +16,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from copy import deepcopy
 import gzip
 import os
 import pickle
@@ -28,7 +27,6 @@ from PyQt5 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
-from tensorflow.keras.models import Model
 
 from pyjamas.external import pascal_voc_io
 from pyjamas.pjscore import PyJAMAS
@@ -42,6 +40,10 @@ from pyjamas.rimage.rimml.rimlr import lr
 from pyjamas.rimage.rimml.rimsvm import svm
 from pyjamas.rimage.rimml.rimunet import UNet
 from pyjamas.rutils import RUtils
+from pyjamas.rimage.rimml.classifier_types import classifier_types
+from pyjamas.dialogs.classifiertype import ClassifierTypeDialog
+from pyjamas.rimage.rimml.batchrecurrentneuralnet import BatchRecurrentNeuralNet
+from pyjamas.rimage.rimml.rimrescunet import ReSCUNet
 
 
 class RCBIO(RCallback):
@@ -89,6 +91,9 @@ class RCBIO(RCallback):
         # Initialize image and display.
         self.pjs.initImage()
 
+        # Clear and reset classifier object arrays so that the classifier can be applied without reloading from file
+        self.pjs.batch_classifier.reset_objects(self.pjs.n_frames)
+
         return True
 
     def cbLoadArray(self, image: numpy.ndarray) -> bool:
@@ -107,7 +112,8 @@ class RCBIO(RCallback):
 
         self.pjs.initImage()
 
-        return True
+        # Clear and reset classifier object arrays so that the classifier can be applied without reloading from file
+        self.pjs.batch_classifier.reset_objects(self.pjs.n_frames)
 
     def cbLoadAnnotations(self, filenames: Optional[List[str]] = None, image_file: Optional[str] = None,
                           replace: bool = True, message: str = "Load annotations ...") -> bool:  # Handle IO errors
@@ -199,7 +205,7 @@ class RCBIO(RCallback):
 
             max_id_list = [max(slice_ids) for slice_ids in curpolyline_ids if slice_ids]
 
-            # this takes care of the scenario with no polylines defined on any slice.
+            # this takes care of the scenario with no polylines defined on any slice
             if max_id_list:
                 themaxid = max(max_id_list)
                 maxid = max(maxid, themaxid)
@@ -509,7 +515,7 @@ class RCBIO(RCallback):
         """
 
         # Get file name.
-        if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+        if filename is None or filename is False or filename == '': # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, message, self.pjs.cwd,
                                                           filter='PyJAMAS data (*' + PyJAMAS.data_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
@@ -694,7 +700,7 @@ class RCBIO(RCallback):
                 theclassifier = self.pjs.batch_classifier.image_classifier
 
         # Get file name.
-        if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+        if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             fname = QtWidgets.QFileDialog.getSaveFileName(None, message, self.pjs.cwd,
                                                           filter='PyJAMAS classifier (*' + PyJAMAS.classifier_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
 
@@ -718,7 +724,8 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbLoadClassifier(self, filename: Optional[str] = None, message: str = "Load classifier ...") -> bool:  # Handle IO errors
+    def cbLoadClassifier(self, filename: Optional[str] = None,
+                         message: str = "Load classifier ...") -> bool:  # Handle IO errors
         """
         Load a classifier from disk.
 
@@ -727,13 +734,26 @@ class RCBIO(RCallback):
         :return: True if the classifier was loaded, False otherwise.
         """
 
+        filename = self.load_classifier(filename, message)
+
+        if filename is None:
+            return False
+
+        # Modify current path.
+        self.pjs.cwd = os.path.dirname(filename)
+
+        self.pjs.statusbar.showMessage(f"Classifier {filename} loaded.")
+
+        return True
+
+    def load_classifier(self, filename: Optional[str] = None, message: str = "Load classifier ...") -> str:
         # Get file name.
-        if filename is None or filename is False: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
+        if filename is None or filename is False:
             fname = QtWidgets.QFileDialog.getOpenFileName(None, message, self.pjs.cwd,
                                                           filter='PyJAMAS classifier (*' + PyJAMAS.classifier_extension + ')')  # fname[0] is the full filename, fname[1] is the filter used.
             filename = fname[0]
             if filename == '':
-                return False
+                return None
 
         # Open file name and read classifier.
         fh = None
@@ -749,26 +769,59 @@ class RCBIO(RCallback):
                 fh.close()
 
             print(ex)
-            return False
+            return None
+
+        if theparameters is None:
+            return None
 
         theclassifier = theparameters.get('classifier', None)
+        classifier_type = theparameters.get('classifier_type', None)
 
-        if type(theclassifier) is SVC:
-            self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, svm(theparameters))
-        elif type(theclassifier) is LogisticRegression:
-            self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
-        elif type(theclassifier) in [list, Model]:
-            self.pjs.batch_classifier = BatchNeuralNet(self.pjs.n_frames, UNet(theparameters))
-        else:
-            self.pjs.statusbar.showMessage(f"Wrong classifier type.")
-            return False
+        classifier_identities = set(thetype.value for thetype in classifier_types)
+        loading = True
+        while loading:  # Ask for classifier type until successfully built or cancelled
+            try:
+                if classifier_type == classifier_types.SUPPORT_VECTOR_MACHINE.value and type(theclassifier) == svm:
+                    self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, svm(theparameters))
+                elif classifier_type == classifier_types.LOGISTIC_REGRESSION.value and type(theclassifier) == lr:
+                    self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
+                elif classifier_type == classifier_types.UNET.value and type(theclassifier) == list:
+                    self.pjs.batch_classifier = BatchNeuralNet(self.pjs.n_frames, UNet(theparameters))
+                elif classifier_type == classifier_types.RESCUNET.value and type(theclassifier) == list:
+                    concatenation_level = theparameters.get('concatenation_level', None)
+                    if concatenation_level is None:  # compatibility with older classifiers without concatenation_level
+                        build_success = False  # Iterate over possible values to find proper construction
+                        concatenation_level = 0
+                        while not build_success and concatenation_level <= 4:
+                            try:
+                                theparameters['concatenation_level'] = concatenation_level
+                                self.pjs.batch_classifier = BatchRecurrentNeuralNet(self.pjs.n_frames, ReSCUNet(theparameters))
+                                build_success = True
+                            except:
+                                concatenation_level += 1
+                        if not build_success:
+                            raise TypeError("Wrong classifier type.")
+                    else:
+                        self.pjs.batch_classifier = BatchRecurrentNeuralNet(self.pjs.n_frames, ReSCUNet(theparameters))
+                else:
+                    raise TypeError("Wrong classifier type.")
+                loading = False  # Passed through if/else's without error so the classifier was loaded, exit the loop
 
-        # Modify current path.
-        self.pjs.cwd = os.path.dirname(filename)
+            except:  # Classifier type non-existent, unknown, or incorrect
+                dialog = QtWidgets.QDialog()
+                ui = ClassifierTypeDialog()
+                ui.setupUi(dialog, classifier_type=classifier_types.UNKNOWN.value)
+                dialog.exec_()
+                dialog.show()
+                continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+                classifier_type = ui.parameters()
+                dialog.close()
+                if not continue_flag:
+                    self.pjs.statusbar.showMessage("Unknown classifier type.")
+                    loading = False  # User cancelled loading, exit loop and return None as filename
+                    filename = None
 
-        self.pjs.statusbar.showMessage(f"Classifier {filename} loaded.")
-
-        return True
+        return filename
 
     def cbExportPolylineAnnotations(self, folder_name: Optional[str] = None) -> bool:
         """

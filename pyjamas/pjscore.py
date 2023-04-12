@@ -436,12 +436,17 @@ class PyJAMAS(QtCore.QObject):
         #                 self.classifiers.cbCreateCNN)
         self.addMenuItem(self.menuClassifiers, 'Create and train UNet ...', None,
                          self.classifiers.cbCreateUNet)
+        self.addMenuItem(self.menuClassifiers, 'Create and train ReSCUNet ...', None,
+                         self.classifiers.cbCreateReSCUNet)
 
         # -- Decision Trees
 
         self.menuClassifiers.addSeparator()
 
         self.addMenuItem(self.menuClassifiers, 'Apply classifier ...', None, self.classifiers.cbApplyClassifier)
+
+        self.addMenuItem(self.menuClassifiers, 'Apply tracking classifier ...', None,
+                         self.classifiers.cbApplyTrackingClassifier)
 
         self.menuClassifiers.addSeparator()
 
@@ -561,6 +566,9 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuBatch, "Sum project and concatenate ...", None,
                          partial(self.batch.cbBatchProjectConcat,
                                  projection_type=rcallbacks.rcbimage.projection_types.SUM))
+
+        # Resize images.
+        self.addMenuItem(self.menuBatch, "Resize images ...", None, self.batch.cbBatchResize)
 
         self.menuBatch.addSeparator()
 
@@ -942,11 +950,15 @@ class PyJAMAS(QtCore.QObject):
         aPath.addPolygon(apolygonf)
         return self.gScene.addPath(aPath, pen, PyJAMAS.polyline_brush_style)
 
-    def addPolyline(self, coordinates: list, z: int, paint: bool = True, pushundo=False) -> bool:
+    def addPolyline(self, coordinates: list, z: int, theid: int = None, paint: bool = True, pushundo=False) -> bool:
         thepolyline: QtGui.QPolygonF = RUtils.list2qpolygonf(coordinates)
 
         self.polylines[z].append(thepolyline)
-        polyline_id = max(self.polyline_ids[z]) + 1 if len(self.polyline_ids[z]) else 1
+        if theid is not None and type(theid) == int and theid > 0:
+            polyline_id = theid
+        else:
+            polyline_id = max(self.polyline_ids[z]) + 1 if len(self.polyline_ids[z]) else 1
+
         self.polyline_ids[z].append(polyline_id)
         if pushundo:
             self.undo_stack.push(

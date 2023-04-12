@@ -41,3 +41,7 @@ class BatchML(ABC):
     @abstractmethod
     def predict(self, slices: numpy.ndarray, indices: numpy.ndarray, progress_signal: Optional[ThreadSignals] = None) -> bool:
         pass
+
+    @abstractmethod
+    def reset_objects(self, n_frames: int) -> bool:
+        pass
