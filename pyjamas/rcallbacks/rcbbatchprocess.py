@@ -31,8 +31,11 @@ import pandas as pd
 from PyQt5 import QtWidgets
 import seaborn as sns
 from scipy.optimize import leastsq
+import skimage.io as sio
+import skimage.transform as st
 
 from pyjamas.dialogs.batchanalysis import BatchMeasureDialog
+from pyjamas.dialogs.batchresize import BatchResizeDialog
 from pyjamas.dialogs.batchprojectconcat import BatchProjectConcatenateDialog
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjsthreads import ThreadSignals
@@ -165,6 +168,77 @@ class RCBBatchProcess(RCallback):
             return return_value
         else:
             return False
+
+    def cbBatchResize(self, parameters: Optional[dict] = None):
+        """
+        Resizes all images within a given folder or folder tree to a specified size and saves them to a new folder.
+
+        :param parameters: dictionary with parameters, a dialog will open if the value is none.
+
+            ``input_folder``: absolute path to the folder containing all images to be resized.
+            ``save_folder``: absolute path to the folder that resized images will be saved to.
+            ``im_size``: tuple containing the new image size in (rows, cols), eq. (height, width).
+            ``recurr``: When set to true, the folder tree will be searched recursively for images to be resized.
+
+        :return: True if resizing complete, False otherwise.
+        """
+        # Get folder name.
+        continue_flag: bool = True
+
+        if parameters is None or parameters is False:
+            dialog = QtWidgets.QDialog()
+            ui = BatchResizeDialog()
+            ui.setupUi(dialog)
+
+            dialog.exec_()
+            dialog.show()
+
+            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+
+            if continue_flag:
+                parameters = ui.parameters()
+
+            dialog.close()
+
+        if continue_flag:
+            input_folder = parameters.get('input_folder')
+            save_folder = parameters.get('save_folder')
+            im_size = parameters.get('im_size')
+            recurr = parameters.get('recurr')
+            if save_folder == '':
+                save_folder = input_folder + f"_resized_{im_size[0]}x{im_size[1]}"
+            if not os.path.exists(save_folder):
+                os.mkdir(save_folder)
+            self.batch_resize_images(input_folder, save_folder, im_size, recurr)
+            self.pjs.statusbar.showMessage('Finished.')
+        else:
+            self.pjs.statusbar.showMessage('Error during resizing.')
+            return False
+
+    def batch_resize_images(self, input_folder: Optional[str] = None, save_folder: Optional[str] = None,
+                            im_size: Optional[tuple] = (512, 512), recurr: Optional[bool] = True):
+        for subfile in os.listdir(input_folder):
+            subfile_path = os.path.join(input_folder, subfile)
+            if os.path.isdir(subfile_path) and recurr:
+                if not os.path.exists(os.path.join(save_folder, subfile)):
+                    os.mkdir(os.path.join(save_folder, subfile))
+                self.batch_resize_images(subfile_path, os.path.join(save_folder, subfile), im_size, recurr)
+            elif os.path.splitext(subfile_path)[1] == '.tif':
+                img = sio.imread(subfile_path)
+                if img.ndim == 3:
+                    img = img[0, :, :]
+                img = numpy.expand_dims(
+                    st.resize(img, (im_size[0], im_size[1]), order=3, mode='constant', preserve_range=True), axis=-1)
+                if numpy.unique(img).size == 2:  # Binary image, need to correct for interpolation
+                    max_value = numpy.max(numpy.max(img))
+                    img = numpy.round(numpy.divide(img, numpy.full(img.shape, max_value)))
+                    img = numpy.multiply(img, numpy.full(img.shape, max_value))
+                    img = numpy.maximum(img, numpy.zeros((im_size[0], im_size[1], 1)))
+                sio.imsave(os.path.join(save_folder, subfile), img[:, :, 0], check_contrast=False)
+            else:  # Not an acceptable image type or sub-directory
+                continue
+
+        return True
 
     def cbMeasureBatch(self, parameters: Optional[dict] = None) -> bool:
         """
@@ -867,7 +941,8 @@ class RCBBatchProcess(RCallback):
             f"{thenow.year:04}{thenow.month:02}{thenow.day:02}_{thenow.hour:02}{thenow.minute:02}{thenow.second:02}")
 
         # This ensures paths that work in both Unix and Windows.
-        filepath = self.results_folder + filename if self.results_folder.endswith('/') else self.results_folder + '/' + filename
+        filepath = self.results_folder + filename if self.results_folder.endswith(
+            '/') else self.results_folder + '/' + filename
 
         # Save DataFrame to folder.
         all_data.to_csv(RUtils.set_extension(filepath + self.analysis_filename_appendix, self.analysis_extension))
@@ -905,7 +980,7 @@ class RCBBatchProcess(RCallback):
         nb: NotebookNode = nbf.v4.new_notebook()
         nb['cells'] = []
 
-        text = f"""# PyJAMAS notebook {data_path[data_path.rfind(os.sep)+1:]}"""
+        text = f"""# PyJAMAS notebook {data_path[data_path.rfind(os.sep) + 1:]}"""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         text = """We start by importing the packages necessary to run and plot the analysis:"""
@@ -960,7 +1035,7 @@ class RCBBatchProcess(RCallback):
         nb: NotebookNode = nbf.v4.new_notebook()
         nb['cells'] = []
 
-        text = f"""# PyJAMAS notebook {data_path[data_path.rfind(os.sep)+1:]}"""
+        text = f"""# PyJAMAS notebook {data_path[data_path.rfind(os.sep) + 1:]}"""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         text = """We start by importing the packages necessary to run and plot the analysis. We also create lists that define what we will be plotting."""

@@ -36,11 +36,14 @@ import pyjamas.pjscore
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
 from pyjamas.rutils import RUtils
+from pyjamas.rimage.rimml.classifier_types import classifier_types
 
 
 class UNet(rimneuralnet):
 
     EROSION_WIDTH: int = 7
+    CLASSIFIER_TYPE: str = classifier_types.UNET.value
+    VALIDATION_SPLIT: float = 0.1
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
@@ -71,7 +74,6 @@ class UNet(rimneuralnet):
             self.classifier.set_weights(classifier_representation)
 
         self.step_sz = parameters.get('step_sz', UNet.STEP_SIZE)
-
 
     def make_weighted_loss_unet(self, input_shape: Tuple, n_classes: int) -> km.Model:
         _epsilon = tf.convert_to_tensor(kb.epsilon(), numpy.float32)
@@ -172,7 +174,8 @@ class UNet(rimneuralnet):
         wmap[..., 0] = self.W_train.squeeze()
         wmap[..., 1] = self.W_train.squeeze()
 
-        self.classifier.fit([self.X_train, wmap], ycat, batch_size=self.mini_batch_size, epochs=self.epochs)
+        self.classifier.fit([self.X_train, wmap], ycat, batch_size=self.mini_batch_size, epochs=self.epochs,
+                            validation_split=self.VALIDATION_SPLIT)
 
         return True
 
@@ -295,8 +298,8 @@ class UNet(rimneuralnet):
             (thecol - half_width):(thecol + half_width)] = p  # This is not really correct: one should select the probability that makes the pixel get its final value (or an average of those).
 
         self.object_array = numpy.asarray(rimutils.extract_contours(
-            sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(UNet.EROSION_WIDTH)), connectivity=1),
-                        sm.square(UNet.EROSION_WIDTH))), dtype=object)
+            sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.EROSION_WIDTH)), connectivity=1),
+                        sm.square(self.EROSION_WIDTH))), dtype=object)
         self.prob_array = testProb
 
         return self.object_array.copy(), self.prob_array.copy()
@@ -305,6 +308,7 @@ class UNet(rimneuralnet):
         classifier = self.classifier.get_weights() if self.classifier.weights else self.classifier
 
         theclassifier = {
+            'classifier_type': self.CLASSIFIER_TYPE,
             'positive_training_folder': self.positive_training_folder,
             'train_image_size': self.train_image_size,
             'scaler': self.scaler,
@@ -312,7 +316,7 @@ class UNet(rimneuralnet):
             'mini_batch_size': self.mini_batch_size,
             'learning_rate': kb.eval(self.classifier.optimizer.lr),
             'classifier': self.classifier.get_weights(),
-            'step_sz': self.step_sz
+            'step_sz': self.step_sz,
         }
 
         return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, pyjamas.pjscore.PyJAMAS.classifier_extension))

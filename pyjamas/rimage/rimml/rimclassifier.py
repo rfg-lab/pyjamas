@@ -82,6 +82,7 @@ class rimclassifier(rimml):
 
     def save(self, filename: str) -> bool:
         theclassifier = {
+            'classifier_type': self.CLASSIFIER_TYPE,
             'positive_training_folder': self.positive_training_folder,
             'negative_training_folder': self.negative_training_folder,
             'hard_negative_training_folder': self.hard_negative_training_folder,
