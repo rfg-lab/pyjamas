@@ -138,7 +138,7 @@ class BatchRecurrentNeuralNet(BatchML):
 
         return True
 
-    def reset_objects(self, n_frames: int):
+    def reset_objects(self, n_frames: int) -> bool:
         self.n_frames = n_frames
         self.object_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
         self.prob_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]

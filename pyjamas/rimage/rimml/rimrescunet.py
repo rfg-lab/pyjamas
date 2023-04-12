@@ -45,6 +45,7 @@ class ReSCUNet(rimrecurrentneuralnet):
     EROSION_WIDTH: int = 7
     CLASSIFIER_TYPE: str = classifier_types.RESCUNET.value
     CONCATENATION_LEVEL: int = 0
+    VALIDATION_SPLIT: float = 0.1
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
@@ -250,7 +251,7 @@ class ReSCUNet(rimrecurrentneuralnet):
         wmap[..., 0] = self.W_train.squeeze()
         wmap[..., 1] = self.W_train.squeeze()
         self.classifier.fit([self.X_train, wmap, self.X_train_mask], ycat, batch_size=self.mini_batch_size,
-                            validation_split=0.1, epochs=self.epochs)
+                            validation_split=self.VALIDATION_SPLIT, epochs=self.epochs)
 
         return True
 

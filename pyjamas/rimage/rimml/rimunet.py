@@ -43,6 +43,7 @@ class UNet(rimneuralnet):
 
     EROSION_WIDTH: int = 7
     CLASSIFIER_TYPE: str = classifier_types.UNET.value
+    VALIDATION_SPLIT: float = 0.1
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
@@ -174,7 +175,7 @@ class UNet(rimneuralnet):
         wmap[..., 1] = self.W_train.squeeze()
 
         self.classifier.fit([self.X_train, wmap], ycat, batch_size=self.mini_batch_size, epochs=self.epochs,
-                            validation_split=0.1)
+                            validation_split=self.VALIDATION_SPLIT)
 
         return True
 
