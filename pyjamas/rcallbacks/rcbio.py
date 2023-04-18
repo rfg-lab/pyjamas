@@ -782,7 +782,6 @@ class RCBIO(RCallback):
         while loading:  # Ask for classifier type until successfully built or cancelled
             try:
                 if classifier_type == classifier_types.SUPPORT_VECTOR_MACHINE.value and type(theclassifier) == SVC:
-                    print("Loading correctly")
                     self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, svm(theparameters))
                 elif classifier_type == classifier_types.LOGISTIC_REGRESSION.value and type(theclassifier) == LogisticRegression:
                     self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
