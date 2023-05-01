@@ -397,7 +397,6 @@ class ReSCUNet(rimrecurrentneuralnet):
                                    (thecol - half_width):(thecol + half_width)], yhat)
             testProb[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] = p
 
-        print(self.EROSION_WIDTH)
         if self.EROSION_WIDTH is not None and self.EROSION_WIDTH != 0:
             self.object_array = numpy.asarray(rimutils.extract_contours(
                 sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.EROSION_WIDTH)), connectivity=1),
