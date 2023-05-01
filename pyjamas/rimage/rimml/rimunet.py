@@ -41,7 +41,7 @@ from pyjamas.rimage.rimml.classifier_types import classifier_types
 
 class UNet(rimneuralnet):
 
-    EROSION_WIDTH: int = 7
+    EROSION_WIDTH: int = 0
     CLASSIFIER_TYPE: str = classifier_types.UNET.value
     VALIDATION_SPLIT: float = 0.1
 
@@ -57,6 +57,7 @@ class UNet(rimneuralnet):
 
         self.epochs: int = parameters.get('epochs', UNet.EPOCHS)
         self.mini_batch_size: int = parameters.get('mini_batch_size', UNet.BATCH_SIZE)
+        self.EROSION_WIDTH: int = parameters.get('erosion_width', self.EROSION_WIDTH)
 
         classifier_representation = parameters.get('classifier')
         if type(classifier_representation) is km.Model:
@@ -297,9 +298,13 @@ class UNet(rimneuralnet):
             testProb[(therow - half_height):(therow + half_height),
             (thecol - half_width):(thecol + half_width)] = p  # This is not really correct: one should select the probability that makes the pixel get its final value (or an average of those).
 
-        self.object_array = numpy.asarray(rimutils.extract_contours(
-            sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.EROSION_WIDTH)), connectivity=1),
-                        sm.square(self.EROSION_WIDTH))), dtype=object)
+        if self.EROSION_WIDTH is not None and self.EROSION_WIDTH != 0:
+            self.object_array = numpy.asarray(rimutils.extract_contours(
+                sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.EROSION_WIDTH)), connectivity=1),
+                            sm.square(self.EROSION_WIDTH))), dtype=object)
+        else:
+            self.object_array = numpy.asarray(rimutils.extract_contours(sm.label(testLabel, connectivity=1)),
+                                              dtype=object)
         self.prob_array = testProb
 
         return self.object_array.copy(), self.prob_array.copy()
@@ -317,6 +322,7 @@ class UNet(rimneuralnet):
             'learning_rate': kb.eval(self.classifier.optimizer.lr),
             'classifier': self.classifier.get_weights(),
             'step_sz': self.step_sz,
+            'erosion_width': self.EROSION_WIDTH
         }
 
         return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, pyjamas.pjscore.PyJAMAS.classifier_extension))
