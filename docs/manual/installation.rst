@@ -22,6 +22,21 @@ The `app <https://www.quantmorph.ca/software/pyjamas-python>`_
 
 The easiest way to install PyJAMAS_ is using the app for MacOS-Intel, MacOS-M1 and Windows 11, which can be downloaded `here <https://www.quantmorph.ca/software/pyjamas-python>`_.
 
+**Known problems**:
+
+- In MacOS, depending on the security settings, running the app for the first time can cause an error message indicating that the application is broken. Beyond deactivating *gatekeeper*, an alternative solution is to open a Terminal and type:
+
+.. code-block:: bash
+
+ $ xattr -cr /Applications/pyjamas.app
+
+substituting "/Applications/pyjamas.app" with the path where PyJAMAS_ was installed. Alternatively, the same trick can be applied to the dmg file before installation:
+
+.. code-block:: bash
+
+ $ xattr -cr pyjamas.dmg
+
+
 Using pypi_
 ==========================
 
