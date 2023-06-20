@@ -7,6 +7,7 @@ import pytest
 import skimage
 
 FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/pyjamas/tests/unit/fixtures/'
+LOGO_FIXTURE: str = 'original_logo.tif'
 IMAGE_FIXTURE: str = 'image.tif'
 CLASSIFIER_FIXTURE: Tuple[str, str] = ('classifier_lr.cfr', 'classifier_svm.cfr')
 DISPLAY_FIXTURE: str = 'display.tif'
