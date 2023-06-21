@@ -481,7 +481,7 @@ class rimutils:
     def sub2ind(cls, array_shape: Tuple[int, int], rows: numpy.ndarray, cols: numpy.ndarray) -> numpy.ndarray:
         ind = rows * array_shape[1] + cols
 
-        if type(ind) == numpy.int:
+        if type(ind) == int:
             ind = numpy.array([ind])
 
         bad_values = numpy.concatenate(((ind < 0).nonzero(), (ind >= numpy.prod(array_shape)).nonzero()))
@@ -494,7 +494,7 @@ class rimutils:
     def ind2sub(cls, array_shape: Tuple[int, int], ind: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):
         bad_values = numpy.concatenate(((ind < 0).nonzero(), (ind >= numpy.prod(array_shape)).nonzero()))
 
-        rows: numpy.ndarray = numpy.array(ind.astype('int') / array_shape[1], dtype=numpy.int)
+        rows: numpy.ndarray = numpy.array(ind.astype('int') / array_shape[1], dtype=int)
         cols: numpy.ndarray = ind % array_shape[1]
 
         rows[bad_values] = -1
@@ -1283,7 +1283,7 @@ class rimutils:
         minx, maxx = coordinates[:, 0]
         miny, maxy = coordinates[:, 1]
 
-        minx, miny, maxx, maxy = numpy.int(minx), numpy.int(miny), numpy.int(maxx), numpy.int(maxy)
+        minx, miny, maxx, maxy = int(minx), int(miny), int(maxx), int(maxy)
 
         cropped_image: numpy.ndarray = image[:, miny:(maxy + 1), minx:(maxx + 1)].copy()
 
