@@ -186,9 +186,10 @@ def test_cbExportPolylineAnnotations(image_fixture, pjsannotationspath_fixture):
         fiducials_fix = pickle.load(ffix)
         polylines_fix = pickle.load(ffix)
 
-        assert fiducials_exp == fiducials_fix and \
-               [RUtils.qpolygonf2list(apolyline) for apolyline in polylines_exp] == [RUtils.qpolygonf2list(apolyline)
-                                                                                     for apolyline in polylines_fix]
+        assert numpy.array_equal(fiducials_exp, fiducials_fix) and \
+               numpy.array_equal(
+                   numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines_exp]),
+                   numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines_fix]))
 
 
 @pytest.mark.usefixtures("image_fixture")
@@ -209,8 +210,10 @@ def test_cbExportAllPolylineAnnotations(image_fixture, pjsannotationspath_fixtur
         fiducials = pickle.load(fh)
         polylines = pickle.load(fh)
 
-    assert fiducials == PyJAMAS_FIXTURE.fiducials and \
-           [RUtils.qpolygonf2list(apolyline) for apolyline in polylines] == [RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]
+    assert numpy.array_equal(fiducials, PyJAMAS_FIXTURE.fiducials) and \
+           numpy.array_equal(
+               numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines]),
+               numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
 
 
 @pytest.mark.usefixtures("matannotationspath_fixture")
