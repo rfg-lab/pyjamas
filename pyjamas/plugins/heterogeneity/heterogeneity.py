@@ -13,7 +13,7 @@ class PJSPlugin(PJSPluginABC):
 
     def run(self, parameters: dict) -> bool:
         # Array with an index per slice in the image stack.
-        slices = numpy.arange(self.pjs.n_frames, dtype=numpy.int)
+        slices = numpy.arange(self.pjs.n_frames, dtype=numpy.int16)
 
         # Find the maximum number of polylines in a slice.
         max_n_polylines = 0
