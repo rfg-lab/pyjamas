@@ -2,7 +2,7 @@
 include pyjamas/pyjamas.tif
 include *.py
 include pyjamas/LICENSE
-include README.rst
+include README.md
 prune dist
 prune build
 prune pyjamas_rfglab.egg-info
