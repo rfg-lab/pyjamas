@@ -3,6 +3,7 @@
 .. _anaconda: https://www.anaconda.com/
 .. _ipywidgets: https://ipywidgets.readthedocs.io/en/latest/user_install.html
 .. _Jupyter: https://jupyter.org/
+.. _mamba: https://mamba.readthedocs.io/en/latest/installation.html
 .. _miniconda: https://docs.conda.io/en/latest/miniconda.html
 .. _Nodejs: https://nodejs.org/
 .. _pip: https://pip.pypa.io
@@ -20,17 +21,19 @@ Installation
 The `app <https://www.quantmorph.ca/software/pyjamas-python>`_
 ==============================================================
 
-The easiest way to install PyJAMAS_ is using the app for MacOS-Intel, MacOS-M1 and Windows 11, which can be downloaded `here <https://www.quantmorph.ca/software/pyjamas-python>`_.
+The easiest way to install PyJAMAS_ is using the app for MacOS-Intel, MacOS-Silicon and Windows 11, which can be downloaded `here <https://www.quantmorph.ca/software/pyjamas-python>`_.
 
 **Known problems**:
 
-- In MacOS, depending on the security settings, running the app for the first time can cause an error message indicating that the application is broken. Beyond deactivating *gatekeeper*, an alternative solution is to open a Terminal and type:
+*Corrupt application / unidentified developer*
+
+In MacOS, depending on the security settings, running the app for the first time can cause an error message indicating that the application is broken or from an unidentified developer. Check `here <https://support.apple.com/en-ca/guide/mac-help/mh40616/mac#:~:text=Control%2Dclick%20the%20app%20icon,you%20can%20any%20registered%20app.>`_ for ways to allow PyJAMAS_ to run. Alternatively, open a Terminal and type:
 
 .. code-block:: bash
 
  $ xattr -cr /Applications/pyjamas.app
 
-substituting "/Applications/pyjamas.app" with the path where PyJAMAS_ was installed. Alternatively, the same trick can be applied to the dmg file before installation:
+substituting "/Applications/pyjamas.app" with the path where PyJAMAS_ was installed. The same trick can be applied to the dmg file before installation:
 
 .. code-block:: bash
 
@@ -42,7 +45,7 @@ Using pypi_
 
 Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
-#. Install Python_ 3.8 or 3.9.
+#. Install Python_ 3.8-3.10.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
@@ -60,61 +63,37 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **py** in Windows).
 
-   **NOTES FOR APPLE M1 USERS**
+   **NOTES FOR APPLE Silicon USERS**
 
-   PyJAMAS_ can take advantage of the new Apple M1 processors and their GPU capabilities. However, this requires a different installation process using miniconda_.
+   PyJAMAS_ can take advantage of the new Apple Silicon processors and their GPU capabilities. However, this requires a different installation process using miniconda_ and mamba_.
 
-   First, install miniconda_. In contrast to pip, miniconda_ can install packages running natively on the M1 architecture.
+   First, install miniconda_.
 
    We recommend creating and activating a virtual environment as indicated below.
 
-   Within your miniconda_ virtual environment, install Tensorflow:
+   We also recommend using mamba_ as your package manager within miniconda_.
+
+   Within your miniconda_ virtual environment, install the PyJAMAS_ dependencies:
 
    .. code-block:: bash
 
-    $ conda install -c apple tensorflow
+    $ mamba install tensorflow jupyter jupyterlab joblib matplotlib numba pandas scikit-image scikit-learn seaborn shapely opencv
 
-   Then install Jupyter_:
-
-   .. code-block:: bash
-
-    $ conda install -c conda-forge jupyter jupyterlab
-
-   And finally install the rest of packages necessary for PyJAMAS_ to run:
-
-   .. code-block:: bash
-
-    $ conda install openblas pyqt joblib lxml pandas scikit-image scikit-learn seaborn shapely opencv
-
-   The last step is to install PyJAMAS_:
+   And then install PyJAMAS_:
 
    .. code-block:: bash
 
     $ python -m pip install --no-deps pyjamas-rfglab
 
-   *GPU support on the Apple M1*
+   *GPU support on the Apple Silicon*
 
-   PyJAMAS_ supports the use of the GPU on the M1 chip. To do this, install tensorflow-metal (version 0.2 if you are on Big Sur - OSX 11, version 0.3 if you are on Monterey - OSX 12). For example, on Big Sur:
+   PyJAMAS_ supports the use of the GPU on the Silicon chips. To do this, install tensorflow-metal:
 
    .. code-block:: bash
 
-    $ python -m pip install tensorflow-metal==0.2
+    $ python -m pip install tensorflow-metal
 
    **NOTES FOR WINDOWS USERS**
-
-   PyJAMAS_ uses the package Shapely_ to represent geometrical objects, such as points or polygons. Shapely_ is automatically installed with PyJAMAS_ in MacOS and Linux. However, the installation needs to be done manually in Windows, after installing Python_ and pip_, and **before** installing PyJAMAS_.
-
-   To install Shapely_, download the appropriate version from this site: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely. For example, use Shapely‑1.6.4.post2‑cp38‑cp38m‑win_amd64.whl for a 64-bit machine running Python 3.8.
-
-   Open a terminal and navigate to the folder that contains the downloaded .whl file using the cd command.
-
-   Complete the installation of Shapely by typing:
-
-   .. code-block:: bash
-
-    $ python -m pip install Shapely‑1.6.4.post2‑cp38‑cp38m‑win_amd64.whl
-
-   substituting the downloaded file name as appropriate.
 
    *GPU support under Windows*
 
@@ -229,9 +208,9 @@ Download and install virtualenv_. In a terminal or a command prompt, change to t
 
 .. code-block:: bash
 
- $ virtualenv -p python3.8 envpyjamas
+ $ virtualenv -p python3.10 envpyjamas
 
-substituting *python3.8* with the Python_ interpreter to use in the virtual environment (e.g. *py* in Windows), and *envpyjamas* with the name of the folder in which the virtual environment will be created.
+substituting *python3.10* with the Python_ interpreter to use in the virtual environment (e.g. *py* in Windows), and *envpyjamas* with the name of the folder in which the virtual environment will be created.
 
 Next, activate the environment with:
 
@@ -260,9 +239,9 @@ Download and install anaconda_ or miniconda_. In a terminal or an anaconda_ powe
 
 .. code-block:: bash
 
- $ conda create --name envpyjamas python=3.8
+ $ conda create --name envpyjamas python=3.10
 
-substituting *3.8* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment.
+substituting *3.10* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment.
 
 Keep in mind that anaconda_ stores virtual environments within the folder that contains the anaconda_ distribution. You can find the location of your virtual environment with:
 
@@ -278,6 +257,8 @@ Next, activate the environment with:
  $ conda activate envpyjamas
 
 Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* as the name of the Python_ interpreter.
+
+We suggest that you use mamba_ to install packages. It is faster than *conda*, and we have found fewer issues with the installation.
 
 You can deactivate the virtual environment at any time with:
 
