@@ -63,7 +63,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **py** in Windows).
 
-   **NOTES FOR APPLE Silicon USERS**
+   **NOTES FOR APPLE SILICON USERS**
 
    PyJAMAS_ can take advantage of the new Apple Silicon processors and their GPU capabilities. However, this requires a different installation process using miniconda_ and mamba_.
 
