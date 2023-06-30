@@ -10,7 +10,6 @@
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 .. _pypi: https://pypi.org
 .. _Python: https://www.python.org/downloads/
-.. _Shapely: https://www.lfd.uci.edu/~gohlke/pythonlibs/#shapely
 .. _venv: https://docs.python.org/3/library/venv.html
 .. _virtualenv: https://virtualenv.pypa.io/
 
@@ -73,11 +72,19 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    We also recommend using mamba_ as your package manager within miniconda_.
 
-   Within your miniconda_ virtual environment, install the PyJAMAS_ dependencies:
+   Within your miniconda_ virtual environment, first ensure that Qt is not installed. Default installations do not play well with Python_ in Silicon systems. You can ensure that you get rid of Qt by running these commands:
 
    .. code-block:: bash
 
-    $ mamba install tensorflow jupyter jupyterlab joblib matplotlib numba pandas scikit-image scikit-learn seaborn shapely opencv
+    $ brew uninstall qt
+    $ python -m pip uninstall pyqt5
+
+   Now install the PyJAMAS_ dependencies:
+
+   .. code-block:: bash
+
+    $ mamba install jupyter jupyterlab joblib matplotlib numba pandas scikit-image scikit-learn seaborn shapely opencv
+    $ python -m pip install tensorflow-macos tensorflow-metal
 
    And then install PyJAMAS_:
 
