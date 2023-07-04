@@ -83,7 +83,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    .. code-block:: bash
 
-    $ mamba install jupyter jupyterlab joblib matplotlib numba pandas scikit-image scikit-learn seaborn shapely opencv
+    $ mamba install jupyter jupyterlab joblib matplotlib numba pandas pyqt scikit-image scikit-learn seaborn shapely opencv
     $ python -m pip install tensorflow-macos tensorflow-metal
 
    And then install PyJAMAS_:
