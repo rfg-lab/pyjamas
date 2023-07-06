@@ -530,7 +530,7 @@ class rimutils:
         :param filter_output: find and delete vectors too different from their neighbours (bool).
         :param min_normxcorr: minimum acceptable cross-correlation value (numpy.double).
         :rtype: (numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray)
-        :return: (Xvaldesired, Yvaldesired, X0desired, Y0desired)
+        :return: (Xvaldesired, Yvaldesired, Xf, Yf)
         Xvaldesired: X end of the flow field vectors (numpy.ndarray).
         Yvaldesired: Y end of the flow field vectors (numpy.ndarray).
         Xf: X coordinates where the flow field was calculated (numpy.ndarray).
