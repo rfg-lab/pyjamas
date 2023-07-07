@@ -311,9 +311,9 @@ class ReSCUNet(rimrecurrentneuralnet):
         # Get and resize train images and masks
         self.X_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.uint16)
         self.X_train_mask = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1),
-                                        dtype=numpy.bool)
-        self.Y_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.bool)
-        self.W_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.float)
+                                        dtype=bool)
+        self.Y_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
+        self.W_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=float)
         print('Getting and resizing train images and masks ... ')
 
         for n, id_ in enumerate(train_ids):
@@ -328,7 +328,7 @@ class ReSCUNet(rimrecurrentneuralnet):
             self.X_train[n] = img
 
             prev_mask_file = path + "/prev_mask/" + os.listdir(path + "/prev_mask/")[0]
-            prev_mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.bool)
+            prev_mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
             prev_mask_ = sio.imread(prev_mask_file)
             prev_mask_ = numpy.expand_dims(st.resize(prev_mask_, (self.train_image_size[0], self.train_image_size[1]), order=3,
                                                      mode='constant', preserve_range=True), axis=-1)
@@ -341,7 +341,7 @@ class ReSCUNet(rimrecurrentneuralnet):
             self.X_train_mask[n] = prev_mask
 
             msk_file = path + "/mask/" + os.listdir(path + "/mask/")[0]
-            mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.bool)
+            mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
             mask_ = sio.imread(msk_file)
             mask_ = numpy.expand_dims(st.resize(mask_, (self.train_image_size[0], self.train_image_size[1]), order=3,
                                                 mode='constant', preserve_range=True), axis=-1)
@@ -379,8 +379,8 @@ class ReSCUNet(rimrecurrentneuralnet):
         softmax_output = self.classifier.get_layer('unet-activation').output
         predictor = kb.function([image_input, prev_mask_input], [softmax_output])
 
-        testLabel = numpy.zeros(testImage.shape, dtype=numpy.bool)
-        testProb = numpy.zeros(testImage.shape, dtype=numpy.bool)
+        testLabel = numpy.zeros(testImage.shape, dtype=bool)
+        testProb = numpy.zeros(testImage.shape, dtype=bool)
         half_width = int(self.train_image_size[1] / 2)
         half_height = int(self.train_image_size[0] / 2)
         for animage, therow, thecol in rimutils.generate_subimages(testImage, self.train_image_size[0:2],
