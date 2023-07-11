@@ -186,10 +186,8 @@ def test_cbExportPolylineAnnotations(image_fixture, pjsannotationspath_fixture):
         fiducials_fix = pickle.load(ffix)
         polylines_fix = pickle.load(ffix)
 
-        assert numpy.array_equal(fiducials_exp, fiducials_fix) and \
-               numpy.array_equal(
-                   numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines_exp]),
-                   numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines_fix]))
+        assert fiducials_exp == fiducials_fix and \
+               polylines_exp == polylines_fix
 
 
 @pytest.mark.usefixtures("image_fixture")
@@ -210,10 +208,8 @@ def test_cbExportAllPolylineAnnotations(image_fixture, pjsannotationspath_fixtur
         fiducials = pickle.load(fh)
         polylines = pickle.load(fh)
 
-    assert numpy.array_equal(fiducials, PyJAMAS_FIXTURE.fiducials) and \
-           numpy.array_equal(
-               numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines]),
-               numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
+    assert fiducials == PyJAMAS_FIXTURE.fiducials and \
+           polylines == RUtils.qpolygonfs2coordinatelists(PyJAMAS_FIXTURE.polylines)
 
 
 @pytest.mark.usefixtures("matannotationspath_fixture")
@@ -229,8 +225,8 @@ def test_cbImportSIESTAAnnotations(matannotationspath_fixture, imagepath_fixture
     PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
     PyJAMAS_FIXTURE.io.cbImportSIESTAAnnotations([matannotationspath_fixture])
 
-    assert numpy.array_equal(fiducials, PyJAMAS_FIXTURE.fiducials) and \
-           numpy.array_equal(polylines, PyJAMAS_FIXTURE.polylines)
+    assert fiducials == PyJAMAS_FIXTURE.fiducials and \
+           polylines == PyJAMAS_FIXTURE.polylines
 
 
 @pytest.mark.usefixtures("image_fixture")
@@ -245,11 +241,8 @@ def test_cbExportSIESTAAnnotations(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbExportSIESTAAnnotations(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_PJS_FILE))
     PyJAMAS_FIXTURE.io.cbImportSIESTAAnnotations([os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_PJS_FILE)])
 
-    assert numpy.array_equal(fiducials, PyJAMAS_FIXTURE.fiducials) and \
-           numpy.array_equal(
-               numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in polylines]),
-               numpy.asarray([RUtils.qpolygonf2list(apolyline) for apolyline in PyJAMAS_FIXTURE.polylines]))
-
+    assert fiducials == PyJAMAS_FIXTURE.fiducials and \
+           polylines == PyJAMAS_FIXTURE.polylines
 
 @pytest.mark.usefixtures("image_fixture")
 @pytest.mark.usefixtures("pjsannotationspath_fixture")

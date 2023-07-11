@@ -239,8 +239,8 @@ class UNet(rimneuralnet):
 
         # Get and resize train images and masks
         self.X_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.uint16)
-        self.Y_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.bool)
-        self.W_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.float)
+        self.Y_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
+        self.W_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=float)
         print('Getting and resizing train images and masks ... ')
 
         for n, id_ in enumerate(train_ids):
@@ -253,7 +253,7 @@ class UNet(rimneuralnet):
                                               mode='constant', preserve_range=True), axis=-1)
             self.X_train[n] = img
             msk_file = path + "/mask/" + os.listdir(path + "/mask/")[0]
-            mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.bool)
+            mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
             mask_ = sio.imread(msk_file)
             mask_ = numpy.expand_dims(st.resize(mask_, (self.train_image_size[0], self.train_image_size[1]), order=3,
                                                 mode='constant', preserve_range=True), axis=-1)
@@ -280,8 +280,8 @@ class UNet(rimneuralnet):
         softmax_output = self.classifier.get_layer('unet-activation').output
         predictor = kb.function([image_input], [softmax_output])
 
-        testLabel = numpy.zeros(testImage.shape, dtype=numpy.bool)
-        testProb = numpy.zeros(testImage.shape, dtype=numpy.bool)
+        testLabel = numpy.zeros(testImage.shape, dtype=bool)
+        testProb = numpy.zeros(testImage.shape, dtype=bool)
         half_width = int(self.train_image_size[1] / 2)
         half_height = int(self.train_image_size[0] / 2)
 
