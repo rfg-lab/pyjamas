@@ -42,7 +42,7 @@ from pyjamas.rutils import RUtils
 
 class ReSCUNet(rimrecurrentneuralnet):
 
-    EROSION_WIDTH: int = 7
+    EROSION_WIDTH: int = 0
     CLASSIFIER_TYPE: str = classifier_types.RESCUNET.value
     CONCATENATION_LEVEL: int = 0
     VALIDATION_SPLIT: float = 0.1
@@ -63,7 +63,7 @@ class ReSCUNet(rimrecurrentneuralnet):
         self.save_folder: str = parameters.get('save_folder')
         self.resize_images_flag: bool = parameters.get('resize_images_flag')
         self.train_network_flag: bool = parameters.get('train_network_flag')
-        self.EROSION_WIDTH: int = parameters.get('erosion_width')
+        self.EROSION_WIDTH: int = parameters.get('erosion_width', self.EROSION_WIDTH)
         self.CONCATENATION_LEVEL: int = parameters.get('concatenation_level')
 
         classifier_representation = parameters.get('classifier')
@@ -397,12 +397,13 @@ class ReSCUNet(rimrecurrentneuralnet):
                                    (thecol - half_width):(thecol + half_width)], yhat)
             testProb[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] = p
 
-        if self.EROSION_WIDTH != 0:
+        if self.EROSION_WIDTH is not None and self.EROSION_WIDTH != 0:
             self.object_array = numpy.asarray(rimutils.extract_contours(
                 sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.EROSION_WIDTH)), connectivity=1),
                             sm.square(self.EROSION_WIDTH))), dtype=object)
         else:
-            self.object_array = numpy.asarray(rimutils.extract_contours(sm.label(testLabel)), dtype=object)
+            self.object_array = numpy.asarray(rimutils.extract_contours(sm.label(testLabel, connectivity=1)),
+                                              dtype=object)
         self.prob_array = testProb
 
         return self.object_array.copy(), self.prob_array.copy()
