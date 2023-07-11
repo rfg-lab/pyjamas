@@ -98,7 +98,7 @@ class RCallback:
         """
         if coordinates.size == 1:
             index = numpy.min(coordinates, axis=0)
-            index = numpy.int(index)
+            index = int(index)
             minx, maxx, miny, maxy = None, None, None, None
             for slice_num in range(self.pjs.n_frames):
                 if (self.pjs.polylines[slice_num] != []) and (len(self.pjs.polylines[slice_num]) > index):
