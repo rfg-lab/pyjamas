@@ -19,7 +19,6 @@
 import os
 from typing import Optional, Tuple
 
-import matplotlib.pyplot as plt
 import skimage.io as sio
 import skimage.morphology as sm
 import skimage.segmentation as ss
