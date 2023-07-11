@@ -59,7 +59,8 @@ setuptools.setup(
                       "joblib==1.2.0", "lxml==4.9.2", "matplotlib==3.7.1",
                       "nbformat==5.7.0",
                       "networkx==2.8.4", "numba==0.57",
-                      "numpy==1.23.5", "opencv-python-headless==4.6.0",
+                      "numpy==1.23.5",  ## 1.24.3 has an error when exporting mat files.
+                      "opencv-python-headless==4.6.0",
                       "pandas==1.5.3", "pyqt5>=5.15.2", "scikit-image==0.20.0",
                       "scikit-learn==1.2.2",
                       "scipy==1.10.1", "seaborn==0.12.2", "setuptools==67.8.0",
