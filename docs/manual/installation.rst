@@ -44,13 +44,13 @@ Using pypi_
 
 Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
-#. Install Python_ 3.8-3.10.
+#. Install Python_ 3.10.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
    .. code-block:: bash
 
-    $ python3 -m pip install --no-cache-dir -U pyjamas-rfglab
+    $ python -m pip install pyjamas-rfglab
 
    pip_ is a package manager for Python. pip_ is typically installed with Python_, but you can also install pip_ following these `instructions <https://pip.pypa.io/en/stable/installing/>`_.
 
@@ -58,41 +58,11 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    .. code-block:: bash
 
-    $ python3 –m pip install –U pip
+    $ python –m pip install –U pip
 
-   substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **py** in Windows).
+   substituting **python** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **py** in Windows).
 
    **NOTES FOR APPLE SILICON USERS**
-
-   PyJAMAS_ can take advantage of the new Apple Silicon processors and their GPU capabilities. However, this requires a different installation process using miniconda_ and mamba_.
-
-   First, install miniconda_.
-
-   We recommend creating and activating a virtual environment as indicated below.
-
-   We also recommend using mamba_ as your package manager within miniconda_.
-
-   Within your miniconda_ virtual environment, first ensure that Qt is not installed. Default installations do not play well with Python_ in Silicon systems. You can ensure that you get rid of Qt by running these commands:
-
-   .. code-block:: bash
-
-    $ brew uninstall qt
-    $ python -m pip uninstall pyqt5
-
-   Now install the PyJAMAS_ dependencies:
-
-   .. code-block:: bash
-
-    $ mamba install jupyter jupyterlab joblib matplotlib numba pandas pyqt scikit-image scikit-learn seaborn shapely opencv
-    $ python -m pip install numpy==1.23.5 tensorflow tensorflow-metal
-
-   And then install PyJAMAS_:
-
-   .. code-block:: bash
-
-    $ python -m pip install --no-deps pyjamas-rfglab
-
-   *GPU support on the Apple Silicon*
 
    PyJAMAS_ supports the use of the GPU on the Silicon chips. To do this, install tensorflow-metal:
 
@@ -102,8 +72,6 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    **NOTES FOR WINDOWS USERS**
 
-   *GPU support under Windows*
-
    PyJAMAS_ supports the use of CUDA-enabled GPUs in Windows. Please, check here (https://tensorflow.org/install/gpu) for instructions on how to configure your system. Briefly:
 
    #. Download and install the NVIDIA GPU drivers (https://www.nvidia.com/drivers).
@@ -112,7 +80,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    #. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
 
-   **Known problems**:
+   *Known problems*:
 
    - CUDA and cuDNN are picky with the version of each other that they talk to. If PyJAMAS_ displays an error that cusolver64_10.dll is not found:
 
@@ -166,7 +134,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    .. code-block:: bash
 
-    $ python3 -m pyjamas.pjscore
+    $ python -m pyjamas.pjscore
 
 Using virtual environments
 ==========================
