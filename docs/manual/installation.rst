@@ -128,7 +128,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ pyjamas
 
-#. The code for PyJAMAS_ can be found in the PyJAMAS_ folder under the Python_ site packages (e.g. /usr/local/lib/python3.8/site-packages in MacOS). The location of the source code is important to extend PyJAMAS_ using `plugins <plugins.html>`_. Alternatively, you can download the PyJAMAS_ source code from: https://bitbucket.org/rfg_lab/pyjamas/src/master/.
+#. The code for PyJAMAS_ can be found in the PyJAMAS_ folder under the Python_ site packages (e.g. /usr/local/lib/python3.10/site-packages in MacOS). The location of the source code is important to extend PyJAMAS_ using `plugins <plugins.html>`_. Alternatively, you can download the PyJAMAS_ source code from: https://bitbucket.org/rfg_lab/pyjamas/src/master/.
 
 #. PyJAMAS_ can be run from the source code by opening a terminal, navigating to the folder that contains the code, and typing:
 
@@ -141,84 +141,20 @@ Using virtual environments
 
 Virtual environments allow isolation of Python_ packages, preventing interference and incompatibilities between different package dependencies and versions thereof.
 
-PyJAMAS_ can be used inside a virtual environment. Here we describe how to use three different types of virtual environments: venv_, virtualenv_ and conda_.
-
-*venv*
-************
-
-venv_ is included in the Python_ standard library. Therefore, venv_ is the easiest way to create and manage virtual environments.
-
-In a terminal or a command prompt, change to the desired folder and create a virtual environment with:
-
-.. code-block:: bash
-
- $ python -m venv envpyjamas
-
-substituting *python* with the name of the Python_ interpreter to use in the virtual environment (e.g. *py* in Windows), and *envpyjamas* with the name of the folder in which the virtual environment will be created.
-
-Next, activate the environment with:
-
-.. code-block:: bash
-
- $ source envpyjamas/bin/activate
-
-or in Windows:
-
-.. code-block:: batch
-
- $ .\envpyjamas\Scripts\activate
-
-Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* or *py* as the name of the Python_ interpreter.
-
-You can deactivate the virtual environment at any time with:
-
-.. code-block:: bash
-
- $ deactivate
-
-*virtualenv*
-************
-
-Download and install virtualenv_. In a terminal or a command prompt, change to the desired folder and create a virtual environment with:
-
-.. code-block:: bash
-
- $ virtualenv -p python3.10 envpyjamas
-
-substituting *python3.10* with the Python_ interpreter to use in the virtual environment (e.g. *py* in Windows), and *envpyjamas* with the name of the folder in which the virtual environment will be created.
-
-Next, activate the environment with:
-
-.. code-block:: bash
-
- $ source envpyjamas/bin/activate
-
-or in Windows:
-
-.. code-block:: batch
-
- $ .\envpyjamas\Scripts\activate
-
-Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* or *py* as the name of the Python_ interpreter.
-
-You can deactivate the virtual environment at any time with:
-
-.. code-block:: bash
-
- $ deactivate
+PyJAMAS_ can be used inside a virtual environment. We strongly recommend the use of conda_ environments.
 
 *conda*
 *******
 
-Download and install anaconda_ or miniconda_. In a terminal or an anaconda_ power shell, create a virtual environment with:
+Download and install anaconda_, miniconda_ or mamba_. In a terminal or an anaconda_ power shell, create a virtual environment with:
 
 .. code-block:: bash
 
- $ conda create --name envpyjamas python=3.10
+ $ conda create -n envpyjamas python=3.10
 
-substituting *3.10* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment.
+substituting *3.10* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment. If you use mamba_, use *mamba* instead of *conda*.
 
-Keep in mind that anaconda_ stores virtual environments within the folder that contains the anaconda_ distribution. You can find the location of your virtual environment with:
+anaconda_ stores virtual environments within the folder that contains the anaconda_ distribution. You can find the location of your virtual environment with:
 
 .. code-block:: bash
 
@@ -231,9 +167,7 @@ Next, activate the environment with:
 
  $ conda activate envpyjamas
 
-Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* as the name of the Python_ interpreter.
-
-We suggest that you use mamba_ to install packages. It is faster than *conda*, and we have found fewer issues with the installation.
+Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* as the name of the Python_ interpreter.
 
 You can deactivate the virtual environment at any time with:
 
