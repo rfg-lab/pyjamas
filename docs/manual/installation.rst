@@ -8,6 +8,7 @@
 .. _Nodejs: https://nodejs.org/
 .. _pip: https://pip.pypa.io
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyQt5: https://www.riverbankcomputing.com/software/pyqt/
 .. _pypi: https://pypi.org
 .. _Python: https://www.python.org/downloads/
 .. _venv: https://docs.python.org/3/library/venv.html
@@ -69,6 +70,20 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
    .. code-block:: bash
 
     $ python -m pip install tensorflow-metal
+
+   *Known problems*
+
+   PyJAMAS_ uses PyQt5 to generate a cross-platform user interface. But PyQt5_ can be tricky to install in Apple Silicon computers. We recommend installing the version of PyQt5_ provided by mamba_:
+
+   .. code-block:: bash
+
+    $ mamba install pyqt
+
+   before proceeding with the PyJAMAS_ installation:
+
+   .. code-block:: bash
+
+    $ python -m pip install pyjamas-rfglab
 
    **NOTES FOR WINDOWS USERS**
 
