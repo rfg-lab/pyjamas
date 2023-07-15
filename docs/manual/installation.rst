@@ -84,7 +84,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    #. Install the most recent version of homebrew_ for your platform.
 
-   #. Using homebrew_, install Qt5:
+   #. Using homebrew_, install Qt5, which includes *qmake*, the tool that pip_ will use to build the PyQt5_ wheel:
 
    .. code-block:: bash
 
