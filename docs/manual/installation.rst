@@ -1,6 +1,7 @@
 .. _installation:
 
 .. _anaconda: https://www.anaconda.com/
+.. _homebrew: https://brew.sh/
 .. _ipywidgets: https://ipywidgets.readthedocs.io/en/latest/user_install.html
 .. _Jupyter: https://jupyter.org/
 .. _mamba: https://mamba.readthedocs.io/en/latest/installation.html
@@ -8,6 +9,7 @@
 .. _Nodejs: https://nodejs.org/
 .. _pip: https://pip.pypa.io
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyQt5: https://www.riverbankcomputing.com/software/pyqt/
 .. _pypi: https://pypi.org
 .. _Python: https://www.python.org/downloads/
 .. _venv: https://docs.python.org/3/library/venv.html
@@ -44,13 +46,19 @@ Using pypi_
 
 Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
-#. Install Python_ 3.8-3.10.
+#. Install Python_ 3.10.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
    .. code-block:: bash
 
-    $ python3 -m pip install --no-cache-dir -U pyjamas-rfglab
+    $ python -m pip install pyjamas-rfglab
+
+   or if you are in an Apple Silicon system (see below for an explanation as to why ... and be patient, this takes a bit longer, about 10-15 min):
+
+   .. code-block:: bash
+
+    $ python -m pip install --no-cache-dir pyqt5 --config-settings --confirm-license= --verbose pyjamas-rfglab
 
    pip_ is a package manager for Python. pip_ is typically installed with Python_, but you can also install pip_ following these `instructions <https://pip.pypa.io/en/stable/installing/>`_.
 
@@ -58,41 +66,11 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    .. code-block:: bash
 
-    $ python3 –m pip install –U pip
+    $ python –m pip install –U pip
 
-   substituting **python3** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **py** in Windows).
+   substituting **python** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **py** in Windows).
 
    **NOTES FOR APPLE SILICON USERS**
-
-   PyJAMAS_ can take advantage of the new Apple Silicon processors and their GPU capabilities. However, this requires a different installation process using miniconda_ and mamba_.
-
-   First, install miniconda_.
-
-   We recommend creating and activating a virtual environment as indicated below.
-
-   We also recommend using mamba_ as your package manager within miniconda_.
-
-   Within your miniconda_ virtual environment, first ensure that Qt is not installed. Default installations do not play well with Python_ in Silicon systems. You can ensure that you get rid of Qt by running these commands:
-
-   .. code-block:: bash
-
-    $ brew uninstall qt
-    $ python -m pip uninstall pyqt5
-
-   Now install the PyJAMAS_ dependencies:
-
-   .. code-block:: bash
-
-    $ mamba install jupyter jupyterlab joblib matplotlib numba pandas pyqt scikit-image scikit-learn seaborn shapely opencv
-    $ python -m pip install numpy==1.23.5 tensorflow tensorflow-metal
-
-   And then install PyJAMAS_:
-
-   .. code-block:: bash
-
-    $ python -m pip install --no-deps pyjamas-rfglab
-
-   *GPU support on the Apple Silicon*
 
    PyJAMAS_ supports the use of the GPU on the Silicon chips. To do this, install tensorflow-metal:
 
@@ -100,9 +78,32 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ python -m pip install tensorflow-metal
 
-   **NOTES FOR WINDOWS USERS**
+   *Known problems*
 
-   *GPU support under Windows*
+   PyJAMAS_ uses PyQt5 to generate a cross-platform user interface. But there is no natively compiled version of PyQt5_ for Apple Silicon platforms. So pip_ needs to compile PyQt5_. To ensure that the compilation goes well:
+
+   #. Install the most recent version of homebrew_ for your platform.
+
+   #. Using homebrew_, install Qt5, which includes *qmake*, the tool that pip_ will use to build the PyQt5_ wheel:
+
+   .. code-block:: bash
+
+    $ brew install qt5
+
+   #. Now you can proceed with the PyQt5_ and PyJAMAS_ installation:
+
+   .. code-block:: bash
+
+    $ python -m pip install --no-cache-dir pyqt5 --config-settings --confirm-license= --verbose pyjamas-rfglab
+
+   *As an alternative*, mamba_ provides a wheel for PyQt5_ compatible with Apple Silicon platforms. So you can install PyQt5 with mamba_ (which is much faster than compiling from scratch) and then PyJAMAS_ with pip_:
+
+   .. code-block:: bash
+
+    $ mamba install pyqt
+    $ python -m pip install pyjamas-rfglab
+
+   **NOTES FOR WINDOWS USERS**
 
    PyJAMAS_ supports the use of CUDA-enabled GPUs in Windows. Please, check here (https://tensorflow.org/install/gpu) for instructions on how to configure your system. Briefly:
 
@@ -112,7 +113,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    #. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
 
-   **Known problems**:
+   *Known problems*:
 
    - CUDA and cuDNN are picky with the version of each other that they talk to. If PyJAMAS_ displays an error that cusolver64_10.dll is not found:
 
@@ -160,97 +161,33 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ pyjamas
 
-#. The code for PyJAMAS_ can be found in the PyJAMAS_ folder under the Python_ site packages (e.g. /usr/local/lib/python3.8/site-packages in MacOS). The location of the source code is important to extend PyJAMAS_ using `plugins <plugins.html>`_. Alternatively, you can download the PyJAMAS_ source code from: https://bitbucket.org/rfg_lab/pyjamas/src/master/.
+#. The code for PyJAMAS_ can be found in the PyJAMAS_ folder under the Python_ site packages (e.g. /usr/local/lib/python3.10/site-packages in MacOS). The location of the source code is important to extend PyJAMAS_ using `plugins <plugins.html>`_. Alternatively, you can download the PyJAMAS_ source code from: https://bitbucket.org/rfg_lab/pyjamas/src/master/.
 
 #. PyJAMAS_ can be run from the source code by opening a terminal, navigating to the folder that contains the code, and typing:
 
    .. code-block:: bash
 
-    $ python3 -m pyjamas.pjscore
+    $ python -m pyjamas.pjscore
 
 Using virtual environments
 ==========================
 
 Virtual environments allow isolation of Python_ packages, preventing interference and incompatibilities between different package dependencies and versions thereof.
 
-PyJAMAS_ can be used inside a virtual environment. Here we describe how to use three different types of virtual environments: venv_, virtualenv_ and conda_.
-
-*venv*
-************
-
-venv_ is included in the Python_ standard library. Therefore, venv_ is the easiest way to create and manage virtual environments.
-
-In a terminal or a command prompt, change to the desired folder and create a virtual environment with:
-
-.. code-block:: bash
-
- $ python -m venv envpyjamas
-
-substituting *python* with the name of the Python_ interpreter to use in the virtual environment (e.g. *py* in Windows), and *envpyjamas* with the name of the folder in which the virtual environment will be created.
-
-Next, activate the environment with:
-
-.. code-block:: bash
-
- $ source envpyjamas/bin/activate
-
-or in Windows:
-
-.. code-block:: batch
-
- $ .\envpyjamas\Scripts\activate
-
-Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* or *py* as the name of the Python_ interpreter.
-
-You can deactivate the virtual environment at any time with:
-
-.. code-block:: bash
-
- $ deactivate
-
-*virtualenv*
-************
-
-Download and install virtualenv_. In a terminal or a command prompt, change to the desired folder and create a virtual environment with:
-
-.. code-block:: bash
-
- $ virtualenv -p python3.10 envpyjamas
-
-substituting *python3.10* with the Python_ interpreter to use in the virtual environment (e.g. *py* in Windows), and *envpyjamas* with the name of the folder in which the virtual environment will be created.
-
-Next, activate the environment with:
-
-.. code-block:: bash
-
- $ source envpyjamas/bin/activate
-
-or in Windows:
-
-.. code-block:: batch
-
- $ .\envpyjamas\Scripts\activate
-
-Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* or *py* as the name of the Python_ interpreter.
-
-You can deactivate the virtual environment at any time with:
-
-.. code-block:: bash
-
- $ deactivate
+PyJAMAS_ can be used inside a virtual environment. We strongly recommend the use of conda_ environments.
 
 *conda*
 *******
 
-Download and install anaconda_ or miniconda_. In a terminal or an anaconda_ power shell, create a virtual environment with:
+Download and install anaconda_, miniconda_ or mamba_. In a terminal or an anaconda_ power shell, create a virtual environment with:
 
 .. code-block:: bash
 
- $ conda create --name envpyjamas python=3.10
+ $ conda create -n envpyjamas python=3.10
 
-substituting *3.10* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment.
+substituting *3.10* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment. If you use mamba_, use *mamba* instead of *conda*.
 
-Keep in mind that anaconda_ stores virtual environments within the folder that contains the anaconda_ distribution. You can find the location of your virtual environment with:
+anaconda_ stores virtual environments within the folder that contains the anaconda_ distribution. You can find the location of your virtual environment with:
 
 .. code-block:: bash
 
@@ -263,9 +200,7 @@ Next, activate the environment with:
 
  $ conda activate envpyjamas
 
-Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* rather than *python3* as the name of the Python_ interpreter.
-
-We suggest that you use mamba_ to install packages. It is faster than *conda*, and we have found fewer issues with the installation.
+Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* as the name of the Python_ interpreter.
 
 You can deactivate the virtual environment at any time with:
 
