@@ -1,6 +1,7 @@
 .. _installation:
 
 .. _anaconda: https://www.anaconda.com/
+.. _homebrew: https://brew.sh/
 .. _ipywidgets: https://ipywidgets.readthedocs.io/en/latest/user_install.html
 .. _Jupyter: https://jupyter.org/
 .. _mamba: https://mamba.readthedocs.io/en/latest/installation.html
@@ -53,6 +54,12 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ python -m pip install pyjamas-rfglab
 
+   or if you are in an Apple Silicon system (see below for an explanation as to why ... and be patient, this takes a bit longer, about 10-15 min):
+
+   .. code-block:: bash
+
+    $ python -m pip install --no-cache-dir pyqt5 --config-settings --confirm-license= --verbose pyjamas-rfglab
+
    pip_ is a package manager for Python. pip_ is typically installed with Python_, but you can also install pip_ following these `instructions <https://pip.pypa.io/en/stable/installing/>`_.
 
    After installing pip_, it is good practice to update it. To update pip_, open a terminal and type:
@@ -73,16 +80,27 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    *Known problems*
 
-   PyJAMAS_ uses PyQt5 to generate a cross-platform user interface. But PyQt5_ can be tricky to install in Apple Silicon computers. We recommend installing the version of PyQt5_ provided by mamba_:
+   PyJAMAS_ uses PyQt5 to generate a cross-platform user interface. But there is no natively compiled version of PyQt5_ for Apple Silicon platforms. So pip_ needs to compile PyQt5_. To ensure that the compilation goes well:
+
+   #. Install the most recent version of homebrew_ for your platform.
+
+   #. Using homebrew_, install Qt5:
+
+   .. code-block:: bash
+
+    $ brew install qt5
+
+   #. Now you can proceed with the PyQt5_ and PyJAMAS_ installation:
+
+   .. code-block:: bash
+
+    $ python -m pip install --no-cache-dir pyqt5 --config-settings --confirm-license= --verbose pyjamas-rfglab
+
+   *As an alternative*, mamba_ provides a wheel for PyQt5_ compatible with Apple Silicon platforms. So you can install PyQt5 with mamba_ (which is much faster than compiling from scratch) and then PyJAMAS_ with pip_:
 
    .. code-block:: bash
 
     $ mamba install pyqt
-
-   before proceeding with the PyJAMAS_ installation:
-
-   .. code-block:: bash
-
     $ python -m pip install pyjamas-rfglab
 
    **NOTES FOR WINDOWS USERS**
