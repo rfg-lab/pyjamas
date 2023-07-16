@@ -294,6 +294,27 @@ def test_cbExpandNPropagateSeeds(imagepath_fixture, propagateseeds0annotationspa
     assert polylines == PyJAMAS_FIXTURE.polylines
 
 
+@pytest.mark.usefixtures("imagepath_fixture")
+@pytest.mark.usefixtures("propagateseeds0annotationspath_fixture")
+@pytest.mark.usefixtures("expandseeds_parameters")
+@pytest.mark.usefixtures("expandnpropagateseedsannotationspath_fixture")
+def test_cbPropagateBalloons():
+    PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([propagateseeds0annotationspath_fixture])
+    PyJAMAS_FIXTURE.image.cbExpandSeeds(expandseeds_parameters[0], expandseeds_parameters[1], expandseeds_parameters[2],
+                                        wait_for_thread=True)
+    PyJAMAS_FIXTURE.image.cbExpandNPropagateSeeds(expandnpropagateseeds_parameters[0],
+                                                  expandnpropagateseeds_parameters[1],
+                                                  expandnpropagateseeds_parameters[2],
+                                                  expandnpropagateseeds_parameters[3],
+                                                  wait_for_thread=True)
+
+    polylines = PyJAMAS_FIXTURE.polylines.copy()
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([expandnpropagateseedsannotationspath_fixture])
+
+    assert polylines == PyJAMAS_FIXTURE.polylines
+
+
 def test_cbDisplayInfo():
     assert PyJAMAS_FIXTURE.image.cbDisplayInfo()
 
