@@ -46,6 +46,8 @@ Using pypi_
 
 Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
+**APPLE-INTEL**
+
 #. Install Python_ 3.10.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
@@ -54,64 +56,63 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ python -m pip install pyjamas-rfglab
 
-   or if you are in an Apple Silicon system (see below for an explanation as to why ... and be patient, this takes a bit longer, about 10-15 min):
+**APPLE-SILICON**
 
-   .. code-block:: bash
+#. Install Python_ 3.10.
 
-    $ python -m pip install --no-cache-dir pyqt5 --config-settings --confirm-license= --verbose pyjamas-rfglab
+#. Download and install PyJAMAS_. PyJAMAS_ uses PyQt5 to generate a cross-platform user interface. But there is no natively compiled version of PyQt5_ for Apple Silicon platforms in the pip_ package manager. So pip_ needs to compile PyQt5_. To ensure that the compilation goes well:
 
-   pip_ is a package manager for Python. pip_ is typically installed with Python_, but you can also install pip_ following these `instructions <https://pip.pypa.io/en/stable/installing/>`_.
+   a. Install the most recent version of homebrew_ for your platform. This is **key**, as using homebrew_ for MacOS-Intel will eventually lead to a PyQt5_ compiled for Intel and not Silicon processors.
 
-   After installing pip_, it is good practice to update it. To update pip_, open a terminal and type:
-
-   .. code-block:: bash
-
-    $ python –m pip install –U pip
-
-   substituting **python** with the name of the Python_ executable (typically **python3** in MacOS and Linux, and **py** in Windows).
-
-   **NOTES FOR APPLE SILICON USERS**
-
-   PyJAMAS_ supports the use of the GPU on the Silicon chips. To do this, install tensorflow-metal:
-
-   .. code-block:: bash
-
-    $ python -m pip install tensorflow-metal
-
-   *Known problems*
-
-   PyJAMAS_ uses PyQt5 to generate a cross-platform user interface. But there is no natively compiled version of PyQt5_ for Apple Silicon platforms. So pip_ needs to compile PyQt5_. To ensure that the compilation goes well:
-
-   #. Install the most recent version of homebrew_ for your platform.
-
-   #. Using homebrew_, install Qt5, which includes *qmake*, the tool that pip_ will use to build the PyQt5_ wheel:
+   b. Using homebrew_ (the version for your platform!!!), install Qt5, which includes *qmake*, the tool that pip_ will use to build the PyQt5_ wheel:
 
    .. code-block:: bash
 
     $ brew install qt5
 
-   #. Now you can proceed with the PyQt5_ and PyJAMAS_ installation:
+   c. Ensure that the version of Qt5 that you just installed is in your path, e.g. by typing:
+
+   .. code-block:: bash
+
+    $ export PATH="<path_to_qt5>/qt@5/bin:$PATH"
+
+   d. Now you can proceed with the PyQt5_ and PyJAMAS_ installation:
 
    .. code-block:: bash
 
     $ python -m pip install --no-cache-dir pyqt5 --config-settings --confirm-license= --verbose pyjamas-rfglab
 
-   *As an alternative*, mamba_ provides a wheel for PyQt5_ compatible with Apple Silicon platforms. So you can install PyQt5 with mamba_ (which is much faster than compiling from scratch) and then PyJAMAS_ with pip_:
+#. **As an alternative to the homebrew and pip combination**, mamba_, a different package manager, provides a wheel for PyQt5_ compatible with Apple Silicon platforms. So you can install PyQt5 with mamba_ (which is much faster than compiling from scratch) and then PyJAMAS_ with pip_:
 
    .. code-block:: bash
 
     $ mamba install pyqt
     $ python -m pip install pyjamas-rfglab
 
-   **NOTES FOR WINDOWS USERS**
+#. PyJAMAS_ supports the use of the GPU on the Silicon chips. You just need to install tensorflow-metal:
 
-   PyJAMAS_ supports the use of CUDA-enabled GPUs in Windows. Please, check here (https://tensorflow.org/install/gpu) for instructions on how to configure your system. Briefly:
+   .. code-block:: bash
 
-   #. Download and install the NVIDIA GPU drivers (https://www.nvidia.com/drivers).
+    $ python -m pip install tensorflow-metal
 
-   #. Download and install the CUDA Toolkit (https://developer.nvidia.com/cuda-toolkit-archive).
 
-   #. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
+**WINDOWS**
+
+#. Install Python_ 3.10.
+
+#. Download and install PyJAMAS_ by opening a terminal and typing:
+
+   .. code-block:: bash
+
+    $ python -m pip install pyjamas-rfglab
+
+#. PyJAMAS_ supports the use of CUDA-enabled GPUs in Windows. Please, check here (https://tensorflow.org/install/gpu) for instructions on how to configure your system. Briefly:
+
+   a. Download and install the NVIDIA GPU drivers (https://www.nvidia.com/drivers).
+
+   b. Download and install the CUDA Toolkit (https://developer.nvidia.com/cuda-toolkit-archive).
+
+   c. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
 
    *Known problems*:
 
@@ -129,31 +130,23 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
       #. Download and install the Microsoft C and C++ runtime libraries by running vcredist_x64.exe (https://docs.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
 
-   **NOTES FOR LINUX USERS**
+**LINUX**
+
+#. Install Python_ 3.10.
+
+#. Download and install PyJAMAS_ by opening a terminal and typing:
+
+   .. code-block:: bash
+
+    $ python -m pip install pyjamas-rfglab
 
    In Linux systems, you will need permissions to install PyJAMAS_ globally. To restrict the PyJAMAS_ installation to the current user, install it with:
 
    .. code-block:: bash
 
-    $ python3 –m pip install --user --no-cache-dir -U pyjamas-rfglab
+    $ python –m pip install --user --no-cache-dir -U pyjamas-rfglab
 
-#. The analysis of image batches in PyJAMAS_ can generate interactive Jupyter_ notebooks. Interactivity in Jupyter_ notebooks relies on ipywidgets_, a package installed with PyJAMAS_. Please, check the ipywidgets_ documentation if you have issues with interactivity in notebooks (e.g. there are no interactive features). Most often the following steps are sufficient to fix any issues:
-
-    a. Download and install the Nodejs_ JavaScript runtime.
-
-    b. Open a new terminal and execute the following command for JupyterLab:
-
-        .. code-block:: bash
-
-            $ jupyter labextension install @jupyter-widgets/jupyterlab-manager
-
-      or this one for Jupyter Notebook:
-
-        .. code-block:: bash
-
-            $ jupyter nbextension enable --py widgetsnbextension
-
-    c. Reopen your Jupyter_ server.
+**RUNNING PyJAMAS**
 
 #. To run PyJAMAS_, open a terminal and type:
 
@@ -168,6 +161,24 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
    .. code-block:: bash
 
     $ python -m pyjamas.pjscore
+
+#. The analysis of image batches in PyJAMAS_ can generate interactive Jupyter_ notebooks. Interactivity in Jupyter_ notebooks relies on ipywidgets_, a package installed with PyJAMAS_. Please, check the ipywidgets_ documentation if you have issues with interactivity in notebooks (e.g. there are no interactive features). Most often the following steps are sufficient to fix any issues:
+
+   a. Download and install the Nodejs_ JavaScript runtime.
+
+   b. Open a new terminal and execute the following command for JupyterLab:
+
+   .. code-block:: bash
+
+    $ jupyter labextension install @jupyter-widgets/jupyterlab-manager
+
+   or this one for Jupyter Notebook:
+
+   .. code-block:: bash
+
+    $ jupyter nbextension enable --py widgetsnbextension
+
+   c. Reopen your Jupyter_ server.
 
 Using virtual environments
 ==========================
