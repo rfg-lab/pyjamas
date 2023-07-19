@@ -26,7 +26,7 @@ The easiest way to install PyJAMAS_ is using the app for MacOS-Intel, MacOS-Sili
 
 **Known problems**:
 
-*Corrupt application / unidentified developer*
+#. *Corrupt application / unidentified developer*
 
 In MacOS, depending on the security settings, running the app for the first time can cause an error message indicating that the application is broken or from an unidentified developer. Check `here <https://support.apple.com/en-ca/guide/mac-help/mh40616/mac#:~:text=Control%2Dclick%20the%20app%20icon,you%20can%20any%20registered%20app.>`_ for ways to allow PyJAMAS_ to run. Alternatively, open a Terminal and type:
 
@@ -72,8 +72,9 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ python -m pip install tensorflow-metal
 
-   *Known problems*
-   If there are Intel versions of Qt5 installed in your system, the pip_ installation of PyQt5_ may fail. In that case, try the following work around:
+**Known problems**:
+
+#. If there are Intel versions of Qt5 installed in your system, the pip_ installation of PyQt5_ may fail. In that case, try the following work around:
 
    a. Install the most recent version of homebrew_ for your platform. This is **key**, as using homebrew_ for MacOS-Intel will eventually lead to a PyQt5_ compiled for Intel and not Silicon processors.
 
@@ -121,21 +122,21 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
    c. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
 
-   *Known problems*:
+**Known problems**:
 
-   - CUDA and cuDNN are picky with the version of each other that they talk to. If PyJAMAS_ displays an error that cusolver64_10.dll is not found:
+#. CUDA and cuDNN are picky with the version of each other that they talk to. If PyJAMAS_ displays an error that cusolver64_10.dll is not found:
 
-      #. Go to the folder C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\V11.2\\bin (replacing V11.2 by whichever version you installed).
+   a. Go to the folder C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\V11.2\\bin (replacing V11.2 by whichever version you installed).
 
-      #. Create a copy of the file cusolver64_11.dll.
+   b. Create a copy of the file cusolver64_11.dll.
 
-      #. Rename the copy as cusolver64_10.dll.
+   c. Rename the copy as cusolver64_10.dll.
 
-   - Import skimage can cause the following error: "ImportError: DLL load failed while importing _rolling_ball_cy: The specified module could not be found.". To fix the error:
+#. Import skimage can cause the following error: "ImportError: DLL load failed while importing _rolling_ball_cy: The specified module could not be found.". To fix the error:
 
-      #. The error is caused because the system is missing the Microsoft C and C++ runtime libraries. These libraries are required by many applications built by using Microsoft C and C++ tools.
+   a. The error is caused because the system is missing the Microsoft C and C++ runtime libraries. These libraries are required by many applications built by using Microsoft C and C++ tools.
 
-      #. Download and install the Microsoft C and C++ runtime libraries by running vcredist_x64.exe (https://docs.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
+   b. Download and install the Microsoft C and C++ runtime libraries by running vcredist_x64.exe (https://docs.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
 
 **LINUX**
 
@@ -147,7 +148,9 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ python -m pip install pyjamas-rfglab
 
-   In Linux systems, you will need permissions to install PyJAMAS_ globally. To restrict the PyJAMAS_ installation to the current user, install it with:
+**Known problems**:
+
+#. In Linux systems, you will need permissions to install PyJAMAS_ globally. To restrict the PyJAMAS_ installation to the current user, install it with:
 
    .. code-block:: bash
 
@@ -168,6 +171,8 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
    .. code-block:: bash
 
     $ python -m pyjamas.pjscore
+
+**Known problems**:
 
 #. The analysis of image batches in PyJAMAS_ can generate interactive Jupyter_ notebooks. Interactivity in Jupyter_ notebooks relies on ipywidgets_, a package installed with PyJAMAS_. Please, check the ipywidgets_ documentation if you have issues with interactivity in notebooks (e.g. there are no interactive features). Most often the following steps are sufficient to fix any issues:
 
