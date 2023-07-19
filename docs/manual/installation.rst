@@ -60,7 +60,20 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
 #. Install Python_ 3.10.
 
-#. Download and install PyJAMAS_. PyJAMAS_ uses PyQt5 to generate a cross-platform user interface. But there is no natively compiled version of PyQt5_ for Apple Silicon platforms in the pip_ package manager. So pip_ needs to compile PyQt5_. To ensure that the compilation goes well:
+#. Download and install PyJAMAS_. PyJAMAS_ uses PyQt5 to generate a cross-platform user interface. But there is no natively compiled version of PyQt5_ for Apple Silicon platforms in the pip_ package manager. So pip_ needs to compile PyQt5_. To this end run the following in a terminal (and be patient, this will take a while):
+
+   .. code-block:: bash
+
+    $ python -m pip install --no-cache-dir pyqt5 --config-settings --confirm-license= --verbose pyjamas-rfglab
+
+#. PyJAMAS_ supports the use of the GPU on the Silicon chips. You just need to install tensorflow-metal:
+
+   .. code-block:: bash
+
+    $ python -m pip install tensorflow-metal
+
+   *Known problems*
+   If there are Intel versions of Qt5 installed in your system, the pip_ installation of PyQt5_ may fail. In that case, try the following work around:
 
    a. Install the most recent version of homebrew_ for your platform. This is **key**, as using homebrew_ for MacOS-Intel will eventually lead to a PyQt5_ compiled for Intel and not Silicon processors.
 
@@ -76,24 +89,18 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ export PATH="<path_to_qt5>/qt@5/bin:$PATH"
 
-   d. Now you can proceed with the PyQt5_ and PyJAMAS_ installation:
+   d. Now you may proceed with the PyJAMAS_ installation as above:
 
    .. code-block:: bash
 
     $ python -m pip install --no-cache-dir pyqt5 --config-settings --confirm-license= --verbose pyjamas-rfglab
 
-#. **As an alternative to the homebrew and pip combination**, mamba_, a different package manager, provides a wheel for PyQt5_ compatible with Apple Silicon platforms. So you can install PyQt5 with mamba_ (which is much faster than compiling from scratch) and then PyJAMAS_ with pip_:
+   e. **As an alternative to the homebrew and pip combination**, mamba_, a different package manager, provides a wheel for PyQt5_ compatible with Apple Silicon platforms. So you can install PyQt5 with mamba_ (which is much faster than compiling from scratch) and then PyJAMAS_ with pip_:
 
    .. code-block:: bash
 
     $ mamba install pyqt
     $ python -m pip install pyjamas-rfglab
-
-#. PyJAMAS_ supports the use of the GPU on the Silicon chips. You just need to install tensorflow-metal:
-
-   .. code-block:: bash
-
-    $ python -m pip install tensorflow-metal
 
 
 **WINDOWS**
