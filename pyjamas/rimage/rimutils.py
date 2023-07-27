@@ -421,7 +421,7 @@ class rimutils:
     def astar_heuristic_euclidean(cls, a, b):
         (x1, y1) = a
         (x2, y2) = b
-        return cls.HEURISTIC_WEIGHT * ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
+        return cls.HEURISTIC_WEIGHT * (((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5)
 
     @classmethod
     def path_astar(cls, agraph, src, dst, heuristic_weight=0.0):
