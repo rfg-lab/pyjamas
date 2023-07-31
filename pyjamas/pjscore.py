@@ -123,7 +123,7 @@ class PyJAMAS(QtCore.QObject):
     zoom_factors: tuple = (1., 2., 4., 8., .125, .25, .5)
 
     livewire_margin: int = 5
-    livewire_gaussian_sigma: float = 0.  # defaults to Dijkstra.
+    livewire_gaussian_sigma: float = 0.
     balloon_crop_size: int = 50  # crop size used to inflate balloons
 
     undo_stack_size: int = 500
