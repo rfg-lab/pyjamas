@@ -317,28 +317,28 @@ class RCBOptions(RCallback):
 
         return True
 
-    def cbSetLiveWireHeuristicWeight(self, weight: Optional[float] = None) -> bool:
+    def cbSetLiveWireSmoothGaussian(self, sigma: Optional[float] = None) -> bool:
         """
-        Set the weight of the distance heuristic used in the A* algorithm for LiveWire segmentation.
-        A weight of 0.0 is equivalent to Dijkstra's algorithm.
+        Set the standard deviation of the Gaussian used to smoothen images for LiveWire segmentation.
+        A weight of 0.0 is no smoothing.
 
-        :param weight: weight assigned to distance heuristic.
-        :return: True if heuristic weight was changed, False otherwise.
+        :param sigma: standard deviation of the Gaussian used for image smoothing.
+        :return: True if sigma was changed, False otherwise.
         """
-        theweight: float = 0.
+        thesigma: float = 0.
         ok_flag: bool = True
 
-        if weight is None or not weight:
+        if sigma is None or not sigma:
             # Read user input for margin size.
-            theweight, ok_flag = QtWidgets.QInputDialog.getDouble(None, 'Set heuristic weight: ',
-                                                                  'Enter new weight: ',
-                                                                  self.pjs.livewire_heuristic_weight, 0)
+            thesigma, ok_flag = QtWidgets.QInputDialog.getDouble(None, 'Set Gaussian sigma for LiveWire segmentation: ',
+                                                                  'Enter new sigma: ',
+                                                                 self.pjs.livewire_gaussian_sigma, 0)
         else:
-            theweight = weight
+            thesigma = sigma
             ok_flag = True
 
-        if ok_flag and (theweight >= 0.):
-            self.pjs.livewire_heuristic_weight = theweight
+        if ok_flag and (thesigma >= 0.):
+            self.pjs.livewire_gaussian_sigma = thesigma
             return True
         else:
             return False

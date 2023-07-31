@@ -421,11 +421,10 @@ class rimutils:
     def astar_heuristic_euclidean(cls, a, b):
         (x1, y1) = a
         (x2, y2) = b
-        return cls.HEURISTIC_WEIGHT * (((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5)
+        return ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
 
     @classmethod
-    def path_astar(cls, agraph, src, dst, heuristic_weight=0.0):
-        cls.HEURISTIC_WEIGHT = heuristic_weight
+    def path_astar(cls, agraph, src, dst):
         return astar_path(agraph, tuple(src), tuple(dst), heuristic=cls.astar_heuristic_euclidean)
 
     # 4 neighbours (removing pixels outside the image).
