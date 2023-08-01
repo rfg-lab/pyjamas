@@ -103,7 +103,7 @@ class RCBAnnotations(RCallback):
         """
         Set annotation mode to add/remove polylines using the LiveWire algorithm for semi-automated object delineation.
         The LiveWire is implemented using an A* algorithm, with a Euclidean distance heuristic that is weighted by
-        self.pjs.livewire_heuristic_weight (a weight of 0.0 is the equivalent of Dijkstra's minimal cost path search).
+        self.pjs.livewire_gaussian_sigma (a weight of 0.0 is the equivalent of Dijkstra's minimal cost path search).
 
         :return: True.
         """

@@ -48,7 +48,7 @@ class rimage:
         self.image_array: numpy.array = image_in
 
     # Return a tuple with all the points between thesrc and thedst. thesrc and thedst are in (r, c) format
-    def livewire(self, thesrc, thedst, margin, xy=False, heuristic_weight=0.0):
+    def livewire(self, thesrc, thedst, margin, xy=False, smooth_factor=0.0):
         # Copy parameters. This is critical. I had a headache, because the function was modifying the parameter values.
         src = thesrc.copy()
         dst = thedst.copy()
@@ -78,8 +78,10 @@ class rimage:
         # Doing im = numpy.max(im) - im produces the same result, but reallocates the memory.
 
         # Create graph.
-        G = rimutils.rimutils.makeGraphX(im)
-        path = rimutils.rimutils.path_astar(G, tuple(src), tuple(dst), heuristic_weight)
+        G = rimutils.rimutils.makeGraphX(rimutils.rimutils.gaussian_smoothing(im, smooth_factor))
+
+        # Find shortest path.
+        path = rimutils.rimutils.path_astar(G, tuple(src), tuple(dst))
 
         # Generate coordinates.
         if xy:
