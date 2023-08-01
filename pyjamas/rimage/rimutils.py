@@ -1098,7 +1098,7 @@ class rimutils:
         # seed_image = seed_image.astype(numpy.int32)
         # labels = cv2.watershed(image_color, seed_image)
 
-        labels = watershed(image, seed_image, connectivity=2)  # , mask=image)
+        labels = watershed(image, seed_image.astype(int), connectivity=2)  # , mask=image)  # seed image must be int type.
 
         # Extract contours.
         return cls.extract_contours(labels, border_objects)
