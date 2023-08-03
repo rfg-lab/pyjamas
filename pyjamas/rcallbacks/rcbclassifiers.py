@@ -200,14 +200,14 @@ class RCBClassifiers(RCallback):
                 self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
                                    stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
             else:
-                self._generate_neuralnet_notebook(parameters)
+                self._generate_neuralnet_notebook(parameters, classifier_types.RESCUNET.value)
 
             return True
 
         else:
             return False
 
-    def _generate_neuralnet_notebook(self, parameters: dict, architecture: classifier_types) -> bool:
+    def _generate_neuralnet_notebook(self, parameters: dict, architecture: classifier_types = classifier_types.UNET.value) -> bool:
         # Follow scheme of path generation from measure notebook from rcbbatchprocess._save_notebook
         path = parameters.get('notebook_path')
 
