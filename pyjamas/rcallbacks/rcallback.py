@@ -20,7 +20,7 @@ import os
 from typing import Callable, List, Optional, Tuple
 
 import numpy
-from PyQt5 import QtCore, QtGui
+from PyQt6 import QtCore, QtGui
 
 import pyjamas.pjscore as pjscore
 from pyjamas.pjsthreads import Thread

@@ -24,7 +24,7 @@ import time
 from typing import List, Optional, Tuple
 
 import numpy
-from PyQt5 import QtCore, QtWidgets, QtGui
+from PyQt6 import QtCore, QtWidgets, QtGui
 from shapely.geometry import Point
 from scipy import ndimage
 from scipy.spatial import ConvexHull
@@ -78,10 +78,10 @@ class RCBImage(RCallback):
             dialog = QtWidgets.QDialog()
             ui = dialogs.adjustcontrast.AdjustContrastDialog(self.pjs)
             ui.setupUi(dialog, self.pjs.min_pix_percentile, self.pjs.max_pix_percentile)
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
 
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
 
             if continue_flag:
                 parameters = ui.parameters()
@@ -732,11 +732,11 @@ class RCBImage(RCallback):
             # Otherwise, when you delete the exec line and the method ends, there are no references to the
             # dialog object and it will disappear.
             # You will also need to comment out the dialog.close() below.
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
 
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             theparameters = ui.parameters()
 
             dialog.close()
@@ -804,10 +804,10 @@ class RCBImage(RCallback):
 
             ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice,
                        gaussian_sigma=dialogs.expandseeds.ExpandSeedsDialog.gaussianSigma)
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             theparameters = ui.parameters()
 
             dialog.close()
@@ -862,10 +862,10 @@ class RCBImage(RCallback):
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        xcorrwinsz=dialogs.propagateseeds.PropagateSeedsDialog.window_size)
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             theparameters = ui.parameters()
 
             dialog.close()
@@ -925,10 +925,10 @@ class RCBImage(RCallback):
             firstSlice = self.pjs.curslice + 1
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice)
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             theparameters_tuple = ui.parameters()
             theparameters = {'first': theparameters_tuple[0], 'last': theparameters_tuple[1]}
 
@@ -994,10 +994,10 @@ class RCBImage(RCallback):
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice,
                        gaussian_sigma=dialogs.expandseeds.ExpandSeedsDialog.gaussianSigma)
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             theparameters = ui.parameters()
 
             dialog.close()
@@ -1061,10 +1061,10 @@ class RCBImage(RCallback):
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        gaussian_sigma=dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog.gaussianSigma,
                        xcorrwinsz=dialogs.expandnpropagateseeds.ExpandNPropagateSeedsDialog.window_size)
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             theparameters = ui.parameters()
 
             dialog.close()
@@ -1469,10 +1469,10 @@ class RCBImage(RCallback):
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice,
                        xcorrwinsz=dialogs.propagateseeds.PropagateSeedsDialog.window_size)
             dialog.setWindowTitle("Propagate balloons")
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             theparameters = ui.parameters()
 
             dialog.close()

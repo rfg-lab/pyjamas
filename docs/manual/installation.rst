@@ -9,7 +9,7 @@
 .. _Nodejs: https://nodejs.org/
 .. _pip: https://pip.pypa.io
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
-.. _PyQt5: https://www.riverbankcomputing.com/software/pyqt/
+.. _PyQt6: https://www.riverbankcomputing.com/software/pyqt/
 .. _pypi: https://pypi.org
 .. _Python: https://www.python.org/downloads/
 .. _venv: https://docs.python.org/3/library/venv.html
@@ -60,7 +60,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
 #. Install Python_ 3.10.
 
-#. Download and install PyJAMAS_. PyJAMAS_ uses PyQt5 to generate a cross-platform user interface. But there is no natively compiled version of PyQt5_ for Apple Silicon platforms in the pip_ package manager. So pip_ needs to compile PyQt5_. To this end run the following in a terminal (and be patient, this will take a while):
+#. Download and install PyJAMAS_. PyJAMAS_ uses PyQt6 to generate a cross-platform user interface. But there is no natively compiled version of PyQt6_ for Apple Silicon platforms in the pip_ package manager. So pip_ needs to compile PyQt6_. To this end run the following in a terminal (and be patient, this will take a while):
 
    .. code-block:: bash
 
@@ -74,11 +74,11 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
 **Known problems**:
 
-#. If there are Intel versions of Qt5 installed in your system, the pip_ installation of PyQt5_ may fail. In that case, try the following work around:
+#. If there are Intel versions of Qt5 installed in your system, the pip_ installation of PyQt6_ may fail. In that case, try the following work around:
 
-   a. Install the most recent version of homebrew_ for your platform. This is **key**, as using homebrew_ for MacOS-Intel will eventually lead to a PyQt5_ compiled for Intel and not Silicon processors.
+   a. Install the most recent version of homebrew_ for your platform. This is **key**, as using homebrew_ for MacOS-Intel will eventually lead to a PyQt6_ compiled for Intel and not Silicon processors.
 
-   b. Using homebrew_ (the version for your platform!!!), install Qt5, which includes *qmake*, the tool that pip_ will use to build the PyQt5_ wheel:
+   b. Using homebrew_ (the version for your platform!!!), install Qt5, which includes *qmake*, the tool that pip_ will use to build the PyQt6_ wheel:
 
    .. code-block:: bash
 
@@ -96,7 +96,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ python -m pip install --no-cache-dir pyqt5 --config-settings --confirm-license= --verbose pyjamas-rfglab
 
-   e. **As an alternative to the homebrew and pip combination**, mamba_, a different package manager, provides a wheel for PyQt5_ compatible with Apple Silicon platforms. So you can install PyQt5 with mamba_ (which is much faster than compiling from scratch) and then PyJAMAS_ with pip_:
+   e. **As an alternative to the homebrew and pip combination**, mamba_, a different package manager, provides a wheel for PyQt6_ compatible with Apple Silicon platforms. So you can install PyQt6 with mamba_ (which is much faster than compiling from scratch) and then PyJAMAS_ with pip_:
 
    .. code-block:: bash
 

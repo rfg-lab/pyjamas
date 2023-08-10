@@ -23,8 +23,8 @@ from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as NavigationToolbar
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
-from PyQt5.QtCore import Qt as Qt
-from PyQt5.QtWidgets import QDialog, QApplication, QVBoxLayout
+from PyQt6.QtCore import Qt as Qt
+from PyQt6.QtWidgets import QDialog, QApplication, QVBoxLayout
 
 
 class MatplotlibDialog(QDialog):
@@ -64,7 +64,7 @@ class MatplotlibDialog(QDialog):
 
         # Remove close/maximize/minimize buttons, and leave title bar.
         # https://doc.qt.io/archives/qtjambi-4.5.2_01/com/trolltech/qt/core/Qt.WindowType.html
-        self.setWindowFlags(Qt.CustomizeWindowHint | Qt.WindowTitleHint)
+        self.setWindowFlags(Qt.WindowType.CustomizeWindowHint | Qt.WindowType.WindowTitleHint)
 
     def set_figure(self, figure: Optional[Figure] = None) -> bool:
         if self.figure is not None:
@@ -95,4 +95,4 @@ if __name__ == '__main__':
     main = MatplotlibDialog()
     main.show()
 
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

@@ -21,7 +21,7 @@ from typing import Optional
 
 import matplotlib.pyplot as plt
 import matplotlib as mpl
-from PyQt5 import QtWidgets
+from PyQt6 import QtWidgets
 
 from pyjamas.pjscore import undo_modes
 from pyjamas.rcallbacks.rcallback import RCallback

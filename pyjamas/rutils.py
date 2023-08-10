@@ -26,7 +26,7 @@ from typing import Iterable, List, Optional, Tuple
 
 import matplotlib
 import numpy
-from PyQt5 import QtGui, QtWidgets, QtCore
+from PyQt6 import QtGui, QtWidgets, QtCore
 from scipy.spatial import ConvexHull, Delaunay
 from scipy.spatial.distance import cdist
 import seaborn as sns

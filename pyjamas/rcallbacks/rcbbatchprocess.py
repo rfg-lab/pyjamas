@@ -28,7 +28,7 @@ from nbformat.notebooknode import NotebookNode
 import numpy
 import pandas as pd
 # import pylustrator
-from PyQt5 import QtWidgets
+from PyQt6 import QtWidgets
 import seaborn as sns
 from scipy.optimize import leastsq
 import skimage.io as sio
@@ -138,10 +138,10 @@ class RCBBatchProcess(RCallback):
             dialog = QtWidgets.QDialog()
             ui = BatchProjectConcatenateDialog()
             ui.setupUi(dialog)
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             theparameters = ui.parameters()
             theparameters['projection_type'] = projection_type
 
@@ -190,10 +190,10 @@ class RCBBatchProcess(RCallback):
             ui = BatchResizeDialog()
             ui.setupUi(dialog)
 
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
 
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
 
             if continue_flag:
                 parameters = ui.parameters()
@@ -301,10 +301,10 @@ class RCBBatchProcess(RCallback):
             ui = BatchMeasureDialog()
             ui.setupUi(dialog)
 
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
 
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
 
             if continue_flag:
                 parameters = ui.parameters()
