@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from PyQt5 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 
 
 class TextDialog(object):
@@ -30,7 +30,7 @@ class TextDialog(object):
     def setupUi(self, Dialog):
         Dialog.setObjectName("Dialog")
         Dialog.resize(653, 459)
-        Dialog.setWindowFlags(QtCore.Qt.CustomizeWindowHint)  # Disable maximize, minimize, close buttons - this last one can block mouse interaction with the main window.
+        Dialog.setWindowFlags(QtCore.Qt.WindowType.CustomizeWindowHint)  # Disable maximize, minimize, close buttons - this last one can block mouse interaction with the main window.
         self.okButton = QtWidgets.QPushButton(Dialog)
         self.okButton.setGeometry(QtCore.QRect(520, 420, 113, 32))
         self.okButton.setObjectName("okButton")
@@ -48,7 +48,7 @@ class TextDialog(object):
         self.okButton.setText(_translate("Dialog", "Cool!"))
 
     def show(self):
-        self.dialog.exec_()
+        self.dialog.exec()
         self.dialog.show()
 
     def resize(self, w: int, h: int):

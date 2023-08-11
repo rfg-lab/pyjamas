@@ -20,7 +20,7 @@ from typing import Optional
 
 import numpy
 import copy
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
 
 import pyjamas.dialogs as dialogs
 from pyjamas.pjscore import PyJAMAS
@@ -41,7 +41,7 @@ class RCBAnnotations(RCallback):
         """
 
         self.pjs.annotation_mode = PyJAMAS.no_annotations
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.ArrowCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.ArrowCursor)
 
         return True
 
@@ -69,7 +69,7 @@ class RCBAnnotations(RCallback):
         """
 
         self.pjs.annotation_mode = PyJAMAS.fiducial_annotations
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 
@@ -82,7 +82,7 @@ class RCBAnnotations(RCallback):
 
         self.pjs.annotation_mode = PyJAMAS.rectangle_annotations
         self.pjs._poly_ = []
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 
@@ -95,7 +95,7 @@ class RCBAnnotations(RCallback):
 
         self.pjs.annotation_mode = PyJAMAS.polyline_annotations
         self.pjs._poly_ = []
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 
@@ -109,7 +109,7 @@ class RCBAnnotations(RCallback):
         """
 
         self.pjs.annotation_mode = PyJAMAS.livewire_annotations
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 
@@ -121,7 +121,7 @@ class RCBAnnotations(RCallback):
         """
 
         self.pjs.annotation_mode = PyJAMAS.inflate_balloon
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 
@@ -133,7 +133,7 @@ class RCBAnnotations(RCallback):
         """
 
         self.pjs.annotation_mode = PyJAMAS.copy_polyline
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 
@@ -164,7 +164,7 @@ class RCBAnnotations(RCallback):
         """
 
         self.pjs.annotation_mode = PyJAMAS.move_polyline
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 
@@ -176,7 +176,7 @@ class RCBAnnotations(RCallback):
         """
 
         self.pjs.annotation_mode = PyJAMAS.select_polyline_erosion_dilation
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 
@@ -200,10 +200,10 @@ class RCBAnnotations(RCallback):
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
 
             ui.setupUi(dialog, firstslice=firstSlice, lastslice=lastSlice)
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             theparameters_tuple = ui.parameters()
             theparameters = {'first': theparameters_tuple[0], 'last': theparameters_tuple[1]}
 
@@ -354,7 +354,7 @@ class RCBAnnotations(RCallback):
         """
 
         self.pjs.annotation_mode = PyJAMAS.delete_fiducials_outside_polyline
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 
@@ -366,7 +366,7 @@ class RCBAnnotations(RCallback):
         """
 
         self.pjs.annotation_mode = PyJAMAS.delete_fiducials_inside_polyline
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 

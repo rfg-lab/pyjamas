@@ -24,7 +24,7 @@ numba.warnings.filterwarnings('ignore', '', numba.NumbaWarning)
 
 import numpy
 import scipy.ndimage as sciim
-import PyQt5.QtGui
+import PyQt6.QtGui
 from shapely.geometry import LineString
 
 from pyjamas.rannotations import *
@@ -52,7 +52,7 @@ class RPolyline(rannotation.RAnnotation):
         super().__init__()
 
         # Define object variables here.
-        if type(point_list) == PyQt5.QtGui.QPolygonF:
+        if type(point_list) == PyQt6.QtGui.QPolygonF:
             thepoints = [[apoint.x(), apoint.y()] for apoint in point_list]
             self.points = numpy.asarray(thepoints)
             self.closed_flag = point_list.isClosed()

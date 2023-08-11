@@ -18,7 +18,7 @@
 
 from matplotlib.figure import Figure
 import numpy
-from PyQt5 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 import skimage.filters
 from skimage.morphology import dilation, square
 
@@ -88,7 +88,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.dialog = Dialog
         self.dialog.setObjectName("Dialog")
         self.dialog.resize(917, 685)
-        sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
+        sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.dialog.sizePolicy().hasHeightForWidth())
@@ -99,8 +99,8 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         self.previewCB.setChecked(FindSeedsDialog.preview)
         self.buttonBox = QtWidgets.QDialogButtonBox(self.dialog)
         self.buttonBox.setGeometry(QtCore.QRect(-150, 307, 341, 32))
-        self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel | QtWidgets.QDialogButtonBox.Ok)
+        self.buttonBox.setOrientation(QtCore.Qt.Orientation.Horizontal)
+        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.StandardButton.Cancel | QtWidgets.QDialogButtonBox.StandardButton.Ok)
         self.buttonBox.setObjectName("buttonBox")
         self.groupBox_2 = QtWidgets.QGroupBox(self.dialog)
         self.groupBox_2.setGeometry(QtCore.QRect(20, 20, 181, 101))
