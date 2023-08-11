@@ -616,7 +616,7 @@ class RCBBatchProcess(RCallback):
 
             all_data['time (min)'].values[min_ind + index_list] = self.t[0:index_list.size]
 
-            # REMEMBER: index_list is an ndarray with the relative indeces to use.
+            # REMEMBER: index_list is an ndarray with the relative indexes to use.
             all_data['area (\u03BCm\u00B2)'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1']) * (
                     self.xy_res ** 2)
 

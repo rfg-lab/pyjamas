@@ -1123,7 +1123,7 @@ class PyJAMAS(QtCore.QObject):
         pjfiles = []
         siestafiles = []
 
-        replace_flag: bool = kb != QtCore.Qt.Key.Key_Alt
+        replace_flag: bool = kb != QtCore.Qt.KeyboardModifier.AltModifier
 
         for file_name in filename_list:
             if not os.path.exists(file_name):

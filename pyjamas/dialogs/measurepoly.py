@@ -115,7 +115,7 @@ class MeasurePolyDialog(object):
         sizePolicy.setHeightForWidth(self.editFilename.sizePolicy().hasHeightForWidth())
         self.editFilename.setSizePolicy(sizePolicy)
         self.editFilename.setMaximumSize(QtCore.QSize(16777215, 20))
-        self.editFilename.setLineWrapMode(QtWidgets.QPlainTextEdit.NoWrap)
+        self.editFilename.setLineWrapMode(QtWidgets.QPlainTextEdit.LineWrapMode.NoWrap)
         self.editFilename.setPlainText(MeasurePolyDialog.savepath)
         self.editFilename.setObjectName("editFilename")
         self.buttonBox.raise_()
