@@ -23,7 +23,7 @@ import shutil
 import sys
 from typing import Optional
 
-from PyQt5 import QtWidgets
+from PyQt6 import QtWidgets
 
 import pyjamas.pjscore as pjscore
 from pyjamas.rcallbacks.rcallback import RCallback

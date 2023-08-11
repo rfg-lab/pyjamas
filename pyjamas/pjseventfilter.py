@@ -17,7 +17,7 @@
 """
 
 import numpy
-from PyQt5 import QtCore, QtWidgets, QtGui
+from PyQt6 import QtCore, QtWidgets, QtGui
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjscore import undo_modes
@@ -64,9 +64,9 @@ class PJSEventFilter(QtCore.QObject):
         # CAPTURE MOUSE EVENTS HERE!!! SEE BELOW (elif) FOR KEYBOARD EVENTS.
         if type(source) == QtWidgets.QWidget:
             # Event coordinates.
-            # if event.type() == QtCore.QEvent.MouseButtonPress:
-            if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
-                thepoint = self.pjs.gView.mapToScene(event.x(), event.y())
+            # if event.type() == QtCore.QEvent.Type.MouseButtonPress:
+            if event.type() in (QtCore.QEvent.Type.MouseMove, QtCore.QEvent.Type.MouseButtonPress, QtCore.QEvent.Type.MouseButtonRelease):
+                thepoint = self.pjs.gView.mapToScene(event.position().toPoint())
 
                 # The mouse position is determined as the floor of the current floating point position
                 # (using int would shift the coordinate to the one below or to the right before moving the
@@ -85,41 +85,41 @@ class PJSEventFilter(QtCore.QObject):
                     self.y = self.pjs.height - 1
 
             # Mouse click: display pixel coordinates and value.
-            if event.type() == QtCore.QEvent.MouseMove and 0 <= self.x < self.pjs.width and 0 <= self.y < self.pjs.height:
+            if event.type() == QtCore.QEvent.Type.MouseMove and 0 <= self.x < self.pjs.width and 0 <= self.y < self.pjs.height:
                 self.pjs.statusbar.showMessage(
                     str(self.pjs.curslice + 1) + '/' + str(self.pjs.n_frames) + '\t(' + str(self.x) + ', ' + str(
                         self.y) + '): ' + str(self.pjs.imagedata[self.y, self.x]))
 
             # Orthogonal views tracker.
-            if self.pjs.slicetracker is not None and event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton:
+            if self.pjs.slicetracker is not None and event.type() == QtCore.QEvent.Type.MouseMove and event.buttons() == QtCore.Qt.MouseButton.LeftButton:
                 self.pjs.slicetracker = (self.x, self.y)
                 self.pjs.orthogonal_views.reloadViews()
 
-            elif self.pjs.annotation_mode == PyJAMAS.fiducial_annotations and event.type() == QtCore.QEvent.MouseButtonPress:
-                if event.buttons() == QtCore.Qt.LeftButton:
+            elif self.pjs.annotation_mode == PyJAMAS.fiducial_annotations and event.type() == QtCore.QEvent.Type.MouseButtonPress:
+                if event.buttons() == QtCore.Qt.MouseButton.LeftButton:
                     self.pjs.addFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
 
-                elif event.buttons() == QtCore.Qt.RightButton:
+                elif event.buttons() == QtCore.Qt.MouseButton.RightButton:
                     self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
 
             elif self.pjs.annotation_mode == PyJAMAS.rectangle_annotations:
-                if event.type() == QtCore.QEvent.MouseButtonPress:
+                if event.type() == QtCore.QEvent.Type.MouseButtonPress:
                     # Store first coordinate if left click ...
-                    if event.buttons() == QtCore.Qt.LeftButton:
+                    if event.buttons() == QtCore.Qt.MouseButton.LeftButton:
                         self.pjs._poly_ = [self.x, self.y]
 
                     # ... or delete polygon if right click.
-                    elif event.buttons() == QtCore.Qt.RightButton:
+                    elif event.buttons() == QtCore.Qt.MouseButton.RightButton:
                         self.pjs.removePolyline(self.x, self.y,
                                                 self.pjs.curslice, pushundo=True)  # CAN WE JUST HAVE ONE removeAnnotationItem function?
 
-                elif event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton:  # Mouse move events will occur only when a mouse button is pressed down, unless mouse tracking has been enabled with QWidget.setMouseTracking()
+                elif event.type() == QtCore.QEvent.Type.MouseMove and event.buttons() == QtCore.Qt.MouseButton.LeftButton:  # Mouse move events will occur only when a mouse button is pressed down, unless mouse tracking has been enabled with QWidget.setMouseTracking()
                     if self.pjs._agraphicsitem_ and self.pjs._agraphicsitem_.scene():
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
                     # If shift is not pressed, draw a rectangle, a square if it is pressed.
                     modifierPressed = QtWidgets.QApplication.keyboardModifiers()
-                    if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                    if (modifierPressed & QtCore.Qt.KeyboardModifier.ShiftModifier) != QtCore.Qt.KeyboardModifier.ShiftModifier:
                         x = self.x
                         y = self.y
                     else:
@@ -141,7 +141,7 @@ class PJSEventFilter(QtCore.QObject):
                         self.pjs._poly_[1]), str(abs(self.pjs._poly_[0] - x) + 1),
                         str(abs(self.pjs._poly_[1] - y) + 1)))
 
-                elif event.type() == QtCore.QEvent.MouseButtonRelease and self.pjs._poly_ != []:
+                elif event.type() == QtCore.QEvent.Type.MouseButtonRelease and self.pjs._poly_ != []:
                     if self.pjs._agraphicsitem_ and self.pjs._agraphicsitem_.scene():
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
@@ -149,7 +149,7 @@ class PJSEventFilter(QtCore.QObject):
                     y0 = self.pjs._poly_[1]
 
                     modifierPressed = QtWidgets.QApplication.keyboardModifiers()
-                    if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                    if (modifierPressed & QtCore.Qt.KeyboardModifier.ShiftModifier) != QtCore.Qt.KeyboardModifier.ShiftModifier:
                         x1 = self.x
                         y1 = self.y
                     else:
@@ -173,9 +173,9 @@ class PJSEventFilter(QtCore.QObject):
                                          pushundo=True)
 
             elif self.pjs.annotation_mode == PyJAMAS.polyline_annotations:
-                if event.type() == QtCore.QEvent.MouseButtonPress:
+                if event.type() == QtCore.QEvent.Type.MouseButtonPress:
                     # Store coordinate if left click ...
-                    if event.buttons() == QtCore.Qt.LeftButton:
+                    if event.buttons() == QtCore.Qt.MouseButton.LeftButton:
                         self.pjs._poly_.append([self.x, self.y])
 
                         if self.pjs._agraphicsitem_ and self.pjs._agraphicsitem_.scene():
@@ -184,7 +184,7 @@ class PJSEventFilter(QtCore.QObject):
                         self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
 
                     # Delete last point if middle click
-                    elif event.buttons() == QtCore.Qt.RightButton and self.pjs._poly_ != [] and len(self.pjs._poly_) >= 2:
+                    elif event.buttons() == QtCore.Qt.MouseButton.RightButton and self.pjs._poly_ != [] and len(self.pjs._poly_) >= 2:
                         self.pjs._poly_ = self.pjs._poly_[0:-1]
                         if self.pjs._agraphicsitem_ and self.pjs._agraphicsitem_.scene():
                             self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
@@ -194,11 +194,11 @@ class PJSEventFilter(QtCore.QObject):
 
                             self.pjs._agraphicsitem_, _ = self.pjs.drawPath(apoly)
                     # ... or delete polygon if right click.
-                    elif event.buttons() == QtCore.Qt.RightButton:
+                    elif event.buttons() == QtCore.Qt.MouseButton.RightButton:
                         self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
 
                 # Redraw polyline as the user moves the cursor.
-                elif event.type() == QtCore.QEvent.MouseMove and self.pjs._poly_ != []:
+                elif event.type() == QtCore.QEvent.Type.MouseMove and self.pjs._poly_ != []:
                     if self.pjs._agraphicsitem_ and self.pjs._agraphicsitem_.scene():
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
@@ -208,7 +208,7 @@ class PJSEventFilter(QtCore.QObject):
                         self.pjs._agraphicsitem_, _ = self.pjs.drawPath(apoly)
 
                 # Add polyline as mouse button is released.
-                elif event.type() == QtCore.QEvent.MouseButtonDblClick and self.pjs._poly_ != []:
+                elif event.type() == QtCore.QEvent.Type.MouseButtonDblClick and self.pjs._poly_ != []:
                     if self.pjs._agraphicsitem_ and self.pjs._agraphicsitem_.scene():
                         self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
@@ -221,7 +221,7 @@ class PJSEventFilter(QtCore.QObject):
 
                     # If shift is not pressed, go back to origin.
                     modifierPressed = QtWidgets.QApplication.keyboardModifiers()
-                    if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                    if (modifierPressed & QtCore.Qt.KeyboardModifier.ShiftModifier) != QtCore.Qt.KeyboardModifier.ShiftModifier:
                         apoly.append([self.pjs._poly_[0][0], self.pjs._poly_[0][1]])
 
                     self.pjs._poly_ = []
@@ -229,7 +229,7 @@ class PJSEventFilter(QtCore.QObject):
 
 
             elif self.pjs.annotation_mode == PyJAMAS.delete_fiducials_outside_polyline:
-                if event.type() == QtCore.QEvent.MouseButtonPress:
+                if event.type() == QtCore.QEvent.Type.MouseButtonPress:
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index < 0:
                         return False
@@ -238,7 +238,7 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (self.pjs.curslice, self.pjs.curslice + 1), 'index': (True, False), 'details': self.pjs.copy_annotations((self.pjs.curslice, self.pjs.curslice + 1))})
                     self.pjs.removeFiducialsPolyline(self.pjs._poly_, False)
             elif self.pjs.annotation_mode == PyJAMAS.delete_fiducials_inside_polyline:
-                if event.type() == QtCore.QEvent.MouseButtonPress:
+                if event.type() == QtCore.QEvent.Type.MouseButtonPress:
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index < 0:
                         return False
@@ -247,7 +247,7 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (self.pjs.curslice, self.pjs.curslice + 1), 'index': (True, False), 'details': self.pjs.copy_annotations((self.pjs.curslice, self.pjs.curslice+1))})
                     self.pjs.removeFiducialsPolyline(self.pjs._poly_, True)
             elif self.pjs.annotation_mode == PyJAMAS.copy_polyline:
-                if event.type() == QtCore.QEvent.MouseButtonPress:
+                if event.type() == QtCore.QEvent.Type.MouseButtonPress:
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
 
                     # Not using self.pjs._poly_ here, as other operations on the UI will overwrite it.
@@ -258,9 +258,9 @@ class PJSEventFilter(QtCore.QObject):
 
             elif self.pjs.annotation_mode == PyJAMAS.livewire_annotations:
                 if type(self.pjs._poly_) == list:
-                    if event.type() == QtCore.QEvent.MouseButtonPress:
+                    if event.type() == QtCore.QEvent.Type.MouseButtonPress:
                         # Store coordinate if left click ...
-                        if event.buttons() == QtCore.Qt.LeftButton:
+                        if event.buttons() == QtCore.Qt.MouseButton.LeftButton:
                             if self.pjs._poly_ != []:
                                 thesource = self.pjs._poly_[-1][::-1]
                                 thedest = [self.y, self.x]
@@ -283,7 +283,7 @@ class PJSEventFilter(QtCore.QObject):
 
                                 self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
                         # Delete last point if middle click # NOT DONE YET.
-                        elif event.buttons() == QtCore.Qt.RightButton and self.pjs._poly_ != [] and len(self.pjs._poly_) >= 2:
+                        elif event.buttons() == QtCore.Qt.MouseButton.RightButton and self.pjs._poly_ != [] and len(self.pjs._poly_) >= 2:
                             self.pjs._poly_ = self.pjs._poly_[0:-1]
                             if self.pjs._agraphicsitem_ and self.pjs._agraphicsitem_.scene():
                                 self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
@@ -293,11 +293,11 @@ class PJSEventFilter(QtCore.QObject):
 
                                 self.pjs._agraphicsitem_, _ = self.pjs.drawPath(apoly)
                         # ... or delete polygon if right click.
-                        elif event.buttons() == QtCore.Qt.RightButton:
+                        elif event.buttons() == QtCore.Qt.MouseButton.RightButton:
                             self.pjs.removePolyline(self.x, self.y, self.pjs.curslice, pushundo=True)
 
                     # Redraw polyline as the user moves the cursor.
-                    elif event.type() == QtCore.QEvent.MouseMove and self.pjs._poly_ != []:
+                    elif event.type() == QtCore.QEvent.Type.MouseMove and self.pjs._poly_ != []:
                         if self.pjs._agraphicsitem_ and self.pjs._agraphicsitem_.scene():
                             self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
@@ -316,7 +316,7 @@ class PJSEventFilter(QtCore.QObject):
                             # self._poly_[1]) + ') -> w: ' + str(abs(self._poly_[0] - self.x)) + ', h: ' + str(abs(self._poly_[1] - self.y)))
 
                     # Add polyline when mouse button is double-clicked.
-                    elif event.type() == QtCore.QEvent.MouseButtonDblClick and self.pjs._poly_ != []:
+                    elif event.type() == QtCore.QEvent.Type.MouseButtonDblClick and self.pjs._poly_ != []:
                         if self.pjs._agraphicsitem_ and self.pjs._agraphicsitem_.scene():
                             self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
 
@@ -326,7 +326,7 @@ class PJSEventFilter(QtCore.QObject):
 
                         # If shift is not pressed, go back to origin.
                         modifierPressed = QtWidgets.QApplication.keyboardModifiers()
-                        if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                        if (modifierPressed & QtCore.Qt.KeyboardModifier.ShiftModifier) != QtCore.Qt.KeyboardModifier.ShiftModifier:
                             thesource = self.pjs._poly_[-1][::-1]
                             thedest = self.pjs._poly_[0][::-1]
                             thepoints = rimage(self.pjs.imagedata).livewire(thesource, thedest,
@@ -343,15 +343,15 @@ class PJSEventFilter(QtCore.QObject):
                     return False
 
             elif self.pjs.annotation_mode == PyJAMAS.inflate_balloon:
-                if event.type() == QtCore.QEvent.MouseButtonPress and event.buttons() == QtCore.Qt.LeftButton:
+                if event.type() == QtCore.QEvent.Type.MouseButtonPress and event.buttons() == QtCore.Qt.MouseButton.LeftButton:
                     # If shift is not pressed, reset balloon force.
                     modifierPressed = QtWidgets.QApplication.keyboardModifiers()
-                    if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+                    if (modifierPressed & QtCore.Qt.KeyboardModifier.ShiftModifier) != QtCore.Qt.KeyboardModifier.ShiftModifier:
                         self.balloon_force = self.INITIAL_BALLOON_FORCE
 
                     self.balloon_timer.start(self.BALLOON_FORCE_INCREMENT_DELAY)
 
-                if event.type() == QtCore.QEvent.MouseButtonRelease:
+                if event.type() == QtCore.QEvent.Type.MouseButtonRelease:
                     # if timer is running (event.buttons() does not seem to work with button release events).
                     if self.balloon_timer.isActive():
                         self.balloon_timer.stop()
@@ -364,7 +364,7 @@ class PJSEventFilter(QtCore.QObject):
 
             elif self.pjs.annotation_mode == PyJAMAS.move_polyline:
                 # Select polyline with the mouse.
-                if event.type() == QtCore.QEvent.MouseButtonPress:
+                if event.type() == QtCore.QEvent.Type.MouseButtonPress:
                     index = self.pjs.find_clicked_polyline(self.x, self.y)
                     if index < 0:
                         return False
@@ -376,7 +376,7 @@ class PJSEventFilter(QtCore.QObject):
 
                 # Move with the mouse.
                 # Redraw polyline as the user moves the cursor.
-                elif event.type() == QtCore.QEvent.MouseMove and event.buttons() == QtCore.Qt.LeftButton and self.x_prev > -1 and self.y_prev > -1:
+                elif event.type() == QtCore.QEvent.Type.MouseMove and event.buttons() == QtCore.Qt.MouseButton.LeftButton and self.x_prev > -1 and self.y_prev > -1:
                     if self.pjs._agraphicsitem_:
                         # self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
                         theshift = QtCore.QPointF(self.x - self.x_prev, self.y - self.y_prev)
@@ -415,45 +415,45 @@ class PJSEventFilter(QtCore.QObject):
                         self.pjs.repaint()
 
                 # Update polyline as mouse button is released.
-                #elif event.type() == QtCore.QEvent.MouseButtonRelease and self.pjs._poly_ != []:
+                #elif event.type() == QtCore.QEvent.Type.MouseButtonRelease and self.pjs._poly_ != []:
                 #    self.pjs._poly_ = []
 
             elif self.pjs.annotation_mode == PyJAMAS.export_fiducial_polyline:
                 self.process_export_fiducial_polyline(event)
 
-            elif event.type() == QtCore.QEvent.Resize:
+            elif event.type() == QtCore.QEvent.Type.Resize:
                 self.pjs.timeSlider.setGeometry(
                     QtCore.QRect(0, self.pjs.MainWindow.height() - 43, self.pjs.MainWindow.width(), 22))
 
-            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop and event.type() == QtCore.QEvent.MouseButtonPress:
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_crop and event.type() == QtCore.QEvent.Type.MouseButtonPress:
                 self.process_polyline_roi(event, self.pjs.image.cbCrop)
 
-            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_exportroi and event.type() == QtCore.QEvent.MouseButtonPress:
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_exportroi and event.type() == QtCore.QEvent.Type.MouseButtonPress:
                 self.process_polyline_roi(event, self.pjs.io.cbExportROIAndMasks)
 
-            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_kymo and event.type() == QtCore.QEvent.MouseButtonPress:
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_kymo and event.type() == QtCore.QEvent.Type.MouseButtonPress:
                 self.process_polyline_roi(event, self.pjs.image.cbKymograph)
 
-            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_erosion_dilation and event.type() == QtCore.QEvent.MouseButtonPress:
+            elif self.pjs.annotation_mode == PyJAMAS.select_polyline_erosion_dilation and event.type() == QtCore.QEvent.Type.MouseButtonPress:
                 self.dilate_erode_polyline(event)
 
 
             # Store current position as previous (for mouse tracking).
-            if event.type() in (QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease):
+            if event.type() in (QtCore.QEvent.Type.MouseMove, QtCore.QEvent.Type.MouseButtonPress, QtCore.QEvent.Type.MouseButtonRelease):
                 self.x_prev = self.x
                 self.y_prev = self.y
 
         elif type(source) == QtWidgets.QGraphicsView:
             # Move with the keyboard.
-            if event.type() == QtCore.QEvent.KeyPress and self.x_prev > -1 and self.y_prev > -1:
+            if event.type() == QtCore.QEvent.Type.KeyPress and self.x_prev > -1 and self.y_prev > -1:
                 if self.pjs._agraphicsitem_ and self.pjs._poly_ != []:
-                    if event.key() == QtCore.Qt.Key_Left:
+                    if event.key() == QtCore.Qt.Key.Key_Left:
                         theshift = QtCore.QPointF(- PJSEventFilter.POLYLINE_MOVE_STEP, 0)
-                    elif event.key() == QtCore.Qt.Key_Right:
+                    elif event.key() == QtCore.Qt.Key.Key_Right:
                         theshift = QtCore.QPointF(PJSEventFilter.POLYLINE_MOVE_STEP, 0)
-                    elif event.key() == QtCore.Qt.Key_Down:
+                    elif event.key() == QtCore.Qt.Key.Key_Down:
                         theshift = QtCore.QPointF(0, PJSEventFilter.POLYLINE_MOVE_STEP)
-                    elif event.key() == QtCore.Qt.Key_Up:
+                    elif event.key() == QtCore.Qt.Key.Key_Up:
                         theshift = QtCore.QPointF(0, - PJSEventFilter.POLYLINE_MOVE_STEP)
                     else:
                         return False
@@ -503,7 +503,7 @@ class PJSEventFilter(QtCore.QObject):
         return QtCore.QObject.eventFilter(self.pjs, source, event)
 
     def process_export_fiducial_polyline(self, event):
-        if event.type() == QtCore.QEvent.MouseButtonPress:
+        if event.type() == QtCore.QEvent.Type.MouseButtonPress:
             theClickedItem = self.pjs.findGraphicItem(self.x, self.y, QtWidgets.QGraphicsEllipseItem)
 
             # If you found an ellipse:
@@ -518,7 +518,7 @@ class PJSEventFilter(QtCore.QObject):
 
     def process_polyline_roi(self, event, fn):
         """fn is one of self.pjs.image.cbCrop, self.pjs.image.cbKymograph and self.pjs.io.cbExportROIAndMasks"""
-        if event.type() == QtCore.QEvent.MouseButtonPress:
+        if event.type() == QtCore.QEvent.Type.MouseButtonPress:
             item_index = self.pjs.find_clicked_polyline(self.x, self.y)
             # ItemIndex of -1 means no polyline found, in which case, exit
             if item_index == -1:
@@ -534,7 +534,7 @@ class PJSEventFilter(QtCore.QObject):
     def balloon_timer_function(self):
         # If shift is not pressed ...
         modifierPressed = QtWidgets.QApplication.keyboardModifiers()
-        if (modifierPressed & QtCore.Qt.ShiftModifier) != QtCore.Qt.ShiftModifier:
+        if (modifierPressed & QtCore.Qt.KeyboardModifier.ShiftModifier) != QtCore.Qt.KeyboardModifier.ShiftModifier:
             self.balloon_force += self.BALLOON_FORCE_INCREMENT
         # If shift is pressed
         else:

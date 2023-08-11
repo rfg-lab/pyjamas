@@ -16,12 +16,12 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
 
 
 class DragDropMainWindow(QtWidgets.QMainWindow):
     # dropped must be defined out here for things to work.
-    dropped = QtCore.pyqtSignal(list, QtCore.Qt.KeyboardModifiers)
+    dropped = QtCore.pyqtSignal(list, QtCore.Qt.KeyboardModifier)
 
     def __init__(self):
         super().__init__()
@@ -35,16 +35,16 @@ class DragDropMainWindow(QtWidgets.QMainWindow):
 
     def dragMoveEvent(self, a0: QtGui.QDragMoveEvent):
         if a0.mimeData().hasUrls:
-            a0.setDropAction(QtCore.Qt.CopyAction)
+            a0.setDropAction(QtCore.Qt.DropAction.CopyAction)
             a0.accept()
         else:
             a0.ignore()
 
     def dropEvent(self, a0: QtGui.QDropEvent):
         if a0.mimeData().hasUrls:
-            a0.setDropAction(QtCore.Qt.CopyAction)
+            a0.setDropAction(QtCore.Qt.DropAction.CopyAction)
             a0.accept()
             links = [str(url.toLocalFile()) for url in a0.mimeData().urls()]
-            self.dropped.emit(links, a0.keyboardModifiers())
+            self.dropped.emit(links, a0.modifiers())
         else:
             a0.ignore()

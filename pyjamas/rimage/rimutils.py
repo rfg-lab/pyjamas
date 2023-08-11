@@ -30,7 +30,7 @@ from networkx import DiGraph
 from networkx.algorithms.shortest_paths import astar_path
 from networkx.generators.classic import empty_graph
 import numpy
-from PyQt5 import QtGui, QtWidgets
+from PyQt6 import QtGui, QtWidgets
 from scipy import ndimage
 import scipy.interpolate
 from PIL import Image
@@ -1296,14 +1296,14 @@ class rimutils:
     @classmethod
     def qimage2ndarray(cls, theqimage) -> numpy.ndarray:
         # Convert the image to a known format.
-        theqimage = theqimage.convertToFormat(QtGui.QImage.Format_RGB32)
+        theqimage = theqimage.convertToFormat(QtGui.QImage.Format.Format_RGB32)
 
         width = theqimage.width()
         height = theqimage.height()
 
         # Get a pointer to the beginning of the image and copy the data into a numpy array.
         ptr = theqimage.constBits()
-        ptr.setsize(theqimage.byteCount())
+        ptr.setsize(theqimage.sizeInBytes())
         thendarray: numpy.ndarray = numpy.array(ptr).reshape(height, width, 4)  # Copies the data
 
         return thendarray

@@ -22,7 +22,7 @@ from typing import Optional
 
 import numpy
 import pandas as pd
-from PyQt5 import QtWidgets
+from PyQt6 import QtWidgets
 import skimage.filters as skif
 
 from pyjamas.rimage.rimutils import rimutils
@@ -72,10 +72,10 @@ class RCBMeasure(RCallback):
             firstSlice = self.pjs.curslice + 1
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, savepath=self.pjs.cwd, firstslice=firstSlice, lastslice=lastSlice)
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             themeasurements = ui.measurements()
             dialog.close()
 
