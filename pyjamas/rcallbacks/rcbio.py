@@ -130,13 +130,13 @@ class RCBIO(RCallback):
         # Get file name.
         if filenames is None or filenames is False or filenames == []: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             dialog = QtWidgets.QFileDialog(None, message)
-            dialog.setFileMode(QtWidgets.QFileDialog.ExistingFiles)
+            dialog.setFileMode(QtWidgets.QFileDialog.FileMode.ExistingFiles)
             dialog.setDirectory(self.pjs.cwd)
             dialog.setNameFilter('PyJAMAS data (*' + PyJAMAS.data_extension + ')')
             dialog.exec()
 
             filenames = dialog.selectedFiles()
-            if filenames == None or filenames == [] or filenames[0] == '':
+            if filenames is None or filenames == [] or filenames[0] == '':
                 return False
 
         filenames.sort(key=RUtils.natural_sort)
@@ -929,7 +929,7 @@ class RCBIO(RCallback):
         # Get file name.
         if filenames is None or filenames is False or filenames == []: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             dialog = QtWidgets.QFileDialog(None, message)
-            dialog.setFileMode(QtWidgets.QFileDialog.ExistingFiles)
+            dialog.setFileMode(QtWidgets.QFileDialog.FileMode.ExistingFiles)
             dialog.setDirectory(self.pjs.cwd)
             dialog.setNameFilter('SIESTA annotations (*.mat)')
             dialog.exec()

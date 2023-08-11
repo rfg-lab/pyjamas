@@ -207,29 +207,29 @@ class PyJAMAS(QtCore.QObject):
         # Load image action
         self.io = rcallbacks.rcbio.RCBIO(self)
 
-        self.addMenuItem(self.menuIO, 'Load image ...', QtCore.Qt.Key.Key_T,
+        self.addMenuItem(self.menuIO, 'Load image ...', 't',
                          self.io.cbLoadTimeSeries)
 
         # Save time-lapse.
-        self.addMenuItem(self.menuIO, 'Save image ...', QtCore.Qt.Key.Key_S,
+        self.addMenuItem(self.menuIO, 'Save image ...', 's',
                          self.io.cbSaveTimeSeries)
 
         # Save time-lapse, but only ROI inside the polygon.
-        self.addMenuItem(self.menuIO, 'Save image in polygon to working folder', QtCore.Qt.Key.Key_U,
+        self.addMenuItem(self.menuIO, 'Save image in polygon to working folder', 'u',
                          partial(self.io.cbSaveROI, filename=''))
 
         self.menuIO.addSeparator()
 
         # Load annotations.
-        self.addMenuItem(self.menuIO, 'Load annotations ...', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_L,
+        self.addMenuItem(self.menuIO,'Load annotations ...', 'Shift+L',
                          self.io.cbLoadAnnotations)
 
         self.addMenuItem(self.menuIO, 'Load annotations (additive) ...',
-                         QtCore.Qt.Key.Key_Alt + QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_L,
+                         'Alt+Shift+L',
                          lambda: self.io.cbLoadAnnotations(replace=False))
 
         # Save annotations.
-        self.addMenuItem(self.menuIO, 'Save annotations ...', QtCore.Qt.Key.Key_A,
+        self.addMenuItem(self.menuIO, 'Save annotations ...', 'a',
                          self.io.cbSaveAnnotations)
 
         self.addMenuItem(self.menuIO, 'Export individual fiducial-polyline annotations', None,
@@ -249,15 +249,15 @@ class PyJAMAS(QtCore.QObject):
         self.menuIO.addSeparator()
 
         # Export roi and  masks.
-        self.addMenuItem(self.menuIO, 'Export ROI and binary masks ...', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_M,
+        self.addMenuItem(self.menuIO, 'Export ROI and binary masks ...', 'Shift+M',
                          partial(self.io.cbExportROIAndMasks, polyline=None))
 
         # Export binary image roi.
-        self.addMenuItem(self.menuIO, 'Export current ROIs as binary image ...', QtCore.Qt.Key.Key_B,
+        self.addMenuItem(self.menuIO, 'Export current ROIs as binary image ...', 'b',
                          self.io.cbExportCurrentAnnotationsBinaryImage)
 
         # Export XML roi.
-        self.addMenuItem(self.menuIO, 'Export all ROIs as XML ...', QtCore.Qt.Key.Key_X,
+        self.addMenuItem(self.menuIO, 'Export all ROIs as XML ...', 'x',
                          self.io.cbExportAnnotationsXML)
 
         self.menuIO.addSeparator()
@@ -289,7 +289,7 @@ class PyJAMAS(QtCore.QObject):
         self.options = rcallbacks.rcboptions.RCBOptions(self)
 
         self.addMenuItem(self.menuOptions, 'Undo',
-                         QtCore.Qt.Key.Key_Control + QtCore.Qt.Key.Key_Z,
+                         'Ctrl+Z',
                          self.options.cbUndo)
 
         self.menuOptions.addSeparator()
@@ -300,7 +300,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuOptions, 'Close all loaded polylines', None,
                          self.options.cbCloseAllPolylines)
 
-        self.addMenuItem(self.menuOptions, 'Display fiducial and polyline ids', QtCore.Qt.Key.Key_I,
+        self.addMenuItem(self.menuOptions, 'Display fiducial and polyline ids', 'i',
                          self.options.cbDisplayFiducialIDs, )
 
         self.addMenuItem(self.menuOptions, 'Set frames per sec ...', None,
@@ -327,32 +327,32 @@ class PyJAMAS(QtCore.QObject):
         self.image = rcallbacks.rcbimage.RCBImage(self)
 
         # Adjust contrast
-        self.addMenuItem(self.menuImage, 'Adjust contrast ...', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_C,
+        self.addMenuItem(self.menuImage, 'Adjust contrast ...', 'Shift+C',
                          self.image.cbAdjustContrast)
 
         self.menuImage.addSeparator()
 
         # Rotate image CW.
-        self.addMenuItem(self.menuImage, 'Play sequence', QtCore.Qt.Key.Key_Backslash, self.image.cbPlay)
+        self.addMenuItem(self.menuImage, 'Play sequence', '\\', self.image.cbPlay)
 
         self.menuImage.addSeparator()
 
-        self.addMenuItem(self.menuImage, 'Rotate 90 degree clockwise', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Right,
+        self.addMenuItem(self.menuImage, 'Rotate 90 degree clockwise', 'Shift+Right',
                          partial(self.image.cbRotateImage,
                                  direction=rcallbacks.rcbimage.RCBImage.CW))
 
         # Rotate image CCW.
-        self.addMenuItem(self.menuImage, 'Rotate 90 degree counter-clockwise', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Left,
+        self.addMenuItem(self.menuImage, 'Rotate 90 degree counter-clockwise', 'Shift+Left',
                          partial(self.image.cbRotateImage,
                                  direction=rcallbacks.rcbimage.RCBImage.CCW))
 
         # Flip left-right.
-        self.addMenuItem(self.menuImage, 'Flip left-right', QtCore.Qt.Key.Key_Alt + QtCore.Qt.Key.Key_Right,
+        self.addMenuItem(self.menuImage, 'Flip left-right', 'Alt+Right',
                          partial(self.image.cbFlipImage,
                                  direction=rcallbacks.rcbimage.RCBImage.LEFT_RIGHT))
 
         # Flip top-bottom.
-        self.addMenuItem(self.menuImage, 'Flip up-down', QtCore.Qt.Key.Key_Alt + QtCore.Qt.Key.Key_Up,
+        self.addMenuItem(self.menuImage, 'Flip up-down', 'Alt+Up',
                          partial(self.image.cbFlipImage,
                                  direction=rcallbacks.rcbimage.RCBImage.UP_DOWN))
 
@@ -379,7 +379,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuImage.addSeparator()
 
-        self.addMenuItem(self.menuImage, 'Register image', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_R,
+        self.addMenuItem(self.menuImage, 'Register image', 'Shift+R',
                          self.image.cbRegisterImage)
 
         self.addMenuItem(self.menuImage, 'Rescale image ...', None,
@@ -387,22 +387,22 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuImage.addSeparator()
         # Zoom action.
-        self.addMenuItem(self.menuImage, 'Zoom', QtCore.Qt.Key.Key_Z, self.image.cbZoom)
+        self.addMenuItem(self.menuImage, 'Zoom', 'z', self.image.cbZoom)
 
         # Crop action.
-        self.addMenuItem(self.menuImage, 'Crop', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_P,
+        self.addMenuItem(self.menuImage, 'Crop', 'Shift+P',
                          partial(self.image.cbCrop, polyline=None))
 
         # Kymograph.
         self.addMenuItem(self.menuImage, 'Kymograph', None, partial(self.image.cbKymograph, polyline=None))
 
         # Orthogonal views.
-        self.addMenuItem(self.menuImage, 'Orthogonal views', QtCore.Qt.Key.Key_O, self.image.cbOrthogonalViews)
+        self.addMenuItem(self.menuImage, 'Orthogonal views', 'o', self.image.cbOrthogonalViews)
 
         self.menuImage.addSeparator()
 
         # Find seeds.
-        self.addMenuItem(self.menuImage, 'Find seeds ...', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_S,
+        self.addMenuItem(self.menuImage, 'Find seeds ...', 'Shift+S',
                          self.image.cbFindSeeds)
 
         # Add fiducials in the centre of polylines.
@@ -410,15 +410,15 @@ class PyJAMAS(QtCore.QObject):
                          self.image.cbCentroidSeeds)
 
         # Propagate seeds.
-        self.addMenuItem(self.menuImage, 'Propagate seeds ...', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_E,
+        self.addMenuItem(self.menuImage, 'Propagate seeds ...', 'Shift+E',
                          self.image.cbPropagateSeeds)
 
         # Expand seeds.
-        self.addMenuItem(self.menuImage, 'Expand seeds ...', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_X,
+        self.addMenuItem(self.menuImage, 'Expand seeds ...', 'Shift+X',
                          self.image.cbExpandSeeds)
 
         # Expand and propagate seeds.
-        self.addMenuItem(self.menuImage, 'Expand and propagate seeds ...', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Z,
+        self.addMenuItem(self.menuImage, 'Expand and propagate seeds ...', 'Shift+Z',
                          self.image.cbExpandNPropagateSeeds)
 
         # Propagate and expand balloons.
@@ -459,19 +459,19 @@ class PyJAMAS(QtCore.QObject):
         self.menuImage.addSeparator()
 
         # Next image action
-        self.addMenuItem(self.menuImage, 'Next frame', QtCore.Qt.Key.Key_Period, self.image.cbNextFrame)
+        self.addMenuItem(self.menuImage, 'Next frame', '.', self.image.cbNextFrame)
 
         # Previous image action
-        self.addMenuItem(self.menuImage, 'Previous frame', QtCore.Qt.Key.Key_Comma, self.image.cbPrevFrame)
+        self.addMenuItem(self.menuImage, 'Previous frame', ',', self.image.cbPrevFrame)
 
         # Beginning and end actions
-        self.addMenuItem(self.menuImage, 'Go to beginning', QtCore.Qt.Key.Key_1, partial(self.image.cbGoTo, slice_index=0))
-        self.addMenuItem(self.menuImage, 'Go to end', QtCore.Qt.Key.Key_0, partial(self.image.cbGoTo, slice_index=-1))
+        self.addMenuItem(self.menuImage, 'Go to beginning', '1', partial(self.image.cbGoTo, slice_index=0))
+        self.addMenuItem(self.menuImage, 'Go to end', '0', partial(self.image.cbGoTo, slice_index=-1))
 
         self.menuImage.addSeparator()
 
         # Display info.
-        self.addMenuItem(self.menuImage, 'Display info', QtCore.Qt.Key.Key_Control + QtCore.Qt.Key.Key_I,
+        self.addMenuItem(self.menuImage, 'Display info', 'Ctrl+I',
                          self.image.cbDisplayInfo)
 
         self.menubar.addMenu(self.menuImage)
@@ -483,67 +483,67 @@ class PyJAMAS(QtCore.QObject):
         # No annotations.
         self.annotations = rcallbacks.rcbannotations.RCBAnnotations(self)
 
-        self.addMenuItem(self.menuAnnotations, 'No annotations', QtCore.Qt.Key.Key_N, self.annotations.cbNoAnn)
+        self.addMenuItem(self.menuAnnotations, 'No annotations', 'n', self.annotations.cbNoAnn)
 
-        self.addMenuItem(self.menuAnnotations, 'Hide/display annotations', QtCore.Qt.Key.Key_H, self.annotations.cbHideAnn)
+        self.addMenuItem(self.menuAnnotations, 'Hide/display annotations', 'h', self.annotations.cbHideAnn)
 
         # Fiducials
-        self.addMenuItem(self.menuAnnotations, 'Fiducials', QtCore.Qt.Key.Key_F, self.annotations.cbFiducials)
+        self.addMenuItem(self.menuAnnotations, 'Fiducials', 'f', self.annotations.cbFiducials)
 
         # Rectangles
-        self.addMenuItem(self.menuAnnotations, 'Rectangles', QtCore.Qt.Key.Key_R, self.annotations.cbRectangles)
+        self.addMenuItem(self.menuAnnotations, 'Rectangles', 'r', self.annotations.cbRectangles)
 
         # Polylines
-        self.addMenuItem(self.menuAnnotations, 'Polylines', QtCore.Qt.Key.Key_Y, self.annotations.cbPolylines)
+        self.addMenuItem(self.menuAnnotations, 'Polylines', 'y', self.annotations.cbPolylines)
 
         # Livewire
-        self.addMenuItem(self.menuAnnotations, 'LiveWire', QtCore.Qt.Key.Key_W, self.annotations.cbLiveWire)
+        self.addMenuItem(self.menuAnnotations, 'LiveWire', 'w', self.annotations.cbLiveWire)
 
         # Balloon
-        self.addMenuItem(self.menuAnnotations, 'Balloon', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_B, self.annotations.cbInflateBalloon)
+        self.addMenuItem(self.menuAnnotations, 'Balloon', 'Shift+B', self.annotations.cbInflateBalloon)
 
         self.menuAnnotations.addSeparator()
 
         # Copy and paste polyline
-        self.addMenuItem(self.menuAnnotations, 'Copy polyline', QtCore.Qt.Key.Key_C, self.annotations.cbCopyPolyline)
+        self.addMenuItem(self.menuAnnotations, 'Copy polyline', 'c', self.annotations.cbCopyPolyline)
 
-        self.addMenuItem(self.menuAnnotations, 'Paste polyline', QtCore.Qt.Key.Key_V, self.annotations.cbPastePolyline)
+        self.addMenuItem(self.menuAnnotations, 'Paste polyline', 'v', self.annotations.cbPastePolyline)
 
         # Move polyline.
-        self.addMenuItem(self.menuAnnotations, 'Move polyline', QtCore.Qt.Key.Key_M, self.annotations.cbMovePolyline)
+        self.addMenuItem(self.menuAnnotations, 'Move polyline', 'm', self.annotations.cbMovePolyline)
 
         # Dilate/erode polyline
         self.addMenuItem(self.menuAnnotations, 'Dilate/Erode polyline', None, self.annotations.cbDilateErodePolyline)
 
         self.menuAnnotations.addSeparator()
 
-        self.addMenuItem(self.menuAnnotations, 'Track fiducials ...', QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_T,
+        self.addMenuItem(self.menuAnnotations, 'Track fiducials ...', 'Shift+T',
                          self.annotations.cbTrackFiducials)
 
         self.menuAnnotations.addSeparator()
 
         # Delete polylines on the current image.
-        self.addMenuItem(self.menuAnnotations, 'Delete polylines on current frame', QtCore.Qt.Key.Key_Backspace,
+        self.addMenuItem(self.menuAnnotations, 'Delete polylines on current frame', 'Backspace',
                          self.annotations.cbDeleteSlicePoly)
 
         # Delete annotations on the current image.
-        self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', QtCore.Qt.Key.Key_Minus,
+        self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', '-',
                          self.annotations.cbDeleteSliceAnn)
 
         # Delete ALL annotations.
-        self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', QtCore.Qt.Key.Key_Underscore,
+        self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', '_',
                          self.annotations.cbDeleteAllAnn)
 
         # Delete fiducials OUTSIDE polyline.
         self.addMenuItem(self.menuAnnotations, 'Delete fiducials outside polyline',
-                         QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_O,
+                         'Shift+O',
                          self.annotations.cbDeleteFiducialsOutsidePoly)
 
         self.menubar.addMenu(self.menuAnnotations)
 
         # Delete fiducials INSIDE polyline.
         self.addMenuItem(self.menuAnnotations, 'Delete fiducials inside polyline',
-                         QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_I,
+                         'Shift+I',
                          self.annotations.cbDeleteFiducialsInsidePoly)
 
         self.menubar.addMenu(self.menuAnnotations)
