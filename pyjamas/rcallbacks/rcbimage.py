@@ -176,7 +176,7 @@ class RCBImage(RCallback):
         if slice_list is False or slice_list is None:
             slice_list_str, ok_pressed = QtWidgets.QInputDialog.getText(None, "Project image",
                                                                         "Enter a range of slices (e.g. 1, 4-8, 15): ",
-                                                                        QtWidgets.QLineEdit.Normal, "")
+                                                                        QtWidgets.QLineEdit.EchoMode.Normal, "")
 
             if not ok_pressed:
                 return False
@@ -341,7 +341,7 @@ class RCBImage(RCallback):
             # Read user input for fps.
             thescale_str, ok_flag = QtWidgets.QInputDialog.getText(None, 'Rescale',
                                                                    '(row, column) scale factor: ',
-                                                                   QtWidgets.QLineEdit.Normal,
+                                                                   QtWidgets.QLineEdit.EchoMode.Normal,
                                                                    f"{self.pjs.scale_factor}")
             if ok_flag:
                 try:
