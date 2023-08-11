@@ -1108,8 +1108,8 @@ class PyJAMAS(QtCore.QObject):
         return True
 
     def paintTracker(self):
-        self.gScene.addLine(0, self.slicetracker[1], self.width, self.slicetracker[1], QtCore.Qt.yellow)
-        self.gScene.addLine(self.slicetracker[0], 0, self.slicetracker[0], self.height, QtCore.Qt.yellow)
+        self.gScene.addLine(0, self.slicetracker[1], self.width, self.slicetracker[1], QtCore.Qt.GlobalColor.yellow)
+        self.gScene.addLine(self.slicetracker[0], 0, self.slicetracker[0], self.height, QtCore.Qt.GlobalColor.yellow)
 
     def repaint(self):
         self.eraseAnnotations()

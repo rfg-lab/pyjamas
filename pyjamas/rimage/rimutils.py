@@ -1303,7 +1303,7 @@ class rimutils:
 
         # Get a pointer to the beginning of the image and copy the data into a numpy array.
         ptr = theqimage.constBits()
-        ptr.setsize(theqimage.byteCount())
+        ptr.setsize(theqimage.sizeInBytes())
         thendarray: numpy.ndarray = numpy.array(ptr).reshape(height, width, 4)  # Copies the data
 
         return thendarray
