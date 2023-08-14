@@ -19,7 +19,7 @@
 from abc import ABC, abstractmethod
 from typing import Optional, Tuple
 
-from PyQt5 import QtWidgets
+from PyQt6 import QtWidgets
 
 from pyjamas.rimage.rimml.rimclassifier import rimclassifier
 import pyjamas.rutils as rutils

@@ -23,7 +23,7 @@ from typing import List, Optional, Tuple
 
 import cv2
 import numpy
-from PyQt5 import QtWidgets, QtGui, QtCore
+from PyQt6 import QtWidgets, QtGui, QtCore
 import scipy.io
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
@@ -130,13 +130,13 @@ class RCBIO(RCallback):
         # Get file name.
         if filenames is None or filenames is False or filenames == []: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             dialog = QtWidgets.QFileDialog(None, message)
-            dialog.setFileMode(QtWidgets.QFileDialog.ExistingFiles)
+            dialog.setFileMode(QtWidgets.QFileDialog.FileMode.ExistingFiles)
             dialog.setDirectory(self.pjs.cwd)
             dialog.setNameFilter('PyJAMAS data (*' + PyJAMAS.data_extension + ')')
-            dialog.exec_()
+            dialog.exec()
 
             filenames = dialog.selectedFiles()
-            if filenames == None or filenames == [] or filenames[0] == '':
+            if filenames is None or filenames == [] or filenames[0] == '':
                 return False
 
         filenames.sort(key=RUtils.natural_sort)
@@ -457,8 +457,8 @@ class RCBIO(RCallback):
 
         self.pjs.gScene.clearSelection()
         self.pjs.gScene.setSceneRect(self.pjs.gScene.itemsBoundingRect())
-        image: QtGui.QImage = QtGui.QImage(self.pjs.gScene.sceneRect().size().toSize(), QtGui.QImage.Format_ARGB32)
-        image.fill(QtCore.Qt.transparent)
+        image: QtGui.QImage = QtGui.QImage(self.pjs.gScene.sceneRect().size().toSize(), QtGui.QImage.Format.Format_ARGB32)
+        image.fill(QtCore.Qt.GlobalColor.transparent)
         painter: QtGui.QPainter = QtGui.QPainter(image)
         self.pjs.gScene.render(painter)
 
@@ -811,9 +811,9 @@ class RCBIO(RCallback):
                 dialog = QtWidgets.QDialog()
                 ui = ClassifierTypeDialog()
                 ui.setupUi(dialog, classifier_type=classifier_types.UNKNOWN.value)
-                dialog.exec_()
+                dialog.exec()
                 dialog.show()
-                continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+                continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
                 classifier_type = ui.parameters()
                 dialog.close()
                 if not continue_flag:
@@ -834,7 +834,7 @@ class RCBIO(RCallback):
             self.pjs.cwd = folder_name
 
         self.pjs.annotation_mode = PyJAMAS.export_fiducial_polyline
-        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.CrossCursor)
 
         return True
 
@@ -865,7 +865,7 @@ class RCBIO(RCallback):
                 thepolylines: list = [one_polyline for one_polyline in self.pjs.polylines[slice]]
 
                 for index_polyline, one_polyline in enumerate(thepolylines):
-                    if one_polyline.containsPoint(QtCore.QPointF(thefiducial[0], thefiducial[1]), QtCore.Qt.OddEvenFill):
+                    if one_polyline.containsPoint(QtCore.QPointF(thefiducial[0], thefiducial[1]), QtCore.Qt.FillRule.OddEvenFill):
                         polyline_list[slice].append(self.pjs.polylines[slice][index_polyline])
                         polyline_id_list[slice].append(self.pjs.polyline_ids[slice][index_polyline])
                         found_one_polyline = True
@@ -929,10 +929,10 @@ class RCBIO(RCallback):
         # Get file name.
         if filenames is None or filenames is False or filenames == []: # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
             dialog = QtWidgets.QFileDialog(None, message)
-            dialog.setFileMode(QtWidgets.QFileDialog.ExistingFiles)
+            dialog.setFileMode(QtWidgets.QFileDialog.FileMode.ExistingFiles)
             dialog.setDirectory(self.pjs.cwd)
             dialog.setNameFilter('SIESTA annotations (*.mat)')
-            dialog.exec_()
+            dialog.exec()
 
             filenames = dialog.selectedFiles()
             if filenames is None or filenames == [] or filenames[0] == '':

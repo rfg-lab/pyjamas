@@ -18,7 +18,7 @@
 
 from typing import List, Optional
 
-from PyQt5 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 
 from pyjamas.rutils import RUtils
 
@@ -51,8 +51,8 @@ class BatchResizeDialog(object):
         Dialog.resize(450, 180)
         self.buttonsOkCancel = QtWidgets.QDialogButtonBox(Dialog)
         self.buttonsOkCancel.setGeometry(QtCore.QRect(140, 140, 200, 32))
-        self.buttonsOkCancel.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonsOkCancel.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
+        self.buttonsOkCancel.setOrientation(QtCore.Qt.Orientation.Horizontal)
+        self.buttonsOkCancel.setStandardButtons(QtWidgets.QDialogButtonBox.StandardButton.Cancel|QtWidgets.QDialogButtonBox.StandardButton.Ok)
         self.buttonsOkCancel.setObjectName("buttonsOkCancel")
 
         self.label = QtWidgets.QLabel(Dialog)

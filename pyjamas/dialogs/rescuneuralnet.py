@@ -19,7 +19,7 @@
 import os
 from typing import Optional, Tuple
 
-from PyQt5 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 
 from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
 from pyjamas.rimage.rimml.rimrescunet import ReSCUNet
@@ -69,8 +69,8 @@ class ReSCUNeuralNetDialog(ClassifierDialogABC):
         NNet.resize(614, 375)
         self.buttonBox = QtWidgets.QDialogButtonBox(NNet)
         self.buttonBox.setGeometry(QtCore.QRect(240, 325, 341, 32))
-        self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
+        self.buttonBox.setOrientation(QtCore.Qt.Orientation.Horizontal)
+        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.StandardButton.Cancel|QtWidgets.QDialogButtonBox.StandardButton.Ok)
         self.buttonBox.setObjectName("buttonBox")
         self.groupBox_2 = QtWidgets.QGroupBox(NNet)
         self.groupBox_2.setGeometry(QtCore.QRect(30, 26, 551, 66))

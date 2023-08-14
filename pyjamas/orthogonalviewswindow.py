@@ -1,4 +1,4 @@
-from PyQt5 import QtCore, QtWidgets, QtGui
+from PyQt6 import QtCore, QtWidgets, QtGui
 from pyjamas.rimage.rimutils import rimutils
 import os
 import numpy
@@ -15,12 +15,12 @@ class OrthogonalViewsWindow(object):
         self.xWindow.setObjectName("xWidget")
         self.xWindow.setWindowTitle("xz")
         self.xWindow.other = self.yWindow
-        self.xWindow.setWindowModality(QtCore.Qt.WindowModal)
+        self.xWindow.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
 
         self.yWindow.setObjectName("yWidget")
         self.yWindow.setWindowTitle("yz")
         self.yWindow.other = self.xWindow
-        self.yWindow.setWindowModality(QtCore.Qt.WindowModal)
+        self.yWindow.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
 
         self.menubarYZ = QtWidgets.QMenuBar(self.yWindow)
         self.menubarYZ.setObjectName('menubarYZ')
@@ -40,9 +40,9 @@ class OrthogonalViewsWindow(object):
         self.menubarXZ.setGeometry(0, 0, 1183, 22)
         self.menubarXZ.setNativeMenuBar(False)
 
-        actionXZ = QtWidgets.QAction('Save XZ slice', self.xWindow)
+        actionXZ = QtGui.QAction('Save XZ slice', self.xWindow)
         actionXZ.triggered.connect(lambda: self.saveView(self.zx))
-        actionYZ = QtWidgets.QAction('Save YZ slice', self.yWindow)
+        actionYZ = QtGui.QAction('Save YZ slice', self.yWindow)
         actionYZ.triggered.connect(lambda: self.saveView(self.zy))
         self.menuXZ.addAction(actionXZ)
         self.menuYZ.addAction(actionYZ)
@@ -81,7 +81,7 @@ class OrthogonalViewsWindow(object):
             alab.setGeometry(0, 22, anim.shape[1], anim.shape[0])
             img_16bit_to_8bit = rimutils.stretch(anim, self.pjs.min_pix_percentile, self.pjs.max_pix_percentile)
             img_16bit_to_8bit = numpy.array(img_16bit_to_8bit, dtype=numpy.uint8)
-            qImg = QtGui.QImage(bytes(img_16bit_to_8bit), anim.shape[1], anim.shape[0], anim.shape[1], QtGui.QImage.Format_Grayscale8)
+            qImg = QtGui.QImage(bytes(img_16bit_to_8bit), anim.shape[1], anim.shape[0], anim.shape[1], QtGui.QImage.Format.Format_Grayscale8)
             pixmap = QtGui.QPixmap.fromImage(qImg)
             alab.setPixmap(pixmap)
 

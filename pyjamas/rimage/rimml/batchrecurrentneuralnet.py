@@ -19,7 +19,7 @@
 from typing import Optional
 
 import numpy
-from PyQt5 import QtGui, QtCore
+from PyQt6 import QtGui, QtCore
 
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rimage.rimml.batchml import BatchML

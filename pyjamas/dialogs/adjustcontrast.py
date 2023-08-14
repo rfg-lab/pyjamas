@@ -19,7 +19,7 @@
 from matplotlib.figure import Figure
 from matplotlib.axes import Axes
 import numpy
-from PyQt5 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 
 from pyjamas.dialogs.matplotlibdialog import MatplotlibDialog
 from pyjamas.pjscore import PyJAMAS
@@ -50,15 +50,15 @@ class AdjustContrastDialog(object):
         self.dialog = Dialog
         self.dialog.setObjectName("Dialog")
         self.dialog.resize(221, 245)
-        sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
+        sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.dialog.sizePolicy().hasHeightForWidth())
         self.dialog.setSizePolicy(sizePolicy)
         self.buttonBox = QtWidgets.QDialogButtonBox(self.dialog)
         self.buttonBox.setGeometry(QtCore.QRect(-150, 200, 341, 32))
-        self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel | QtWidgets.QDialogButtonBox.Ok)
+        self.buttonBox.setOrientation(QtCore.Qt.Orientation.Horizontal)
+        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.StandardButton.Cancel | QtWidgets.QDialogButtonBox.StandardButton.Ok)
         self.buttonBox.setObjectName("buttonBox")
         self.groupBox_3 = QtWidgets.QGroupBox(self.dialog)
         self.groupBox_3.setGeometry(QtCore.QRect(20, 110, 181, 91))
@@ -79,7 +79,7 @@ class AdjustContrastDialog(object):
         self.pushButton.setGeometry(QtCore.QRect(55, 57, 71, 32))
         self.pushButton.setObjectName("pushButton")
         self.minSlider = QtWidgets.QSlider(self.groupBox_3)
-        self.minSlider.setOrientation(QtCore.Qt.Horizontal)
+        self.minSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.minSlider.setGeometry(QtCore.QRect(4, 20, 171, 22))
         self.minSlider.setObjectName("minSlider")
         self.minSlider.setRange(0, 100)
@@ -144,7 +144,7 @@ class AdjustContrastDialog(object):
                                     """)
 
         self.maxSlider = QtWidgets.QSlider(self.groupBox_3)
-        self.maxSlider.setOrientation(QtCore.Qt.Horizontal)
+        self.maxSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.maxSlider.setGeometry(QtCore.QRect(4, 40, 171, 22))
         self.maxSlider.setObjectName("maxSlider")
         self.maxSlider.setRange(0, 100)

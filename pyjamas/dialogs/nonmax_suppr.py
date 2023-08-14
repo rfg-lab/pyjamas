@@ -18,7 +18,7 @@
 
 from typing import Optional
 
-from PyQt5 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimml.rimclassifier import rimclassifier
@@ -52,8 +52,8 @@ class NonMaxDialog(object):
         self.Dialog.resize(304, 234)
         self.buttonBox = QtWidgets.QDialogButtonBox(self.Dialog)
         self.buttonBox.setGeometry(QtCore.QRect(-60, 193, 341, 32))
-        self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel | QtWidgets.QDialogButtonBox.Ok)
+        self.buttonBox.setOrientation(QtCore.Qt.Orientation.Horizontal)
+        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.StandardButton.Cancel | QtWidgets.QDialogButtonBox.StandardButton.Ok)
         self.buttonBox.setObjectName("buttonBox")
         self.max_num_objects_dial = QtWidgets.QDial(self.Dialog)
         self.max_num_objects_dial.setGeometry(QtCore.QRect(195, 4, 50, 64))

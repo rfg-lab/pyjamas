@@ -23,7 +23,7 @@ from typing import Optional
 import nbformat as nbf
 from nbformat.notebooknode import NotebookNode
 import numpy
-from PyQt5 import QtWidgets
+from PyQt6 import QtWidgets
 
 import pyjamas.dialogs as dialogs
 from pyjamas.pjscore import PyJAMAS
@@ -71,10 +71,10 @@ class RCBClassifiers(RCallback):
             ui = dialogs.logregression.LRDialog()
             ui.setupUi(dialog)
 
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
 
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             parameters = ui.parameters()
 
             dialog.close()
@@ -123,10 +123,10 @@ class RCBClassifiers(RCallback):
             ui = dialogs.neuralnet.NeuralNetDialog()
             ui.setupUi(dialog)
 
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
 
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             parameters = ui.parameters()
 
             dialog.close()
@@ -185,10 +185,10 @@ class RCBClassifiers(RCallback):
             ui = dialogs.rescuneuralnet.ReSCUNeuralNetDialog()
             ui.setupUi(dialog)
 
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
 
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             parameters = ui.parameters()
 
             dialog.close()
@@ -1150,10 +1150,10 @@ files.download('/content/'+MODEL_FILE_NAME)"""
             ui = dialogs.svm.SVMDialog()
             ui.setupUi(dialog)
 
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
 
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             parameters = ui.parameters()
 
             dialog.close()
@@ -1185,10 +1185,10 @@ files.download('/content/'+MODEL_FILE_NAME)"""
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice)
 
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             firstSlice, lastSlice = ui.parameters()
 
             dialog.close()
@@ -1256,10 +1256,10 @@ files.download('/content/'+MODEL_FILE_NAME)"""
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice)
 
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
             firstSlice, lastSlice = ui.parameters()
 
             dialog.close()
@@ -1363,10 +1363,10 @@ files.download('/content/'+MODEL_FILE_NAME)"""
             dialog = QtWidgets.QDialog()
             ui = dialogs.nonmax_suppr.NonMaxDialog(self.pjs)
             ui.setupUi(dialog)
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
 
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
 
             if continue_flag:
                 parameters = ui.parameters()
@@ -1382,10 +1382,10 @@ files.download('/content/'+MODEL_FILE_NAME)"""
             ui.setupUi(dialog, dialogs.timepoints.TimePointsDialog.firstSlice,
                        dialogs.timepoints.TimePointsDialog.lastSlice)
 
-            dialog.exec_()
+            dialog.exec()
             dialog.show()
 
-            continue_flag = dialog.result() == QtWidgets.QDialog.Accepted
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
 
             if continue_flag:
                 firstSlice, lastSlice = ui.parameters()
