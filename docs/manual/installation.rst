@@ -61,6 +61,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 #. Install Python_ 3.10.
 
 #. Download and install PyJAMAS_:
+
    .. code-block:: bash
 
     $ python -m pip install pyjamas-rfglab
