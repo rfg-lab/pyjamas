@@ -960,10 +960,11 @@ class RCBBatchProcess(RCallback):
 
         # Save all open figures.
         for index in plt.get_fignums():
-            plt.figure(index)
-            plt.savefig(filepath + f"_{index:03}.svg")
-            plt.savefig(filepath + f"_{index:03}.png")
-            plt.close()
+            if plt.fignum_exists(index):
+                plt.figure(index)
+                plt.savefig(filepath + f"_{index:03}.svg")
+                plt.savefig(filepath + f"_{index:03}.png")
+                plt.close()
 
         return filepath
 
