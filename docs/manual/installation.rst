@@ -72,6 +72,14 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ python -m pip install tensorflow-metal
 
+**Known problems**:
+
+#. PyJAMAS_ uses PyQt6_ to create a cross-platform user interface, but PyQt6_ does not play well with MacOS Catalina or earlier MacOS versions. If you are using an old MacOS and cannot upgrade, you can still use the last version of PyJAMAS_ written with PyQt5:
+
+   .. code-block:: bash
+
+    $ python -m pip install pyjamas-rfglab==2023.8.0
+
 **WINDOWS**
 
 #. Install Python_ 3.10.
