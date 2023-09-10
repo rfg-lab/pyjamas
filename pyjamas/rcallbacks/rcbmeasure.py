@@ -209,7 +209,6 @@ class RCBMeasure(RCallback):
             if measurements.get('image'):
                 measurement_df.loc['image_mean', i + 1] = numpy.mean(theimage)
 
-                # This is way slower than the following: themode = scipy.stats.mode(theimage, axis=None)[0][0]
                 themode = rimutils.mode(theimage)
                 measurement_df.loc['image_mode', i + 1] = themode
 

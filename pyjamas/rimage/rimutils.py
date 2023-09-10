@@ -31,8 +31,7 @@ from networkx.algorithms.shortest_paths import astar_path
 from networkx.generators.classic import empty_graph
 import numpy
 from PyQt6 import QtGui, QtWidgets
-from scipy import ndimage
-import scipy.interpolate
+from scipy import interpolate, ndimage, stats
 from PIL import Image
 from skimage import io
 from skimage.filters import threshold_local, gaussian
@@ -745,8 +744,8 @@ class rimutils:
             # Replace the bad vectors using bivariate spline interpolation (see Raffel et al., 6.2).
             # RectBivariateSpline creates an object that can be called with a couple of coordinates (implements
             # the __call__ method).
-            interpXfield = scipy.interpolate.RectBivariateSpline(Y0[:, 0], X0[0, :], Xval)
-            interpYfield = scipy.interpolate.RectBivariateSpline(Y0[:, 0], X0[0, :], Yval)
+            interpXfield = interpolate.RectBivariateSpline(Y0[:, 0], X0[0, :], Xval)
+            interpYfield = interpolate.RectBivariateSpline(Y0[:, 0], X0[0, :], Yval)
 
             Xval[Y_remove, X_remove] = interpXfield(Y_remove, X_remove, grid=False)
             Yval[Y_remove, X_remove] = interpYfield(Y_remove, X_remove, grid=False)
@@ -773,10 +772,10 @@ class rimutils:
         x0 = x0[good_indices]
 
         print("before")
-        Xvaldesired = scipy.interpolate.griddata(numpy.vstack((y0, x0)).T, xval, numpy.vstack((Yf, Xf)).T,
+        Xvaldesired = interpolate.griddata(numpy.vstack((y0, x0)).T, xval, numpy.vstack((Yf, Xf)).T,
                                                  method='linear', fill_value=0.0)
         print("mid")
-        Yvaldesired = scipy.interpolate.griddata(numpy.vstack((y0, x0)).T, yval, numpy.vstack((Yf, Xf)).T,
+        Yvaldesired = interpolate.griddata(numpy.vstack((y0, x0)).T, yval, numpy.vstack((Yf, Xf)).T,
                                                  method='linear', fill_value=0.0)
         print("after")
 
@@ -1290,8 +1289,7 @@ class rimutils:
 
     @classmethod
     def mode(cls, image: numpy.ndarray) -> int:
-        imhist: numpy.ndarray = numpy.histogram(image, numpy.arange(numpy.max(image) + 2))
-        return imhist[1][numpy.argmax(imhist[0])]
+        return stats.mode(image, axis=None, nan_policy='omit')[0]
 
     @classmethod
     def qimage2ndarray(cls, theqimage) -> numpy.ndarray:
