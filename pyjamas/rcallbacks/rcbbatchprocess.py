@@ -487,6 +487,9 @@ class RCBBatchProcess(RCallback):
         prev_image: numpy.ndarray = self.pjs.slices.copy()
         prev_brush_sz: int = self.pjs.brush_size
         prev_wd: str = os.getcwd()
+        prev_polylines = self.pjs.polylines
+        prev_polyline_ids = self.pjs.polyline_ids
+        prev_fiducials = self.pjs.fiducials
 
         self.pjs.options.cbSetBrushSize(self.brush_sz)
 
@@ -572,6 +575,9 @@ class RCBBatchProcess(RCallback):
         self.pjs.io.cbLoadArray(prev_image)
         self.pjs.options.cbSetCWD(prev_wd)
         self.pjs.options.cbSetBrushSize(prev_brush_sz)
+        self.pjs.polylines = prev_polylines
+        self.pjs.polyline_ids = prev_polyline_ids
+        self.pjs.fiducials = prev_fiducials
 
         return True
 
@@ -954,10 +960,11 @@ class RCBBatchProcess(RCallback):
 
         # Save all open figures.
         for index in plt.get_fignums():
-            plt.figure(index)
-            plt.savefig(filepath + f"_{index:03}.svg")
-            plt.savefig(filepath + f"_{index:03}.png")
-            plt.close()
+            if plt.fignum_exists(index):
+                plt.figure(index)
+                plt.savefig(filepath + f"_{index:03}.svg")
+                plt.savefig(filepath + f"_{index:03}.png")
+                plt.close()
 
         return filepath
 
