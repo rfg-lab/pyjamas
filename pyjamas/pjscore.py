@@ -526,6 +526,10 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuAnnotations, 'Delete polylines on current frame', 'Backspace',
                          self.annotations.cbDeleteSlicePoly)
 
+        # Delete fiducials on current image.
+        self.addMenuItem(self.menuAnnotations, 'Delete fiducials on current frame', None,
+                         self.annotations.cbDeleteSliceFiducials)
+
         # Delete annotations on the current image.
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', '-',
                          self.annotations.cbDeleteSliceAnn)
@@ -533,6 +537,10 @@ class PyJAMAS(QtCore.QObject):
         # Delete ALL annotations.
         self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', '_',
                          self.annotations.cbDeleteAllAnn)
+
+        # Delete ALL fiducials.
+        self.addMenuItem(self.menuAnnotations, 'Delete all fiducials in the sequence', None,
+                         self.annotations.cbDeleteAllFiducials)
 
         # Delete fiducials OUTSIDE polyline.
         self.addMenuItem(self.menuAnnotations, 'Delete fiducials outside polyline',

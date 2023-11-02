@@ -298,7 +298,7 @@ class RCBAnnotations(RCallback):
 
         :return: True.
         """
-        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True), 'details': self.pjs.copy_annotations()})
+        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, True, True), 'details': self.pjs.copy_annotations()})
         self.pjs.fiducials = [[] for _ in range(self.pjs.n_frames)]
         self.pjs.polylines = [[] for _ in range(self.pjs.n_frames)]
         self.pjs.polyline_ids = [[] for _ in range(self.pjs.n_frames)]
@@ -318,7 +318,7 @@ class RCBAnnotations(RCallback):
         if index is None or index is False:
             index = self.pjs.curslice
 
-        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (index, index + 1), 'index': (True, True), 'details': self.pjs.copy_annotations((index, index+1))})
+        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (index, index + 1), 'index': (True, True, True), 'details': self.pjs.copy_annotations((index, index+1))})
         self.pjs.fiducials[index] = []
         self.pjs.polylines[index] = []
         self.pjs.polyline_ids[index] = []
@@ -338,9 +338,41 @@ class RCBAnnotations(RCallback):
         if index is None or index is False:
             index = self.pjs.curslice
 
-        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (index, index + 1), 'index': (False, True), 'details': self.pjs.copy_annotations((index, index+1))})
+        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (index, index + 1), 'index': (False, True, True), 'details': self.pjs.copy_annotations((index, index+1))})
         self.pjs.polylines[index] = []
         self.pjs.polyline_ids[index] = []
+
+        self.pjs.repaint()
+
+        return True
+
+    def cbDeleteSliceFiducials(self, index: Optional[int] = None) -> bool:
+        """
+        Delete fiducials from a specific slice.
+
+        :param index: index of the slice in which fiducials will be deleted (>=0). Defaults to the current slice (pjs.curslice).
+        :return: True
+        """
+
+        if index is None or index is False:
+            index = self.pjs.curslice
+
+        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (index, index + 1), 'index': (True, False, False), 'details': self.pjs.copy_annotations((index, index+1))})
+        self.pjs.fiducials[index] = []
+
+        self.pjs.repaint()
+
+        return True
+
+    def cbDeleteAllFiducials(self) -> bool:
+        """
+        Delete all fiducials from all slices.
+
+        :return: True
+        """
+
+        self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (0, self.pjs.n_frames), 'index': (True, False, False), 'details': self.pjs.copy_annotations()})
+        self.pjs.fiducials = [[] for _ in range(self.pjs.n_frames)]
 
         self.pjs.repaint()
 
