@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Tuple
+from typing import Optional, Tuple
 
 import matplotlib
 
@@ -43,12 +43,13 @@ class rimage:
     """
 
     image_extensions: Tuple[str] = ('.tif', '.tiff', '.jpg', '.jpeg', '.gif', '.png', '.bmp')
+    livewire_shortest_path_fns: dict = {'A*': rimutils.rimutils.path_astar, 'Dijkstra': rimutils.rimutils.path_dijkstra}
 
     def __init__(self, image_in):
         self.image_array: numpy.array = image_in
 
     # Return a tuple with all the points between thesrc and thedst. thesrc and thedst are in (r, c) format
-    def livewire(self, thesrc, thedst, margin, xy=False, smooth_factor=0.0):
+    def livewire(self, thesrc, thedst, margin, xy=False, smooth_factor=0.0, shortest_path_fn: Optional=rimutils.rimutils.path_dijkstra):
         # Copy parameters. This is critical. I had a headache, because the function was modifying the parameter values.
         src = thesrc.copy()
         dst = thedst.copy()
@@ -81,7 +82,7 @@ class rimage:
         G = rimutils.rimutils.makeGraphX(rimutils.rimutils.gaussian_smoothing(im, smooth_factor))
 
         # Find shortest path.
-        path = rimutils.rimutils.path_astar(G, tuple(src), tuple(dst))
+        path = shortest_path_fn(G, tuple(src), tuple(dst))
 
         # Generate coordinates.
         if xy:

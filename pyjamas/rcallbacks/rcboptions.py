@@ -17,7 +17,7 @@
 """
 
 import os
-from typing import Optional
+from typing import Callable, Optional
 
 import matplotlib.pyplot as plt
 import matplotlib as mpl
@@ -25,7 +25,7 @@ from PyQt6 import QtWidgets
 
 from pyjamas.pjscore import undo_modes
 from pyjamas.rcallbacks.rcallback import RCallback
-
+from pyjamas.rimage.rimcore import rimage
 
 class RCBOptions(RCallback):
     def cbUndo(self) -> bool:
@@ -339,6 +339,32 @@ class RCBOptions(RCallback):
 
         if ok_flag and (thesigma >= 0.):
             self.pjs.livewire_gaussian_sigma = thesigma
+            return True
+        else:
+            return False
+
+    def cbSetLivewireShortestPathFunction(self, shortest_path_fn: Optional[Callable]=None):
+        """
+        Set the function used to calculate the shortest path between two pixels using LiveWire segmentation.
+
+        :param shortest_path_fn: function to calculate the shortest path between two pixels (see rimage.rimcore.rimage.livewire_shortest_path_fns for examples).
+        :return: True if function was changed, False otherwise.
+        """
+        thefn = None
+
+        if shortest_path_fn is None or not shortest_path_fn:
+            fn_names = tuple(rimage.livewire_shortest_path_fns.keys())
+            fns = tuple(rimage.livewire_shortest_path_fns.values())
+            thefn, ok_flag = QtWidgets.QInputDialog.getItem(None, 'Select shortest path function for LiveWire segmentation: ',
+                                            'Function', fn_names, fns.index(self.pjs.livewire_shortest_path_fn), False)
+            if thefn is not None:
+                thefn = rimage.livewire_shortest_path_fns.get(thefn)
+        else:
+            thefn = shortest_path_fn
+            ok_flag = True
+
+        if ok_flag:
+            self.pjs.livewire_shortest_path_fn = thefn
             return True
         else:
             return False

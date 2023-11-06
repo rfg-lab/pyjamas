@@ -125,6 +125,7 @@ class PyJAMAS(QtCore.QObject):
     livewire_margin: int = 5
     livewire_gaussian_sigma: float = 0.
     balloon_crop_size: int = 50  # crop size used to inflate balloons
+    livewire_shortest_path_fn = tuple(rimcore.rimage.livewire_shortest_path_fns.values())[0]  # fn to calculate shortest path between two pixels
 
     undo_stack_size: int = 500
 
@@ -315,6 +316,9 @@ class PyJAMAS(QtCore.QObject):
 
         self.addMenuItem(self.menuOptions, 'LiveWire Gaussian smoothing ...', None,
                          self.options.cbSetLiveWireSmoothGaussian)
+
+        self.addMenuItem(self.menuOptions, 'LiveWire shortest path function ...', None,
+                         self.options.cbSetLivewireShortestPathFunction)
 
         self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline', None, self.options.cbCropTracked)
 

@@ -27,7 +27,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 from networkx import DiGraph
-from networkx.algorithms.shortest_paths import astar_path
+from networkx.algorithms.shortest_paths import astar_path, dijkstra_path
 from networkx.generators.classic import empty_graph
 import numpy
 from PyQt6 import QtGui, QtWidgets
@@ -425,6 +425,10 @@ class rimutils:
     @classmethod
     def path_astar(cls, agraph, src, dst):
         return astar_path(agraph, tuple(src), tuple(dst), heuristic=cls.astar_heuristic_euclidean)
+
+    @classmethod
+    def path_dijkstra(cls, agraph, src, dst):
+        return dijkstra_path(agraph, tuple(src), tuple(dst))
 
     # 4 neighbours (removing pixels outside the image).
     @classmethod
