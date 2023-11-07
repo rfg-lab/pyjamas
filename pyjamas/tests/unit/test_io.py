@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-# tests for image module
+# tests for io menu
 # for coverage, run:
 # coverage run -m pytest
 # or if you want to include branches:
