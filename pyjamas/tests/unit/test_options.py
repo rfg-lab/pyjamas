@@ -24,27 +24,23 @@
 # followed by:
 # coverage report -i
 
-import gzip
-import os.path
-import pickle
-
-import cv2
-import numpy
-import pytest
-import skimage
-from sklearn.linear_model import LogisticRegression
-from sklearn.svm import SVC
-
-from pyjamas.external.pascal_voc_io import PascalVocReader
 from pyjamas.pjscore import PyJAMAS
-from pyjamas.rutils import RUtils
-import pyjamas.tests.unit.pjsfixtures as pjsfixtures
+from pyjamas.rimage.rimcore import rimage
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
-PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 
 
-@pytest.mark.usefixtures("image_fixture")
-def test_cbLoadArray(image_fixture):
-    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
-    assert numpy.array_equal(PyJAMAS_FIXTURE.slices, image_fixture)
+def test_cbSetBrushSize():
+    old_brush_sz = PyJAMAS_FIXTURE.brush_size
+
+    assert PyJAMAS_FIXTURE.options.cbSetBrushSize(34)
+    assert not PyJAMAS_FIXTURE.options.cbSetBrushSize(-2)
+    assert PyJAMAS_FIXTURE.options.cbSetBrushSize(old_brush_sz)
+
+
+def test_cbSetLivewireShortestPathFunction():
+    fn_names = tuple(rimage.livewire_shortest_path_fns.keys())
+    assert PyJAMAS_FIXTURE.options.cbSetLivewireShortestPathFunction(rimage.livewire_shortest_path_fns[fn_names[-1]])
+
+    assert PyJAMAS_FIXTURE.options.cbSetLivewireShortestPathFunction(rimage.livewire_shortest_path_fns[fn_names[0]])
+
