@@ -18,9 +18,6 @@
 
 from typing import Optional, Tuple
 
-import matplotlib
-
-matplotlib.use('QtAgg')  # https://stackoverflow.com/questions/21784641/installation-issue-with-matplotlib-python
 import matplotlib.pyplot as plt
 
 plt.ioff()  # to keep figure windows from popping up unless show is invoked. Alternatively, use the 'Agg' backend (instead of 'QtAgg') above.
