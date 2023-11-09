@@ -890,7 +890,7 @@ class rimutils:
                 # three times faster than using skimage with paired cross-correlation ... but ten times slower
                 # than the paired approach implemented in open cv.
                 # I tried all possible comparison methods, and TM_CCOEFF_NORMED provides the greatest dynamic range
-                # to distinguish between high an low correlations.
+                # to distinguish between high and low correlations.
                 cc = cv2.matchTemplate(im2.astype(numpy.float32), im1.astype(numpy.float32), cv2.TM_CCOEFF_NORMED)
 
                 # Find the maximum cross-correlation. max_loc contains the (x, y) coordinates (not row, col) where
