@@ -605,6 +605,36 @@ class RUtils:
         return int(xmin), int(ymin), int(xmax), int(ymax)
 
     @classmethod
+    def subpix_fit_parabola_max(cls, p_max: Tuple[int, float], p_left: Tuple[int, float], p_right: Tuple[int, float]) -> Tuple[float, float]:
+        """
+        Fits a two-dimensional parabola to three points.
+
+        :param p_max: (coordinate, value) tuple corresponding to the maximum of the parabola.
+        :param p_left: (coordinate, value) tuple corresponding to a point to one side of the maximum.
+        :param p_right: (coordinate, value) tuple corresponding to a point to the other side of the maximum.
+        :return: (coordinate, value) tuple corresponding to the subpixel-resolved maximum of the parabola and its value.
+        """
+
+        """This is really just a simple linear algebra problem, so you can do the calculation symbolically. When you 
+        substitute in the x and y values of your three points, you 'll get three linear equations in three unknowns.
+
+        Ax1 ^ 2 + Bx1 + C = y1
+        Ax2 ^ 2 + Bx2 + C = y2
+        Ax3 ^ 2 + Bx3 + C = y3"""
+
+        denom: float = (p_left[0] - p_max[0]) * (p_left[0] - p_right[0]) * (p_max[0] - p_right[0])
+
+        A: float = (p_right[0] * (p_max[1] - p_left[1]) + p_max[0] * (p_left[1] - p_right[1]) + p_left[0] * (p_right[1] - p_max[1])) / denom
+        B: float = ((p_right[0] * p_right[0]) * (p_left[1] - p_max[1]) + (p_max[0] * p_max[0]) * (p_right[1] - p_left[1]) + (p_left[0] * p_left[0]) * (p_max[1] - p_right[1])) / denom
+        C: float = (p_max[0] * p_right[0] * (p_max[0] - p_right[0]) * p_left[1] + p_right[0] * p_left[0] * (p_right[0] - p_left[0]) * p_max[1] + p_left[0] * p_max[0] * (
+                    p_left[0] - p_max[0]) * p_right[1]) / denom
+
+        coordinate = -B / (2 * A)
+        value = C - (B * B) / (4 * A)
+
+        return coordinate, value
+
+    @classmethod
     def myboxplot(**kwargs) -> (matplotlib.axes.Axes, matplotlib.axes.Axes):
         """
         Draws a box plot with lines representing the mean, boxes representing sem, and error bars showing sd.

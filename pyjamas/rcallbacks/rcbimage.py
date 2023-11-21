@@ -1136,11 +1136,9 @@ class RCBImage(RCallback):
 
             # Shift the position of the fiducials in this slice by the flow ... In this case, the polyline are
             # organized as [x, y], as they come from the fiducial list in PyJAMAS.
-            destination_point_array = numpy.array(self.pjs.fiducials[theslices[i]])
-            destination_point_array[:, 0] = numpy.int64(numpy.round(
-                numpy.float64(destination_point_array[:, 0]) + Xflow))  # X coordinate.
-            destination_point_array[:, 1] = numpy.int64(numpy.round(
-                numpy.float64(destination_point_array[:, 1]) + Yflow))  # Y coordinate.
+            destination_point_array = numpy.array(self.pjs.fiducials[theslices[i]]).astype(numpy.float64)  # ensures subpixel resolution (float types necessary)
+            destination_point_array[:, 0] = destination_point_array[:, 0] + Xflow  # X coordinate.
+            destination_point_array[:, 1] = destination_point_array[:, 1] + Yflow  # Y coordinate.
 
             # Here we should clip the fiducials at the ends so that seeds do not go beyond image margins.
             # ind2 = find(next_seeds(:, 1) < 0);
@@ -1158,6 +1156,9 @@ class RCBImage(RCallback):
             # Only emit progress signal if doing more than one slice.
             if num_slices > 1 and progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / (num_slices - 1)))
+
+        # Convert fiducial list back to integers.
+        self.pjs.fiducials = numpy.round(numpy.asarray(self.pjs.fiducials)).astype(numpy.int64).tolist()
 
         return True
 
