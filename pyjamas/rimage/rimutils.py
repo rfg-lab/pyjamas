@@ -27,7 +27,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 from networkx import DiGraph
-from networkx.algorithms.shortest_paths import astar_path
+from networkx.algorithms.shortest_paths import astar_path, dijkstra_path
 from networkx.generators.classic import empty_graph
 import numpy
 from PyQt6 import QtGui, QtWidgets
@@ -45,7 +45,7 @@ import warnings
 import pyjamas.rannotations.rpolyline as pjsannpol
 from pyjamas.rimage.csgraph import csgraph_from_dense
 import pyjamas.rimage.rimcore as rimcore
-
+from pyjamas.rutils import RUtils
 
 class rimutils:
     # Default sigma to use for the gradient calculation if necessary. This is the same as in dipimage.
@@ -425,6 +425,10 @@ class rimutils:
     @classmethod
     def path_astar(cls, agraph, src, dst):
         return astar_path(agraph, tuple(src), tuple(dst), heuristic=cls.astar_heuristic_euclidean)
+
+    @classmethod
+    def path_dijkstra(cls, agraph, src, dst):
+        return dijkstra_path(agraph, tuple(src), tuple(dst))
 
     # 4 neighbours (removing pixels outside the image).
     @classmethod
@@ -833,6 +837,12 @@ class rimutils:
 
         flow_vectors: numpy.ndarray = numpy.zeros(point_array.shape)  # Flow vector end.
 
+        #lk_params = dict(winSize=(window_sz, window_sz),
+        #                 maxLevel=2,
+        #                 criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 100, 0.003))
+        #final_points, st, err = cv2.calcOpticalFlowPyrLK(firstimage.astype(numpy.uint8), secondimage.astype(numpy.uint8), point_array.astype(numpy.float32), None,
+        #                                       **lk_params)
+
         for point_index, apoint in enumerate(point_array):
             ii = apoint[0]  # rows
             jj = apoint[1]  # cols
@@ -865,12 +875,13 @@ class rimutils:
                 im1 = firstimage[minrowi:maxrowi + 1, mincoli:maxcoli + 1]
 
                 # First condition: normxcorr2 in Matlab would crash if all the values in the template were equal.
-                # Second condition:  make sure that at least 50% of the
+                # Second condition:  make sure that at least 10% of the
                 # pixels are non-zero (this happens, for instance, when
                 # the images have been rotated). The results are much
                 # better than without this test.
-                if numpy.unique(im1).size == 1 or numpy.count_nonzero(im1) / numpy.prod(im1.shape) < 0.5:
-                    continue
+                if numpy.unique(im1).size == 1 or numpy.count_nonzero(im1) / numpy.prod(im1.shape) < 0.1:
+                    #continue
+                    print(f"Warning, {100 * numpy.count_nonzero(im1) / numpy.prod(im1.shape)}% of pixels in the source image with left corner at ({minrowi}, {mincoli}) and size {window_sz} have a value of 0.")
 
                 # Search window (twice as large as the interrogation window).
                 minrows = int(max(0, ii - numpy.floor(search_ws[0] / 2)))
@@ -886,12 +897,13 @@ class rimutils:
                 # three times faster than using skimage with paired cross-correlation ... but ten times slower
                 # than the paired approach implemented in open cv.
                 # I tried all possible comparison methods, and TM_CCOEFF_NORMED provides the greatest dynamic range
-                # to distinguish between high an low correlations.
+                # to distinguish between high and low correlations.
                 cc = cv2.matchTemplate(im2.astype(numpy.float32), im1.astype(numpy.float32), cv2.TM_CCOEFF_NORMED)
 
                 # Find the maximum cross-correlation. max_loc contains the (x, y) coordinates (not row, col) where
                 # the upper-left corner of the interrogation window maximizes cross-correlation.
-                _, max_normxcorr, _, max_loc = cv2.minMaxLoc(cc)
+                #_, max_normxcorr, _, max_loc = cv2.minMaxLoc(cc)  # pixel resolution
+                max_normxcorr, max_loc = cls.subpix_max_loc(cc)  # subpixel resolution
 
                 # Limit travelled distance: if the maximum cross-correlation is too far (e.g. on one of the corners,
                 # this can happen if there are black pixels in the image introduced when rotating them), repeat with
@@ -910,8 +922,41 @@ class rimutils:
                     [minrows + max_loc[1] - minrowi, mincols + max_loc[0] - mincoli])
             else:
                 flow_vectors[point_index, :] = numpy.asarray([0, 0])
-
+        
         return flow_vectors
+
+
+    # largely inspired by: https://web.archive.org/web/20170921052938/http://www.longrange.net/Temp/CV_SubPix.cpp
+    @classmethod
+    def subpix_max_loc(cls, input_image) -> Tuple[float, Tuple[float, float]]:
+        _, max_val, _, max_loc = cv2.minMaxLoc(input_image)  # max_loc contains (x, y), not (row, col)
+
+        if max_loc[1] > 0 and max_loc[1] < input_image.shape[0]-1:
+            Ax = max_loc[1]-1
+            Ay = input_image[max_loc[1]-1, max_loc[0]]
+            Bx = max_loc[1]
+            By = input_image[max_loc[1], max_loc[0]]
+            Cx = max_loc[1]+1
+            Cy = input_image[max_loc[1]+1, max_loc[0]]
+
+            subpix_max_row, val_row = RUtils.subpix_fit_parabola_max((Ax, Ay), (Bx, By), (Cx, Cy))
+        else:
+            subpix_max_row, val_row = max_loc[1], max_val
+
+        if max_loc[0] > 0 and max_loc[0] < input_image.shape[1] - 1:
+            Ax = max_loc[0]-1
+            Ay = input_image[max_loc[1], max_loc[0]-1]
+            Bx = max_loc[0]
+            By = input_image[max_loc[1], max_loc[0]]
+            Cx = max_loc[0]+1
+            Cy = input_image[max_loc[1], max_loc[0]+1]
+
+            subpix_max_col, val_col = RUtils.subpix_fit_parabola_max((Ax, Ay), (Bx, By), (Cx, Cy))
+        else:
+            subpix_max_col, val_col = max_loc[0], max_val
+
+
+        return numpy.mean((val_row, val_col)), (subpix_max_col, subpix_max_row)
 
     @classmethod
     def stretch(cls, image_array: numpy.ndarray, low: int = 0, high: int = 100, minimum: int = 0, maximum: int = 255) \
