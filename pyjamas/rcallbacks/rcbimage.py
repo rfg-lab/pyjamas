@@ -1158,7 +1158,7 @@ class RCBImage(RCallback):
                 progress_signal.emit(int((100 * (i + 1)) / (num_slices - 1)))
 
         # Convert fiducial list back to integers.
-        self.pjs.fiducials = numpy.round(numpy.asarray(self.pjs.fiducials)).astype(numpy.int64).tolist()
+        self.pjs.fiducials = [numpy.round(thefiducials).astype(numpy.int64).tolist() for thefiducials in self.pjs.fiducials]
 
         return True
 
