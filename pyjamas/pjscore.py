@@ -216,7 +216,7 @@ class PyJAMAS(QtCore.QObject):
                          self.io.cbSaveTimeSeries)
 
         # Save time-lapse, but only ROI inside the polygon.
-        self.addMenuItem(self.menuIO, 'Save image in polygon to working folder', 'u',
+        self.addMenuItem(self.menuIO, 'Save image in polyline to working folder', 'u',
                          partial(self.io.cbSaveROI, filename=''))
 
         self.menuIO.addSeparator()
