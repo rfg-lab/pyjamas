@@ -56,7 +56,3 @@ Handling images
 
 
 #. The option to *Undo image operation ...* reverts back to the previous image (but annotations will be lost!!!). By default, PyJAMAS_ will store the five most recent versions of the image currently open.
-
-    .. image:: ../images/undo.png
-        :width: 55%
-        :align: center

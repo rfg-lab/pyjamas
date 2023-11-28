@@ -58,15 +58,7 @@ Image annotation
 
 #. To save image annotations, use the *Save annotations ...* option from the **IO** menu.
 
-        .. image:: ../images/save_annotations.png
-            :width: 55%
-            :align: center
-
 #. Annotations can be loaded using the *Load annotations ...* option from the **IO** menu. Previously existing annotations will be erased.
-
-        .. image:: ../images/load_annotations.png
-            :width: 55%
-            :align: center
 
    If you use *Load annotations (additive) ...* the new annotations in the selected file will be added to those already existing on the open image. No annotations will be erased.
 
