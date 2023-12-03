@@ -257,10 +257,6 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuIO, 'Export current ROIs as binary image ...', 'b',
                          self.io.cbExportCurrentAnnotationsBinaryImage)
 
-        # Export XML roi.
-        self.addMenuItem(self.menuIO, 'Export all ROIs as XML ...', 'x',
-                         self.io.cbExportAnnotationsXML)
-
         self.menuIO.addSeparator()
 
         # Import SIESTA annotations.

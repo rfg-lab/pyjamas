@@ -569,62 +569,6 @@ class RCBIO(RCallback):
 
         return True
 
-    def cbExportAnnotationsXML(self, filename: Optional[str] = None, message: str = 'Save annotations ...') -> bool:
-        """
-        Export annotations in XML format. These annotations CANNOT be opened with PyJAMAS.
-
-        :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
-        :param message: string to display as the dialog box title.
-        :return:
-        """
-        # Get file name.
-        if filename is None or filename is False:  # When the menu option is clicked on, for some reason that I do not understand, the function is called with filename = False, which causes a bunch of problems.
-            fname = QtWidgets.QFileDialog.getSaveFileName(None, message,
-                                                          self.pjs.cwd,
-                                                          filter='XML file (*' + pascal_voc_io.XML_EXT + ')')  # fname[0] is the full filename, fname[1] is the filter used.
-
-            # If cancel ...
-            filename = fname[0]
-            if filename == '':
-                return False
-
-        elif filename == '':
-            _, fname = os.path.split(self.pjs.filename)
-            filename = os.path.join(self.pjs.cwd, fname)
-
-        self.pjs.cwd = os.path.dirname(filename)
-
-        if filename[-4:] != pascal_voc_io.XML_EXT:
-            filename = RUtils.set_extension(filename, pascal_voc_io.XML_EXT)
-
-        writer = pascal_voc_io.PascalVocWriter(os.path.split(self.pjs.cwd)[1], os.path.basename(self.pjs.filename),
-                                               [self.pjs.height, self.pjs.width, 1], localImgPath=self.pjs.filename)
-        writer.verified = False
-
-        theframepolylines = self.pjs.polylines[self.pjs.curslice]
-
-        label = 'cell'
-        difficult = 0
-
-        for ipoly, thepolyline in enumerate(theframepolylines):
-            points = [
-                [thepoint.x(), thepoint.y()]
-                for ipnt, thepoint in enumerate(thepolyline)
-            ]
-
-
-            bndbox = RUtils.convertPoints2BndBox(points)
-
-            writer.addBndBox(bndbox[0], bndbox[1], bndbox[2], bndbox[3], label, difficult)
-
-        writer.save(targetFile=filename)
-
-        self.pjs.cwd = os.path.dirname(filename)
-
-        self.pjs.statusbar.showMessage(f"Saved {filename}.")
-
-        return True
-
     def cbExportCurrentAnnotationsBinaryImage(self, filename: Optional[str] = None,
                                               polyline: Optional[numpy.ndarray] = None,
                                               message: str = "Save annotations ...") -> bool:
