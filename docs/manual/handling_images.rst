@@ -54,5 +54,4 @@ Handling images
     .. image:: ../images/play.gif
         :width: 49%
 
-
-#. The option to *Undo image operation ...* reverts back to the previous image (but annotations will be lost!!!). By default, PyJAMAS_ will store the five most recent versions of the image currently open.
+#. **Image operations can be reverted** using the *Undo* option under the **Options** menu.

@@ -56,6 +56,8 @@ Image annotation
             :width: 75%
             :align: center
 
+#. Annotations can be reverted using the *Undo* option under the **Options** menu.
+
 #. It is possible to use polylines to generate binary masks (with the pixels inside the polyline and under the edge set to True, and those outside set to False) using *Export current ROIs as binary image ...* from the **IO** menu.
 
 #. To save image annotations, use the *Save annotations ...* option from the **IO** menu.
