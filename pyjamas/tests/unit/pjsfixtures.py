@@ -47,7 +47,8 @@ PROPAGATESEEDS_ANNOTATIONSPATH: str = 'propagatedfiducials_sigma2_window16_closi
 PROPAGATESEEDS0_ANNOTATIONSPATH: str = 'propagatedfiducials0_sigma2_window16_closings2_mindist3.pjs'
 EXPANDSEEDS_ANNOTATIONSPATH: str = 'expandedfiducials_sigma2_window16_closings2_mindist3.pjs'
 EXPANDNPROPAGATESEEDS_ANNOTATIONSPATH: str = 'expandedpropagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
-
+PROJECT_CONCAT_DIR: str = 'projcat'
+TMP_PROJCAT_FILE: str = 'projcat.tif'
 
 @pytest.fixture
 def image_fixture():
@@ -218,3 +219,8 @@ def expandnpropagateseedsannotationspath_fixture():
 @pytest.fixture
 def expandnpropagateseeds_parameters():
     return 1, 20, FINDSEEDS_SIGMA, FINDSEEDS_WINDOWSIZE
+
+
+@pytest.fixture
+def projcatfolder_fixture():
+    return os.path.join(FIXTURE_DIR, PROJECT_CONCAT_DIR)
