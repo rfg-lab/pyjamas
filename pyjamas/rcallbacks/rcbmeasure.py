@@ -56,14 +56,14 @@ class RCBMeasure(RCallback):
                 True|False
             ``sample``:
                 True|False
-        :param filename: path and file name where the measurement results will be saved; results are saved in .csv format.
+        :param filename: path and file name where the measurement results will be saved; results are saved in .csv format. If filename=='', no results are saved.
         :return: dictionary with measurement results.
         """
 
         theresults = {}
 
         # Create and open dialog for measuring polygons.
-        if filename == '' or filename is False or filename is None or \
+        if filename is False or filename is None or \
                 firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None:
             # Create a measurement dialog that allows input of all this at once (unless all the parameters are given as arguments).
             dialog = QtWidgets.QDialog()
