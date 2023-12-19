@@ -83,7 +83,7 @@ class RCBMeasure(RCallback):
             if firstSlice > lastSlice:
                 firstSlice, lastSlice = lastSlice, firstSlice
 
-            if filename != '':
+            if filename not in ('', -1):
                 filename = RUtils.set_extension(filename, '.csv')
 
             if measurements is False or measurements is None:
@@ -118,16 +118,19 @@ class RCBMeasure(RCallback):
             theresults = self.measurePolygons(themeasurements, theslicenumbers)
 
             # If a file name was entered, save the data.
-            if themeasurements["path"] != '':
+            if themeasurements["path"] not in ('', -1):
                 # RUtils.write_dict_csv(filename, theresults)
                 # results_df = pd.DataFrame(theresults)
                 theresults.to_csv(themeasurements['path'])
                 self.pjs.statusbar.showMessage(f'Saved measurements to {themeasurements.get("path")}.')
 
-            else:
+            elif themeasurements["path"] == '':
                 with pd.option_context('display.max_columns', sys.maxsize):
                     print(theresults)
                 self.pjs.statusbar.showMessage(f'Measurement results displayed in terminal.')
+
+            elif themeasurements["path"] == -1:
+                self.pjs.statusbar.showMessage(f'Measurements completed.')
 
         return theresults
 
