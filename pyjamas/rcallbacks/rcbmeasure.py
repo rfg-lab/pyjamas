@@ -83,7 +83,8 @@ class RCBMeasure(RCallback):
             if firstSlice > lastSlice:
                 firstSlice, lastSlice = lastSlice, firstSlice
 
-            filename = RUtils.set_extension(filename, '.csv')
+            if filename != '':
+                filename = RUtils.set_extension(filename, '.csv')
 
             if measurements is False or measurements is None:
                 themeasurements = {
