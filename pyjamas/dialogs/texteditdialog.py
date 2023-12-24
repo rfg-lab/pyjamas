@@ -55,7 +55,7 @@ class TextEditDialog(object):
         self.cancelButton.setText(_translate("Dialog", "No way"))
 
     def show(self):
-        self.dialog.exec_()
+        self.dialog.exec()
         self.dialog.show()
 
     def ok_button(self) -> bool:
