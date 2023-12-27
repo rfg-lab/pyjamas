@@ -56,7 +56,6 @@ class TextEditDialog(object):
 
     def show(self):
         self.dialog.exec()
-        self.dialog.show()
 
     def ok_button(self) -> bool:
         self.dialog.close()
