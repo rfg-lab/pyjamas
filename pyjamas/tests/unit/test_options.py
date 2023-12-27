@@ -15,6 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
+import os.path
 
 # tests for options menu
 # for coverage, run:
@@ -37,6 +38,23 @@ def test_cbSetBrushSize():
     assert not PyJAMAS_FIXTURE.options.cbSetBrushSize(-2)
     assert PyJAMAS_FIXTURE.options.cbSetBrushSize(old_brush_sz)
 
+def test_cbDisplayFiducialIDs():
+    assert PyJAMAS_FIXTURE.options.cbDisplayFiducialIDs()
+    assert PyJAMAS_FIXTURE.options.cbDisplayFiducialIDs()
+
+def test_cbFramesPerSec():
+    old_fps = PyJAMAS_FIXTURE.fps
+
+    assert PyJAMAS_FIXTURE.options.cbFramesPerSec(34)
+    assert not PyJAMAS_FIXTURE.options.cbFramesPerSec(-2)
+    assert PyJAMAS_FIXTURE.options.cbSetBrushSize(old_fps)
+
+def test_cbSetCWD():
+    old_cwd = PyJAMAS_FIXTURE.cwd
+
+    assert PyJAMAS_FIXTURE.options.cbSetCWD(os.path.abspath('.'))
+    assert not PyJAMAS_FIXTURE.options.cbSetCWD('-1')
+    assert PyJAMAS_FIXTURE.options.cbSetCWD(old_cwd)
 
 def test_cbSetLivewireShortestPathFunction():
     fn_names = tuple(rimage.livewire_shortest_path_fns.keys())

@@ -18,7 +18,6 @@ LOGOANNOTATIONS_FIXTURE: str = 'logoannotations.pjs'
 REGISTRATIONANNOTATIONS_FIXTURE: str = 'logoregannotations.pjs'
 MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
 SINGLE_CELL_PJSANNOTATIONS_FIXTURE: str = 'cell_00001.pjs'
-XMLROIS_FIXTURE: str = 'rois.xml'
 PROJECTION_FIXTURE: Tuple[str, str] = ('max_projection.tif', 'sum_projection.tif')
 ZPROJECTIONS_FIXTURE: Tuple[str, str] = ('xz.tif', 'yz.tif')
 ROTATED_CW_FIXTURE: str = 'rotated_cw.tif'
@@ -36,7 +35,6 @@ TMP_MOVIE_FILE: str = 'movie.avi'
 TMP_PJS_FILE: str = 'annotations.pjs'
 TMP_MAT_FILE: str = 'annotations.mat'
 TMP_SINGLE_CELL_PJS_FILE: str = 'cell_00001.pjs'
-TMP_XML_FILE: str = 'rois.xml'
 PIX_PERCENTILE_LIMITS: Tuple[int, int] = (10, 90)
 GAUSSIAN_SIGMA: float = 3.0
 RESCALE_TUPLE: Tuple[float, float] = (3.0, 0.5)
@@ -49,7 +47,8 @@ PROPAGATESEEDS_ANNOTATIONSPATH: str = 'propagatedfiducials_sigma2_window16_closi
 PROPAGATESEEDS0_ANNOTATIONSPATH: str = 'propagatedfiducials0_sigma2_window16_closings2_mindist3.pjs'
 EXPANDSEEDS_ANNOTATIONSPATH: str = 'expandedfiducials_sigma2_window16_closings2_mindist3.pjs'
 EXPANDNPROPAGATESEEDS_ANNOTATIONSPATH: str = 'expandedpropagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
-
+PROJECT_CONCAT_DIR: str = 'projcat'
+TMP_PROJCAT_FILE: str = 'projcat.tif'
 
 @pytest.fixture
 def image_fixture():
@@ -100,11 +99,6 @@ def imagepath_fixture():
 def classifierpath_fixture():
     return (os.path.join(FIXTURE_DIR, classifier_fixture_filename) for classifier_fixture_filename in
             CLASSIFIER_FIXTURE)
-
-
-@pytest.fixture
-def xmlroispath_fixture():
-    return os.path.join(FIXTURE_DIR, XMLROIS_FIXTURE)
 
 
 @pytest.fixture
@@ -225,3 +219,8 @@ def expandnpropagateseedsannotationspath_fixture():
 @pytest.fixture
 def expandnpropagateseeds_parameters():
     return 1, 20, FINDSEEDS_SIGMA, FINDSEEDS_WINDOWSIZE
+
+
+@pytest.fixture
+def projcatfolder_fixture():
+    return os.path.join(FIXTURE_DIR, PROJECT_CONCAT_DIR)

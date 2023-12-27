@@ -56,17 +56,15 @@ Image annotation
             :width: 75%
             :align: center
 
+#. Annotations can be reverted using the *Undo* option under the **Options** menu.
+
+#. It is possible to use polylines to generate binary masks (with the pixels inside the polyline and under the edge set to True, and those outside set to False) using *Export current ROIs as binary image ...* from the **IO** menu.
+
 #. To save image annotations, use the *Save annotations ...* option from the **IO** menu.
 
-        .. image:: ../images/save_annotations.png
-            :width: 55%
-            :align: center
+#. Annotations can be loaded using the *Load annotations ...* option from the **IO** menu. Previously existing annotations will be erased.
 
-#. Annotations can be loaded using the *Load Annotations ..* option from the **IO** menu.
-
-        .. image:: ../images/load_annotations.png
-            :width: 55%
-            :align: center
+   If you use *Load annotations (additive) ...* the new annotations in the selected file will be added to those already existing on the open image. No annotations will be erased.
 
 #. Under the **Annotations** menu, PyJAMAS_ provides options to delete all the annotations on a slice in an image sequence or on the entire image sequence; as well as the annotations within a user-defined polyline.
 

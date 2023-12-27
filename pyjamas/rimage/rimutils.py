@@ -67,7 +67,7 @@ class rimutils:
     # everywhere if, for instance, one day we decide to use a different method to read a stack, I created class methods
     # for them here.
     @classmethod
-    def read_stack(cls, filename: Optional[str] = None, channel_method: Optional[ChannelMethod] = None,
+    def read_stack(cls, filename: Optional[str] = None, channel_method: Optional[ChannelMethod] = ChannelMethod.CHANNEL,
                    index: int = -1) -> numpy.ndarray:
         """
         Reads an image using skimage.io.imread.
@@ -95,6 +95,7 @@ class rimutils:
         """
 
         _, ext = os.path.splitext(filename)
+        im: numpy.ndarray = None
 
         # First try to read images within the allowed extensions.
         if ext in rimcore.rimage.image_extensions:
@@ -170,10 +171,16 @@ class rimutils:
 
     @classmethod
     def mip(cls, im: Optional[numpy.ndarray] = None) -> numpy.ndarray:
+        if im.ndim < 3:
+            return im
+
         return numpy.max(im, axis=0)
 
     @classmethod
     def sip(cls, im: Optional[numpy.ndarray] = None) -> numpy.ndarray:
+        if im.ndim < 3:
+            return im
+
         return numpy.sum(im, axis=0)
 
     @classmethod

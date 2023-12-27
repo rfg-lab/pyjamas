@@ -35,7 +35,6 @@ import skimage
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
 
-from pyjamas.external.pascal_voc_io import PascalVocReader
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rutils import RUtils
 import pyjamas.tests.unit.pjsfixtures as pjsfixtures
@@ -330,20 +329,6 @@ def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture, binmasks
     assert numpy.array_equal(image_fixture[PyJAMAS_FIXTURE.curslice:PyJAMAS_FIXTURE.curslice + 1],
                              skimage.io.imread(path_to_image)) and \
            numpy.array_equal(binmasks_fixture, skimage.io.imread(path_to_mask))
-
-
-@pytest.mark.usefixtures("image_fixture")
-@pytest.mark.usefixtures("pjsannotationspath_fixture")
-@pytest.mark.usefixtures("xmlroispath_fixture")
-def test_cbExportAnnotationsXML(image_fixture, pjsannotationspath_fixture, xmlroispath_fixture):
-    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
-    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])
-    PyJAMAS_FIXTURE.io.cbExportAnnotationsXML(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_XML_FILE))
-
-    xmlreader_pjs = PascalVocReader(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_XML_FILE))
-    xmlreader_fixture = PascalVocReader(xmlroispath_fixture)
-
-    assert xmlreader_pjs.getShapes() == xmlreader_fixture.getShapes()
 
 
 @pytest.mark.usefixtures("binmasks_fixture")

@@ -335,7 +335,7 @@ class RCBBatchProcess(RCallback):
 
         if not os.path.exists(folder_name):
             if stop_signal is not None:
-                stop_signal.emit('Output folder does not exist!')
+                stop_signal.emit('Input folder does not exist!')
             return False
 
         file_list: List[str] = os.listdir(folder_name)

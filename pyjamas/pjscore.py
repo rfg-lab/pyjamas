@@ -130,7 +130,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2023.11.1'
+    __version__: str = '2023.12.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -216,7 +216,7 @@ class PyJAMAS(QtCore.QObject):
                          self.io.cbSaveTimeSeries)
 
         # Save time-lapse, but only ROI inside the polygon.
-        self.addMenuItem(self.menuIO, 'Save image in polygon to working folder', 'u',
+        self.addMenuItem(self.menuIO, 'Save image in polyline to working folder', 'u',
                          partial(self.io.cbSaveROI, filename=''))
 
         self.menuIO.addSeparator()
@@ -256,10 +256,6 @@ class PyJAMAS(QtCore.QObject):
         # Export binary image roi.
         self.addMenuItem(self.menuIO, 'Export current ROIs as binary image ...', 'b',
                          self.io.cbExportCurrentAnnotationsBinaryImage)
-
-        # Export XML roi.
-        self.addMenuItem(self.menuIO, 'Export all ROIs as XML ...', 'x',
-                         self.io.cbExportAnnotationsXML)
 
         self.menuIO.addSeparator()
 
