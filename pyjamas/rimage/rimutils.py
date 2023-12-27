@@ -32,7 +32,6 @@ from networkx.generators.classic import empty_graph
 import numpy
 from PyQt6 import QtGui, QtWidgets
 from scipy import interpolate, ndimage, stats
-from PIL import Image
 from skimage import io
 from skimage.filters import threshold_local, gaussian
 from skimage.measure import find_contours, regionprops
@@ -330,14 +329,6 @@ class rimutils:
         if display:
             plt.show()
             plt.draw()
-
-        return fig, ax
-
-    @classmethod
-    def show(cls, im: numpy.ndarray) -> (Figure, Axes):
-        fig, ax = plt.subplots()
-        plt.imshow(Image.fromarray(im))
-        fig.show()
 
         return fig, ax
 
