@@ -23,7 +23,6 @@ import matplotlib.pyplot as plt
 plt.ioff()  # to keep figure windows from popping up unless show is invoked. Alternatively, use the 'Agg' backend (instead of 'QtAgg') above.
 from networkx.algorithms.shortest_paths.weighted import dijkstra_path
 import numpy
-from PIL import Image
 
 import pyjamas.rimage.rimutils as rimutils
 
@@ -86,9 +85,3 @@ class rimage:
             return [[c + minc, r + minr] for (r, c) in path]
         else:
             return [[r + minr, c + minc] for (r, c) in path]
-
-    def show(self):
-        plt.imshow(Image.fromarray(self.image_array))
-        plt.show()
-
-        return
