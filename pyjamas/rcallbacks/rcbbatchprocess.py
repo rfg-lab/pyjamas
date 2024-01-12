@@ -858,7 +858,7 @@ class RCBBatchProcess(RCallback):
                 ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
                              ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
             handles, labels = ax.get_legend_handles_labels()
-            ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)
+            ax.legend(handles=handles[0:], labels=labels[0:], frameon=False)
 
             sns.despine()
             plt.show()
@@ -1149,7 +1149,7 @@ class RCBBatchProcess(RCallback):
 
             code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend='full', palette=a_palette)\n" \
                    f"handles, labels = ax.get_legend_handles_labels()\n" \
-                   f"ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)\n" \
+                   f"ax.legend(handles=handles[0:], labels=labels[0:], frameon=False)\n" \
                    f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
 
@@ -1179,7 +1179,7 @@ class RCBBatchProcess(RCallback):
                f"def individual_time_plots(metric):\n" \
                f"    ax = sns.lineplot(x='time (min)', y=metric, hue='experimental group', data=all_data, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend='full', palette=a_palette)\n" \
                f"    handles, labels = ax.get_legend_handles_labels()\n" \
-               f"    ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)\n" \
+               f"    ax.legend(handles=handles[0:], labels=labels[0:], frameon=False)\n" \
                f"    sns.despine()\n" \
                f"    \n" \
                f"    for a_group in {self.group_labels}:\n" \
