@@ -111,7 +111,7 @@ class RCBBatchProcess(RCallback):
                                ]
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
     BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)'] + MEASUREMENTS_PCT_CHANGE
-    COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index',
+    COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'file name',
                                  'time (min)', ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
     CI_VALUE_BM = 68  # 68% confidence interval can be used to show standard error of the mean: https://github.com/mwaskom/seaborn/issues/1427
     LINE_WIDTH_BM: int = 3
@@ -621,6 +621,7 @@ class RCBBatchProcess(RCallback):
                 all_data['experiment index'].iloc[min_ind:max_ind] = self.dirs2.index(annotations_file)
 
             all_data['time (min)'].values[min_ind + index_list] = self.t[0:index_list.size]
+            all_data['file name'].iloc[min_ind:max_ind] = full_analysis_file_name
 
             # REMEMBER: index_list is an ndarray with the relative indexes to use.
             all_data['area (\u03BCm\u00B2)'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1']) * (
@@ -858,7 +859,7 @@ class RCBBatchProcess(RCallback):
                 ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
                              ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
             handles, labels = ax.get_legend_handles_labels()
-            ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)
+            ax.legend(handles=handles[0:], labels=labels[0:], frameon=False)
 
             sns.despine()
             plt.show()
@@ -1149,7 +1150,7 @@ class RCBBatchProcess(RCallback):
 
             code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend='full', palette=a_palette)\n" \
                    f"handles, labels = ax.get_legend_handles_labels()\n" \
-                   f"ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)\n" \
+                   f"ax.legend(handles=handles[0:], labels=labels[0:], frameon=False)\n" \
                    f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
 
@@ -1179,7 +1180,7 @@ class RCBBatchProcess(RCallback):
                f"def individual_time_plots(metric):\n" \
                f"    ax = sns.lineplot(x='time (min)', y=metric, hue='experimental group', data=all_data, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend='full', palette=a_palette)\n" \
                f"    handles, labels = ax.get_legend_handles_labels()\n" \
-               f"    ax.legend(handles=handles[1:], labels=labels[1:], frameon=False)\n" \
+               f"    ax.legend(handles=handles[0:], labels=labels[0:], frameon=False)\n" \
                f"    sns.despine()\n" \
                f"    \n" \
                f"    for a_group in {self.group_labels}:\n" \

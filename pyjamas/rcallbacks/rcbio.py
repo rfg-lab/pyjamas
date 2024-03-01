@@ -978,7 +978,7 @@ class RCBIO(RCallback):
         for i, theframepolylines in enumerate(allpolylines):
             if i < self.pjs.n_frames:
                 for thepolyline in theframepolylines:
-                    if thepolyline != []:
+                    if thepolyline != [] and thepolyline != [[]]:  # the condition comparing to [[]] is for an edge case with bad user annotations in siesta.
                         if self.pjs.close_all_polylines and thepolyline[0] != thepolyline[-1]:
                             thepolyline.append(thepolyline[0])
                         self.pjs.addPolyline(thepolyline, i, paint=False)
