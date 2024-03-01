@@ -111,7 +111,7 @@ class RCBBatchProcess(RCallback):
                                ]
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
     BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)'] + MEASUREMENTS_PCT_CHANGE
-    COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'file name'
+    COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'file name',
                                  'time (min)', ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
     CI_VALUE_BM = 68  # 68% confidence interval can be used to show standard error of the mean: https://github.com/mwaskom/seaborn/issues/1427
     LINE_WIDTH_BM: int = 3
