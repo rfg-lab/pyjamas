@@ -59,7 +59,6 @@ class FeatureCalculatorSOG(FeatureCalculator):
             print(
                 f'Images are too small, had to reduce pixels per cell to calculate gradient distribution to {self.calculator_parameters.get("pixels_per_cell")}.')
 
-        # Expand dims is necessary below, as predict methods in skimage require a 2D array.
         self.feature_array = hog(self.image,
                                  orientations=self.calculator_parameters['orientations'],
                                  pixels_per_cell=self.calculator_parameters['pixels_per_cell'],
