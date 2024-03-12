@@ -217,8 +217,7 @@ class RCBMeasure(RCallback):
                 measurement_df.loc['image_mode', i + 1] = themode
 
             if measurements.get('sample'):
-                mask = skif.gaussian(numpy.asarray(theimage, dtype=float), RCBMeasure.GAUSSIAN_SIGMA,
-                                     multichannel=False) > numpy.median(
+                mask = skif.gaussian(numpy.asarray(theimage, dtype=float), RCBMeasure.GAUSSIAN_SIGMA) > numpy.median(
                     theimage)  # also tested the mode here, but the results are very noisy.
                 measurement_df.loc['image_mean', i + 1] = numpy.mean(theimage[mask])
 

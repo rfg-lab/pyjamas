@@ -1124,8 +1124,8 @@ class RCBImage(RCallback):
         # For every slice ...
         for i in range(num_slices - 1):
             # Calculate the optic flow between consecutive images and interpolate at the fiducials.
-            #Xflow, Yflow, _, _ = rimutils.flow(skimage.filters.gaussian(self.pjs.slices[theslices[i]], parameters['sigma'], multichannel=False),
-            #                                   skimage.filters.gaussian(self.pjs.slices[theslices[i+1]], parameters['sigma'], multichannel=False),
+            #Xflow, Yflow, _, _ = rimutils.flow(skimage.filters.gaussian(self.pjs.slices[theslices[i]], parameters['sigma']),
+            #                                   skimage.filters.gaussian(self.pjs.slices[theslices[i+1]], parameters['sigma']),
             #                                   numpy.array(self.pjs.fiducials[theslices[i]]), xcorr_win_sz)
 
             flow_vectors = rimutils.flow_at_points(self.pjs.slices[theslices[i]], self.pjs.slices[theslices[i + 1]],
@@ -1225,7 +1225,7 @@ class RCBImage(RCallback):
         for i in range(num_slices):
             theimage: numpy.ndarray = self.pjs.slices[theslices[i]].copy()
 
-            theimage = skimage.filters.gaussian(theimage, parameters.get('sigma', 0), multichannel=False)
+            theimage = skimage.filters.gaussian(theimage, parameters.get('sigma', 0))
 
             therois = self.pjs.polylines[theslices[
                 i]].copy()  # without this copy instruction, the loop below will also go through newly added (within the loop) polygons

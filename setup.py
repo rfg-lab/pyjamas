@@ -61,7 +61,7 @@ setuptools.setup(
                       "networkx>=2.8.4", "numba>=0.57",
                       "numpy==1.23.5",  ## 1.24.3 has an error when exporting mat files.
                       "opencv-python-headless>=4.6.0",
-                      "pandas>=1.5.3", "pyqt6==6.5.0", "scikit-image>=0.20.0",
+                      "pandas>=1.5.3", "pyqt6==6.5.0", "scikit-image>=0.21.0",
                       "scikit-learn>=1.2.2",
                       "scipy>=1.10.1", "seaborn>=0.13.0", "setuptools>=67.8.0",
                       "shapely>=2.0.1",
