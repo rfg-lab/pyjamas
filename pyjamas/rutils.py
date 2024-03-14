@@ -428,11 +428,11 @@ class RUtils:
 
     @classmethod
     def func_exp_2params(cls, x: numpy.ndarray, coeffs: Tuple[float, float]) -> numpy.ndarray:
-        return coeffs[0] * numpy.exp(-coeffs[1] * x)
+        return coeffs[0] * numpy.exp(-x / coeffs[1])
 
     @classmethod
     def func_exp_3params(cls, x: numpy.ndarray, coeffs: Tuple[float, float, float]) -> numpy.ndarray:
-        return coeffs[0] * numpy.exp(-coeffs[1] * x) + coeffs[2]
+        return coeffs[0] * numpy.exp(- x / coeffs[1]) + coeffs[2]
 
     @classmethod
     def residuals(cls, coeffs, model, y, t):

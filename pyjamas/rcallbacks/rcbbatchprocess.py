@@ -52,8 +52,9 @@ class normalization_modes(IntEnum):
     RAW_INTENSITIES: int = 0
     PHOTOBLEACHING: int = 1
     BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE: int = 2
-    BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE: int = 3
-    BACKGROUND_PHOTOBLEACHING_MEAN_FILE: int = 4
+    PHOTOBLEACHING_MEAN_SAMPLE: int = 3
+    BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE: int = 4
+    BACKGROUND_PHOTOBLEACHING_MEAN_FILE: int = 5
 
 
 class RCBBatchProcess(RCallback):
@@ -113,7 +114,7 @@ class RCBBatchProcess(RCallback):
     BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)'] + MEASUREMENTS_PCT_CHANGE
     COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'file name',
                                  'time (min)', ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
-    CI_VALUE_BM = 68  # 68% confidence interval can be used to show standard error of the mean: https://github.com/mwaskom/seaborn/issues/1427
+    ERRORBAR_BM = 'se'  # 'sd' for standard deviation, 'se' for standard error
     LINE_WIDTH_BM: int = 3
 
     def cbBatchProjectConcat(self, input_folder_name: Optional[str] = None, slice_str: Optional[str] = None,
@@ -271,6 +272,7 @@ class RCBBatchProcess(RCallback):
                     ``RAW_INTENSITIES`` – no normalization
                     ``PHOTOBLEACHING`` – divide by the image mean
                     ``BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE`` - subtract the image mode and divide by the image mean
+                    ``PHOTOBLEACHING_MEAN_SAMPLE`` - detect the sample and divide by the sample mean
                     ``BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE`` - detect the sample, subtract the sample mode and divide by the sample mean
                     ``BACKGROUND_PHOTOBLEACHING_MEAN_FILE`` - use a file with either a single slice or as many slices as the original image, and named as the original image with PyJAMAS.backgroundimage_extension.
             ``analysis_filename_appendix``:
@@ -478,7 +480,7 @@ class RCBBatchProcess(RCallback):
         self.measurement_list = RCBBatchProcess.MEASUREMENT_LIST_BM
         self.box_plot_measurements = RCBBatchProcess.BOX_PLOT_MEASUREMENTS_BM
         self.column_list: List[str] = RCBBatchProcess.COLUMN_LIST_BM
-        self.ci_value: str = parameters.get('ci_value', RCBBatchProcess.CI_VALUE_BM)
+        self.errorbar: str = parameters.get('errorbar', RCBBatchProcess.ERRORBAR_BM)
         self.line_width: int = RCBBatchProcess.LINE_WIDTH_BM
 
         return True
@@ -499,7 +501,8 @@ class RCBBatchProcess(RCallback):
                                                  normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE]:
                 measurement_flags = {'area': True, 'perimeter': True, 'pixels': True, 'image': True,
                                      'sample': False}
-            elif self.normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE:
+            elif self.normalize_intensity_flag in [normalization_modes.PHOTOBLEACHING_MEAN_SAMPLE,
+                                                   normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE]:
                 measurement_flags = {'area': True, 'perimeter': True, 'pixels': True, 'image': False,
                                      'sample': True}
             elif self.normalize_intensity_flag == normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_FILE:
@@ -641,7 +644,7 @@ class RCBBatchProcess(RCallback):
                 # ax = sns.lineplot(x=times, y=areas)
                 # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
                 # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-                all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
+                all_data['closure rate constant (1/min)'].values[min_ind + index_list] = 1./x[1]
 
             else:
                 self.box_plot_measurements = RCBBatchProcess.MEASUREMENTS_PCT_CHANGE
@@ -657,7 +660,7 @@ class RCBBatchProcess(RCallback):
             # ax = sns.lineplot(x=times[begin_fit:], y=RUtils.func_exp_2params(times[begin_fit:], x), marker="o")
             # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
             # print(x)
-            # all_data['closure rate constant (1/min)'].values[min_ind + index_list] = x[1]
+            # all_data['closure rate constant (1/min)'].values[min_ind + index_list] = 1./x[1]
 
             mean_area_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
             mean_area_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'][-self.index_time_zero:]))
@@ -726,7 +729,8 @@ class RCBBatchProcess(RCallback):
             all_data['normalized std interior'] = all_data['std interior'].values
             all_data['normalized std perimeter'] = all_data['std perimeter'].values
 
-        elif self.normalize_intensity_flag == normalization_modes.PHOTOBLEACHING:
+        elif self.normalize_intensity_flag in [normalization_modes.PHOTOBLEACHING,
+                                               normalization_modes.PHOTOBLEACHING_MEAN_SAMPLE]:
             all_data['normalized pixel values interior'] = all_data['raw pixel values interior'].values / all_data[
                 'image mean'].values
             all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'] / all_data[
@@ -838,9 +842,10 @@ class RCBBatchProcess(RCallback):
         for a_measurement in self.measurement_list:
             plt.figure()
             ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experimental group', data=all_data,
-                              ci=self.ci_value,
-                              err_style=self.err_style_value, lw=self.line_width, legend=False, palette=a_palette)
-            ax.legend(labels=self.group_labels, frameon=False)
+                              errorbar=self.errorbar,
+                              err_style=self.err_style_value, lw=self.line_width, palette=a_palette)
+            handles, _ = ax.get_legend_handles_labels()
+            ax.legend(handles=handles, labels=self.group_labels, frameon=False)
 
             if not numpy.isinf(ax.dataLim.ymax):
                 ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
@@ -905,7 +910,8 @@ class RCBBatchProcess(RCallback):
                 ax = sns.violinplot(x='experimental group', y=a_measurement, data=thedata, hue='experimental group',
                                     dodge=False)
 
-            ax.legend(frameon=False)
+            handles, _ = ax.get_legend_handles_labels()
+            ax.legend(handles=handles, frameon=False)
 
             ax = sns.stripplot(x='experimental group', y=a_measurement, data=thedata, color='k', alpha=0.75, size=6,
                                dodge=False,
@@ -1111,8 +1117,9 @@ class RCBBatchProcess(RCallback):
             text = f"""{a_measurement} *vs*. time (min):"""
             nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
-            code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, ci={parameters.get('ci_value', RCBBatchProcess.CI_VALUE_BM)}, err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend=False, palette=a_palette)\n" \
-                   f"ax.legend(labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
+            code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, errorbar='{parameters.get('errorbar', RCBBatchProcess.ERRORBAR_BM)}', err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=a_palette)\n" \
+                   f"handles, _ = ax.get_legend_handles_labels()\n" \
+                   f"ax.legend(handles=handles, labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
                    f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
 
@@ -1128,8 +1135,9 @@ class RCBBatchProcess(RCallback):
 
         code = f"@widgets.interact(metric=TIME_PLOTS)\n" \
                f"def mean_time_plots(metric):\n" \
-               f"    ax = sns.lineplot(x='time (min)', y=metric, hue='experimental group', data=all_data, ci={parameters.get('ci_value', RCBBatchProcess.CI_VALUE_BM)}, err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend=False, palette=a_palette)\n" \
-               f"    ax.legend(labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
+               f"    ax = sns.lineplot(x='time (min)', y=metric, hue='experimental group', data=all_data, errorbar='{parameters.get('errorbar', RCBBatchProcess.ERRORBAR_BM)}', err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=a_palette)\n" \
+               f"    handles, _ = ax.get_legend_handles_labels()\n" \
+               f"    ax.legend(handles=handles, labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
                f"    sns.despine()\n" \
                f"    return"
         nb['cells'].append(nbf.v4.new_code_cell(code))
@@ -1150,7 +1158,7 @@ class RCBBatchProcess(RCallback):
 
             code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend='full', palette=a_palette)\n" \
                    f"handles, labels = ax.get_legend_handles_labels()\n" \
-                   f"ax.legend(handles=handles[0:], labels=labels[0:], frameon=False)\n" \
+                   f"ax.legend(handles=handles, labels=labels, frameon=False)\n" \
                    f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
 
@@ -1161,7 +1169,7 @@ class RCBBatchProcess(RCallback):
 
                 code = f"thedata = all_data[all_data['experimental group'] == '{a_group}']\n" \
                        f"n_exp: int = len(numpy.unique(thedata['experiment index']).astype(int))\n" \
-                       f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experiment index', data=thedata, estimator=None, units='experiment index', legend=False, lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
+                       f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experiment index', data=thedata, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
                        f"ax.legend([str(x) for x in range(n_exp)], frameon=False, title='{a_group}')\n" \
                        f"sns.despine()"
                 nb['cells'].append(nbf.v4.new_code_cell(code))
@@ -1187,7 +1195,7 @@ class RCBBatchProcess(RCallback):
                f"        plt.figure()\n" \
                f"        thedata = all_data[all_data['experimental group'] == a_group]\n" \
                f"        n_exp: int = len(numpy.unique(thedata['experiment index']).astype(int))\n" \
-               f"        ax = sns.lineplot(x='time (min)', y=metric, hue='experiment index', data=thedata, estimator=None, units='experiment index', legend=False, lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
+               f"        ax = sns.lineplot(x='time (min)', y=metric, hue='experiment index', data=thedata, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
                f"        ax.legend([str(x) for x in range(n_exp)], frameon=False, title=a_group)\n" \
                f"        sns.despine()\n" \
                f"    \n" \
@@ -1222,7 +1230,8 @@ class RCBBatchProcess(RCallback):
             elif self.plot_style_value == 'violin':
                 code = f"ax = sns.violinplot(x='experimental group', y='{a_measurement}', data=thedata, hue='experimental group', dodge=False)\n"
 
-            code += f"ax.legend(frameon=False)\n" \
+            code += f"handles, _ = ax.get_legend_handles_labels()\n" \
+                    f"ax.legend(handles=handles, frameon=False)\n" \
                     f"ax = sns.stripplot(x='experimental group', y='{a_measurement}', data=thedata, color='k', alpha=0.75, size=6, dodge=False, jitter=0.05)\n" \
                     f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
@@ -1252,7 +1261,8 @@ class RCBBatchProcess(RCallback):
         elif self.plot_style_value == 'violin':
             code += f"    ax = sns.violinplot(x='experimental group', y=metric, data=thedata, hue='experimental group', dodge=False)\n"
 
-        code += f"    ax.legend(frameon=False)\n" \
+        code += f"    handles, _ = ax.get_legend_handles_labels()\n" \
+                f"    ax.legend(handles=handles, frameon=False)\n" \
                 f"    ax = sns.stripplot(x='experimental group', y=metric, data=thedata, color='k', alpha=0.75, size=6, dodge=False, jitter=0.05)\n" \
                 f"    sns.despine()\n" \
                 f"    return"

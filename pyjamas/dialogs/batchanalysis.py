@@ -37,6 +37,7 @@ class BatchMeasureDialog(object):
     normalize_intensity_flag: int = None
     normalization_modes: List[str] = ['none', 'photobleaching (divide by image mean)',
                                       'image background and photobleaching (subtract image mode and divide by image mean)',
+                                      'sample photobleaching (autodetect sample and divide by sample mean)',
                                       'sample background and photobleaching (autodetect sample, subtract sample mode and divide by sample mean)',
                                       'file (load additional image, subtract image mode and divide by image mean)']
     t_res: float = None  # Time resolution in seconds.
@@ -52,7 +53,6 @@ class BatchMeasureDialog(object):
     brush_sz: int = None
     max_brush_sz: int = 15
     compile_data_flag: bool = None  # Read all data and compile into DataFrames.
-    ci_value = None
     line_width: int = None
     max_line_width: int = 15
 
