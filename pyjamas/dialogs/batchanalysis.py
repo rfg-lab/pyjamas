@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+from functools import partial
 from typing import List, Optional
 
 from PyQt6 import QtCore, QtWidgets
@@ -24,8 +25,7 @@ from pyjamas.rutils import RUtils
 
 
 class BatchMeasureDialog(object):
-    dirs1: str = None
-    dirs2: str = None
+    dirs: List[str] = None
     analyze_flag: bool = None
     analysis_filename_appendix: str = None
     analysis_extension: str = None
@@ -62,12 +62,11 @@ class BatchMeasureDialog(object):
     def setupUi(self, Dialog, parameters: Optional[dict] = None):
         from pyjamas.rcallbacks.rcbbatchprocess import RCBBatchProcess
 
-        if (parameters is None or parameters is False) and BatchMeasureDialog.dirs1 is None:
+        if (parameters is None or parameters is False) and BatchMeasureDialog.dirs is None:
             parameters = RCBBatchProcess._default_batchmeasure_parameters()
 
         if parameters is not None and parameters is not False:
-            BatchMeasureDialog.dirs1 = parameters.get('folder1')
-            BatchMeasureDialog.dirs2 = parameters.get('folder2')
+            BatchMeasureDialog.dirs = parameters.get('folders')
             BatchMeasureDialog.analyze_flag = parameters.get('analyze_flag')
             BatchMeasureDialog.analysis_filename_appendix = parameters.get('analysis_filename_appendix')
             BatchMeasureDialog.analysis_extension = parameters.get('analysis_extension')
@@ -81,55 +80,65 @@ class BatchMeasureDialog(object):
             BatchMeasureDialog.xy_res = parameters.get('xy_res')  # Spatial resolution in microns.
             BatchMeasureDialog.index_time_zero = parameters.get('index_time_zero')  # Number of time points before treatment (e.g. number of images before wounding).
             BatchMeasureDialog.plot_flag = parameters.get('plot_flag')  # Generate and display plots.
-            BatchMeasureDialog.group_labels = [parameters.get('name1'), parameters.get('name2')]
+            BatchMeasureDialog.group_labels = parameters.get('names')
             BatchMeasureDialog.err_style_value = parameters.get('err_style_value')
             BatchMeasureDialog.plot_style_value = parameters.get('plot_style_value')
             BatchMeasureDialog.brush_sz = parameters.get('brush_sz')
 
         Dialog.setObjectName("Dialog")
-        Dialog.resize(704, 509)
+        Dialog.resize(704, 530)
         self.buttonsOkCancel = QtWidgets.QDialogButtonBox(Dialog)
-        self.buttonsOkCancel.setGeometry(QtCore.QRect(310, 470, 341, 32))
+        self.buttonsOkCancel.setGeometry(QtCore.QRect(310, 490, 341, 32))
         self.buttonsOkCancel.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.buttonsOkCancel.setStandardButtons(QtWidgets.QDialogButtonBox.StandardButton.Cancel|QtWidgets.QDialogButtonBox.StandardButton.Ok)
         self.buttonsOkCancel.setObjectName("buttonsOkCancel")
-        self.label = QtWidgets.QLabel(Dialog)
-        self.label.setGeometry(QtCore.QRect(30, 30, 131, 31))
-        self.label.setObjectName("label")
-        self.label_2 = QtWidgets.QLabel(Dialog)
-        self.label_2.setGeometry(QtCore.QRect(30, 68, 131, 16))
-        self.label_2.setObjectName("label_2")
-        self.leFolderControl = QtWidgets.QLineEdit(Dialog)
-        self.leFolderControl.setGeometry(QtCore.QRect(160, 35, 271, 21))
-        self.leFolderControl.setObjectName("leFolderControl")
-        self.leFolderTreatment = QtWidgets.QLineEdit(Dialog)
-        self.leFolderTreatment.setGeometry(QtCore.QRect(160, 66, 271, 21))
-        self.leFolderTreatment.setObjectName("leFolderTreatment")
-        self.pbFolderControl = QtWidgets.QPushButton(Dialog)
-        self.pbFolderControl.setGeometry(QtCore.QRect(432, 31, 51, 32))
-        self.pbFolderControl.setObjectName("pbFolderControl")
-        self.pbFolderControl.clicked.connect(self._open_control_folder_dialog)
-        self.pbFolderTreatment = QtWidgets.QPushButton(Dialog)
-        self.pbFolderTreatment.setGeometry(QtCore.QRect(432, 61, 51, 32))
-        self.pbFolderTreatment.setObjectName("pbFolderTreatment")
-        self.pbFolderTreatment.clicked.connect(self._open_treatment_folder_dialog)
-        self.leControlName = QtWidgets.QLineEdit(Dialog)
-        self.leControlName.setGeometry(QtCore.QRect(550, 35, 101, 21))
-        self.leControlName.setObjectName("leControlName")
-        self.label_3 = QtWidgets.QLabel(Dialog)
-        self.label_3.setGeometry(QtCore.QRect(499, 31, 131, 31))
-        self.label_3.setObjectName("label_3")
-        self.label_4 = QtWidgets.QLabel(Dialog)
-        self.label_4.setGeometry(QtCore.QRect(499, 58, 131, 31))
-        self.label_4.setObjectName("label_4")
-        self.leTreatmentName = QtWidgets.QLineEdit(Dialog)
-        self.leTreatmentName.setGeometry(QtCore.QRect(550, 62, 101, 21))
-        self.leTreatmentName.setObjectName("leTreatmentName")
-        self.groupBox = QtWidgets.QGroupBox(Dialog)
-        self.groupBox.setGeometry(QtCore.QRect(20, 10, 661, 91))
-        self.groupBox.setObjectName("groupBox")
+
+        self.GroupTabBox = QtWidgets.QTabWidget(Dialog)
+        self.GroupTabBox.setGeometry(QtCore.QRect(20, 10, 661, 91))
+        self.GroupTabBox.setObjectName("groupTabBox")
+
+        self.dir_groupboxes = []
+        self.dir_labels = []
+        self.dir_folderlines = []
+        self.dir_pbs = []
+        self.dir_namelines = []
+        self.dir_namelabels = []
+
+        for dir_index, dir_path in enumerate(self.dirs):
+            self.dir_groupboxes.append(QtWidgets.QGroupBox())
+            self.dir_groupboxes[dir_index].setGeometry(QtCore.QRect(1, 1, 659, 89))
+            self.dir_groupboxes[dir_index].setObjectName(f"dir_groupbox_{dir_index}")
+            self.dir_labels.append(QtWidgets.QLabel(self.dir_groupboxes[dir_index]))
+            self.dir_labels[dir_index].setGeometry(QtCore.QRect(10, 10, 131, 31))
+            self.dir_labels[dir_index].setObjectName(f"dir_label_{dir_index}")
+            self.dir_folderlines.append(QtWidgets.QLineEdit(self.dir_groupboxes[dir_index]))
+            self.dir_folderlines[dir_index].setGeometry(QtCore.QRect(165, 15, 271, 21))
+            self.dir_folderlines[dir_index].setObjectName(f"leFolder_{dir_index}")
+            self.dir_pbs.append(QtWidgets.QPushButton(self.dir_groupboxes[dir_index]))
+            self.dir_pbs[dir_index].setGeometry(QtCore.QRect(432, 11, 51, 32))
+            self.dir_pbs[dir_index].setObjectName(f"pbFolder_{dir_index}")
+            self.dir_pbs[dir_index].clicked.connect(partial(self._open_folder_dialog, dir_index))
+            self.dir_namelines.append(QtWidgets.QLineEdit(self.dir_groupboxes[dir_index]))
+            self.dir_namelines[dir_index].setGeometry(QtCore.QRect(550, 15, 101, 21))
+            self.dir_namelines[dir_index].setObjectName(f"leName_{dir_index}")
+            self.dir_namelabels.append(QtWidgets.QLabel(self.dir_groupboxes[dir_index]))
+            self.dir_namelabels[dir_index].setGeometry(QtCore.QRect(499, 10, 131, 31))
+            self.dir_namelabels[dir_index].setObjectName(f"name_label_{dir_index}")
+            self.GroupTabBox.addTab(self.dir_groupboxes[dir_index], f"{dir_index+1}")
+            self.dir_folderlines[dir_index].raise_()
+            self.dir_namelines[dir_index].raise_()
+
+        self.addTabPb = QtWidgets.QPushButton(Dialog)
+        self.addTabPb.setGeometry(QtCore.QRect(20, 105, 100, 32))
+        self.addTabPb.setObjectName("addtab_pb")
+        self.addTabPb.clicked.connect(partial(self._add_tab, Dialog))
+        self.removeTabPb = QtWidgets.QPushButton(Dialog)
+        self.removeTabPb.setGeometry(QtCore.QRect(130, 105, 100, 32))
+        self.removeTabPb.setObjectName("removetab_pb")
+        self.removeTabPb.clicked.connect(partial(self._remove_tab, Dialog))
+
         self.groupBox_2 = QtWidgets.QGroupBox(Dialog)
-        self.groupBox_2.setGeometry(QtCore.QRect(20, 110, 531, 351))
+        self.groupBox_2.setGeometry(QtCore.QRect(20, 130, 531, 351))
         self.groupBox_2.setObjectName("groupBox_2")
         self.cbRunAnalysis = QtWidgets.QCheckBox(self.groupBox_2)
         self.cbRunAnalysis.setGeometry(QtCore.QRect(10, 237, 101, 20))
@@ -165,7 +174,7 @@ class BatchMeasureDialog(object):
         self.leFolderResults.setGeometry(QtCore.QRect(200, 277, 271, 21))
         self.leFolderResults.setObjectName("leFolderResults")
         self.pbFolderResults = QtWidgets.QPushButton(Dialog)
-        self.pbFolderResults.setGeometry(QtCore.QRect(492, 383, 51, 32))
+        self.pbFolderResults.setGeometry(QtCore.QRect(492, 402, 51, 32))
         self.pbFolderResults.setObjectName("pbFolderResults")
         self.pbFolderResults.clicked.connect(self._open_results_folder_dialog)
         self.leImageExtension = QtWidgets.QLineEdit(self.groupBox_2)
@@ -258,7 +267,7 @@ class BatchMeasureDialog(object):
         self.cbPlotStyle.raise_()
         self.label_41.raise_()
         self.groupBox_3 = QtWidgets.QGroupBox(Dialog)
-        self.groupBox_3.setGeometry(QtCore.QRect(560, 110, 120, 351))
+        self.groupBox_3.setGeometry(QtCore.QRect(560, 130, 120, 351))
         self.groupBox_3.setObjectName("groupBox_3")
         self.label_19 = QtWidgets.QLabel(self.groupBox_3)
         self.label_19.setGeometry(QtCore.QRect(10, 20, 51, 31))
@@ -323,75 +332,49 @@ class BatchMeasureDialog(object):
         self.label_39 = QtWidgets.QLabel(self.groupBox_3)
         self.label_39.setGeometry(QtCore.QRect(10, 35, 51, 31))
         self.label_39.setObjectName("label_39")
-        self.groupBox.raise_()
         self.buttonsOkCancel.raise_()
-        self.label.raise_()
-        self.label_2.raise_()
-        self.leFolderControl.raise_()
-        self.leFolderTreatment.raise_()
-        self.pbFolderControl.raise_()
-        self.pbFolderTreatment.raise_()
-        self.label_3.raise_()
-        self.label_4.raise_()
         self.groupBox_2.raise_()
         self.groupBox_3.raise_()
-        self.leControlName.raise_()
-        self.leTreatmentName.raise_()
         self.pbFolderResults.raise_()
 
-        self.retranslateUi(Dialog)
+        self.retranslateUi(Dialog, overwrite_inputs=True)
         self.buttonsOkCancel.accepted.connect(Dialog.accept)
         self.buttonsOkCancel.rejected.connect(Dialog.reject)
         QtCore.QMetaObject.connectSlotsByName(Dialog)
 
-    def retranslateUi(self, Dialog):
+    def retranslateUi(self, Dialog, overwrite_inputs: bool = True):
         _translate = QtCore.QCoreApplication.translate
         Dialog.setWindowTitle(_translate("Dialog", "Measure"))
-        self.label.setText(_translate("Dialog", "experiment folder 1"))
-        self.leFolderControl.setText(BatchMeasureDialog.dirs1)
-        self.label_2.setText(_translate("Dialog", "experiment folder 2"))
-        self.leFolderTreatment.setText(BatchMeasureDialog.dirs2)
-        self.pbFolderControl.setText(_translate("Dialog", "..."))
-        self.pbFolderTreatment.setText(_translate("Dialog", "..."))
-        self.label_3.setText(_translate("Dialog", "name"))
-        self.label_4.setText(_translate("Dialog", "name"))
-        self.leControlName.setText(_translate("Dialog", BatchMeasureDialog.group_labels[0]))
-        self.leTreatmentName.setText(_translate("Dialog", BatchMeasureDialog.group_labels[1]))
-        self.groupBox.setTitle(_translate("Dialog", "Groups to analyze"))
+
+        for d, this_dir in enumerate(self.dirs):
+            self.dir_labels[d].setText(_translate("Dialog", f"experiment folder {d+1}"))
+            self.dir_pbs[d].setText(_translate("Dialog", "..."))
+            self.dir_namelabels[d].setText(_translate("Dialog", "name"))
+            if overwrite_inputs:
+                self.dir_folderlines[d].setText(BatchMeasureDialog.dirs[d])
+                self.dir_namelines[d].setText(_translate("Dialog", BatchMeasureDialog.group_labels[d]))
+
+        self.addTabPb.setText(_translate("Dialog", "Add group"))
+        self.removeTabPb.setText(_translate("Dialog", "Remove group"))
+
         self.groupBox_2.setTitle(_translate("Dialog", "Parameters"))
         self.cbRunAnalysis.setText(_translate("Dialog", "run analysis"))
-        self.cbRunAnalysis.setChecked(BatchMeasureDialog.analyze_flag)
         self.cbAnalyzeIntensities.setText(_translate("Dialog", "analyze image intensities"))
-        self.cbAnalyzeIntensities.setChecked(BatchMeasureDialog.intensity_flag)
         self.label_5.setText(_translate("Dialog", "analysis file name suffix"))
-        self.leAnalysisFileSuffix.setText(_translate("Dialog", BatchMeasureDialog.analysis_filename_appendix))
         self.label_6.setText(_translate("Dialog", "analysis file name extension"))
-        self.leAnalysisFileExtension.setText(_translate("Dialog", BatchMeasureDialog.analysis_extension))
         self.label_7.setText(_translate("Dialog", "results folder"))
-        self.leFolderResults.setText(_translate("Dialog", BatchMeasureDialog.results_folder))
         self.pbFolderResults.setText(_translate("Dialog", "..."))
         self.cbSaveResults.setText(_translate("Dialog", "save analysis results"))
-        self.cbSaveResults.setChecked(BatchMeasureDialog.save_results)
         self.label_8.setText(_translate("Dialog", "notebook suffix"))
-        self.leScriptFileSuffix.setText(_translate("Dialog", BatchMeasureDialog.script_filename_appendix))
         self.label_13.setText(_translate("Dialog", "image extension"))
-        self.leImageExtension.setText(_translate("Dialog", BatchMeasureDialog.image_extension))
         self.label_14.setText(_translate("Dialog", "intensity normalization"))
-        self.cbNormalization.setCurrentIndex(int(BatchMeasureDialog.normalize_intensity_flag))
         self.label_15.setText(_translate("Dialog", "time resolution (seconds)"))
-        self.leTimeResolution.setText(str(BatchMeasureDialog.t_res))
         self.label_16.setText(_translate("Dialog", "xy resolution (microns)"))
-        self.leXYResolution.setText(str(round(BatchMeasureDialog.xy_res*1000)/1000.))
         self.cbPlotResults.setText(_translate("Dialog", "plot results"))
-        self.cbPlotResults.setChecked(BatchMeasureDialog.plot_flag)
         self.label_17.setText(_translate("Dialog", "brush size (pixels)"))
-        self.cbBrushSz.setCurrentIndex(BatchMeasureDialog.brush_sz-1)
         self.label_18.setText(_translate("Dialog", "error style"))
-        self.cbErrorStyle.setCurrentIndex(BatchMeasureDialog.err_styles.index(BatchMeasureDialog.err_style_value))
         self.label_40.setText(_translate("Dialog", "images before \ntreatment"))
-        self.cbIndexZero.setCurrentIndex(BatchMeasureDialog.index_time_zero)
         self.label_41.setText(_translate("Dialog", "plot style"))
-        self.cbPlotStyle.setCurrentIndex(BatchMeasureDialog.plot_styles.index(BatchMeasureDialog.plot_style_value))
         self.groupBox_3.setTitle(_translate("Dialog", "Sample folder"))
         self.label_19.setText(_translate("Dialog", "control"))
         self.label_20.setText(_translate("Dialog", "|-n1"))
@@ -415,9 +398,27 @@ class BatchMeasureDialog(object):
         self.label_38.setText(_translate("Dialog", "|-exp36"))
         self.label_39.setText(_translate("Dialog", "|"))
 
+        if overwrite_inputs:
+            self.cbRunAnalysis.setChecked(BatchMeasureDialog.analyze_flag)
+            self.cbAnalyzeIntensities.setChecked(BatchMeasureDialog.intensity_flag)
+            self.leAnalysisFileSuffix.setText(_translate("Dialog", BatchMeasureDialog.analysis_filename_appendix))
+            self.leAnalysisFileExtension.setText(_translate("Dialog", BatchMeasureDialog.analysis_extension))
+            self.leFolderResults.setText(_translate("Dialog", BatchMeasureDialog.results_folder))
+            self.cbSaveResults.setChecked(BatchMeasureDialog.save_results)
+            self.leScriptFileSuffix.setText(_translate("Dialog", BatchMeasureDialog.script_filename_appendix))
+            self.leImageExtension.setText(_translate("Dialog", BatchMeasureDialog.image_extension))
+            self.cbNormalization.setCurrentIndex(int(BatchMeasureDialog.normalize_intensity_flag))
+            self.leTimeResolution.setText(str(BatchMeasureDialog.t_res))
+            self.leXYResolution.setText(str(round(BatchMeasureDialog.xy_res*1000)/1000.))
+            self.cbPlotResults.setChecked(BatchMeasureDialog.plot_flag)
+            self.cbBrushSz.setCurrentIndex(BatchMeasureDialog.brush_sz-1)
+            self.cbErrorStyle.setCurrentIndex(BatchMeasureDialog.err_styles.index(BatchMeasureDialog.err_style_value))
+            self.cbIndexZero.setCurrentIndex(BatchMeasureDialog.index_time_zero)
+            self.cbPlotStyle.setCurrentIndex(BatchMeasureDialog.plot_styles.index(BatchMeasureDialog.plot_style_value))
+
     def parameters(self) -> dict:
-        BatchMeasureDialog.dirs1: str = self.leFolderControl.text()
-        BatchMeasureDialog.dirs2: str = self.leFolderTreatment.text()
+
+        BatchMeasureDialog.dirs: List[str] = [this_folder.text() for this_folder in self.dir_folderlines]
         BatchMeasureDialog.analyze_flag: bool = self.cbRunAnalysis.isChecked()
         BatchMeasureDialog.analysis_filename_appendix: str = self.leAnalysisFileSuffix.text()
         BatchMeasureDialog.analysis_extension: str = self.leAnalysisFileExtension.text()
@@ -431,14 +432,13 @@ class BatchMeasureDialog(object):
         BatchMeasureDialog.xy_res: float = float(self.leXYResolution.text())  # Spatial resolution in microns.
         BatchMeasureDialog.index_time_zero: int = self.cbIndexZero.currentIndex() # Number of time points before treatment (e.g. number of images before wounding).
         BatchMeasureDialog.plot_flag: bool = self.cbPlotResults.isChecked()  # Generate and display plots.
-        BatchMeasureDialog.group_labels: List[str] = [self.leControlName.text(), self.leTreatmentName.text()]
+        BatchMeasureDialog.group_labels: List[str] = [this_name.text() for this_name in self.dir_namelines]
         BatchMeasureDialog.err_style_value: str = self.cbErrorStyle.currentText()
         BatchMeasureDialog.plot_style_value: str = self.cbPlotStyle.currentText()
         BatchMeasureDialog.brush_sz: int = int(self.cbBrushSz.currentText())
 
         return {
-            'folder1': BatchMeasureDialog.dirs1,
-            'folder2': BatchMeasureDialog.dirs2,
+            'folders': BatchMeasureDialog.dirs,
             'analyze_flag': BatchMeasureDialog.analyze_flag,
             'analysis_filename_appendix': BatchMeasureDialog.analysis_filename_appendix,
             'analysis_extension': BatchMeasureDialog.analysis_extension,
@@ -452,37 +452,78 @@ class BatchMeasureDialog(object):
             'xy_res': BatchMeasureDialog.xy_res,
             'index_time_zero': BatchMeasureDialog.index_time_zero,
             'plot_flag': BatchMeasureDialog.plot_flag,
-            'name1': BatchMeasureDialog.group_labels[0],
-            'name2': BatchMeasureDialog.group_labels[1],
+            'names': BatchMeasureDialog.group_labels,
             'err_style_value': BatchMeasureDialog.err_style_value,
             'plot_style_value': BatchMeasureDialog.plot_style_value,
             'brush_sz': BatchMeasureDialog.brush_sz,
         }
 
-    def _open_control_folder_dialog(self) -> bool:
-        start_folder = self.leFolderControl.text() if self.leFolderControl.text() != '' else BatchMeasureDialog.dirs1
-        folder = RUtils.open_folder_dialog(f"{BatchMeasureDialog.group_labels[0]} folder", start_folder)
+    def _open_folder_dialog(self, dir_num: int = 0) -> bool:
+        start_folder = self.dir_folderlines[dir_num].text() if self.dir_folderlines[dir_num].text() != '' else BatchMeasureDialog.dirs[dir_num]
+        folder = RUtils.open_folder_dialog(f"{BatchMeasureDialog.group_labels[dir_num]} folder", start_folder)
 
         if folder == '' or folder is False:
             return False
 
-        self.leFolderControl.setText(folder)
+        self.dir_folderlines[dir_num].setText(folder)
+        return True
+
+    def _add_tab(self, Dialog):
+        self.dirs.append("")
+        self.group_labels.append(f"group {len(self.dirs)}")
+        self.dir_groupboxes.append(QtWidgets.QGroupBox())
+        self.dir_groupboxes[-1].setGeometry(QtCore.QRect(1, 1, 659, 89))
+        self.dir_groupboxes[-1].setObjectName(f"dir_groupbox_{len(self.dir_groupboxes) - 1}")
+        self.dir_labels.append(QtWidgets.QLabel(self.dir_groupboxes[-1]))
+        self.dir_labels[-1].setGeometry(QtCore.QRect(10, 10, 131, 31))
+        self.dir_labels[-1].setObjectName(f"dir_label_{len(self.dir_labels) - 1}")
+        self.dir_folderlines.append(QtWidgets.QLineEdit(self.dir_groupboxes[-1]))
+        self.dir_folderlines[-1].setGeometry(QtCore.QRect(165, 15, 271, 21))
+        self.dir_folderlines[-1].setObjectName(f"leFolder_{len(self.dir_folderlines) - 1}")
+        self.dir_pbs.append(QtWidgets.QPushButton(self.dir_groupboxes[-1]))
+        self.dir_pbs[-1].setGeometry(QtCore.QRect(432, 11, 51, 32))
+        self.dir_pbs[-1].setObjectName(f"pbFolder_{len(self.dir_pbs) - 1}")
+        self.dir_pbs[-1].clicked.connect(partial(self._open_folder_dialog, len(self.dir_pbs) - 1))
+        self.dir_namelines.append(QtWidgets.QLineEdit(self.dir_groupboxes[-1]))
+        self.dir_namelines[-1].setGeometry(QtCore.QRect(550, 15, 101, 21))
+        self.dir_namelines[-1].setObjectName(f"leName_{len(self.dir_namelines) - 1}")
+        self.dir_namelabels.append(QtWidgets.QLabel(self.dir_groupboxes[-1]))
+        self.dir_namelabels[-1].setGeometry(QtCore.QRect(499, 10, 131, 31))
+        self.dir_namelabels[-1].setObjectName(f"name_label_{len(self.dir_namelabels) - 1}")
+        self.GroupTabBox.addTab(self.dir_groupboxes[-1], f"{len(self.dir_namelabels)}")
+        self.dir_folderlines[-1].raise_()
+        self.dir_namelines[-1].raise_()
+        self.dir_folderlines[-1].setText(self.dirs[-1])
+        self.dir_namelines[-1].setText(self.group_labels[-1])
+        self.retranslateUi(Dialog, overwrite_inputs=False)
 
         return True
 
-    def _open_treatment_folder_dialog(self) -> bool:
-        start_folder = self.leFolderTreatment.text() if self.leFolderTreatment.text() != '' else BatchMeasureDialog.dirs2
-        folder = RUtils.open_folder_dialog(f"{BatchMeasureDialog.group_labels[1]} folder", start_folder)
-
-        if folder == '' or folder is False:
+    def _remove_tab(self, Dialog):
+        if len(self.dirs) == 1:
             return False
 
-        self.leFolderTreatment.setText(folder)
+        index = self.GroupTabBox.currentIndex()
+        self.dirs.pop(index)
+        self.group_labels.pop(index)
+        self.dir_groupboxes.pop(index)
+        self.dir_labels.pop(index)
+        self.dir_folderlines.pop(index)
+        self.dir_pbs.pop(index)
+        self.dir_namelines.pop(index)
+        self.dir_namelabels.pop(index)
+        self.GroupTabBox.removeTab(index)
+        for this_tab in range(index, len(self.dirs)):  # rename and reconnect all tabs to the right
+            self.GroupTabBox.setTabText(this_tab, f"{this_tab+1}")
+            self.dir_pbs[this_tab].clicked.disconnect()
+            self.dir_pbs[this_tab].clicked.connect(partial(self._open_folder_dialog, this_tab))
+        self.retranslateUi(Dialog, overwrite_inputs=False)
 
         return True
 
     def _open_results_folder_dialog(self) -> bool:
-        start_folder = self.leFolderResults.text() if self.leFolderResults.text() != '' else BatchMeasureDialog.results_folder
+        start_folder = self.dir_folderlines[0].text() if self.dir_folderlines[
+                                                             0].text() != '' else BatchMeasureDialog.results_folder
         folder = RUtils.open_folder_dialog(f"Results folder", start_folder)
 
         if folder == '' or folder is False:
@@ -491,4 +532,3 @@ class BatchMeasureDialog(object):
         self.leFolderResults.setText(folder)
 
         return True
-
