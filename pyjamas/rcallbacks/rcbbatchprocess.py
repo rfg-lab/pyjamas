@@ -112,7 +112,7 @@ class RCBBatchProcess(RCallback):
                                'heterogeneity perimeter (% change)'
                                ]
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
-    BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)'] + MEASUREMENTS_PCT_CHANGE
+    BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant - area (1/min)', 'closure rate constant - perimeter (1/min)'] + MEASUREMENTS_PCT_CHANGE
     COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'file name',
                                  'time (min)', ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
     ERRORBAR_BM = 'se'  # 'sd' for standard deviation, 'se' for standard error
@@ -635,23 +635,10 @@ class RCBBatchProcess(RCallback):
                 # ax = sns.lineplot(x=times, y=areas)
                 # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
                 # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-                all_data['closure rate constant (1/min)'].values[min_ind + index_list] = 1./x[1]
+                all_data['closure rate constant - area (1/min)'].values[min_ind + index_list] = 1./x[1]
 
             else:
-                self.box_plot_measurements = RCBBatchProcess.MEASUREMENTS_PCT_CHANGE
-            # Fits exponential from time after 50% of time points in which area increased have gone by.
-            # diff_areas = numpy.diff(areas)
-            # ind_area_increase = numpy.where(diff_areas>0)[0]
-            # ntp_area_increase = int(numpy.round(ind_area_increase.size * .5))
-            # begin_fit = numpy.max((ind_area_increase[ntp_area_increase-1]+1, max_area_ind))
-            # x, flag = leastsq(RUtils.residuals, (areas[begin_fit], 1.0),
-            #                  args=(RUtils.func_exp_2params, areas[begin_fit:], times[begin_fit:]))
-            # plt.figure()
-            # ax = sns.lineplot(x=times, y=areas)
-            # ax = sns.lineplot(x=times[begin_fit:], y=RUtils.func_exp_2params(times[begin_fit:], x), marker="o")
-            # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-            # print(x)
-            # all_data['closure rate constant (1/min)'].values[min_ind + index_list] = 1./x[1]
+                self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - area (1/min)'))
 
             mean_area_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
             mean_area_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'][-self.index_time_zero:]))
@@ -664,6 +651,24 @@ class RCBBatchProcess(RCallback):
 
             all_data['perimeter (\u03BCm)'].values[min_ind + index_list] = numpy.asarray(
                 msr_df.loc['perimeter_1']) * self.xy_res
+
+            perimeters = all_data['perimeter (\u03BCm)'].values[min_ind + index_list]
+            max_perimeter_ind = numpy.argmax(perimeters)
+
+            # Fits exponential from maximum (if there are at least 3 time points).
+            if perimeters.size >= 3 and perimeters[max_perimeter_ind:].size >= 3:
+                x, flag = leastsq(RUtils.residuals, (perimeters[max_perimeter_ind], 1.0),
+                                  args=(RUtils.func_exp_2params, perimeters[max_perimeter_ind:], times[max_perimeter_ind:]))
+
+                # Verify fits.
+                # plt.figure()
+                # ax = sns.lineplot(x=times, y=areas)
+                # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
+                # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
+                all_data['closure rate constant - perimeter (1/min)'].values[min_ind + index_list] = 1./x[1]
+
+            else:
+                self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - perimeter (1/min)'))
 
             mean_perimeter_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'])[0:self.index_time_zero])
             mean_perimeter_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'][-self.index_time_zero:]))
