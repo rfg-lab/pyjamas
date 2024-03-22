@@ -581,7 +581,7 @@ class PyJAMAS(QtCore.QObject):
         self.menuBatch.addSeparator()
 
         # Measure.
-        self.addMenuItem(self.menuBatch, "Measure ...", None,
+        self.addMenuItem(self.menuBatch, "Measure ...", 'Ctrl+M',
                          self.batch.cbMeasureBatch)
 
         self.menubar.addMenu(self.menuBatch)

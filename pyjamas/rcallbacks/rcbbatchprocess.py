@@ -18,6 +18,7 @@
 
 from datetime import datetime
 from enum import IntEnum
+from itertools import chain
 import os
 from typing import List, Optional, Tuple
 import warnings
@@ -247,14 +248,10 @@ class RCBBatchProcess(RCallback):
 
         :param parameters: dictionary containing measurement parameters; a dialog will open if the value is set to None; dictionary keys are:
 
-            ``folder1``:
-                path to the folder containing one data set, formatted as a string; this folder contains subfolders, each with different images and annotation files
-            ``folder2``:
-                path to the folder containing a second data set, formatted as a string; this folder contains subfolders, each with different images and annotation files; ‘’ if only one data set is being analyzed
-            ``name1``:
-                label for dataset in folder1, formatted as a string
-            ``name2``:
-                label for dataset in folder2, formatted as a string
+            ``folders``:
+                paths to the folders containing each of the data sets to compared, formatted as a list of strings; each folder will contain subfolders, each with different images and annotation files
+            ``names``:
+                labels for the datasets to be compared, formatted as a list of strings
             ``t_res``:
                 time resolution in seconds, formatted as a float
             ``index_time_zero``:
@@ -397,8 +394,7 @@ class RCBBatchProcess(RCallback):
     @classmethod
     def _default_batchmeasure_parameters(cls) -> dict:
         return {
-            'folder1': RCBBatchProcess.DIRS1_BM,
-            'folder2': RCBBatchProcess.DIRS2_BM,
+            'folders': [RCBBatchProcess.DIRS1_BM, RCBBatchProcess.DIRS2_BM],
             'analyze_flag': RCBBatchProcess.ANALYZE_FLAG_BM,
             'analysis_filename_appendix': RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM,
             'analysis_extension': RCBBatchProcess.ANALYSIS_EXTENSION_BM,
@@ -412,28 +408,29 @@ class RCBBatchProcess(RCallback):
             'xy_res': RCBBatchProcess.XY_RES_BM,
             'index_time_zero': RCBBatchProcess.INDEX_TIME_ZERO_BM,
             'plot_flag': RCBBatchProcess.PLOT_FLAG_BM,
-            'name1': RCBBatchProcess.GROUP_LABELS_BM[0],
-            'name2': RCBBatchProcess.GROUP_LABELS_BM[1],
+            'names': RCBBatchProcess.GROUP_LABELS_BM,
             'err_style_value': RCBBatchProcess.ERR_STYLE_VALUE_BM,
             'plot_style_value': RCBBatchProcess.PLOT_STYLE_VALUE_BM,
             'brush_sz': RCBBatchProcess.BRUSH_SZ_BM,
         }
 
     def _read_parameters(self, parameters: dict) -> bool:
-        self.folder1: str = parameters.get('folder1', RCBBatchProcess.DIRS1_BM)
-        self.folder2: str = parameters.get('folder2', RCBBatchProcess.DIRS2_BM)
+        self.folders: List[str] = parameters.get('folders', [RCBBatchProcess.DIRS1_BM, RCBBatchProcess.DIRS2_BM])
 
-        if self.folder1 == '' or not os.path.isdir(self.folder1):
-            self.pjs.statusbar.showMessage(f'{self.folder1} is not a folder.')
+        if self.folders[0] == '' or not os.path.isdir(self.folders[0]):
+            self.pjs.statusbar.showMessage(f'{self.folders[0]} is not a folder.')
             return False
 
-        self.dirs1: List[str] = RUtils.extract_file_paths(self.folder1,
-                                                          [PyJAMAS.data_extension, PyJAMAS.matlab_extension])
-        self.dirs2: List[str] = []
+        self.dirs: List[List[str]] = [RUtils.extract_file_paths(self.folders[0],
+                                                                [PyJAMAS.data_extension, PyJAMAS.matlab_extension])]
 
         # This enables analysis of a single set of folders.
-        if self.folder2 != '' and os.path.isdir(self.folder2):
-            self.dirs2 = RUtils.extract_file_paths(self.folder2, [PyJAMAS.data_extension, PyJAMAS.matlab_extension])
+        for this_folder in self.folders[1:]:
+            if this_folder != '' and os.path.isdir(this_folder):
+                self.dirs.append(RUtils.extract_file_paths(this_folder,
+                                                           [PyJAMAS.data_extension, PyJAMAS.matlab_extension]))
+            else:
+                self.pjs.statusbar.showMessage(f'Skipping {this_folder} as it is not a folder.')
 
         self.analyze_flag: bool = parameters.get('analyze_flag', RCBBatchProcess.ANALYZE_FLAG_BM)
         self.analysis_filename_appendix: str = parameters.get('analysis_filename_appendix',
@@ -464,10 +461,7 @@ class RCBBatchProcess(RCallback):
             RCBBatchProcess.MEASUREMENT_LIST_BM = RCBBatchProcess.MEASUREMENTS_ABS + RCBBatchProcess.MEASUREMENTS_PCTG
 
         self.plot_flag: bool = parameters.get('plot_flag', RCBBatchProcess.PLOT_FLAG_BM)  # Generate and display plots.
-        self.group_labels: List[str] = [
-            parameters.get('name1'),
-            parameters.get('name2'),
-        ]
+        self.group_labels: List[str] = parameters.get('names', RCBBatchProcess.GROUP_LABELS_BM)
 
         self.err_style_value: str = parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)
         self.plot_style_value: str = parameters.get('plot_style_value', RCBBatchProcess.PLOT_STYLE_VALUE_BM)
@@ -515,7 +509,7 @@ class RCBBatchProcess(RCallback):
 
             image_file_path = ''
 
-        for folder_list in [self.dirs1, self.dirs2]:
+        for folder_list in self.dirs:
             for ii, annotations_file in enumerate(folder_list):
                 print(f"Analyzing movie {ii + 1}/{len(folder_list)} ... ", end="")
 
@@ -585,7 +579,7 @@ class RCBBatchProcess(RCallback):
         return True
 
     def _combine_measured_data(self) -> pd.DataFrame:
-        n_files_to_analyze = len(self.dirs1) + len(self.dirs2)
+        n_files_to_analyze = sum([len(this_dir) for this_dir in self.dirs])
 
         # all_data is the DataFrame in which all the data will be compiled.
         # It contains one row per folder (i.e. annotation file) and time point.
@@ -597,7 +591,7 @@ class RCBBatchProcess(RCallback):
         min_ind: int = 0
         max_ind: int = 0
 
-        for ii, annotations_file in enumerate(self.dirs1 + self.dirs2):
+        for ii, annotations_file in enumerate(chain.from_iterable(self.dirs)):
             file_path, full_file_name = os.path.split(annotations_file)
             file_name, ext = os.path.splitext(full_file_name)
 
@@ -616,12 +610,9 @@ class RCBBatchProcess(RCallback):
             max_ind = min_ind + self.ntp
 
             # Determine both the experimental group and the experiment index within that group.
-            if annotations_file in self.dirs1:
-                all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[0]
-                all_data['experiment index'].iloc[min_ind:max_ind] = self.dirs1.index(annotations_file)
-            else:
-                all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[1]
-                all_data['experiment index'].iloc[min_ind:max_ind] = self.dirs2.index(annotations_file)
+            dirs_group = [annotations_file in this_dir for this_dir in self.dirs].index(True)
+            all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[dirs_group]
+            all_data['experiment index'].iloc[min_ind:max_ind] = self.dirs[dirs_group].index(annotations_file)
 
             all_data['time (min)'].values[min_ind + index_list] = self.t[0:index_list.size]
             all_data['file name'].iloc[min_ind:max_ind] = full_analysis_file_name
@@ -1119,7 +1110,7 @@ class RCBBatchProcess(RCallback):
 
             code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, errorbar='{parameters.get('errorbar', RCBBatchProcess.ERRORBAR_BM)}', err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=a_palette)\n" \
                    f"handles, _ = ax.get_legend_handles_labels()\n" \
-                   f"ax.legend(handles=handles, labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
+                   f"ax.legend(handles=handles, labels={parameters.get('names')}, frameon=False)\n" \
                    f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
 
@@ -1137,7 +1128,7 @@ class RCBBatchProcess(RCallback):
                f"def mean_time_plots(metric):\n" \
                f"    ax = sns.lineplot(x='time (min)', y=metric, hue='experimental group', data=all_data, errorbar='{parameters.get('errorbar', RCBBatchProcess.ERRORBAR_BM)}', err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=a_palette)\n" \
                f"    handles, _ = ax.get_legend_handles_labels()\n" \
-               f"    ax.legend(handles=handles, labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
+               f"    ax.legend(handles=handles, labels={parameters.get('names')}, frameon=False)\n" \
                f"    sns.despine()\n" \
                f"    return"
         nb['cells'].append(nbf.v4.new_code_cell(code))
