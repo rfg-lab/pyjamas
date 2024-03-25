@@ -25,8 +25,10 @@
 # coverage report -i
 
 import os
+from typing import List
 
-import  numpy
+import numpy
+import pandas
 import pytest
 
 from pyjamas.pjscore import PyJAMAS
@@ -65,5 +67,40 @@ def test_cbBatchProjectConcat(projcatfolder_fixture):
 
         assert numpy.array_equal(rimutils.read_stack(output_file), projected_array)
 
+@pytest.mark.usefixtures("batchmeasurefolder_fixture")
+def test_cbBatchMeasure(batchmeasurefolder_fixture):
+    output_folder: str = os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.BATCH_MEASURE_DIR)
+    results_str_index: str = "'results_folder': "
+    intensity_str_index: str = ", 'intensity_flag': "
+
+    # Find the notebook files in the output folder, and generate equivalent ones to compare in the tmp folder.
+    csv_files: List[str] = RUtils.extract_file_paths(batchmeasurefolder_fixture,[PyJAMAS_FIXTURE.batch.ANALYSIS_EXTENSION_BM])
+
+    for afile in csv_files:
+        file_prefix: str = afile[:-len(PyJAMAS_FIXTURE.batch.ANALYSIS_EXTENSION_BM)-len(PyJAMAS_FIXTURE.batch.ANALYSIS_FILENAME_APPENDIX_BM)]
+
+        # There is an X_analysis_script.py file for each X_analysis.csv file. The .py file contains the code ran to execute the analysis.
+        python_file: str = file_prefix + PyJAMAS_FIXTURE.batch.SCRIPT_FILENAME_APPENDIX_BM
+        python_file = python_file[:-len(PyJAMAS.notebook_extension)] + PyJAMAS_FIXTURE.batch.SCRIPT_EXTENSION_BM
+
+        if os.path.exists(python_file):
+            with open(python_file, mode="r", encoding="utf-8") as thefile:
+                code = thefile.read()
+
+                # Change the output folder to be output_folder.
+                ind_results_folder = code.find(results_str_index)+len(results_str_index)
+                ind_intensity_flag = code.find(intensity_str_index)
+                new_code: str = code[:ind_results_folder] + f"'{output_folder}'" + code[ind_intensity_flag:]
+
+                exec(new_code)
+
+                # open fixture notebook and the one just generated, run them and compare cell outputs, or ...
+                # compare csv files!!!!
+                fixture_df = pandas.read_csv(afile, index_col=0)
+
+                test_csv_files: List[str] = RUtils.extract_file_paths(output_folder, [PyJAMAS_FIXTURE.batch.ANALYSIS_EXTENSION_BM])
+                test_df = pandas.read_csv(test_csv_files[-1], index_col=0)
+
+                assert test_df.equals(fixture_df)
 
 PyJAMAS_FIXTURE.app.quit()

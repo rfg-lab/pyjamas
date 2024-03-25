@@ -1,5 +1,5 @@
 import os.path
-from typing import Tuple
+from typing import List, Tuple
 
 import cv2
 import numpy
@@ -49,6 +49,7 @@ EXPANDSEEDS_ANNOTATIONSPATH: str = 'expandedfiducials_sigma2_window16_closings2_
 EXPANDNPROPAGATESEEDS_ANNOTATIONSPATH: str = 'expandedpropagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
 PROJECT_CONCAT_DIR: str = 'projcat'
 TMP_PROJCAT_FILE: str = 'projcat.tif'
+BATCH_MEASURE_DIR: str = 'batch_measure/results'
 
 @pytest.fixture
 def image_fixture():
@@ -224,3 +225,9 @@ def expandnpropagateseeds_parameters():
 @pytest.fixture
 def projcatfolder_fixture():
     return os.path.join(FIXTURE_DIR, PROJECT_CONCAT_DIR)
+
+
+@pytest.fixture
+def batchmeasurefolder_fixture():
+    return os.path.join(FIXTURE_DIR, BATCH_MEASURE_DIR)
+
