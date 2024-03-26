@@ -18,11 +18,15 @@
 
 # tests for image menu
 # for coverage, run:
-# coverage run -m pytest
+# coverage run -m pytest -s
 # or if you want to include branches:
 # coverage run --branch -m pytest
 # followed by:
 # coverage report -i
+
+# without these two instructions, pytest seg-faults with "Garbage-collecting" as the error message when running test_cbBatchMeasure
+import gc
+gc.disable()
 
 import os
 from typing import List
