@@ -28,6 +28,7 @@ import nbformat as nbf
 from nbformat.notebooknode import NotebookNode
 import numpy
 import pandas as pd
+pd.options.mode.copy_on_write = True  # avoid "setting with copy" warnings: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
 # import pylustrator
 from PyQt6 import QtWidgets
 import seaborn as sns
@@ -614,11 +615,11 @@ class RCBBatchProcess(RCallback):
             all_data.iloc[min_ind:max_ind, all_data.columns.get_loc('experimental group')] = self.group_labels[dirs_group]  # this triggers a copy of a slice warning: all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[dirs_group]
             all_data.iloc[min_ind:max_ind, all_data.columns.get_loc('experiment index')] = self.dirs[dirs_group].index(annotations_file)
 
-            all_data['time (min)'].values[min_ind+index_list] = self.t[0:index_list.size]
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('time (min)')] = self.t[0:index_list.size]
             all_data.iloc[min_ind:max_ind, all_data.columns.get_loc('file name')] = full_analysis_file_name
 
             # REMEMBER: index_list is an ndarray with the relative indexes to use.
-            all_data['area (\u03BCm\u00B2)'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['area_1']) * (
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('area (\u03BCm\u00B2)')] = numpy.asarray(msr_df.loc['area_1']) * (
                     self.xy_res ** 2)
 
             areas = all_data['area (\u03BCm\u00B2)'].values[min_ind+index_list]
@@ -635,7 +636,7 @@ class RCBBatchProcess(RCallback):
                 # ax = sns.lineplot(x=times, y=areas)
                 # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
                 # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-                all_data['closure rate constant - area (1/min)'].values[min_ind+index_list] = 1./x[1]
+                all_data.iloc[min_ind+index_list, all_data.columns.get_loc('closure rate constant - area (1/min)')] = 1./x[1]
 
             else:
                 self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - area (1/min)'))
@@ -643,13 +644,13 @@ class RCBBatchProcess(RCallback):
             mean_area_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
             mean_area_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'][-self.index_time_zero:]))
 
-            all_data['area (%)'].values[min_ind+index_list] = 100. * numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('area (%)')] = 100. * numpy.asarray(
                 msr_df.loc['area_1']) / mean_area_beg
 
-            all_data['area (% change)'].values[min_ind+index_list] = 100. * (
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('area (% change)')] = 100. * (
                     mean_area_end - mean_area_beg) / mean_area_beg
 
-            all_data['perimeter (\u03BCm)'].values[min_ind+index_list] = numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('perimeter (\u03BCm)')] = numpy.asarray(
                 msr_df.loc['perimeter_1']) * self.xy_res
 
             perimeters = all_data['perimeter (\u03BCm)'].values[min_ind+index_list]
@@ -665,7 +666,7 @@ class RCBBatchProcess(RCallback):
                 # ax = sns.lineplot(x=times, y=areas)
                 # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
                 # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-                all_data['closure rate constant - perimeter (1/min)'].values[min_ind+index_list] = 1./x[1]
+                all_data.iloc[min_ind+index_list, all_data.columns.get_loc('closure rate constant - perimeter (1/min)')] = 1./x[1]
 
             else:
                 self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - perimeter (1/min)'))
@@ -673,9 +674,9 @@ class RCBBatchProcess(RCallback):
             mean_perimeter_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'])[0:self.index_time_zero])
             mean_perimeter_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'][-self.index_time_zero:]))
 
-            all_data['perimeter (%)'].values[min_ind+index_list] = 100. * numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('perimeter (%)')] = 100. * numpy.asarray(
                 msr_df.loc['perimeter_1']) / mean_perimeter_beg
-            all_data['perimeter (% change)'].values[min_ind+index_list] = 100. * (
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('perimeter (% change)')] = 100. * (
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
             mean_circularity_beg: float = numpy.nanmean(
@@ -687,34 +688,34 @@ class RCBBatchProcess(RCallback):
                         numpy.asarray(msr_df.loc['perimeter_1'])[
                         -self.index_time_zero:] * self.xy_res))
 
-            all_data['circularity (%)'].values[min_ind+index_list] = 100. * (
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('circularity (%)')] = 100. * (
                     all_data['area (\u03BCm\u00B2)'].values[
                         min_ind+index_list] /
                     all_data['perimeter (\u03BCm)'].values[
                         min_ind+index_list]) / mean_circularity_beg
 
-            all_data['circularity (% change)'].values[min_ind+index_list] = 100. * (
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('circularity (% change)')] = 100. * (
                     mean_circularity_end - mean_circularity_beg) / mean_circularity_beg
 
-            all_data['raw pixel values interior'].values[min_ind+index_list] = numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values interior')] = numpy.asarray(
                 msr_df.loc['pixel_values_interior_1'])
-            all_data['raw pixel values interior (%)'].values[min_ind+index_list] = 100. * numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values interior (%)')] = 100. * numpy.asarray(
                 msr_df.loc['pixel_values_interior_1']) / numpy.nanmean(
                 numpy.asarray(msr_df.loc['pixel_values_interior_1'])[0:self.index_time_zero])
 
-            all_data['raw pixel values perimeter'].values[min_ind+index_list] = numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values perimeter')] = numpy.asarray(
                 msr_df.loc['pixel_values_perimeter_1'])
-            all_data['raw pixel values perimeter (%)'].values[min_ind+index_list] = 100. * numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values perimeter (%)')] = 100. * numpy.asarray(
                 msr_df.loc['pixel_values_perimeter_1']) / numpy.nanmean(
                 numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])[0:self.index_time_zero])
 
-            all_data['std interior'].values[min_ind+index_list] = numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('std interior')] = numpy.asarray(
                 msr_df.loc['std_interior_1'])
-            all_data['std perimeter'].values[min_ind+index_list] = numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('std perimeter')] = numpy.asarray(
                 msr_df.loc['std_perimeter_1'])
 
-            all_data['image mean'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mean'])
-            all_data['image mode'].values[min_ind+index_list] = numpy.asarray(msr_df.loc['image_mode'])
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('image mean')] = numpy.asarray(msr_df.loc['image_mean'])
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('image mode')] = numpy.asarray(msr_df.loc['image_mode'])
 
         all_data['circularity (dimensionless)'] = 4 * numpy.pi * all_data['area (\u03BCm\u00B2)'].values / numpy.square(
             all_data['perimeter (\u03BCm)'].values)
