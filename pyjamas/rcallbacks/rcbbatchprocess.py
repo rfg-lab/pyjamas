@@ -636,8 +636,13 @@ class RCBBatchProcess(RCallback):
                 # ax = sns.lineplot(x=times, y=areas)
                 # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
                 # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-                all_data.iloc[min_ind+index_list, all_data.columns.get_loc('closure rate constant - area (1/min)')] = 1./x[1]
 
+                if flag == 1:
+                    all_data.iloc[min_ind+index_list, all_data.columns.get_loc('closure rate constant - area (1/min)')] = 1./x[1]
+                else:
+                    print(f"WARNING: could not fit an exponential to the area data for {annotations_file}.")
+                    all_data.iloc[
+                        min_ind + index_list, all_data.columns.get_loc('closure rate constant - area (1/min)')] = numpy.nan
             else:
                 self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - area (1/min)'))
 
@@ -666,8 +671,12 @@ class RCBBatchProcess(RCallback):
                 # ax = sns.lineplot(x=times, y=areas)
                 # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
                 # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-                all_data.iloc[min_ind+index_list, all_data.columns.get_loc('closure rate constant - perimeter (1/min)')] = 1./x[1]
-
+                if flag == 1:
+                    all_data.iloc[min_ind+index_list, all_data.columns.get_loc('closure rate constant - perimeter (1/min)')] = 1./x[1]
+                else:
+                    print(f"WARNING: could not fit an exponential to the perimeter data for {annotations_file}.")
+                    all_data.iloc[min_ind + index_list, all_data.columns.get_loc(
+                        'closure rate constant - perimeter (1/min)')] = numpy.nan
             else:
                 self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - perimeter (1/min)'))
 
