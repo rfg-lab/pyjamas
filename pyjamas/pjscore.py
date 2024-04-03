@@ -130,7 +130,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2024.3.2'
+    __version__: str = '2024.3.4'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -581,7 +581,7 @@ class PyJAMAS(QtCore.QObject):
         self.menuBatch.addSeparator()
 
         # Measure.
-        self.addMenuItem(self.menuBatch, "Measure ...", None,
+        self.addMenuItem(self.menuBatch, "Measure ...", 'Ctrl+M',
                          self.batch.cbMeasureBatch)
 
         self.menubar.addMenu(self.menuBatch)

@@ -18,6 +18,7 @@
 
 from datetime import datetime
 from enum import IntEnum
+from itertools import chain
 import os
 from typing import List, Optional, Tuple
 import warnings
@@ -27,6 +28,7 @@ import nbformat as nbf
 from nbformat.notebooknode import NotebookNode
 import numpy
 import pandas as pd
+pd.options.mode.copy_on_write = True  # avoid "setting with copy" warnings: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
 # import pylustrator
 from PyQt6 import QtWidgets
 import seaborn as sns
@@ -111,7 +113,7 @@ class RCBBatchProcess(RCallback):
                                'heterogeneity perimeter (% change)'
                                ]
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
-    BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant (1/min)'] + MEASUREMENTS_PCT_CHANGE
+    BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant - area (1/min)', 'closure rate constant - perimeter (1/min)'] + MEASUREMENTS_PCT_CHANGE
     COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'file name',
                                  'time (min)', ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
     ERRORBAR_BM = 'se'  # 'sd' for standard deviation, 'se' for standard error
@@ -247,14 +249,10 @@ class RCBBatchProcess(RCallback):
 
         :param parameters: dictionary containing measurement parameters; a dialog will open if the value is set to None; dictionary keys are:
 
-            ``folder1``:
-                path to the folder containing one data set, formatted as a string; this folder contains subfolders, each with different images and annotation files
-            ``folder2``:
-                path to the folder containing a second data set, formatted as a string; this folder contains subfolders, each with different images and annotation files; ‘’ if only one data set is being analyzed
-            ``name1``:
-                label for dataset in folder1, formatted as a string
-            ``name2``:
-                label for dataset in folder2, formatted as a string
+            ``folders``:
+                paths to the folders containing each of the data sets to compared, formatted as a list of strings; each folder will contain subfolders, each with different images and annotation files
+            ``names``:
+                labels for the datasets to be compared, formatted as a list of strings
             ``t_res``:
                 time resolution in seconds, formatted as a float
             ``index_time_zero``:
@@ -397,8 +395,7 @@ class RCBBatchProcess(RCallback):
     @classmethod
     def _default_batchmeasure_parameters(cls) -> dict:
         return {
-            'folder1': RCBBatchProcess.DIRS1_BM,
-            'folder2': RCBBatchProcess.DIRS2_BM,
+            'folders': [RCBBatchProcess.DIRS1_BM, RCBBatchProcess.DIRS2_BM],
             'analyze_flag': RCBBatchProcess.ANALYZE_FLAG_BM,
             'analysis_filename_appendix': RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM,
             'analysis_extension': RCBBatchProcess.ANALYSIS_EXTENSION_BM,
@@ -412,28 +409,29 @@ class RCBBatchProcess(RCallback):
             'xy_res': RCBBatchProcess.XY_RES_BM,
             'index_time_zero': RCBBatchProcess.INDEX_TIME_ZERO_BM,
             'plot_flag': RCBBatchProcess.PLOT_FLAG_BM,
-            'name1': RCBBatchProcess.GROUP_LABELS_BM[0],
-            'name2': RCBBatchProcess.GROUP_LABELS_BM[1],
+            'names': RCBBatchProcess.GROUP_LABELS_BM,
             'err_style_value': RCBBatchProcess.ERR_STYLE_VALUE_BM,
             'plot_style_value': RCBBatchProcess.PLOT_STYLE_VALUE_BM,
             'brush_sz': RCBBatchProcess.BRUSH_SZ_BM,
         }
 
     def _read_parameters(self, parameters: dict) -> bool:
-        self.folder1: str = parameters.get('folder1', RCBBatchProcess.DIRS1_BM)
-        self.folder2: str = parameters.get('folder2', RCBBatchProcess.DIRS2_BM)
+        self.folders: List[str] = parameters.get('folders', [RCBBatchProcess.DIRS1_BM, RCBBatchProcess.DIRS2_BM])
 
-        if self.folder1 == '' or not os.path.isdir(self.folder1):
-            self.pjs.statusbar.showMessage(f'{self.folder1} is not a folder.')
+        if self.folders[0] == '' or not os.path.isdir(self.folders[0]):
+            self.pjs.statusbar.showMessage(f'{self.folders[0]} is not a folder.')
             return False
 
-        self.dirs1: List[str] = RUtils.extract_file_paths(self.folder1,
-                                                          [PyJAMAS.data_extension, PyJAMAS.matlab_extension])
-        self.dirs2: List[str] = []
+        self.dirs: List[List[str]] = [RUtils.extract_file_paths(self.folders[0],
+                                                                [PyJAMAS.data_extension, PyJAMAS.matlab_extension])]
 
         # This enables analysis of a single set of folders.
-        if self.folder2 != '' and os.path.isdir(self.folder2):
-            self.dirs2 = RUtils.extract_file_paths(self.folder2, [PyJAMAS.data_extension, PyJAMAS.matlab_extension])
+        for this_folder in self.folders[1:]:
+            if this_folder != '' and os.path.isdir(this_folder):
+                self.dirs.append(RUtils.extract_file_paths(this_folder,
+                                                           [PyJAMAS.data_extension, PyJAMAS.matlab_extension]))
+            else:
+                self.pjs.statusbar.showMessage(f'Skipping {this_folder} as it is not a folder.')
 
         self.analyze_flag: bool = parameters.get('analyze_flag', RCBBatchProcess.ANALYZE_FLAG_BM)
         self.analysis_filename_appendix: str = parameters.get('analysis_filename_appendix',
@@ -464,10 +462,7 @@ class RCBBatchProcess(RCallback):
             RCBBatchProcess.MEASUREMENT_LIST_BM = RCBBatchProcess.MEASUREMENTS_ABS + RCBBatchProcess.MEASUREMENTS_PCTG
 
         self.plot_flag: bool = parameters.get('plot_flag', RCBBatchProcess.PLOT_FLAG_BM)  # Generate and display plots.
-        self.group_labels: List[str] = [
-            parameters.get('name1'),
-            parameters.get('name2'),
-        ]
+        self.group_labels: List[str] = parameters.get('names', RCBBatchProcess.GROUP_LABELS_BM)
 
         self.err_style_value: str = parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)
         self.plot_style_value: str = parameters.get('plot_style_value', RCBBatchProcess.PLOT_STYLE_VALUE_BM)
@@ -515,7 +510,7 @@ class RCBBatchProcess(RCallback):
 
             image_file_path = ''
 
-        for folder_list in [self.dirs1, self.dirs2]:
+        for folder_list in self.dirs:
             for ii, annotations_file in enumerate(folder_list):
                 print(f"Analyzing movie {ii + 1}/{len(folder_list)} ... ", end="")
 
@@ -585,7 +580,7 @@ class RCBBatchProcess(RCallback):
         return True
 
     def _combine_measured_data(self) -> pd.DataFrame:
-        n_files_to_analyze = len(self.dirs1) + len(self.dirs2)
+        n_files_to_analyze = sum([len(this_dir) for this_dir in self.dirs])
 
         # all_data is the DataFrame in which all the data will be compiled.
         # It contains one row per folder (i.e. annotation file) and time point.
@@ -597,7 +592,7 @@ class RCBBatchProcess(RCallback):
         min_ind: int = 0
         max_ind: int = 0
 
-        for ii, annotations_file in enumerate(self.dirs1 + self.dirs2):
+        for ii, annotations_file in enumerate(chain.from_iterable(self.dirs)):
             file_path, full_file_name = os.path.split(annotations_file)
             file_name, ext = os.path.splitext(full_file_name)
 
@@ -616,22 +611,19 @@ class RCBBatchProcess(RCallback):
             max_ind = min_ind + self.ntp
 
             # Determine both the experimental group and the experiment index within that group.
-            if annotations_file in self.dirs1:
-                all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[0]
-                all_data['experiment index'].iloc[min_ind:max_ind] = self.dirs1.index(annotations_file)
-            else:
-                all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[1]
-                all_data['experiment index'].iloc[min_ind:max_ind] = self.dirs2.index(annotations_file)
+            dirs_group = [annotations_file in this_dir for this_dir in self.dirs].index(True)
+            all_data.iloc[min_ind:max_ind, all_data.columns.get_loc('experimental group')] = self.group_labels[dirs_group]  # this triggers a copy of a slice warning: all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[dirs_group]
+            all_data.iloc[min_ind:max_ind, all_data.columns.get_loc('experiment index')] = self.dirs[dirs_group].index(annotations_file)
 
-            all_data['time (min)'].values[min_ind + index_list] = self.t[0:index_list.size]
-            all_data['file name'].iloc[min_ind:max_ind] = full_analysis_file_name
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('time (min)')] = self.t[0:index_list.size]
+            all_data.iloc[min_ind:max_ind, all_data.columns.get_loc('file name')] = full_analysis_file_name
 
             # REMEMBER: index_list is an ndarray with the relative indexes to use.
-            all_data['area (\u03BCm\u00B2)'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['area_1']) * (
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('area (\u03BCm\u00B2)')] = numpy.asarray(msr_df.loc['area_1']) * (
                     self.xy_res ** 2)
 
-            areas = all_data['area (\u03BCm\u00B2)'].values[min_ind + index_list]
-            times = all_data['time (min)'].values[min_ind + index_list]
+            areas = all_data['area (\u03BCm\u00B2)'].values[min_ind+index_list]
+            times = all_data['time (min)'].values[min_ind+index_list]
             max_area_ind = numpy.argmax(areas)
 
             # Fits exponential from maximum (if there are at least 3 time points).
@@ -644,42 +636,56 @@ class RCBBatchProcess(RCallback):
                 # ax = sns.lineplot(x=times, y=areas)
                 # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
                 # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-                all_data['closure rate constant (1/min)'].values[min_ind + index_list] = 1./x[1]
 
+                if flag == 1:
+                    all_data.iloc[min_ind+index_list, all_data.columns.get_loc('closure rate constant - area (1/min)')] = 1./x[1]
+                else:
+                    print(f"WARNING: could not fit an exponential to the area data for {annotations_file}.")
+                    all_data.iloc[
+                        min_ind + index_list, all_data.columns.get_loc('closure rate constant - area (1/min)')] = numpy.nan
             else:
-                self.box_plot_measurements = RCBBatchProcess.MEASUREMENTS_PCT_CHANGE
-            # Fits exponential from time after 50% of time points in which area increased have gone by.
-            # diff_areas = numpy.diff(areas)
-            # ind_area_increase = numpy.where(diff_areas>0)[0]
-            # ntp_area_increase = int(numpy.round(ind_area_increase.size * .5))
-            # begin_fit = numpy.max((ind_area_increase[ntp_area_increase-1]+1, max_area_ind))
-            # x, flag = leastsq(RUtils.residuals, (areas[begin_fit], 1.0),
-            #                  args=(RUtils.func_exp_2params, areas[begin_fit:], times[begin_fit:]))
-            # plt.figure()
-            # ax = sns.lineplot(x=times, y=areas)
-            # ax = sns.lineplot(x=times[begin_fit:], y=RUtils.func_exp_2params(times[begin_fit:], x), marker="o")
-            # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
-            # print(x)
-            # all_data['closure rate constant (1/min)'].values[min_ind + index_list] = 1./x[1]
+                self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - area (1/min)'))
 
             mean_area_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
             mean_area_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'][-self.index_time_zero:]))
 
-            all_data['area (%)'].values[min_ind + index_list] = 100. * numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('area (%)')] = 100. * numpy.asarray(
                 msr_df.loc['area_1']) / mean_area_beg
 
-            all_data['area (% change)'].values[min_ind + index_list] = 100. * (
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('area (% change)')] = 100. * (
                     mean_area_end - mean_area_beg) / mean_area_beg
 
-            all_data['perimeter (\u03BCm)'].values[min_ind + index_list] = numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('perimeter (\u03BCm)')] = numpy.asarray(
                 msr_df.loc['perimeter_1']) * self.xy_res
+
+            perimeters = all_data['perimeter (\u03BCm)'].values[min_ind+index_list]
+            max_perimeter_ind = numpy.argmax(perimeters)
+
+            # Fits exponential from maximum (if there are at least 3 time points).
+            if perimeters.size >= 3 and perimeters[max_perimeter_ind:].size >= 3:
+                x, flag = leastsq(RUtils.residuals, (perimeters[max_perimeter_ind], 1.0),
+                                  args=(RUtils.func_exp_2params, perimeters[max_perimeter_ind:], times[max_perimeter_ind:]))
+
+                # Verify fits.
+                # plt.figure()
+                # ax = sns.lineplot(x=times, y=areas)
+                # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
+                # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
+                if flag == 1:
+                    all_data.iloc[min_ind+index_list, all_data.columns.get_loc('closure rate constant - perimeter (1/min)')] = 1./x[1]
+                else:
+                    print(f"WARNING: could not fit an exponential to the perimeter data for {annotations_file}.")
+                    all_data.iloc[min_ind + index_list, all_data.columns.get_loc(
+                        'closure rate constant - perimeter (1/min)')] = numpy.nan
+            else:
+                self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - perimeter (1/min)'))
 
             mean_perimeter_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'])[0:self.index_time_zero])
             mean_perimeter_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'][-self.index_time_zero:]))
 
-            all_data['perimeter (%)'].values[min_ind + index_list] = 100. * numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('perimeter (%)')] = 100. * numpy.asarray(
                 msr_df.loc['perimeter_1']) / mean_perimeter_beg
-            all_data['perimeter (% change)'].values[min_ind + index_list] = 100. * (
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('perimeter (% change)')] = 100. * (
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
             mean_circularity_beg: float = numpy.nanmean(
@@ -691,34 +697,34 @@ class RCBBatchProcess(RCallback):
                         numpy.asarray(msr_df.loc['perimeter_1'])[
                         -self.index_time_zero:] * self.xy_res))
 
-            all_data['circularity (%)'].values[min_ind + index_list] = 100. * (
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('circularity (%)')] = 100. * (
                     all_data['area (\u03BCm\u00B2)'].values[
-                        min_ind + index_list] /
+                        min_ind+index_list] /
                     all_data['perimeter (\u03BCm)'].values[
-                        min_ind + index_list]) / mean_circularity_beg
+                        min_ind+index_list]) / mean_circularity_beg
 
-            all_data['circularity (% change)'].values[min_ind + index_list] = 100. * (
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('circularity (% change)')] = 100. * (
                     mean_circularity_end - mean_circularity_beg) / mean_circularity_beg
 
-            all_data['raw pixel values interior'].values[min_ind + index_list] = numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values interior')] = numpy.asarray(
                 msr_df.loc['pixel_values_interior_1'])
-            all_data['raw pixel values interior (%)'].values[min_ind + index_list] = 100. * numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values interior (%)')] = 100. * numpy.asarray(
                 msr_df.loc['pixel_values_interior_1']) / numpy.nanmean(
                 numpy.asarray(msr_df.loc['pixel_values_interior_1'])[0:self.index_time_zero])
 
-            all_data['raw pixel values perimeter'].values[min_ind + index_list] = numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values perimeter')] = numpy.asarray(
                 msr_df.loc['pixel_values_perimeter_1'])
-            all_data['raw pixel values perimeter (%)'].values[min_ind + index_list] = 100. * numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values perimeter (%)')] = 100. * numpy.asarray(
                 msr_df.loc['pixel_values_perimeter_1']) / numpy.nanmean(
                 numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])[0:self.index_time_zero])
 
-            all_data['std interior'].values[min_ind + index_list] = numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('std interior')] = numpy.asarray(
                 msr_df.loc['std_interior_1'])
-            all_data['std perimeter'].values[min_ind + index_list] = numpy.asarray(
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('std perimeter')] = numpy.asarray(
                 msr_df.loc['std_perimeter_1'])
 
-            all_data['image mean'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mean'])
-            all_data['image mode'].values[min_ind + index_list] = numpy.asarray(msr_df.loc['image_mode'])
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('image mean')] = numpy.asarray(msr_df.loc['image_mean'])
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('image mode')] = numpy.asarray(msr_df.loc['image_mode'])
 
         all_data['circularity (dimensionless)'] = 4 * numpy.pi * all_data['area (\u03BCm\u00B2)'].values / numpy.square(
             all_data['perimeter (\u03BCm)'].values)
@@ -1119,7 +1125,7 @@ class RCBBatchProcess(RCallback):
 
             code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, errorbar='{parameters.get('errorbar', RCBBatchProcess.ERRORBAR_BM)}', err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=a_palette)\n" \
                    f"handles, _ = ax.get_legend_handles_labels()\n" \
-                   f"ax.legend(handles=handles, labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
+                   f"ax.legend(handles=handles, labels={parameters.get('names')}, frameon=False)\n" \
                    f"sns.despine()"
             nb['cells'].append(nbf.v4.new_code_cell(code))
 
@@ -1137,7 +1143,7 @@ class RCBBatchProcess(RCallback):
                f"def mean_time_plots(metric):\n" \
                f"    ax = sns.lineplot(x='time (min)', y=metric, hue='experimental group', data=all_data, errorbar='{parameters.get('errorbar', RCBBatchProcess.ERRORBAR_BM)}', err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=a_palette)\n" \
                f"    handles, _ = ax.get_legend_handles_labels()\n" \
-               f"    ax.legend(handles=handles, labels={[parameters.get('name1', None), parameters.get('name2', None)]}, frameon=False)\n" \
+               f"    ax.legend(handles=handles, labels={parameters.get('names')}, frameon=False)\n" \
                f"    sns.despine()\n" \
                f"    return"
         nb['cells'].append(nbf.v4.new_code_cell(code))
