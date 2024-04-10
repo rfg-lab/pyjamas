@@ -33,10 +33,12 @@ pd.options.mode.copy_on_write = True  # avoid "setting with copy" warnings: http
 from PyQt6 import QtWidgets
 import seaborn as sns
 from scipy.optimize import leastsq
+from scipy import stats
 import skimage.io as sio
 import skimage.transform as st
 
 from pyjamas.dialogs.batchanalysis import BatchMeasureDialog
+from pyjamas.dialogs.batchffc import BatchFFCDialog
 from pyjamas.dialogs.batchresize import BatchResizeDialog
 from pyjamas.dialogs.batchprojectconcat import BatchProjectConcatenateDialog
 from pyjamas.pjscore import PyJAMAS
@@ -62,6 +64,8 @@ class normalization_modes(IntEnum):
 class RCBBatchProcess(RCallback):
     VALID_EXTENSIONS: Tuple[str] = ('.tif', '.tiff')
     OUTPUT_EXTENSION: str = '.tif'
+
+    FFC_FILE_SUFFIX: str = '_ffc_corrected'
 
     BATCH_MEASURE_SCRIPT: str = f"import sys\nsys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\nfrom pyjamas.pjscore import PyJAMAS\na = PyJAMAS()\na.batch.cbMeasureBatch(parameters)"
 
@@ -172,7 +176,7 @@ class RCBBatchProcess(RCallback):
         else:
             return False
 
-    def cbBatchResize(self, parameters: Optional[dict] = None):
+    def cbBatchResize(self, parameters: Optional[dict] = None) -> bool:
         """
         Resizes all images within a given folder or folder tree to a specified size and saves them to a new folder.
 
@@ -214,12 +218,13 @@ class RCBBatchProcess(RCallback):
                 os.mkdir(save_folder)
             self.batch_resize_images(input_folder, save_folder, im_size, recurr)
             self.pjs.statusbar.showMessage('Finished.')
+
+            return True
         else:
-            self.pjs.statusbar.showMessage('Error during resizing.')
             return False
 
     def batch_resize_images(self, input_folder: Optional[str] = None, save_folder: Optional[str] = None,
-                            im_size: Optional[tuple] = (512, 512), recurr: Optional[bool] = True):
+                            im_size: Optional[tuple] = (512, 512), recurr: Optional[bool] = True) -> bool:
         for subfile in os.listdir(input_folder):
             subfile_path = os.path.join(input_folder, subfile)
             if os.path.isdir(subfile_path) and recurr:
@@ -242,6 +247,177 @@ class RCBBatchProcess(RCallback):
                 continue
 
         return True
+
+    def cbBatchFlatFieldCorrection(self, parameters: Optional[dict] = None) -> bool:
+        """
+        Flat field correction of all images within a given folder or folder tree.
+
+        :param parameters: dictionary with parameters, a dialog will open if the value is none.
+
+            ``input_folder``: absolute path to the folder containing all images to be resized.
+            ``darkfield_file``: path to the file containing the image to correct for darkfield, '' or None of no darkfield correction.
+            ``flatfield_file``: path to the file containing the image to correct for flatfield, '' or None of no flatfield correction.
+            ``crop_dims``: tuple with (row, col) dimensions to crop the images before applying any corrections, None for no cropping.
+            ``bg_mode``: background subtraction, None if no background subtraction, 'mode' if the background is the volume mode.
+            ``file_suffix``: suffix to add to the file name of the corrected images.
+
+        :return: True if resizing complete, False otherwise.
+        """
+        # Get folder name.
+        continue_flag: bool = True
+
+        if parameters is None or parameters is False:
+            dialog = QtWidgets.QDialog()
+            ui = BatchFFCDialog()
+            ui.setupUi(dialog)
+
+            dialog.exec()
+            dialog.show()
+
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
+
+            if continue_flag:
+                parameters = ui.parameters()
+
+            dialog.close()
+
+        if continue_flag:
+            input_folder = parameters.get('input_folder')
+            darkfield_file = parameters.get('darkfield_file')
+            flatfield_file = parameters.get('flatfield_file')
+            crop_dims = parameters.get('crop_dims')
+            bg_mode = parameters.get('bg_mode')
+            file_suffix = parameters.get('file_suffix')
+
+            self.batch_correct_images(input_folder, darkfield_file, flatfield_file, crop_dims, bg_mode, file_suffix)
+            self.pjs.statusbar.showMessage('Finished.')
+
+            return True
+        else:
+            return False
+
+    def batch_correct_images(self, input_folder: Optional[str] = None, darkfield_file: Optional[str] = None,
+                             flatfield_file: Optional[str] = None, crop_dims: Optional[tuple] = (512, 512),
+                             bg_mode: Optional[str] = None, file_suffix: Optional[str] = FFC_FILE_SUFFIX):
+        ffc_corr: bool = False
+        dark_corr: bool = False
+        crop_flag: bool = False
+        crop_start_rows: int = -1
+        crop_start_cols: int = -1
+        nrows: int = -1  # number of rows to crop
+        ncols: int = -1  # number of cols to crop
+
+        if os.path.exists(flatfield_file):
+            ffc_img = rimutils.read_stack(flatfield_file)
+
+            # The images to be corrected will be divided by this one. Thus, there should be no zeros.
+            if numpy.any(numpy.isclose(ffc_img, 0.)):
+                print(f'The image in {flatfield_file} contains zeros and therefore is not a valid flat field image.')
+                return False
+
+            ffc_corr = True
+
+        if os.path.exists(darkfield_file):
+            dark_img = rimutils.read_stack(darkfield_file).astype(numpy.float32)
+            dark_corr = True
+
+        if crop_dims is not None and len(crop_dims) == 2:
+            nrows = crop_dims[0]
+            ncols = crop_dims[1]
+            if ffc_corr:
+                crop_start_rows = int((ffc_img.shape[0] - nrows) / 2)
+                crop_start_cols = int((ffc_img.shape[1] - ncols) / 2)
+                ffc_img = ffc_img[crop_start_rows:crop_start_rows + nrows, crop_start_cols:crop_start_cols + ncols]
+            if dark_corr:
+                if crop_start_rows == -1:
+                    crop_start_rows = int((dark_img.shape[0] - nrows) / 2)
+                    crop_start_cols = int((dark_img.shape[1] - ncols) / 2)
+                dark_img = dark_img[crop_start_rows:crop_start_rows + nrows, crop_start_cols:crop_start_cols + ncols]
+            crop_flag = True
+        else:
+            crop_start_rows = 0
+            crop_start_cols = 0
+
+            if ffc_corr:
+                nrows = ffc_img.shape[0]
+                ncols = ffc_img.shape[1]
+            elif dark_corr:
+                nrows = dark_img.shape[0]
+                ncols = dark_img.shape[1]
+            else:
+                print(f'Nothing to do.')
+                return False
+
+        if file_suffix == '':
+            thenow = datetime.now()
+            thesuffix = thenow.strftime(
+                f"{thenow.year:04}{thenow.month:02}{thenow.day:02}_{thenow.hour:02}{thenow.minute:02}{thenow.second:02}")
+            file_suffix = f'_{thesuffix}'
+
+        file_list: List[str] = RUtils.extract_file_paths(input_folder, self.VALID_EXTENSIONS)
+
+        for file_path in file_list:
+            img = rimutils.read_stack(file_path)
+
+            new_img: numpy.ndarray = numpy.empty((img.shape[0], nrows, ncols), dtype=float)
+
+            for anindex, aslice in enumerate(img):
+                tmp_img: numpy.ndarray = aslice.copy()
+
+                if crop_flag:
+                    tmp_img = tmp_img[crop_start_rows:crop_start_rows + nrows,
+                              crop_start_cols:crop_start_cols + ncols]
+
+                if dark_corr:
+                    tmp_img = tmp_img - dark_img
+                    tmp_img[tmp_img < 0] = 0
+
+                if ffc_corr:
+                    tmp_img = tmp_img / ffc_img
+
+                    ## This code here deals with nan's. We are not using this because the function returns an
+                    ## error if the ffc_image contains 0s.
+                    # # need to deal with pixels that are nan after being divided by zero ... usic cubic interpolation.
+                    # # this should not run if the ffc image does not have zero values.
+                    # x = numpy.arange(0, tmp_img.shape[1])
+                    # y = numpy.arange(0, tmp_img.shape[0])
+                    # xx, yy = numpy.meshgrid(x, y)
+                    # # mask invalid values
+                    # masked_img = numpy.ma.masked_invalid(tmp_img)
+                    #
+                    # # get coordinates with valid/invalid values
+                    # x_invalid = xx[masked_img.mask]
+                    #
+                    # if x_invalid.size > 0:
+                    #     print(
+                    #         f'WARNING: {x_invalid.size} pixels divided by zero in flat field correction of slice {anindex} in {afile}.')
+                    #
+                    #     y_invalid = yy[masked_img.mask]
+                    #     x_valid = xx[~masked_img.mask]
+                    #     y_valid = yy[~masked_img.mask]
+                    #
+                    #     valid_array = masked_img.data[~masked_img.mask]
+                    #
+                    #     interp_values = interpolate.griddata((x_valid, y_valid), valid_array.ravel(),
+                    #                                          (x_invalid, y_invalid), method='cubic')
+                    #
+                    #     tmp_img[y_invalid, x_invalid] = interp_values
+
+                new_img[anindex, :, :] = tmp_img.copy()
+
+            match bg_mode:
+                case 'mode':
+                    stack_mode = stats.mode(new_img.reshape(-1))[0]
+                    new_img = new_img - stack_mode
+
+            folder_name, full_file_name = os.path.split(file_path)
+            file_name, ext = os.path.splitext(full_file_name)
+
+            corrected_file_path = os.path.join(folder_name, file_name+file_suffix+ext)
+            rimutils.write_stack(corrected_file_path, new_img.astype(numpy.uint16))
+
+        return True
+
 
     def cbMeasureBatch(self, parameters: Optional[dict] = None) -> bool:
         """

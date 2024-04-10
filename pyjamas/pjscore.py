@@ -578,6 +578,9 @@ class PyJAMAS(QtCore.QObject):
         # Resize images.
         self.addMenuItem(self.menuBatch, "Resize images ...", None, self.batch.cbBatchResize)
 
+        # Resize images.
+        self.addMenuItem(self.menuBatch, "Correct images ...", None, self.batch.cbBatchFlatFieldCorrection)
+
         self.menuBatch.addSeparator()
 
         # Measure.
