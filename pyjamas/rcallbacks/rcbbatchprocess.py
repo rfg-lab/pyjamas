@@ -38,7 +38,7 @@ import skimage.io as sio
 import skimage.transform as st
 
 from pyjamas.dialogs.batchanalysis import BatchMeasureDialog
-from pyjamas.dialogs.batchffc import BatchFFCDialog
+from pyjamas.dialogs.batchflatfield import BatchFlatFieldCorrectionDialog
 from pyjamas.dialogs.batchresize import BatchResizeDialog
 from pyjamas.dialogs.batchprojectconcat import BatchProjectConcatenateDialog
 from pyjamas.pjscore import PyJAMAS
@@ -62,10 +62,16 @@ class normalization_modes(IntEnum):
 
 
 class RCBBatchProcess(RCallback):
-    VALID_EXTENSIONS: Tuple[str] = ('.tif', '.tiff')
+    VALID_EXTENSIONS: Tuple[str] = ('.tif', '.tiff', '.TIF', '.TIFF')
     OUTPUT_EXTENSION: str = '.tif'
 
-    FFC_FILE_SUFFIX: str = '_ffc_corrected'
+    FFC_INPUT: str = '.'
+    FFC_DARKFILE: str = ''
+    FFC_FLATFILE: str = ''
+    FFC_CROPDIMS: Tuple[int, int] = (512, 512)
+    FFC_BG: str = 'mode'
+    FFC_INPUTSUBSTR: str = ''
+    FFC_FILESUFFIX: str = '_ffc_corrected'
 
     BATCH_MEASURE_SCRIPT: str = f"import sys\nsys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\nfrom pyjamas.pjscore import PyJAMAS\na = PyJAMAS()\na.batch.cbMeasureBatch(parameters)"
 
@@ -259,6 +265,7 @@ class RCBBatchProcess(RCallback):
             ``flatfield_file``: path to the file containing the image to correct for flatfield, '' or None of no flatfield correction.
             ``crop_dims``: tuple with (row, col) dimensions to crop the images before applying any corrections, None for no cropping.
             ``bg_mode``: background subtraction, None if no background subtraction, 'mode' if the background is the volume mode.
+            ``input_substr``: substring to refine input files corrected, '' to correct all images.
             ``file_suffix``: suffix to add to the file name of the corrected images.
 
         :return: True if resizing complete, False otherwise.
@@ -268,7 +275,7 @@ class RCBBatchProcess(RCallback):
 
         if parameters is None or parameters is False:
             dialog = QtWidgets.QDialog()
-            ui = BatchFFCDialog()
+            ui = BatchFlatFieldCorrectionDialog()
             ui.setupUi(dialog)
 
             dialog.exec()
@@ -287,9 +294,11 @@ class RCBBatchProcess(RCallback):
             flatfield_file = parameters.get('flatfield_file')
             crop_dims = parameters.get('crop_dims')
             bg_mode = parameters.get('bg_mode')
+            input_substr = parameters.get('input_substr')
             file_suffix = parameters.get('file_suffix')
 
-            self.batch_correct_images(input_folder, darkfield_file, flatfield_file, crop_dims, bg_mode, file_suffix)
+            self.batch_correct_images(input_folder, darkfield_file, flatfield_file, crop_dims, bg_mode, input_substr,
+                                      file_suffix)
             self.pjs.statusbar.showMessage('Finished.')
 
             return True
@@ -297,8 +306,9 @@ class RCBBatchProcess(RCallback):
             return False
 
     def batch_correct_images(self, input_folder: Optional[str] = None, darkfield_file: Optional[str] = None,
-                             flatfield_file: Optional[str] = None, crop_dims: Optional[tuple] = (512, 512),
-                             bg_mode: Optional[str] = None, file_suffix: Optional[str] = FFC_FILE_SUFFIX):
+                             flatfield_file: Optional[str] = None, crop_dims: Optional[tuple] = FFC_CROPDIMS,
+                             bg_mode: Optional[str] = None, input_substr: Optional[str] = FFC_INPUTSUBSTR,
+                             file_suffix: Optional[str] = FFC_FILESUFFIX):
         ffc_corr: bool = False
         dark_corr: bool = False
         crop_flag: bool = False
@@ -357,66 +367,82 @@ class RCBBatchProcess(RCallback):
         file_list: List[str] = RUtils.extract_file_paths(input_folder, self.VALID_EXTENSIONS)
 
         for file_path in file_list:
-            img = rimutils.read_stack(file_path)
-
-            new_img: numpy.ndarray = numpy.empty((img.shape[0], nrows, ncols), dtype=float)
-
-            for anindex, aslice in enumerate(img):
-                tmp_img: numpy.ndarray = aslice.copy()
-
-                if crop_flag:
-                    tmp_img = tmp_img[crop_start_rows:crop_start_rows + nrows,
-                              crop_start_cols:crop_start_cols + ncols]
-
-                if dark_corr:
-                    tmp_img = tmp_img - dark_img
-                    tmp_img[tmp_img < 0] = 0
-
-                if ffc_corr:
-                    tmp_img = tmp_img / ffc_img
-
-                    ## This code here deals with nan's. We are not using this because the function returns an
-                    ## error if the ffc_image contains 0s.
-                    # # need to deal with pixels that are nan after being divided by zero ... usic cubic interpolation.
-                    # # this should not run if the ffc image does not have zero values.
-                    # x = numpy.arange(0, tmp_img.shape[1])
-                    # y = numpy.arange(0, tmp_img.shape[0])
-                    # xx, yy = numpy.meshgrid(x, y)
-                    # # mask invalid values
-                    # masked_img = numpy.ma.masked_invalid(tmp_img)
-                    #
-                    # # get coordinates with valid/invalid values
-                    # x_invalid = xx[masked_img.mask]
-                    #
-                    # if x_invalid.size > 0:
-                    #     print(
-                    #         f'WARNING: {x_invalid.size} pixels divided by zero in flat field correction of slice {anindex} in {afile}.')
-                    #
-                    #     y_invalid = yy[masked_img.mask]
-                    #     x_valid = xx[~masked_img.mask]
-                    #     y_valid = yy[~masked_img.mask]
-                    #
-                    #     valid_array = masked_img.data[~masked_img.mask]
-                    #
-                    #     interp_values = interpolate.griddata((x_valid, y_valid), valid_array.ravel(),
-                    #                                          (x_invalid, y_invalid), method='cubic')
-                    #
-                    #     tmp_img[y_invalid, x_invalid] = interp_values
-
-                new_img[anindex, :, :] = tmp_img.copy()
-
-            match bg_mode:
-                case 'mode':
-                    stack_mode = stats.mode(new_img.reshape(-1))[0]
-                    new_img = new_img - stack_mode
-
             folder_name, full_file_name = os.path.split(file_path)
             file_name, ext = os.path.splitext(full_file_name)
 
-            corrected_file_path = os.path.join(folder_name, file_name+file_suffix+ext)
-            rimutils.write_stack(corrected_file_path, new_img.astype(numpy.uint16))
+            if input_substr in file_name:
+                img = rimutils.read_stack(file_path)
+
+                if crop_flag and crop_start_rows == -1:
+                    crop_start_rows = int((img.shape[1] - nrows) / 2)
+                    crop_start_cols = int((img.shape[2] - ncols) / 2)
+
+                new_img: numpy.ndarray = numpy.empty((img.shape[0], nrows, ncols), dtype=float)
+
+                for anindex, aslice in enumerate(img):
+                    tmp_img: numpy.ndarray = aslice.copy()
+
+                    if crop_flag and nrows < tmp_img.shape[0] and ncols < tmp_img.shape[1]:
+                        tmp_img = tmp_img[crop_start_rows:crop_start_rows + nrows,
+                                  crop_start_cols:crop_start_cols + ncols]
+
+                    if dark_corr:
+                        tmp_img = numpy.clip(tmp_img - dark_img, 0, None)
+
+                    if ffc_corr:
+                        tmp_img = tmp_img / ffc_img
+
+                        ## This code here deals with nan's. We are not using this because the function returns an
+                        ## error if the ffc_image contains 0s.
+                        # # need to deal with pixels that are nan after being divided by zero ... usic cubic interpolation.
+                        # # this should not run if the ffc image does not have zero values.
+                        # x = numpy.arange(0, tmp_img.shape[1])
+                        # y = numpy.arange(0, tmp_img.shape[0])
+                        # xx, yy = numpy.meshgrid(x, y)
+                        # # mask invalid values
+                        # masked_img = numpy.ma.masked_invalid(tmp_img)
+                        #
+                        # # get coordinates with valid/invalid values
+                        # x_invalid = xx[masked_img.mask]
+                        #
+                        # if x_invalid.size > 0:
+                        #     print(
+                        #         f'WARNING: {x_invalid.size} pixels divided by zero in flat field correction of slice {anindex} in {afile}.')
+                        #
+                        #     y_invalid = yy[masked_img.mask]
+                        #     x_valid = xx[~masked_img.mask]
+                        #     y_valid = yy[~masked_img.mask]
+                        #
+                        #     valid_array = masked_img.data[~masked_img.mask]
+                        #
+                        #     interp_values = interpolate.griddata((x_valid, y_valid), valid_array.ravel(),
+                        #                                          (x_invalid, y_invalid), method='cubic')
+                        #
+                        #     tmp_img[y_invalid, x_invalid] = interp_values
+
+                    new_img[anindex, :, :] = tmp_img.copy()
+
+                match bg_mode:
+                    case 'mode':
+                        stack_mode = stats.mode(new_img.reshape(-1))[0]
+                        new_img = numpy.clip(new_img - stack_mode, 0, None)
+
+                corrected_file_path = os.path.join(folder_name, file_name+file_suffix+ext)
+                rimutils.write_stack(corrected_file_path, new_img.astype(numpy.uint16))
 
         return True
+
+    @classmethod
+    def _default_batchflatfield_parameters(cls) -> dict:
+        return {
+            'input_folder': RCBBatchProcess.FFC_INPUT,
+            'darkfield_file': RCBBatchProcess.FFC_DARKFILE,
+            'flatfield_file': RCBBatchProcess.FFC_FLATFILE,
+            'crop_dims': RCBBatchProcess.FFC_CROPDIMS,
+            'bg_mode': RCBBatchProcess.FFC_BG,
+            'input_substr': RCBBatchProcess.FFC_INPUTSUBSTR,
+            'file_suffix': RCBBatchProcess.FFC_FILESUFFIX
+        }
 
 
     def cbMeasureBatch(self, parameters: Optional[dict] = None) -> bool:
