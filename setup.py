@@ -58,7 +58,8 @@ setuptools.setup(
     install_requires=["ipywidgets>=8.0.4",
                       "joblib>=1.2.0", "lxml>=4.9.2", "matplotlib>=3.7.1",
                       "nbformat>=5.7.0",
-                      "networkx>=2.8.4", "numba>=0.57",
+                      "networkx>=2.8.4",
+                      "numba==0.57.1",  ## 0.59.1 fails with "Measure polylines"
                       "numpy==1.23.5",  ## 1.24.3 has an error when exporting mat files.
                       "opencv-python-headless>=4.6.0",
                       "pandas>=1.5.3", "pyqt6==6.5.0", "scikit-image>=0.21.0",
