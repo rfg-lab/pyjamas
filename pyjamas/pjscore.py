@@ -130,7 +130,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2024.3.4'
+    __version__: str = '2024.4.2'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -577,6 +577,9 @@ class PyJAMAS(QtCore.QObject):
 
         # Resize images.
         self.addMenuItem(self.menuBatch, "Resize images ...", None, self.batch.cbBatchResize)
+
+        # Resize images.
+        self.addMenuItem(self.menuBatch, "Correct images ...", None, self.batch.cbBatchFlatFieldCorrection)
 
         self.menuBatch.addSeparator()
 

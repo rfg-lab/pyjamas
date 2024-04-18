@@ -50,7 +50,13 @@ EXPANDNPROPAGATESEEDS_ANNOTATIONSPATH: str = 'expandedpropagatedfiducials_sigma2
 PROJECT_CONCAT_DIR: str = 'projcat'
 TMP_PROJCAT_FILE: str = 'projcat.tif'
 BATCH_MEASURE_DIR: str = 'batch_measure/results'
-
+BATCH_FLATFIELD_DIR: str = 'batch_ffc/images_for_correction'
+BATCH_FLATFIELD_OUTPUTDIR: str = 'batch_ffc/corrected_images'
+BATCH_FLATFIELD_FLATFIELDIMAGEPATH: str = 'batch_ffc/ffc_image.tif'
+BATCH_FLATFIELD_DARKIMAGEPATH: str = 'batch_ffc/dark_field_image.tif'
+BATCH_FLATFIELD_SUBSTR: str = ''
+BATCH_FLATFIELD_FILESUFFIX: str = '_ffc_corrected'
+BATCH_FLATFIELD_CROPDIMS: Tuple[int, int] = (512, 512)
 @pytest.fixture
 def image_fixture():
     return skimage.io.imread(os.path.join(FIXTURE_DIR, IMAGE_FIXTURE))
@@ -230,4 +236,15 @@ def projcatfolder_fixture():
 @pytest.fixture
 def batchmeasurefolder_fixture():
     return os.path.join(FIXTURE_DIR, BATCH_MEASURE_DIR)
+
+@pytest.fixture
+def fieldcorrection_fixture():
+    return {'input_folder': os.path.join(FIXTURE_DIR, BATCH_FLATFIELD_DIR),
+            'darkfield_file': os.path.join(FIXTURE_DIR, BATCH_FLATFIELD_DARKIMAGEPATH),
+            'flatfield_file': os.path.join(FIXTURE_DIR, BATCH_FLATFIELD_FLATFIELDIMAGEPATH),
+            'crop_dims': BATCH_FLATFIELD_CROPDIMS,
+            'file_suffix': BATCH_FLATFIELD_FILESUFFIX,
+            'input_substr': BATCH_FLATFIELD_SUBSTR,
+            'output_folder': os.path.join(FIXTURE_DIR, BATCH_FLATFIELD_OUTPUTDIR)
+            }
 
