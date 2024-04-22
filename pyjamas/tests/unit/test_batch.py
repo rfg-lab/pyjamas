@@ -28,6 +28,7 @@
 import gc
 gc.disable()
 
+from datetime import datetime
 import os
 from typing import List
 
@@ -70,6 +71,25 @@ def test_cbBatchProjectConcat(projcatfolder_fixture):
                 projected_array = im3D.copy()
 
         assert numpy.array_equal(rimutils.read_stack(output_file), projected_array)
+
+@pytest.mark.usefixtures("fieldcorrection_fixture")
+def test_cbBatchFlatFieldCorrection(fieldcorrection_fixture):
+    files_to_correct = RUtils.extract_file_paths(fieldcorrection_fixture.get('input_folder'),
+                                                 PyJAMAS_FIXTURE.batch.VALID_EXTENSIONS)
+    files_corrected = RUtils.extract_file_paths(fieldcorrection_fixture.get('output_folder'),
+                                                PyJAMAS_FIXTURE.batch.VALID_EXTENSIONS)
+
+    PyJAMAS_FIXTURE.batch.cbBatchFlatFieldCorrection(fieldcorrection_fixture)
+
+    for afile_pre, afile_post in zip(files_to_correct, files_corrected):
+        im_post = rimutils.read_stack(afile_post)
+        folder_name, full_file_name = os.path.split(afile_pre)
+        file_name, ext = os.path.splitext(full_file_name)
+        test_file_path = os.path.join(folder_name, file_name + fieldcorrection_fixture.get('file_suffix') + ext)
+        im_test = rimutils.read_stack(test_file_path)
+        os.remove(test_file_path)
+
+        assert numpy.array_equal(im_post, im_test)
 
 @pytest.mark.usefixtures("batchmeasurefolder_fixture")
 def test_cbBatchMeasure(batchmeasurefolder_fixture):

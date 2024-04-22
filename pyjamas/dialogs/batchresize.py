@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import List, Optional
+from typing import Optional
 
 from PyQt6 import QtCore, QtWidgets
 
@@ -33,7 +33,6 @@ class BatchResizeDialog(object):
         super().__init__()
 
     def setupUi(self, Dialog, parameters: Optional[dict] = None):
-        from pyjamas.rcallbacks.rcbbatchprocess import RCBBatchProcess
 
         if (parameters is None or parameters is False) and BatchResizeDialog.input_folder is None:
             parameters = {'input_folder': '',
