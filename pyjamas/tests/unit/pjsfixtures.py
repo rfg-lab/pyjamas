@@ -1,12 +1,13 @@
 import os.path
 from typing import List, Tuple
 
+import pyjamas
 import cv2
 import numpy
 import pytest
 import skimage
 
-FIXTURE_DIR: str = '/Users/rodrigo/src/pyjamas_dev/pyjamas/tests/unit/fixtures/'
+FIXTURE_DIR: str = os.path.join(os.path.split(pyjamas.__file__)[0], "tests", "unit", "fixtures")
 LOGO_FIXTURE: str = 'original_logo.tif'
 IMAGE_FIXTURE: str = 'image.tif'
 CLASSIFIER_FIXTURE: Tuple[str, str] = ('classifier_lr.cfr', 'classifier_svm.cfr')
@@ -28,7 +29,7 @@ GRADIENT_FIXTURE: str = 'gradient.tif'
 KYMOGRAPH_FIXTURE: str = 'kymograph.tif'
 REGISTERED_FIXTURE: str = 'registered.tif'
 TMP_IMG_FILE: str = 'image.tif'
-TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/pyjamas/tests/tmp/'
+TMP_DIR: str = os.path.join(os.path.split(pyjamas.__file__)[0], "tests", "tmp")
 TMP_DISP_FILE: str = 'display.tif'
 TMP_BINMASKS_FILE: str = 'binmasks.tif'
 TMP_BINMASKS_BATCH_FILE: str = 'batchbinmasks.tif'
