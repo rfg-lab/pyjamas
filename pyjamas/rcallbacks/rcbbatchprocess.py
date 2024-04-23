@@ -41,6 +41,7 @@ from pyjamas.dialogs.batchanalysis import BatchMeasureDialog
 from pyjamas.dialogs.batchflatfield import BatchFlatFieldCorrectionDialog
 from pyjamas.dialogs.batchresize import BatchResizeDialog
 from pyjamas.dialogs.batchprojectconcat import BatchProjectConcatenateDialog
+from pyjamas.dialogs.timepoints import TimePointsDialog
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rcallbacks.rcallback import RCallback
@@ -253,6 +254,88 @@ class RCBBatchProcess(RCallback):
                 continue
 
         return True
+
+    def cbBatchExportCurrentAnnotationsBinaryImage(self, filename: Optional[str] = None,
+                                                   polyline: Optional[numpy.ndarray] = None,
+                                                   firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                                                   imsize: Optional[tuple] = None, message: str = "Save annotations ...") -> bool:
+        """
+        Export all polylines in the series to a 3D (N, H, W) binary mask.
+
+        :param filename: path to save the binary image to, opens a dialog if None.
+        :param polyline: optional polyline array, uses pjs.polylines if None.
+        :param firstSlice: slice number for the first slice to use (minimum is 1); a dialog will open if this parameter is None.
+        :param lastSlice: slice number for the last slice to use; a dialog will open if this parameter is None.
+        :param imsize: size of the output binary image (H, W), uses pjs.height and pjs.width if None.
+        :param message: message to show in the dialog box if filename is None.
+        """
+
+        # Get file name.
+        if filename is None or filename is False:
+            fname = QtWidgets.QFileDialog.getSaveFileName(None, message, self.pjs.cwd, filter='image file (*' + PyJAMAS.image_extensions[
+                                                              0] + ')')  # fname[0] is the full filename, fname[1] is the filter used.
+            # If cancel ...
+            filename = fname[0]
+            if filename == '':
+                return False
+
+        elif filename == '':
+            _, fname = os.path.split(self.pjs.filename)
+            filename = os.path.join(self.pjs.cwd, fname)
+
+        # Get the slices to use.
+        if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None) and self.pjs is not None:
+            dialog = QtWidgets.QDialog()
+            ui = TimePointsDialog()
+
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
+            ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice)
+
+            dialog.exec()
+            dialog.show()
+            # If the dialog was closed by pressing OK, then run the measurements.
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
+            firstSlice, lastSlice = ui.parameters()
+
+            dialog.close()
+        else:
+            continue_flag = True
+
+        # Get the polylines
+        if polyline is None or polyline is False:
+            polyline = self.pjs.polylines
+
+        if continue_flag:
+            if firstSlice <= lastSlice:
+                thepolylines = polyline[firstSlice:lastSlice]
+            else:
+                thepolylines = polyline[lastSlice - 1:firstSlice]
+
+        # Get the image size
+        if imsize is None:
+            imsize = (self.pjs.height, self.pjs.width)
+        else:
+            imsize = ()
+
+        self.pjs.cwd = os.path.dirname(filename)
+
+        self.batch_export_binary_image(filename, thepolylines, imsize)
+
+        return True
+
+    def batch_export_binary_image(self, filename: Optional[str] = None, polyline: Optional[numpy.ndarray] = None,
+                                  imsize: Optional[tuple] = None) -> bool:
+
+        out_mask = numpy.zeros((len(polyline), imsize[0], imsize[1]))
+        for t, these_polylines in enumerate(polyline):
+            out_mask[t] = rimutils.mask_from_polylines(imsize, these_polylines)
+
+        rimutils.write_stack(filename, out_mask)
+
+        self.pjs.statusbar.showMessage(f"Saved {filename}.")
+
+        return True
+
 
     def cbBatchFlatFieldCorrection(self, parameters: Optional[dict] = None) -> bool:
         """

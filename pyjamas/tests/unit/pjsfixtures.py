@@ -31,6 +31,7 @@ TMP_IMG_FILE: str = 'image.tif'
 TMP_DIR: str = '/Users/rodrigo/src/pyjamas_dev/pyjamas/tests/tmp/'
 TMP_DISP_FILE: str = 'display.tif'
 TMP_BINMASKS_FILE: str = 'binmasks.tif'
+TMP_BINMASKS_BATCH_FILE: str = 'batchbinmasks.tif'
 TMP_MOVIE_FILE: str = 'movie.avi'
 TMP_PJS_FILE: str = 'annotations.pjs'
 TMP_MAT_FILE: str = 'annotations.mat'
@@ -57,6 +58,10 @@ BATCH_FLATFIELD_DARKIMAGEPATH: str = 'batch_ffc/dark_field_image.tif'
 BATCH_FLATFIELD_SUBSTR: str = ''
 BATCH_FLATFIELD_FILESUFFIX: str = '_ffc_corrected'
 BATCH_FLATFIELD_CROPDIMS: Tuple[int, int] = (512, 512)
+BATCH_BINARY_IM: str = 'image.tif'
+BATCH_BINARY_ANN: str = 'expandedpropagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
+BATCH_BINARY_MASK: str = 'binmasksbatch.tif'
+
 @pytest.fixture
 def image_fixture():
     return skimage.io.imread(os.path.join(FIXTURE_DIR, IMAGE_FIXTURE))
@@ -248,3 +253,6 @@ def fieldcorrection_fixture():
             'output_folder': os.path.join(FIXTURE_DIR, BATCH_FLATFIELD_OUTPUTDIR)
             }
 
+@pytest.fixture
+def batchexportbinarymasks_fixture():
+    return skimage.io.imread(os.path.join(FIXTURE_DIR, BATCH_BINARY_IM))
