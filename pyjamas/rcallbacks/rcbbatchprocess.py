@@ -41,7 +41,6 @@ from pyjamas.dialogs.batchanalysis import BatchMeasureDialog
 from pyjamas.dialogs.batchflatfield import BatchFlatFieldCorrectionDialog
 from pyjamas.dialogs.batchresize import BatchResizeDialog
 from pyjamas.dialogs.batchprojectconcat import BatchProjectConcatenateDialog
-from pyjamas.dialogs.timepoints import TimePointsDialog
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rcallbacks.rcallback import RCallback
