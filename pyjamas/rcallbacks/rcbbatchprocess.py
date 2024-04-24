@@ -323,20 +323,6 @@ class RCBBatchProcess(RCallback):
 
         return True
 
-    def batch_export_binary_image(self, filename: Optional[str] = None, polyline: Optional[numpy.ndarray] = None,
-                                  imsize: Optional[tuple] = None) -> bool:
-
-        out_mask = numpy.zeros((len(polyline), imsize[0], imsize[1]))
-        for t, these_polylines in enumerate(polyline):
-            out_mask[t] = rimutils.mask_from_polylines(imsize, these_polylines)
-
-        rimutils.write_stack(filename, out_mask)
-
-        self.pjs.statusbar.showMessage(f"Saved {filename}.")
-
-        return True
-
-
     def cbBatchFlatFieldCorrection(self, parameters: Optional[dict] = None) -> bool:
         """
         Flat field correction of all images within a given folder or folder tree.

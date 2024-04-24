@@ -345,7 +345,8 @@ def test_cbExportCurrentAnnotationsBinaryImage(binmasks_fixture, image_fixture, 
     PyJAMAS_FIXTURE.io.cbExportCurrentAnnotationsBinaryImage(
         os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_BINMASKS_FILE),
         numpy.array([[0, 0], [PyJAMAS_FIXTURE.width - 1,
-                              PyJAMAS_FIXTURE.height - 1]]))
+                              PyJAMAS_FIXTURE.height - 1]]),
+        firstSlice=PyJAMAS_FIXTURE.curslice + 1, lastSlice=PyJAMAS_FIXTURE.curslice + 1)
 
     assert numpy.array_equal(binmasks_fixture,
                              skimage.io.imread(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_BINMASKS_FILE)))

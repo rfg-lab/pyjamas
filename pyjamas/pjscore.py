@@ -581,9 +581,6 @@ class PyJAMAS(QtCore.QObject):
         # Resize images.
         self.addMenuItem(self.menuBatch, "Correct images ...", None, self.batch.cbBatchFlatFieldCorrection)
 
-        # Export binary masks.
-        self.addMenuItem(self.menuBatch, "Export binary masks ...", None, self.batch.cbBatchExportCurrentAnnotationsBinaryImage)
-
         self.menuBatch.addSeparator()
 
         # Measure.

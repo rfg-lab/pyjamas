@@ -59,9 +59,6 @@ BATCH_FLATFIELD_DARKIMAGEPATH: str = 'batch_ffc/dark_field_image.tif'
 BATCH_FLATFIELD_SUBSTR: str = ''
 BATCH_FLATFIELD_FILESUFFIX: str = '_ffc_corrected'
 BATCH_FLATFIELD_CROPDIMS: Tuple[int, int] = (512, 512)
-BATCH_BINARY_IM: str = 'image.tif'
-BATCH_BINARY_ANN: str = 'expandedpropagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
-BATCH_BINARY_MASK: str = 'binmasksbatch.tif'
 
 @pytest.fixture
 def image_fixture():
@@ -253,7 +250,3 @@ def fieldcorrection_fixture():
             'input_substr': BATCH_FLATFIELD_SUBSTR,
             'output_folder': os.path.join(FIXTURE_DIR, BATCH_FLATFIELD_OUTPUTDIR)
             }
-
-@pytest.fixture
-def batchexportbinarymasks_fixture():
-    return skimage.io.imread(os.path.join(FIXTURE_DIR, BATCH_BINARY_IM))
