@@ -58,6 +58,7 @@ BATCH_FLATFIELD_DARKIMAGEPATH: str = 'batch_ffc/dark_field_image.tif'
 BATCH_FLATFIELD_SUBSTR: str = ''
 BATCH_FLATFIELD_FILESUFFIX: str = '_ffc_corrected'
 BATCH_FLATFIELD_CROPDIMS: Tuple[int, int] = (512, 512)
+
 @pytest.fixture
 def image_fixture():
     return skimage.io.imread(os.path.join(FIXTURE_DIR, IMAGE_FIXTURE))
@@ -248,4 +249,3 @@ def fieldcorrection_fixture():
             'input_substr': BATCH_FLATFIELD_SUBSTR,
             'output_folder': os.path.join(FIXTURE_DIR, BATCH_FLATFIELD_OUTPUTDIR)
             }
-
