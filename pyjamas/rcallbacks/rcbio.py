@@ -42,6 +42,7 @@ from pyjamas.rimage.rimml.rimunet import UNet
 from pyjamas.rutils import RUtils
 from pyjamas.rimage.rimml.classifier_types import classifier_types
 from pyjamas.dialogs.classifiertype import ClassifierTypeDialog
+from pyjamas.dialogs.timepoints import TimePointsDialog
 from pyjamas.rimage.rimml.batchrecurrentneuralnet import BatchRecurrentNeuralNet
 from pyjamas.rimage.rimml.rimrescunet import ReSCUNet
 
@@ -324,7 +325,8 @@ class RCBIO(RCallback):
         self.pjs.io.cbSaveROI(path_to_image, (minx, maxx), (miny, maxy), (self.pjs.curslice, self.pjs.curslice))
 
         # Export mask.
-        self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, numpy.array([[minx, miny], [maxx, maxy]]))
+        self.pjs.io.cbExportCurrentAnnotationsBinaryImage(path_to_mask, numpy.array([[minx, miny], [maxx, maxy]]),
+                                                          firstSlice=self.pjs.curslice + 1, lastSlice=self.pjs.curslice + 1)
 
         # Important, as cbSaveROI and cbExportCurrentAnnotationsBinaryImage may affect the cwd.
         self.pjs.cwd = cwd
@@ -571,12 +573,15 @@ class RCBIO(RCallback):
 
     def cbExportCurrentAnnotationsBinaryImage(self, filename: Optional[str] = None,
                                               polyline: Optional[numpy.ndarray] = None,
+                                              firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
                                               message: str = "Save annotations ...") -> bool:
         """
         Save current slice annotations as a binary image displaying one mask per object.
 
         :param filename: '' for automated naming based on the current image name (pjs.filename). If not provided, a dialog will open.
         :param polyline: ndarray with two columns containing the x, y coordinates of the ROI; if None or empty array, use the entire image as ROI.
+        :param firstSlice: slice number for the first slice to use (minimum is 1); a dialog will open if this parameter is None.
+        :param lastSlice: slice number for the last slice to use; a dialog will open if this parameter is None.
         :param message: string to display as the dialog box title.
         :return:
         """
@@ -600,7 +605,25 @@ class RCBIO(RCallback):
         if filename[-4:] not in PyJAMAS.image_extensions:
             filename = RUtils.set_extension(filename, PyJAMAS.image_extensions[0])
 
-        if (polyline is None) | (polyline == []):
+        # Get the slices to use.
+        if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None) and self.pjs is not None:
+            dialog = QtWidgets.QDialog()
+            ui = TimePointsDialog()
+
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
+            ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice)
+
+            dialog.exec()
+            dialog.show()
+            # If the dialog was closed by pressing OK, then run the measurements.
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
+            firstSlice, lastSlice = ui.parameters()
+
+            dialog.close()
+        else:
+            continue_flag = True
+
+        if (polyline is None) | (polyline == []) | (polyline is False):
             minx = 0
             miny = 0
             maxx = self.pjs.width - 1
@@ -616,9 +639,19 @@ class RCBIO(RCallback):
         # (if there was one) is not included in the regions within the image.
         _, new_polylines, _ = self.transform_annotations(transform, (maxx - minx - 1, maxy - miny - 1))
 
-        thepolylines = new_polylines[self.pjs.curslice]
+        if continue_flag:
+            if firstSlice <= lastSlice:
+                thepolylines = new_polylines[firstSlice - 1:lastSlice]
+            else:
+                thepolylines = new_polylines[lastSlice:firstSlice]
+        else:
+            return False
 
-        mask_image = rimutils.mask_from_polylines((maxy - miny + 1, maxx - minx + 1), thepolylines, self.pjs.brush_size)
+        mask_image = numpy.zeros((len(thepolylines), maxy - miny + 1, maxx - minx + 1), dtype=bool)
+        for t, these_polylines in enumerate(thepolylines):
+            mask_image[t] = rimutils.mask_from_polylines((maxy - miny + 1, maxx - minx + 1), these_polylines, self.pjs.brush_size)
+        if firstSlice == lastSlice:  # Reduce dimensions if the mask should only be one slice
+            mask_image = mask_image[0]
         rimutils.write_stack(filename, mask_image)
 
         self.pjs.statusbar.showMessage(f"Saved {filename}.")

@@ -35,6 +35,7 @@ from typing import List
 import numpy
 import pandas
 import pytest
+import skimage
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils
@@ -90,7 +91,6 @@ def test_cbBatchFlatFieldCorrection(fieldcorrection_fixture):
         os.remove(test_file_path)
 
         assert numpy.array_equal(im_post, im_test)
-
 @pytest.mark.usefixtures("batchmeasurefolder_fixture")
 def test_cbBatchMeasure(batchmeasurefolder_fixture):
     output_folder: str = os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.BATCH_MEASURE_DIR)
