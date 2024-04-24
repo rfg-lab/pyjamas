@@ -268,7 +268,7 @@ class RCBBatchProcess(RCallback):
             ``input_substr``: substring to refine input files corrected, '' to correct all images.
             ``file_suffix``: suffix to add to the file name of the corrected images.
 
-        :return: True if resizing complete, False otherwise.
+        :return: True if correction complete, False otherwise.
         """
         # Get folder name.
         continue_flag: bool = True
