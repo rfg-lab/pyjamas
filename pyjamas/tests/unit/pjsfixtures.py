@@ -32,7 +32,6 @@ TMP_IMG_FILE: str = 'image.tif'
 TMP_DIR: str = os.path.join(os.path.split(pyjamas.__file__)[0], "tests", "tmp")
 TMP_DISP_FILE: str = 'display.tif'
 TMP_BINMASKS_FILE: str = 'binmasks.tif'
-TMP_BINMASKS_BATCH_FILE: str = 'batchbinmasks.tif'
 TMP_MOVIE_FILE: str = 'movie.avi'
 TMP_PJS_FILE: str = 'annotations.pjs'
 TMP_MAT_FILE: str = 'annotations.mat'
