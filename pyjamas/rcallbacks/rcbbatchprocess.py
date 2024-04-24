@@ -260,15 +260,22 @@ class RCBBatchProcess(RCallback):
 
         :param parameters: dictionary with parameters, a dialog will open if the value is none.
 
-            ``input_folder``: absolute path to the folder containing all images to be resized.
-            ``darkfield_file``: path to the file containing the image to correct for darkfield, '' or None of no darkfield correction.
-            ``flatfield_file``: path to the file containing the image to correct for flatfield, '' or None of no flatfield correction.
-            ``crop_dims``: tuple with (row, col) dimensions to crop the images before applying any corrections, None for no cropping.
-            ``bg_mode``: background subtraction, None if no background subtraction, 'mode' if the background is the volume mode.
-            ``input_substr``: substring to refine input files corrected, '' to correct all images.
-            ``file_suffix``: suffix to add to the file name of the corrected images.
+            ``input_folder``:
+                absolute path to the folder containing all images to be resized.
+            ``darkfield_file``:
+                path to the file containing the image to correct for darkfield, '' or None of no darkfield correction.
+            ``flatfield_file``:
+                path to the file containing the image to correct for flatfield, '' or None of no flatfield correction.
+            ``crop_dims``:
+                tuple with (row, col) dimensions to crop the images before applying any corrections, None for no cropping.
+            ``bg_mode``:
+                background subtraction, None if no background subtraction, 'mode' if the background is the volume mode.
+            ``input_substr``:
+                substring to refine input files corrected, '' to correct all images.
+            ``file_suffix``:
+                suffix to add to the file name of the corrected images.
 
-        :return: True if resizing complete, False otherwise.
+        :return: True if correction complete, False otherwise.
         """
         # Get folder name.
         continue_flag: bool = True
