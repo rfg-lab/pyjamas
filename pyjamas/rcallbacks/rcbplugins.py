@@ -108,7 +108,6 @@ class RCBPlugins(RCallback):
         else:
             plugin_name_list = [this_plugin.name() for this_plugin in self.pjs.plugin_list]
 
-        print(plugin_name_list)
         if plugin_name is None or plugin_name is False:
             dialog = DropDownDialog(plugin_name_list)
             dialog.show()
@@ -131,17 +130,18 @@ class RCBPlugins(RCallback):
 
     def uninstall_plugin(self, plugin_index):
         plugin_path = self.pjs.plugin_path_list[plugin_index]
-        print(plugin_path)
         shutil.rmtree(plugin_path)
 
         # Clear and re-populate the menu
         self.pjs.menuPlugins.clear()
-        self.pjs.addMenuItem(self.menuPlugins, "Install plugin ...", None,
-                             self.plugins.cbInstallPlugin)
-        self.pjs.addMenuItem(self.menuPlugins, "Uninstall plugin ...", None,
-                             self.plugins.cbUninstallPlugin)
+        self.pjs.addMenuItem(self.pjs.menuPlugins, "Install plugin ...", None,
+                             self.pjs.plugins.cbInstallPlugin)
+        self.pjs.addMenuItem(self.pjs.menuPlugins, "Uninstall plugin ...", None,
+                             self.pjs.plugins.cbUninstallPlugin)
 
-        self.menuPlugins.addSeparator()
+        self.pjs.menuPlugins.addSeparator()
+        self.pjs.plugin_list = []
+        self.pjs.plugin_path_list = []
         self.cbLoadPlugins()
         return True
 
