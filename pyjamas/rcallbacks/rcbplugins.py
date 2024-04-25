@@ -27,6 +27,7 @@ from PyQt6 import QtWidgets
 
 import pyjamas.pjscore as pjscore
 from pyjamas.rcallbacks.rcallback import RCallback
+from pyjamas.dialogs.dropdowndialog import DropDownDialog
 
 
 class RCBPlugins(RCallback):
@@ -42,7 +43,6 @@ class RCBPlugins(RCallback):
             self.install_plugin(str(f))
 
         return True
-
 
     def cbInstallPlugin(self, filename: Optional[str] = None):
         """
@@ -89,7 +89,59 @@ class RCBPlugins(RCallback):
         #plugin = thepluginclass(self.pjs)
 
         self.pjs.plugin_list.append(plugin)
+        self.pjs.plugin_path_list.append(dest_folder)
 
         self.pjs.addMenuItem(self.pjs.menuPlugins, plugin.name(), None, plugin.run)
 
         return True
+
+    def cbUninstallPlugin(self, plugin_name: str = None):
+        """
+        Uninstall plugin: delete the folder for a given plugin from the PyJAMAS plugins directory.
+
+        :param plugin_name: name of the plugin to be deleted.
+        :return: True if the plugin was uninstalled, False if the operation was cancelled.
+        """
+        if len(self.pjs.plugin_list) == 0:
+            self.pjs.statusbar.showMessage("No plugins installed.")
+            return False
+        else:
+            plugin_name_list = [this_plugin.name() for this_plugin in self.pjs.plugin_list]
+
+        print(plugin_name_list)
+        if plugin_name is None or plugin_name is False:
+            dialog = DropDownDialog(plugin_name_list)
+            dialog.show()
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
+            parameters = dialog.parameters()
+            plugin_index = parameters["index"]
+            if not continue_flag:
+                return False
+
+        else:
+            if plugin_name not in plugin_name_list:
+                self.pjs.statusbar.showMessage("Could not find specified plugin.")
+                return False
+            else:
+                plugin_index = plugin_name_list.index(plugin_name)
+
+        self.uninstall_plugin(plugin_index)
+
+        return True
+
+    def uninstall_plugin(self, plugin_index):
+        plugin_path = self.pjs.plugin_path_list[plugin_index]
+        print(plugin_path)
+        shutil.rmtree(plugin_path)
+
+        # Clear and re-populate the menu
+        self.pjs.menuPlugins.clear()
+        self.pjs.addMenuItem(self.menuPlugins, "Install plugin ...", None,
+                             self.plugins.cbInstallPlugin)
+        self.pjs.addMenuItem(self.menuPlugins, "Uninstall plugin ...", None,
+                             self.plugins.cbUninstallPlugin)
+
+        self.menuPlugins.addSeparator()
+        self.cbLoadPlugins()
+        return True
+
