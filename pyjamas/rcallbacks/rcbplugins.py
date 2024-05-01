@@ -38,7 +38,6 @@ class RCBPlugins(RCallback):
         :return: True.
         """
         plugin_files = list(Path(self.pjs.plugin_path).rglob("*.py"))
-
         for f in plugin_files:
             self.install_plugin(str(f))
 
@@ -129,19 +128,9 @@ class RCBPlugins(RCallback):
         return True
 
     def uninstall_plugin(self, plugin_index):
-        plugin_path = self.pjs.plugin_path_list[plugin_index]
-        shutil.rmtree(plugin_path)
-
-        # Clear and re-populate the menu
-        self.pjs.menuPlugins.clear()
-        self.pjs.addMenuItem(self.pjs.menuPlugins, "Install plugin ...", None,
-                             self.pjs.plugins.cbInstallPlugin)
-        self.pjs.addMenuItem(self.pjs.menuPlugins, "Uninstall plugin ...", None,
-                             self.pjs.plugins.cbUninstallPlugin)
-
-        self.pjs.menuPlugins.addSeparator()
-        self.pjs.plugin_list = []
-        self.pjs.plugin_path_list = []
-        self.cbLoadPlugins()
+        shutil.rmtree(self.pjs.plugin_path_list[plugin_index])
+        self.pjs.menuPlugins.removeAction(self.pjs.menuPlugins.actions()[plugin_index + 3])  # first three indices are install, uninstall, and separator
+        self.pjs.plugin_list.pop(plugin_index)
+        self.pjs.plugin_path_list.pop(plugin_index)
         return True
 
