@@ -595,6 +595,10 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuPlugins, "Install plugin ...", None,
                          self.plugins.cbInstallPlugin)
 
+        # Uninstall plugin.
+        self.addMenuItem(self.menuPlugins, "Uninstall plugin ...", None,
+                         self.plugins.cbUninstallPlugin)
+
         self.menuPlugins.addSeparator()
 
         self.plugins.cbLoadPlugins()
@@ -641,6 +645,7 @@ class PyJAMAS(QtCore.QObject):
         self.pjs_path, _ = os.path.split(os.path.realpath(__file__))
 
         self.plugin_list: List = []
+        self.plugin_path_list: List = []
         self.plugin_path: str = os.path.join(self.pjs_path, 'plugins')
         sys.path.append(self.plugin_path)
 
