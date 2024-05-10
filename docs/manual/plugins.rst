@@ -12,4 +12,4 @@ PyJAMAS_ can be extended using plugins. PyJAMAS_ plugins are written in Python, 
 
 #. The plugin will be available under the **Plugins** menu.
 
-#. To remove an installed plugin, navigate to the folder containing the PyJAMAS_ code, delete the corresponding subfolder from the plugins folder, and restart PyJAMAS.
+#. To remove an installed plugin, select *Uninstall plugin ...* from the **Plugins** menu, and select the plugin to remove from the dropdown box. If you want to remove a plugin manually, navigate to the folder containing the PyJAMAS_ code, delete the corresponding subfolder from the plugins folder, and restart PyJAMAS.
