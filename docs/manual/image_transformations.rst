@@ -76,13 +76,13 @@ Batch correct and crop
 
    b. **darkfield image**: path to the image to be used for dark field correction; this image will be subtracted from the original during the correction procedure, and it is supposed to represent the image of an empty field with no illumination.
 
-        .. image:: ../images/darkfield.png
+        .. image:: ../images/dark_field_image.png
             :width: 75%
             :align: center
 
    c. **flatfield image**: path to the image to be used for flat field correction; this image will be divided from the dark-field-corrected image and should therefore also be darkfield corrected; it is supposed to represent the image of an empty field with the same illumination used for sample acquisition (typically it is an average of many of these images).
 
-        .. image:: ../images/flatfield.png
+        .. image:: ../images/flatfield_image.png
             :width: 75%
             :align: center
 
