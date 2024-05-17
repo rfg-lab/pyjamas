@@ -1105,6 +1105,77 @@ class RCBImage(RCallback):
 
         return continue_flag
 
+    def cbFindPuncta(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
+                     mean_filter_width: Optional[int] = None, difference_threshold: Optional[float] = None,
+                     max_size_merge: Optional[int] = None, wait_for_thread: bool = False) -> bool:
+        """
+        Expand fiducials using the watershed algorithm.
+
+        A dialog will be opened if any parameters are set to None.
+
+        :param firstSlice: slice number for the first slice to use (minimum is 1).
+        :param lastSlice: slice number for the last slice to use.
+        :param mean_filter_width: width of the square mean filter that will be subtracted from the original image for puncta detection.
+        :param difference_threshold: intensity threshold of puncta after subtracting an average filtered version of the image.
+        :param max_size_merge: maximum size of mergeable puncta.
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if seed expansion runs, False if the process is cancelled.
+        """
+
+        # If not enough parameters, open a dialog.
+        if (
+                firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None or
+                mean_filter_width is False or mean_filter_width is None or
+                difference_threshold is False or difference_threshold is None or
+                max_size_merge is False or max_size_merge is None
+        ) and self.pjs is not None:
+            # This needs to be replaced with a proper dialog -----------------------------------------------------------
+            firstSlice = self.pjs.curslice + 1
+            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
+
+            param_str: str = ("{"
+                              f"\n\t'first slice': {firstSlice},  # first slice to process (starting at 1)."
+                              f"\n\t'last slice': {lastSlice},  # last slice to process."
+                              f"\n\t'mean_filter_width': {rimutils.WATER_HPFILTER_WIDTH},  # width of the square mean filter that will be subtracted from the original image for spot detection."
+                              f"\n\t'threshold': {rimutils.WATER_POSTHPFILTER_THRESHOLD},  # intensity threshold of spots after subtracting an average filtered version of the image."
+                              f"\n\t'max_size_merge': {rimutils.WATER_MAX_SIZE_MERGE},  # maximum size of mergeable spots."
+                              "\n}")
+            ui = dialogs.texteditdialog.TextEditDialog(param_str, 'Find puncta ...')
+            ui.show()
+
+            # If the dialog was closed by pressing OK, then run the measurements.
+            continue_flag = ui.result() == QtWidgets.QDialog.DialogCode.Accepted
+            theparameters = eval(ui.parameters())
+            # ----------------------------------------------------------------------------------------------------------
+
+        else:
+            theparameters = {'first': firstSlice, 'last': lastSlice, 'mean_filter_width': mean_filter_width,
+                             'difference_threshold': difference_threshold, 'max_size_merge': max_size_merge}
+            continue_flag = True
+
+        # When you have the input parameters:
+        if continue_flag:
+            # Move forward.
+            if theparameters['first slice'] <= theparameters['last slice']:
+                theslicenumbers = numpy.arange(theparameters['first slice'] - 1, theparameters['last slice'])
+
+            # ... or backwards.
+            else:
+                theslicenumbers = numpy.arange(theparameters['first slice'] - 1, theparameters['last slice'] - 2, -1)
+
+            start = min(theparameters['first slice'], theparameters['last slice'])
+            end = max(theparameters['first slice'], theparameters['last slice'])
+            self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (start - 1, end), 'index': (False, True),
+                                      'details': self.pjs.copy_annotations((start-1, end))})
+
+            self.launch_thread(self.find_puncta,
+                               {'parameters': theparameters, 'theslices': theslicenumbers, 'progress': True},
+                               finished_fn=self.finished_fn, stop_fn=self.stop_fn, progress_fn=self.progress_fn,
+                               wait_for_thread=wait_for_thread)
+
+        return continue_flag
+
+
     def propagateSeeds(self, parameters: dict, theslices: numpy.ndarray,
                        progress_signal: Optional[ThreadSignals] = None,
                        stop_signal: Optional[ThreadSignals] = None) -> bool:
@@ -1310,6 +1381,32 @@ class RCBImage(RCallback):
                 # Only emit progress signal if doing more than one slice.
                 if num_slices > 1 and progress_signal is not None:
                     progress_signal.emit(int((100 * (i + 1)) / num_slices))
+
+        return True
+
+    def find_puncta(self, parameters: dict, theslices: numpy.ndarray,
+                    progress_signal: Optional[ThreadSignals] = None) -> bool:
+        # Make sure that the slices are in a 1D numpy array.
+        theslices = numpy.atleast_1d(theslices)
+        num_slices = theslices.size
+
+        # For every slice ...
+        for i in range(num_slices):
+            theimage = self.pjs.slices[theslices[i]].copy()
+            labels = rimutils.find_puncta_water(theimage,
+                                                parameters.get('mean_filter_width', rimutils.WATER_HPFILTER_WIDTH),
+                                                parameters.get('difference_threshold', rimutils.WATER_POSTHPFILTER_THRESHOLD),
+                                                parameters.get('max_size_merge', rimutils.WATER_MAX_SIZE_MERGE))
+            contour_list = rimutils.extract_contours(labels, border_objects=False, extract_spots=True)
+
+            # Add the contours to the list of annotations.
+            for aContour in contour_list:
+                self.pjs.addPolyline(aContour, theslices[i],
+                                     paint=False)  # pushundo = False so that all new polylines are undone as a single item.
+
+            # Only emit progress signal if doing more than one slice.
+            if num_slices > 1 and progress_signal is not None:
+                progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
         return True
 

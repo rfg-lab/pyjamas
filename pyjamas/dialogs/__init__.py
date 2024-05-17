@@ -18,7 +18,7 @@
 
 from . import measurepoly, propagateseeds, expandseeds, expandnpropagateseeds, batchprojectconcat, svm, nonmax_suppr, \
     timepoints, textdialog, findseeds, matplotlibdialog, logregression, adjustcontrast, batchanalysis, neuralnet, \
-    rescuneuralnet
+    rescuneuralnet, texteditdialog
 
 __all__ = [measurepoly.MeasurePolyDialog, propagateseeds.PropagateSeedsDialog, expandseeds.ExpandSeedsDialog,
            expandnpropagateseeds.ExpandNPropagateSeedsDialog, batchprojectconcat.BatchProjectConcatenateDialog,
@@ -26,4 +26,5 @@ __all__ = [measurepoly.MeasurePolyDialog, propagateseeds.PropagateSeedsDialog, e
            findseeds.FindSeedsDialog,
            matplotlibdialog.MatplotlibDialog, logregression.LRDialog,
            adjustcontrast.AdjustContrastDialog, batchanalysis.BatchMeasureDialog,
-           neuralnet.NeuralNetDialog, rescuneuralnet.ReSCUNeuralNetDialog]
+           neuralnet.NeuralNetDialog, rescuneuralnet.ReSCUNeuralNetDialog,
+           texteditdialog.TextEditDialog]

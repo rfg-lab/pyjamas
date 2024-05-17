@@ -424,6 +424,11 @@ class PyJAMAS(QtCore.QObject):
         # Propagate and expand balloons.
         self.addMenuItem(self.menuImage, 'Propagate balloons ...', None,
                          self.image.cbPropagateBalloons)
+
+        # Find puncta.
+        self.addMenuItem(self.menuImage, 'Find puncta ...', 'p',
+                         self.image.cbFindPuncta)
+
         # Classifiers.
         self.menuImage.addMenu(self.menuClassifiers)
         # -- Display Classifier: YellowBrick?
