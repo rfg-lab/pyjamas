@@ -1134,8 +1134,8 @@ class RCBImage(RCallback):
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
 
             param_str: str = ("{"
-                              f"\n\t'first slice': {firstSlice},  # first slice to process (starting at 1)."
-                              f"\n\t'last slice': {lastSlice},  # last slice to process."
+                              f"\n\t'first_slice': {firstSlice},  # first slice to process (starting at 1)."
+                              f"\n\t'last_slice': {lastSlice},  # last slice to process."
                               f"\n\t'mean_filter_width': {rimutils.WATER_HPFILTER_WIDTH},  # width of the square mean filter that will be subtracted from the original image for spot detection."
                               f"\n\t'threshold': {rimutils.WATER_POSTHPFILTER_THRESHOLD},  # intensity threshold of spots after subtracting an average filtered version of the image."
                               f"\n\t'max_size_merge': {rimutils.WATER_MAX_SIZE_MERGE},  # maximum size of mergeable spots."
@@ -1149,22 +1149,22 @@ class RCBImage(RCallback):
             # ----------------------------------------------------------------------------------------------------------
 
         else:
-            theparameters = {'first': firstSlice, 'last': lastSlice, 'mean_filter_width': mean_filter_width,
+            theparameters = {'first_slice': firstSlice, 'last_slice': lastSlice, 'mean_filter_width': mean_filter_width,
                              'difference_threshold': difference_threshold, 'max_size_merge': max_size_merge}
             continue_flag = True
 
         # When you have the input parameters:
         if continue_flag:
             # Move forward.
-            if theparameters['first slice'] <= theparameters['last slice']:
-                theslicenumbers = numpy.arange(theparameters['first slice'] - 1, theparameters['last slice'])
+            if theparameters['first_slice'] <= theparameters['last_slice']:
+                theslicenumbers = numpy.arange(theparameters['first_slice'] - 1, theparameters['last_slice'])
 
             # ... or backwards.
             else:
-                theslicenumbers = numpy.arange(theparameters['first slice'] - 1, theparameters['last slice'] - 2, -1)
+                theslicenumbers = numpy.arange(theparameters['first_slice'] - 1, theparameters['last_slice'] - 2, -1)
 
-            start = min(theparameters['first slice'], theparameters['last slice'])
-            end = max(theparameters['first slice'], theparameters['last slice'])
+            start = min(theparameters['first_slice'], theparameters['last_slice'])
+            end = max(theparameters['first_slice'], theparameters['last_slice'])
             self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (start - 1, end), 'index': (False, True),
                                       'details': self.pjs.copy_annotations((start-1, end))})
 
