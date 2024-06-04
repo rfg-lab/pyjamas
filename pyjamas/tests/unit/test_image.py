@@ -294,6 +294,23 @@ def test_cbExpandNPropagateSeeds(imagepath_fixture, propagateseeds0annotationspa
     assert polylines == PyJAMAS_FIXTURE.polylines
 
 
+@pytest.mark.usefixtures("punctapath_fixture")
+@pytest.mark.usefixtures("punctaannotationspath_fixture")
+@pytest.mark.usefixtures("puncta_parameters")
+def test_cbFindPuncta(punctapath_fixture, punctaannotationspath_fixture, puncta_parameters):
+    PyJAMAS_FIXTURE.io.cbLoadTimeSeries(punctapath_fixture)
+    PyJAMAS_FIXTURE.image.cbFindPuncta(firstSlice=1, lastSlice=PyJAMAS_FIXTURE.n_frames,
+                                       mean_filter_width=puncta_parameters[0],
+                                       difference_threshold=puncta_parameters[1],
+                                       max_size_merge=puncta_parameters[2],
+                                       wait_for_thread=True)
+
+    polylines = PyJAMAS_FIXTURE.polylines.copy()
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([punctaannotationspath_fixture])
+
+    assert polylines == PyJAMAS_FIXTURE.polylines
+
+
 def test_cbDisplayInfo():
     assert PyJAMAS_FIXTURE.image.cbDisplayInfo()
 
