@@ -135,7 +135,7 @@ class BatchFlatFieldCorrectionDialog(object):
 
     def retranslateUi(self, Dialog):
         _translate = QtCore.QCoreApplication.translate
-        Dialog.setWindowTitle(_translate("Dialog", "Batch Flat Field Correction"))
+        Dialog.setWindowTitle(_translate("Dialog", "Batch Correct"))
         self.input_button.setText(_translate("Dialog", "..."))
         self.input_label.setText(_translate("Dialog", "input folder"))
         self.darfield_label.setText(_translate("Dialog", "darkfield image"))

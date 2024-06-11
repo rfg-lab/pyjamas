@@ -10,6 +10,7 @@ import skimage
 FIXTURE_DIR: str = os.path.join(os.path.split(pyjamas.__file__)[0], "tests", "unit", "fixtures")
 LOGO_FIXTURE: str = 'original_logo.tif'
 IMAGE_FIXTURE: str = 'image.tif'
+PUNCTA_FIXTURE: str = 'puncta.tif'
 CLASSIFIER_FIXTURE: Tuple[str, str] = ('classifier_lr.cfr', 'classifier_svm.cfr')
 DISPLAY_FIXTURE: str = 'display.tif'
 BINMASKS_FIXTURE: str = 'binmasks.tif'
@@ -48,6 +49,7 @@ PROPAGATESEEDS_ANNOTATIONSPATH: str = 'propagatedfiducials_sigma2_window16_closi
 PROPAGATESEEDS0_ANNOTATIONSPATH: str = 'propagatedfiducials0_sigma2_window16_closings2_mindist3.pjs'
 EXPANDSEEDS_ANNOTATIONSPATH: str = 'expandedfiducials_sigma2_window16_closings2_mindist3.pjs'
 EXPANDNPROPAGATESEEDS_ANNOTATIONSPATH: str = 'expandedpropagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
+PUNCTA_ANNOTATIONSPATH: str = 'puncta_meanfilt25_th50_merge20.pjs'
 PROJECT_CONCAT_DIR: str = 'projcat'
 TMP_PROJCAT_FILE: str = 'projcat.tif'
 BATCH_MEASURE_DIR: str = 'batch_measure/results'
@@ -58,6 +60,9 @@ BATCH_FLATFIELD_DARKIMAGEPATH: str = 'batch_ffc/dark_field_image.tif'
 BATCH_FLATFIELD_SUBSTR: str = ''
 BATCH_FLATFIELD_FILESUFFIX: str = '_ffc_corrected'
 BATCH_FLATFIELD_CROPDIMS: Tuple[int, int] = (512, 512)
+PUNCTA_MEAN_FILTER_WIDTH: int = 25
+PUNCTA_THRESHOLD: int = 50
+PUNCTA_MAX_SIZE_MERGE: int = 20
 
 @pytest.fixture
 def image_fixture():
@@ -102,6 +107,11 @@ def registrationannotationspath_fixture():
 @pytest.fixture
 def imagepath_fixture():
     return os.path.join(FIXTURE_DIR, IMAGE_FIXTURE)
+
+
+@pytest.fixture
+def punctapath_fixture():
+    return os.path.join(FIXTURE_DIR, PUNCTA_FIXTURE)
 
 
 @pytest.fixture
@@ -219,7 +229,6 @@ def expandseedsannotationspath_fixture():
 def expandseeds_parameters():
     return 1, 1, FINDSEEDS_SIGMA
 
-
 @pytest.fixture
 def expandnpropagateseedsannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, EXPANDNPROPAGATESEEDS_ANNOTATIONSPATH)
@@ -228,6 +237,16 @@ def expandnpropagateseedsannotationspath_fixture():
 @pytest.fixture
 def expandnpropagateseeds_parameters():
     return 1, 20, FINDSEEDS_SIGMA, FINDSEEDS_WINDOWSIZE
+
+
+@pytest.fixture
+def punctaannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, PUNCTA_ANNOTATIONSPATH)
+
+
+@pytest.fixture
+def puncta_parameters():
+    return PUNCTA_MEAN_FILTER_WIDTH, PUNCTA_THRESHOLD, PUNCTA_MAX_SIZE_MERGE
 
 
 @pytest.fixture

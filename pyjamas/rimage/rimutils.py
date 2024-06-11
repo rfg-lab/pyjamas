@@ -23,22 +23,25 @@ import os
 from typing import List, Optional, Tuple
 
 import cv2
-from matplotlib.axes import Axes
-from matplotlib.figure import Figure
+import matplotlib.axes as mplaxes
+import matplotlib.figure as mplfig
 import matplotlib.pyplot as plt
 from networkx import DiGraph
 from networkx.algorithms.shortest_paths import astar_path, dijkstra_path
 from networkx.generators.classic import empty_graph
 import numpy
 from PyQt6 import QtGui, QtWidgets
-from scipy import interpolate, ndimage, stats
-from skimage import io
-from skimage.filters import threshold_local, gaussian
-from skimage.measure import find_contours, regionprops
-from skimage.morphology import binary_closing, binary_opening, dilation, disk, label, square
-from skimage.segmentation import watershed, morphological_geodesic_active_contour
-from skimage.transform import rescale, warp, EuclideanTransform
-import skimage.util
+import scipy.interpolate as scinterp
+import scipy.ndimage as scind
+import scipy.stats as scistats
+import scipy.signal as scsig
+import skimage.io as skio
+import skimage.filters as skif
+import skimage.measure as skimsr
+import skimage.morphology as skimorph
+import skimage.segmentation as skiseg
+import skimage.transform as skitr
+import skimage.util as skiutil
 import warnings
 
 import pyjamas.rannotations.rpolyline as pjsannpol
@@ -52,6 +55,9 @@ class rimutils:
     FINDSEEDS_DEFAULT_WINSIZE = 32
     BALLOON_ITERS: int = 300
     HEURISTIC_WEIGHT: float = 500.
+    WATER_HPFILTER_WIDTH: int = 3
+    WATER_POSTHPFILTER_THRESHOLD: int = 50
+    WATER_MAX_SIZE_MERGE: int = 20
 
     class RegistrationMethod(Enum):
         CRUDE = auto()
@@ -98,11 +104,11 @@ class rimutils:
 
         # First try to read images within the allowed extensions.
         if ext in rimcore.rimage.image_extensions:
-            im = io.imread(filename)
+            im = skio.imread(filename)
         # If the extension is unknown, try to read as a tiff file.
         else:
             try:
-                im = io.imread(filename, plugin='tifffile')
+                im = skio.imread(filename, plugin='tifffile')
             except:
                 return None
 
@@ -166,7 +172,7 @@ class rimutils:
             thefolder, thefile = os.path.split(filename)
             if not os.path.exists(thefolder):
                 os.makedirs(thefolder)
-            io.imsave(filename, im)
+            skio.imsave(filename, im)
 
     @classmethod
     def mip(cls, im: Optional[numpy.ndarray] = None) -> numpy.ndarray:
@@ -192,19 +198,19 @@ class rimutils:
         _, thresholded_im, thresholded_im_final = cls.local_threshold(im, window_size, binary_dilation_radius)
 
         # Calculate distance transform.
-        distance_im = ndimage.distance_transform_edt(thresholded_im_final)
+        distance_im = scind.distance_transform_edt(thresholded_im_final)
 
         # Detect seeds by locally thresholding the distance transform -----------------------------
         if min_distance_edge < 0.0:
             _, max_dist_im, thresholded_dt_final = cls.local_threshold(distance_im, window_size)
-            max_dist_im = label(max_dist_im)
+            max_dist_im = skimorph.label(max_dist_im)
 
         else:
             # Detect seeds by globally thresholding distance transform and calculating centroids of connected end. -------
             max_dist_im = distance_im >= min_distance_edge
-            max_dist_im = label(dilation(max_dist_im, square(5)))
+            max_dist_im = skimorph.label(skimorph.dilation(max_dist_im, skimorph.square(5)))
 
-        properties_msr = regionprops(max_dist_im)
+        properties_msr = skimsr.regionprops(max_dist_im)
 
         coords_maxima = numpy.asarray(
             [[seed_props.centroid[0], seed_props.centroid[1]] for seed_props in properties_msr], dtype=numpy.int16)
@@ -222,7 +228,7 @@ class rimutils:
         # seed_im_bool[tuple(coords_maxima.T)] = True
         # End detect seeds as the local maxima of the distance transform -------------------------
 
-        seed_im = label(seed_im_bool)
+        seed_im = skimorph.label(seed_im_bool)
 
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
@@ -248,8 +254,8 @@ class rimutils:
         # Extract the local maxima from the distance transform.
         # cls.write_stack(f"/Users/rodrigo/Documents/WORK/SHUTDOWN/Delete/{str(binary_dilation_radius)}.tif", distance_im)
         max_dist_im = distance_im >= min_distance_edge
-        max_dist_im = label(dilation(max_dist_im, square(5)))
-        properties_msr = regionprops(max_dist_im)
+        max_dist_im = skimorph.label(skimorph.dilation(max_dist_im, skimorph.square(5)))
+        properties_msr = skimsr.regionprops(max_dist_im)
 
         coords_maxima = numpy.asarray(
             [[seed_props.centroid[0], seed_props.centroid[1]] for seed_props in properties_msr], dtype=numpy.int16)
@@ -260,19 +266,19 @@ class rimutils:
         except IndexError:
             pass
 
-        seed_im = label(seed_im_bool)
+        seed_im = skimorph.label(seed_im_bool)
 
         """if output_intermediate:
             #fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
             fig, ax = rimutils.figdisplay(((thresholded_im.astype(int), distance_im), (im, im)), image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
-            ax[1, 1].imshow(dilation(maxima_im, square(5)), cmap='jet', alpha=.5)
+            ax[1, 1].imshow(dilation(maxima_im, skimorph.square(5)), cmap='jet', alpha=.5)
             plt.show()"""
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
     @classmethod
     def figdisplay(cls, image_tuple: Tuple[numpy.ndarray], image_titles: Optional[Tuple[str]] = None,
                    color_map: str = 'gray',
-                   display: bool = True, font_size: int = 8) -> (Figure, Axes):
+                   display: bool = True, font_size: int = 8) -> (mplfig.Figure, mplaxes.Axes):
         """
 
         :param image_tuple:
@@ -559,8 +565,8 @@ class rimutils:
             calculated_step_sz = numpy.int16(numpy.round(window_sz / 2.))
 
         if gradient_flag:
-            firstimage = ndimage.gaussian_gradient_magnitude(firstslice, sigma=rimutils.GRADMAG_DEFAULT_SIGMA)
-            secondimage = ndimage.gaussian_gradient_magnitude(secondslice, sigma=rimutils.GRADMAG_DEFAULT_SIGMA)
+            firstimage = scind.gaussian_gradient_magnitude(firstslice, sigma=rimutils.GRADMAG_DEFAULT_SIGMA)
+            secondimage = scind.gaussian_gradient_magnitude(secondslice, sigma=rimutils.GRADMAG_DEFAULT_SIGMA)
         else:
             firstimage = firstslice
             secondimage = secondslice
@@ -746,8 +752,8 @@ class rimutils:
             # Replace the bad vectors using bivariate spline interpolation (see Raffel et al., 6.2).
             # RectBivariateSpline creates an object that can be called with a couple of coordinates (implements
             # the __call__ method).
-            interpXfield = interpolate.RectBivariateSpline(Y0[:, 0], X0[0, :], Xval)
-            interpYfield = interpolate.RectBivariateSpline(Y0[:, 0], X0[0, :], Yval)
+            interpXfield = scinterp.RectBivariateSpline(Y0[:, 0], X0[0, :], Xval)
+            interpYfield = scinterp.RectBivariateSpline(Y0[:, 0], X0[0, :], Yval)
 
             Xval[Y_remove, X_remove] = interpXfield(Y_remove, X_remove, grid=False)
             Yval[Y_remove, X_remove] = interpYfield(Y_remove, X_remove, grid=False)
@@ -774,10 +780,10 @@ class rimutils:
         x0 = x0[good_indices]
 
         print("before")
-        Xvaldesired = interpolate.griddata(numpy.vstack((y0, x0)).T, xval, numpy.vstack((Yf, Xf)).T,
+        Xvaldesired = scinterp.griddata(numpy.vstack((y0, x0)).T, xval, numpy.vstack((Yf, Xf)).T,
                                                  method='linear', fill_value=0.0)
         print("mid")
-        Yvaldesired = interpolate.griddata(numpy.vstack((y0, x0)).T, yval, numpy.vstack((Yf, Xf)).T,
+        Yvaldesired = scinterp.griddata(numpy.vstack((y0, x0)).T, yval, numpy.vstack((Yf, Xf)).T,
                                                  method='linear', fill_value=0.0)
         print("after")
 
@@ -823,8 +829,8 @@ class rimutils:
             window_sz = numpy.array([window_sz, window_sz])
 
         if gradient_flag:
-            firstimage = ndimage.gaussian_gradient_magnitude(firstslice, sigma=rimutils.GRADMAG_DEFAULT_SIGMA)
-            secondimage = ndimage.gaussian_gradient_magnitude(secondslice, sigma=rimutils.GRADMAG_DEFAULT_SIGMA)
+            firstimage = scind.gaussian_gradient_magnitude(firstslice, sigma=rimutils.GRADMAG_DEFAULT_SIGMA)
+            secondimage = scind.gaussian_gradient_magnitude(secondslice, sigma=rimutils.GRADMAG_DEFAULT_SIGMA)
         else:
             firstimage = firstslice
             secondimage = secondslice
@@ -1027,7 +1033,7 @@ class rimutils:
             theimmax = numpy.amax(image_array)
             image_out = theimmax - image_array
         else:
-            image_out = skimage.util.invert(image_array)
+            image_out = skiutil.invert(image_array)
 
         return image_out
 
@@ -1045,8 +1051,8 @@ class rimutils:
         kx: numpy.ndarray = numpy.array([[1, 0, -1], [2, 0, -2], [1, 0, -1]])
         ky: numpy.ndarray = numpy.array([[1, 2, 1], [0, 0, 0], [-1, -2, -1]])
 
-        x: numpy.ndarray = numpy.asarray([ndimage.convolve(a_slice.astype(float), kx) for a_slice in image_array])
-        y: numpy.ndarray = numpy.asarray([ndimage.convolve(a_slice.astype(float), ky) for a_slice in image_array])
+        x: numpy.ndarray = numpy.asarray([scind.convolve(a_slice.astype(float), kx) for a_slice in image_array])
+        y: numpy.ndarray = numpy.asarray([scind.convolve(a_slice.astype(float), ky) for a_slice in image_array])
 
         return numpy.hypot(x, y).astype(numpy.uint16)
 
@@ -1066,7 +1072,7 @@ class rimutils:
             return numpy.empty((0))
 
         _, _, thresholded_im_final = cls.local_threshold(im, window_size, binary_dilation_radius)
-        labels = label(thresholded_im_final, connectivity=2)
+        labels = skimorph.label(thresholded_im_final, connectivity=2)
 
         # Extract contours.
         return cls.extract_contours(labels, border_objects)
@@ -1083,20 +1089,20 @@ class rimutils:
             window_size += 1
 
         # Binarize image using a local threshold.
-        threshold_im = threshold_local(im, int(window_size), method='mean')
+        threshold_im = skif.threshold_local(im, int(window_size), method='mean')
         thresholded_im = im > threshold_im
 
         if binary_dilation_radius > 0:
-            selem_separation = disk(binary_dilation_radius)
-            thresholded_im_morph = binary_closing(thresholded_im, selem_separation)
+            selem_separation = skimorph.disk(binary_dilation_radius)
+            thresholded_im_morph = skimorph.binary_closing(thresholded_im, selem_separation)
 
             # Create a new variable so that we can return the non-inverted binary image as an intermediate representation.
             thresholded_im_final = ~ thresholded_im_morph
 
         # -4 seems to be a good value for nuclei images.
         elif binary_dilation_radius < 0:
-            selem_separation = disk(-binary_dilation_radius)
-            thresholded_im_morph = binary_opening(thresholded_im, selem_separation)
+            selem_separation = skimorph.disk(-binary_dilation_radius)
+            thresholded_im_morph = skimorph.binary_opening(thresholded_im, selem_separation)
 
             # Create a new variable for consistency with the option with a closing.
             thresholded_im_final = thresholded_im_morph
@@ -1126,27 +1132,27 @@ class rimutils:
         seed_image = numpy.zeros(image.shape)
 
         try:
-            for label, seed_xy in enumerate(seeds):
-                seed_image[seed_xy[1], seed_xy[0]] = label + 1
+            for alabel, seed_xy in enumerate(seeds):
+                seed_image[seed_xy[1], seed_xy[0]] = alabel + 1
         except:
-            print(f'There seems to be an issue with the {str(label)}th of your watershed seeds being too close to or '
+            print(f'There seems to be an issue with the {str(alabel)}th of your watershed seeds being too close to or '
                   f'outside the image limits: (row={seed_xy[1]}, col={seed_xy[0]}, image size={image.shape}).')
             return contour_list
 
-        seed_image = dilation(seed_image, disk(3))
+        seed_image = skimorph.dilation(seed_image, skimorph.disk(3))
 
         # Run watershed.
         # image_color = cv2.cvtColor(rimutils.stretch(image).astype(numpy.uint8), cv2.COLOR_GRAY2BGR)
         # seed_image = seed_image.astype(numpy.int32)
         # labels = cv2.watershed(image_color, seed_image)
 
-        labels = watershed(image, seed_image.astype(int), connectivity=2)  # , mask=image)  # seed image must be int type.
+        labels = skiseg.watershed(image, seed_image.astype(int), connectivity=2)  # , mask=image)  # seed image must be int type.
 
         # Extract contours.
         return cls.extract_contours(labels, border_objects)
 
     @classmethod
-    def extract_contours(cls, labeled_image: Optional[numpy.ndarray] = None, border_objects: bool = False) -> list:
+    def extract_contours(cls, labeled_image: Optional[numpy.ndarray] = None, border_objects: bool = False, extract_spots: bool = False) -> list:
         """
 
         :param labeled_image:
@@ -1159,9 +1165,9 @@ class rimutils:
         for aLabel in thelabels:
             bin_mask = numpy.asarray(labeled_image == aLabel,
                                      dtype=int)  # skimage.segmentation.find_boundaries can also be used for this.
-            aContour = find_contours(bin_mask, 0)
+            aContour = skimsr.find_contours(bin_mask, 0)
 
-            if len(aContour) == 1:  # if find_contours returns more than one contour, the seed has spilled over and filled the background, and find_contours is returning boundaries inside, not outside, the object.
+            if (not extract_spots and len(aContour) == 1) or (extract_spots and len(aContour) > 0):  # this used to be len(aContour) == 1; but was replaced for better contour extraction in the spot detection algorithm; however, in watershed segmentation, if find_contours returns more than one contour, the seed has spilled over and filled the background, and find_contours is returning boundaries inside, not outside, the object.
 
                 aContour = aContour[0]
 
@@ -1234,9 +1240,9 @@ class rimutils:
                 or len(translation_vector) != 2:
             return numpy.empty((1, 0), None, None)
 
-        translate_transform = EuclideanTransform(translation=-1 * translation_vector)
+        translate_transform = skitr.EuclideanTransform(translation=-1 * translation_vector)
 
-        return warp(image, inverse_map=translate_transform, order=0, preserve_range=True).astype(type(image[0, 0]))
+        return skitr.warp(image, inverse_map=translate_transform, order=0, preserve_range=True).astype(type(image[0, 0]))
 
     @classmethod
     def findshift_crude(cls, image: numpy.ndarray, coordinates: numpy.ndarray,
@@ -1332,7 +1338,7 @@ class rimutils:
 
     @classmethod
     def mode(cls, image: numpy.ndarray) -> int:
-        return stats.mode(image, axis=None, nan_policy='omit')[0]
+        return scistats.mode(image, axis=None, nan_policy='omit')[0]
 
     @classmethod
     def qimage2ndarray(cls, theqimage) -> numpy.ndarray:
@@ -1350,7 +1356,7 @@ class rimutils:
         return thendarray
 
     @classmethod
-    def histogram_figure(cls, image: numpy.ndarray, display: bool = True) -> Figure:
+    def histogram_figure(cls, image: numpy.ndarray, display: bool = True) -> mplfig.Figure:
         f = plt.figure()
         plt.hist(image.flatten(), bins='auto', range=(0, image.max()), density=True,
                  facecolor='green')  # arguments are passed to numpy.histogram
@@ -1370,10 +1376,10 @@ class rimutils:
         _, thresholded_im, thresholded_im_final = cls.local_threshold(im, window_size, binary_dilation_radius)
 
         # Calculate distance transform.
-        distance_im = ndimage.distance_transform_edt(thresholded_im_final)
+        distance_im = scind.distance_transform_edt(thresholded_im_final)
 
         # Calculate gradient image.
-        gradient_im = ndimage.gaussian_gradient_magnitude(im, sigma)
+        gradient_im = scind.gaussian_gradient_magnitude(im, sigma)
 
         grad_min = gradient_im.min()
         grad_max = gradient_im.max()
@@ -1399,7 +1405,7 @@ class rimutils:
         if an_image is None or an_image is False:
             return numpy.empty((0))
 
-        return morphological_geodesic_active_contour(an_image, cls.BALLOON_ITERS,
+        return skiseg.morphological_geodesic_active_contour(an_image, cls.BALLOON_ITERS,
                                                      init_level_set=init_ls, smoothing=1,
                                                      balloon=balloon_force)
 
@@ -1409,7 +1415,7 @@ class rimutils:
             return numpy.empty((0))
 
         return numpy.asarray(
-            [gaussian(a_slice, sigma=a_sigma, preserve_range=True) for a_slice in image_array],
+            [skif.gaussian(a_slice, sigma=a_sigma, preserve_range=True) for a_slice in image_array],
             dtype=numpy.uint16)
 
     @classmethod
@@ -1418,5 +1424,133 @@ class rimutils:
                 scale_factor is None or scale_factor is False or len(scale_factor) != 2:
             return numpy.empty((0))
 
-        return numpy.asarray(rescale(image_array, (1.,) + scale_factor, anti_aliasing=False, preserve_range=True),
+        return numpy.asarray(skitr.rescale(image_array, (1.,) + scale_factor, anti_aliasing=False, preserve_range=True),
                              dtype=numpy.uint16)
+
+    @classmethod
+    def fillholes(cls, animage: numpy.ndarray) -> numpy.ndarray:
+        """Fill holes in a labeled image."""
+        seed = numpy.copy(animage)
+        seed[1:-1, 1:-1] = animage.max()
+        mask = animage
+
+        filled = skimorph.reconstruction(seed, mask, method='erosion')
+
+        return filled
+
+    @classmethod
+    def find_puncta_water(cls, theimage: numpy.ndarray, hpfilter_width: int = WATER_HPFILTER_WIDTH,
+                          posthpfilter_threshold: int = WATER_POSTHPFILTER_THRESHOLD,
+                          max_size_merge: int = WATER_MAX_SIZE_MERGE) -> numpy.ndarray:
+        """Finds puncta in a 2D or 3D image using the water algorithm (Zamir et al., 1999). The algorithm detects
+        intensity peaks by thresholding (at posthpfilter_threshold) the difference between the original image and a
+        mean-filtered (with a square kernel of width hpfilter_width) version. Individual peaks are labeled, and small
+        peaks (under a certain area threshold, max_size_merge) are merged with adjacent ones."""
+
+        # Create average filter.
+        average_filter = numpy.ones((hpfilter_width, hpfilter_width)) / (hpfilter_width ** 2)
+
+        bool3D : bool = True
+
+        if theimage.ndim == 2:
+            bool3D = False
+            theimage = numpy.expand_dims(theimage, axis=0)
+
+        rows, cols = theimage.shape[1:]
+
+        thelabels = numpy.empty(theimage.shape,
+                                dtype=int)  # the type here is important, as labeled images must be integer types to be measurable by regionprops.
+
+        # For each slice in the stack ...
+        for slice_index, aslice in enumerate(theimage):
+            print(f'  processing slice {slice_index + 1}/{theimage.shape[0]} ...')
+
+            # Convolve the slice with the average filter minding the padding necessary for the edges.
+            padded_slice = numpy.pad(aslice, hpfilter_width, 'symmetric')
+            padded_smooth_slice = scsig.convolve2d(padded_slice, average_filter, 'same')
+            smooth_slice = padded_smooth_slice[hpfilter_width:rows + hpfilter_width,
+                           hpfilter_width:cols + hpfilter_width]
+
+            # "Spots" are the difference between the original data and the smooth data in which certain features have been smmoothed out.
+            filtered_slice = aslice - smooth_slice
+
+            # Only take bright enough spots.
+            thresholded_slice = filtered_slice * (filtered_slice > posthpfilter_threshold)
+
+            # Now label the spots with merging of small objects.
+            padded_thresholded_slice = numpy.pad(thresholded_slice, 1)
+
+            therows, thecols = numpy.nonzero(padded_thresholded_slice)
+            thevals = padded_thresholded_slice[therows, thecols]
+
+            thelist = numpy.asarray([(arow, acol, aval) for arow, acol, aval in zip(therows, thecols, thevals)])
+            thelist = thelist[thelist[:, 2].argsort()[-1::-1], 0:2].astype(int)
+
+            label_image: numpy.ndarray = numpy.zeros(padded_thresholded_slice.shape, dtype=int)
+            patch_number: int = max(label_image[slice_index]) + 1
+
+            # Iterate over each spot.
+            for thecoords in thelist:
+                # Check if the spot is adjacent to other/s by looking at the N8 neighbours.
+                thehood = label_image[thecoords[0] - 1:thecoords[0] + 2, thecoords[1] - 1:thecoords[1] + 2].ravel()
+                thehood = numpy.delete(thehood, 4)  # remove the pixel being considered
+                patch_list = numpy.unique(thehood[numpy.nonzero(thehood)])
+
+                match len(patch_list):
+                    case 0:  # an isolated pixel gets a new label.
+                        label_image[thecoords[0], thecoords[1]] = patch_number
+                        patch_number += 1
+
+                    case 1:  # if adjacent to another, already labeled object, use its label.
+                        label_image[thecoords[0], thecoords[1]] = patch_list[0]
+
+                    case _:  # if there are multiple neighbours ...
+                        patch_sizes = []
+                        patch_signal = []
+                        patch_coords = []
+
+                        # For each neighbour get its size, integrated intensity and pixels that belong to it.
+                        for patch_id in patch_list:
+                            patch_rows, patch_cols = numpy.nonzero(label_image == patch_id)
+                            patch_sizes.append(len(patch_rows))
+                            patch_signal.append(padded_thresholded_slice[patch_rows, patch_cols].sum())
+                            patch_coords.append(
+                                numpy.asarray([(arow, acol) for arow, acol in zip(patch_rows, patch_cols)]))
+
+                        patch_sizes = numpy.asarray(patch_sizes)
+                        patch_signal = numpy.asarray(patch_signal)
+
+                        # Identify the brigthest adjacent spot ...
+                        brightest_large_patch_id = patch_list[
+                            numpy.argmax((patch_sizes > max_size_merge) * patch_signal)]
+
+                        # ... and spots small enough to be merged.
+                        small_patch_indexes = patch_list[patch_sizes < max_size_merge]
+
+                        # Merge all the small spots.
+                        for a_small_patch in small_patch_indexes:
+                            label_image[label_image == a_small_patch] = brightest_large_patch_id
+
+                        # And assign the current pixel the coordinates of the brightest spot.
+                        label_image[thecoords[0], thecoords[1]] = brightest_large_patch_id
+
+            # Reassign labels to make sure there are no repeats.
+            patch_ids = numpy.unique(label_image)
+            patch_ids = patch_ids[numpy.nonzero(patch_ids)]
+            new_patch_id = 1
+
+            final_image = numpy.zeros(label_image.shape, dtype=int)
+
+            for apatchid in patch_ids:
+                final_image[label_image == apatchid] = new_patch_id
+                new_patch_id += 1
+
+            final_image = numpy.floor(final_image)
+            final_image = final_image[1:-1, 1:-1]
+
+            # Fill any potential holes.
+            final_image = cls.fillholes(final_image)
+
+            thelabels[slice_index] = final_image.copy()
+
+        return thelabels if bool3D else thelabels.squeeze()

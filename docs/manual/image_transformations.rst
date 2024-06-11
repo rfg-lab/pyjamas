@@ -6,6 +6,9 @@
 Image transformations
 =====================
 
+Processing the open image
+=========================
+
 #. To crop an image, draw a rectangle around the region of the image to be preserved, and select *Crop* from the **Image** menu. Then click on the rectangle containing the region to be cropped.
 
    It is possible to crop an image using any type of polyline: the bounding box of the polyline will be used if the polyline is not rectangular.
@@ -60,3 +63,39 @@ Image transformations
             :width: 75%
             :align: center
 
+Batch correct and crop
+======================
+
+#. Select the *Correct images ...* option from the **Batch** menu. In the dialog, specify the parameters to correct the images in the selected folder. The different options in the *Correct images ...* dialog are:
+
+   a. **input folder**: path to the folder containing all the images to be resized; can contain subfolders.
+
+        .. image:: ../images/before_ffc.png
+            :width: 75%
+            :align: center
+
+   b. **darkfield image**: path to the image to be used for dark field correction; this image will be subtracted from the original during the correction procedure, and it is supposed to represent the image of an empty field with no illumination.
+
+        .. image:: ../images/dark_field_image.png
+            :width: 75%
+            :align: center
+
+   c. **flatfield image**: path to the image to be used for flat field correction; this image will be divided from the dark-field-corrected image and should therefore also be darkfield corrected; it is supposed to represent the image of an empty field with the same illumination used for sample acquisition (typically it is an average of many of these images).
+
+        .. image:: ../images/ffc_image.png
+            :width: 75%
+            :align: center
+
+   d. **crop dimensions**: images will be cropped to this number of rows and this number of columns before the correction procedure; cropping is also applied to the dark field and flat field images if using; dimensions that are too small will be left intact.
+
+   e. **background**: select *none* for no additional background subtraction, or *mode* to subtract the image mode--calculated for each image, including all its slices--after dark and flat field corrections.
+
+   f. **input substring**: a substring to select which images should be corrected.
+
+   g. **output file suffix**: a suffix added to the file name containing the corrected image; the file name will be the same as for the original image except for this suffix.
+
+#. The corrected image files are saved in the folder containing the corresponding original image file.
+
+        .. image:: ../images/after_ffc.png
+            :width: 75%
+            :align: center

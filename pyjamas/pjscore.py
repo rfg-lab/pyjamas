@@ -30,6 +30,7 @@ if os.name == 'nt':
         print("CUDA not found, no GPU will be used.")
     else:
         print(f"CUDA found at {os.environ['CUDA_PATH']}" + "\\bin" + ", GPU initialized.")
+os.environ["CRYPTOGRAPHY_OPENSSL_NO_LEGACY"] = 1  # gets around compatibility issues with openssl when executing the app.
 
 import sys
 from typing import List, Tuple, Optional
@@ -130,7 +131,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2024.4.2'
+    __version__: str = '2024.4.5'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -424,6 +425,11 @@ class PyJAMAS(QtCore.QObject):
         # Propagate and expand balloons.
         self.addMenuItem(self.menuImage, 'Propagate balloons ...', None,
                          self.image.cbPropagateBalloons)
+
+        # Find puncta.
+        self.addMenuItem(self.menuImage, 'Find puncta ...', 'p',
+                         self.image.cbFindPuncta)
+
         # Classifiers.
         self.menuImage.addMenu(self.menuClassifiers)
         # -- Display Classifier: YellowBrick?
