@@ -35,7 +35,7 @@ class BatchMeasureDialog(object):
     intensity_flag: bool = None  # Run intensity section of the analysis/plots?
     image_extension: str = None
     normalize_intensity_flag: int = None
-    normalization_modes: List[str] = ['none', 'photobleaching (divide by image mean)',
+    normalization_modes: List[str] = ['none', 'photobleaching (divide by image mean - the photobleaching normalization factor is 1 for the first image in the sequence)',
                                       'image background and photobleaching (subtract image mode and divide by image mean - the photobleaching normalization factor is 1 for the first image in the sequence)',
                                       'sample photobleaching (autodetect sample and divide by sample mean - the photobleaching normalization factor is 1 for the first image in the sequence)',
                                       'sample background and photobleaching (autodetect sample, subtract sample mode and divide by sample mean - the photobleaching normalization factor is 1 for the first image in the sequence)',
