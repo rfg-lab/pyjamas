@@ -477,11 +477,11 @@ class RCBBatchProcess(RCallback):
             ``normalize_intensity_flag``:
                 determines the procedure to normalize pixel values in time sequences, set to one of pjs.batch.normalization_modes:
                     ``RAW_INTENSITIES`` – no normalization
-                    ``PHOTOBLEACHING`` – divide by the image mean
-                    ``BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE`` - subtract the image mode and divide by the image mean
-                    ``PHOTOBLEACHING_MEAN_SAMPLE`` - detect the sample and divide by the sample mean
-                    ``BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE`` - detect the sample, subtract the sample mode and divide by the sample mean
-                    ``BACKGROUND_PHOTOBLEACHING_MEAN_FILE`` - use a file with either a single slice or as many slices as the original image, and named as the original image with PyJAMAS.backgroundimage_extension.
+                    ``PHOTOBLEACHING`` – divide by the image mean (the photobleaching normalization factor is 1 for first image in the sequence)
+                    ``BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE`` - subtract the image mode and divide by the image mean (the photobleaching normalization factor is 1 for first image in the sequence)
+                    ``PHOTOBLEACHING_MEAN_SAMPLE`` - detect the sample and divide by the sample mean (the photobleaching normalization factor is 1 for first image in the sequence)
+                    ``BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE`` - detect the sample, subtract the sample mode and divide by the sample mean (the photobleaching normalization factor is 1 for first image in the sequence)
+                    ``BACKGROUND_PHOTOBLEACHING_MEAN_FILE`` - use a file with either a single slice or as many slices as the original image, and named as the original image with PyJAMAS.backgroundimage_extension (the photobleaching normalization factor is 1 for first image in the sequence).
             ``analysis_filename_appendix``:
                 suffix to be added to the name of the csv file used to save the analysis results, formatted as a string
             ``analysis_extension``:
@@ -946,28 +946,29 @@ class RCBBatchProcess(RCallback):
 
         elif self.normalize_intensity_flag in [normalization_modes.PHOTOBLEACHING,
                                                normalization_modes.PHOTOBLEACHING_MEAN_SAMPLE]:
-            all_data['normalized pixel values interior'] = all_data['raw pixel values interior'].values / all_data[
+            first_mean_values = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).head(1)['image mean'].values.repeat(self.ntp)  # use to multiply values after photobleaching correction, such that the photobleaching correction factor == 1 for the first image in the sequence.
+            all_data['normalized pixel values interior'] = first_mean_values * all_data['raw pixel values interior'].values / all_data[
                 'image mean'].values
-            all_data['normalized pixel values perimeter'] = all_data['raw pixel values perimeter'] / all_data[
+            all_data['normalized pixel values perimeter'] = first_mean_values * all_data['raw pixel values perimeter'] / all_data[
                 'image mean'].values
-            all_data['normalized std interior'] = all_data['std interior'].values / all_data['image mean'].values
-            all_data['normalized std perimeter'] = all_data['std perimeter'].values / all_data['image mean'].values
+            all_data['normalized std interior'] = first_mean_values * all_data['std interior'].values / all_data['image mean'].values
+            all_data['normalized std perimeter'] = first_mean_values * all_data['std perimeter'].values / all_data['image mean'].values
 
         elif self.normalize_intensity_flag in [normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE,
                                                normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE,
                                                normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_FILE]:
-            all_data['normalized pixel values interior'] = (all_data['raw pixel values interior'].values - all_data[
+            first_mean_values = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).head(1)['image mean'].values.repeat(self.ntp)  # use to multiply values after photobleaching correction, such that the photobleaching correction factor == 1 for the first image in the sequence.
+            all_data['normalized pixel values interior'] = first_mean_values * (all_data['raw pixel values interior'].values - all_data[
                 'image mode'].values) / all_data['image mean'].values
-            all_data['normalized pixel values perimeter'] = (all_data['raw pixel values perimeter'] - all_data[
-                'image mode'].values) / \
-                                                            all_data['image mean'].values
+            all_data['normalized pixel values perimeter'] = first_mean_values * (all_data['raw pixel values perimeter'] - all_data[
+                'image mode'].values) / all_data['image mean'].values
             # Clip intensities at zero. Use .loc here to avoid "SettingWithCopyWarning" -> see https://www.dataquest.io/blog/settingwithcopywarning.
             all_data.loc[all_data['normalized pixel values interior'] < 0, 'normalized pixel values interior'] = 0.0
             all_data.loc[all_data['normalized pixel values perimeter'] < 0, 'normalized pixel values perimeter'] = 0.0
             print(f"WARNING: some intensities were clipped at zero.")
 
-            all_data['normalized std interior'] = all_data['std interior'].values / all_data['image mean'].values
-            all_data['normalized std perimeter'] = all_data['std perimeter'].values / all_data['image mean'].values
+            all_data['normalized std interior'] = first_mean_values * all_data['std interior'].values / all_data['image mean'].values
+            all_data['normalized std perimeter'] = first_mean_values * all_data['std perimeter'].values / all_data['image mean'].values
 
         all_data['total normalized pixel values perimeter'] = all_data['normalized pixel values perimeter'] * all_data[
             'perimeter (\u03BCm)'].values
