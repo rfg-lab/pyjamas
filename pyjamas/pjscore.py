@@ -30,7 +30,7 @@ if os.name == 'nt':
         print("CUDA not found, no GPU will be used.")
     else:
         print(f"CUDA found at {os.environ['CUDA_PATH']}" + "\\bin" + ", GPU initialized.")
-os.environ["CRYPTOGRAPHY_OPENSSL_NO_LEGACY"] = 1  # gets around compatibility issues with openssl when executing the app.
+os.environ["CRYPTOGRAPHY_OPENSSL_NO_LEGACY"] = "1"  # gets around compatibility issues with openssl when executing the app.
 
 import sys
 from typing import List, Tuple, Optional
