@@ -17,12 +17,13 @@
 """
 
 from . import measurepoly, propagateseeds, expandseeds, expandnpropagateseeds, batchprojectconcat, svm, nonmax_suppr, \
-    timepoints, textdialog, findseeds, matplotlibdialog, logregression, adjustcontrast, batchanalysis, neuralnet, \
-    rescuneuralnet, texteditdialog
+    timepoints, textdialog, findpuncta, findseeds, matplotlibdialog, logregression, adjustcontrast, batchanalysis, \
+    neuralnet, rescuneuralnet, texteditdialog
 
 __all__ = [measurepoly.MeasurePolyDialog, propagateseeds.PropagateSeedsDialog, expandseeds.ExpandSeedsDialog,
            expandnpropagateseeds.ExpandNPropagateSeedsDialog, batchprojectconcat.BatchProjectConcatenateDialog,
            svm.SVMDialog, nonmax_suppr.NonMaxDialog, timepoints.TimePointsDialog, textdialog.TextDialog,
+           findpuncta.FindPunctaDialog,
            findseeds.FindSeedsDialog,
            matplotlibdialog.MatplotlibDialog, logregression.LRDialog,
            adjustcontrast.AdjustContrastDialog, batchanalysis.BatchMeasureDialog,
