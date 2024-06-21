@@ -58,6 +58,7 @@ class rimutils:
     WATER_HPFILTER_WIDTH: int = 3
     WATER_POSTHPFILTER_THRESHOLD: int = 50
     WATER_MAX_SIZE_MERGE: int = 20
+    WATER_MAX_SIZE_MERGE_MAX: int = 200
 
     class RegistrationMethod(Enum):
         CRUDE = auto()
