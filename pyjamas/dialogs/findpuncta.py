@@ -91,7 +91,7 @@ class FindPunctaDialog(object):
         self.mean_width_slider.setGeometry(QtCore.QRect(170, 67, 341, 22))
         self.mean_width_slider.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.mean_width_slider.setMinimum(2)
-        self.mean_width_slider.setMaximum(max(self.pjs.imagedata.shape))
+        self.mean_width_slider.setMaximum(rimutils.WATER_HPFILTER_WIDTH_MAX)
         self.mean_width_slider.setValue(FindPunctaDialog.mean_filter_width)
         self.mean_width_slider.valueChanged.connect(lambda: (self.mean_width_edit.setText(str(self.mean_width_slider.value()))))
         self.mean_width_slider.sliderReleased.connect(self._update_mean_width_slider)
@@ -100,7 +100,7 @@ class FindPunctaDialog(object):
         self.diff_threshold_slider.setGeometry(QtCore.QRect(170, 97, 341, 22))
         self.diff_threshold_slider.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.diff_threshold_slider.setMinimum(1)
-        self.diff_threshold_slider.setMaximum(self.pjs.imagedata.max())
+        self.diff_threshold_slider.setMaximum(self.pjs.imagedata.max()-self.pjs.imagedata.min())
         self.diff_threshold_slider.setValue(FindPunctaDialog.difference_threshold)
         self.diff_threshold_slider.valueChanged.connect(
             lambda: (self.diff_threshold_edit.setText(str(self.diff_threshold_slider.value()))))
@@ -124,25 +124,30 @@ class FindPunctaDialog(object):
         self.max_size_slider.setObjectName("max_size_slider")
         self.mean_width_edit = QtWidgets.QLineEdit(parent=Dialog)
         self.mean_width_edit.setGeometry(QtCore.QRect(521, 68, 61, 21))
-        self.mean_width_edit.textEdited.connect(lambda: (self.mean_width_slider.setValue, int(self.mean_width_edit.text())))
+        self.mean_width_edit.textEdited.connect(self._set_new_mean_width_slider_value)
         self.mean_width_edit.editingFinished.connect(self._update_mean_width_edit)
         self.mean_width_edit.setText(str(FindPunctaDialog.mean_filter_width))
         self.mean_width_edit.setObjectName("mean_width_edit")
         self.diff_threshold_edit = QtWidgets.QLineEdit(parent=Dialog)
         self.diff_threshold_edit.setGeometry(QtCore.QRect(520, 100, 61, 21))
         self.diff_threshold_edit.setText(str(FindPunctaDialog.difference_threshold))
-        self.diff_threshold_edit.textEdited.connect(self._update_diff_threshold_edit)
+        self.diff_threshold_edit.textEdited.connect(self._set_new_diff_threshold_slider_value)
+        self.diff_threshold_edit.editingFinished.connect(self._update_diff_threshold_edit)
         self.diff_threshold_edit.setObjectName("diff_threshold_edit")
         self.max_size_edit = QtWidgets.QLineEdit(parent=Dialog)
         self.max_size_edit.setGeometry(QtCore.QRect(520, 130, 61, 21))
         self.max_size_edit.setText(str(FindPunctaDialog.max_size_merge))
-        self.max_size_edit.textEdited.connect(self._update_max_size_edit)
+        self.max_size_edit.textEdited.connect(self._set_new_max_size_slider_value)
+        self.max_size_edit.editingFinished.connect(self._update_max_size_edit)
         self.max_size_edit.setObjectName("max_size_edit")
 
         self.retranslateUi(Dialog)
-        self.ok_buttonbox.accepted.connect(Dialog.accept) # type: ignore
-        self.ok_buttonbox.rejected.connect(Dialog.reject) # type: ignore
+        self.ok_buttonbox.accepted.connect(self.accept)
+        self.ok_buttonbox.rejected.connect(self.reject)
         QtCore.QMetaObject.connectSlotsByName(Dialog)
+
+        self._old_annotations = self.pjs.copy_annotations()
+        self._clean_n_run_water()
 
     def retranslateUi(self, Dialog):
         _translate = QtCore.QCoreApplication.translate
@@ -152,6 +157,7 @@ class FindPunctaDialog(object):
         self.last_slice_label.setText(_translate("Dialog", "last slice"))
         self.input_label_2.setText(_translate("Dialog", "difference threshold"))
         self.input_label_3.setText(_translate("Dialog", "maximum merge size"))
+
     def parameters(self):
         FindPunctaDialog.first_slice = self.first_slice_spinbox.value()
         FindPunctaDialog.last_slice = self.last_slice_spinbox.value()
@@ -170,49 +176,88 @@ class FindPunctaDialog(object):
     def _update_max_size_slider(self):
         self.max_size_edit.setText(str(self.max_size_slider.value()))
 
-        self._run_water()
+        self._clean_n_run_water()
+
+        return True
+    
+    def _set_new_max_size_slider_value(self):
+        try:
+            self.max_size_slider.setValue(int(self.mean_width_edit.text()))
+        except ValueError:
+            pass
 
         return True
 
     def _update_max_size_edit(self):
-        self.max_size_slider.setValue(int(self.max_size_edit.text()))
-
-        self._run_water()
+        self._set_new_max_size_slider_value()
+        self._clean_n_run_water()
 
         return True
 
     def _update_mean_width_slider(self):
         self.mean_width_edit.setText(str(self.mean_width_slider.value()))
 
-        self._run_water()
+        self._clean_n_run_water()
+
+        return True
+
+    def _set_new_mean_width_slider_value(self):
+        try:
+            self.mean_width_slider.setValue(int(self.mean_width_edit.text()))
+        except ValueError:
+            pass
 
         return True
 
     def _update_mean_width_edit(self):
-        self.mean_width_slider.setValue(int(self.mean_width_edit.text()))
-
-        self._run_water()
+        self._set_new_mean_width_slider_value()
+        self._clean_n_run_water()
 
         return True
 
     def _update_diff_threshold_slider(self):
         self.diff_threshold_edit.setText(str(self.diff_threshold_slider.value()))
 
-        self._run_water()
+        self._clean_n_run_water()
+
+        return True
+
+    def _set_new_diff_threshold_slider_value(self):
+        try:
+            self.diff_threshold_slider.setValue(int(self.diff_threshold_edit.text()))
+        except ValueError:
+            pass
 
         return True
 
     def _update_diff_threshold_edit(self):
-        self.diff_threshold_slider.setValue(int(self.diff_threshold_edit.text()))
-
-        self._run_water()
+        self._set_new_diff_threshold_slider_value()
+        self._clean_n_run_water()
 
         return True
 
-    def _run_water(self):
-        self.pjs.options.cbUndo()
+    def _clean_n_run_water(self):
+        self.pjs.annotations.cbDeleteAllAnn()
+        self._water()
+
+        return True
+
+    def _water(self):
         parameters = self.parameters()
-        self.pjs.image.cbFindPuncta(1, 1, parameters.get('mean_filter_width'), parameters.get('difference_threshold'),
+
+        self.pjs.image.cbFindPuncta(self.pjs.curslice+1, self.pjs.curslice+1, parameters.get('mean_filter_width'),
+                                    parameters.get('difference_threshold'),
                                     parameters.get('max_size_merge'), True)
 
         return True
+
+    def accept(self):
+        self.pjs.annotations.cbDeleteAllAnn()
+        self.pjs.paste_annotations(self._old_annotations)
+        #self._water()
+        self.dialog.accept()
+
+    def reject(self):
+        self.pjs.annotations.cbDeleteAllAnn()
+        self.pjs.paste_annotations(self._old_annotations)
+        self.dialog.reject()
