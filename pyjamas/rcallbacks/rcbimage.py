@@ -1144,6 +1144,7 @@ class RCBImage(RCallback):
             # ui.show()
             dialog = QtWidgets.QDialog()
             ui = dialogs.findpuncta.FindPunctaDialog(self.pjs)
+            firstSlice = self.pjs.curslice + 1
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
             ui.setupUi(dialog, first_slice=self.pjs.curslice+1, last_slice=lastSlice,
                        mean_filter_width=dialogs.findpuncta.FindPunctaDialog.mean_filter_width,
