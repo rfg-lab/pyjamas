@@ -1110,9 +1110,10 @@ class RCBImage(RCallback):
                      mean_filter_width: Optional[int] = None, difference_threshold: Optional[float] = None,
                      max_size_merge: Optional[int] = None, wait_for_thread: bool = False) -> bool:
         """
-        Expand fiducials using the watershed algorithm.
+        Find bright intensity puncta using the difference between the image and an average-filtered version.
+        Small adjacent puncta are merged.
 
-        A dialog will be opened if any parameters are set to None.
+        An interactive dialog will be opened if any parameters are set to None.
 
         :param firstSlice: slice number for the first slice to use (minimum is 1).
         :param lastSlice: slice number for the last slice to use.
