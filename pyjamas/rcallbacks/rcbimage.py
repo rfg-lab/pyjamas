@@ -699,7 +699,8 @@ class RCBImage(RCallback):
                     bindilation: Optional[int] = None, mindist: Optional[float] = None, preview: Optional[bool] = None,
                     wait_for_thread: bool = False) -> bool:
         """
-        Find seeds for watershed-based object segmentation. Uses a combination of Gaussian blurring, adative thresholding to find object boundaries and a distance transform.
+        Find seeds for watershed-based object segmentation. Uses a combination of Gaussian blurring and local
+        thresholding to find object boundaries, and a distance transform to find pixels inside objects.
 
         A dialog will be opened if any parameters are set to None.
 
@@ -1119,7 +1120,7 @@ class RCBImage(RCallback):
         :param difference_threshold: intensity threshold of puncta after subtracting an average filtered version of the image.
         :param max_size_merge: maximum size of mergeable puncta.
         :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
-        :return: True if seed expansion runs, False if the process is cancelled.
+        :return: True if puncta detection runs, False if the process is cancelled.
         """
 
         # If not enough parameters, open a dialog.
