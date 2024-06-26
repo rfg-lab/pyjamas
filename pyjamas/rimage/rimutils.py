@@ -58,6 +58,8 @@ class rimutils:
     WATER_HPFILTER_WIDTH: int = 3
     WATER_POSTHPFILTER_THRESHOLD: int = 50
     WATER_MAX_SIZE_MERGE: int = 20
+    WATER_MAX_SIZE_MERGE_MAX: int = 200
+    WATER_HPFILTER_WIDTH_MAX = 65
 
     class RegistrationMethod(Enum):
         CRUDE = auto()
@@ -1484,7 +1486,9 @@ class rimutils:
             thevals = padded_thresholded_slice[therows, thecols]
 
             thelist = numpy.asarray([(arow, acol, aval) for arow, acol, aval in zip(therows, thecols, thevals)])
-            thelist = thelist[thelist[:, 2].argsort()[-1::-1], 0:2].astype(int)
+
+            if thelist.size > 0:
+                thelist = thelist[thelist[:, 2].argsort()[-1::-1], 0:2].astype(int)
 
             label_image: numpy.ndarray = numpy.zeros(padded_thresholded_slice.shape, dtype=int)
             patch_number: int = max(label_image[slice_index]) + 1

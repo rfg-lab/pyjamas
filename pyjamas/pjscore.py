@@ -30,7 +30,7 @@ if os.name == 'nt':
         print("CUDA not found, no GPU will be used.")
     else:
         print(f"CUDA found at {os.environ['CUDA_PATH']}" + "\\bin" + ", GPU initialized.")
-os.environ["CRYPTOGRAPHY_OPENSSL_NO_LEGACY"] = 1  # gets around compatibility issues with openssl when executing the app.
+os.environ["CRYPTOGRAPHY_OPENSSL_NO_LEGACY"] = "1"  # gets around compatibility issues with openssl when executing the app.
 
 import sys
 from typing import List, Tuple, Optional
@@ -131,7 +131,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 500
 
     # Read version.
-    __version__: str = '2024.4.5'
+    __version__: str = '2024.6.2'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -1220,7 +1220,20 @@ class PyJAMAS(QtCore.QObject):
                  for atimepoint in self.polylines[arange[0]:arange[1]]],
                 copy.deepcopy(self.polyline_ids[arange[0]:arange[1]]))
 
+    def paste_annotations(self, theannotations: Tuple, arange: Optional[Tuple[int, int]] = None) -> bool:
+        if len(theannotations) == 3:
+            fiducials, polylines, polyline_ids = theannotations
+        else:
+            return False
 
+        if not arange:
+            arange = (0, self.n_frames)
+
+        self.fiducials[arange[0]:arange[1]] = fiducials
+        self.polylines[arange[0]:arange[1]] = polylines
+        self.polyline_ids[arange[0]:arange[1]] = polyline_ids
+
+        return True
 def main():
     aPyJAMA: PyJAMAS = PyJAMAS()
     sys.exit(aPyJAMA.app.exec())

@@ -699,7 +699,8 @@ class RCBImage(RCallback):
                     bindilation: Optional[int] = None, mindist: Optional[float] = None, preview: Optional[bool] = None,
                     wait_for_thread: bool = False) -> bool:
         """
-        Find seeds for watershed-based object segmentation. Uses a combination of Gaussian blurring, adative thresholding to find object boundaries and a distance transform.
+        Find seeds for watershed-based object segmentation. Uses a combination of Gaussian blurring and local
+        thresholding to find object boundaries, and a distance transform to find pixels inside objects.
 
         A dialog will be opened if any parameters are set to None.
 
@@ -1109,9 +1110,10 @@ class RCBImage(RCallback):
                      mean_filter_width: Optional[int] = None, difference_threshold: Optional[float] = None,
                      max_size_merge: Optional[int] = None, wait_for_thread: bool = False) -> bool:
         """
-        Expand fiducials using the watershed algorithm.
+        Find bright intensity puncta using the difference between the image and an average-filtered version.
+        Small adjacent puncta are merged.
 
-        A dialog will be opened if any parameters are set to None.
+        An interactive dialog will be opened if any parameters are set to None.
 
         :param firstSlice: slice number for the first slice to use (minimum is 1).
         :param lastSlice: slice number for the last slice to use.
@@ -1119,7 +1121,7 @@ class RCBImage(RCallback):
         :param difference_threshold: intensity threshold of puncta after subtracting an average filtered version of the image.
         :param max_size_merge: maximum size of mergeable puncta.
         :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
-        :return: True if seed expansion runs, False if the process is cancelled.
+        :return: True if puncta detection runs, False if the process is cancelled.
         """
 
         # If not enough parameters, open a dialog.
@@ -1130,23 +1132,39 @@ class RCBImage(RCallback):
                 max_size_merge is False or max_size_merge is None
         ) and self.pjs is not None:
             # This needs to be replaced with a proper dialog -----------------------------------------------------------
+            # firstSlice = self.pjs.curslice + 1
+            # lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
+            #
+            # param_str: str = ("{"
+            #                   f"\n\t'first_slice': {firstSlice},  # first slice to process (starting at 1)."
+            #                   f"\n\t'last_slice': {lastSlice},  # last slice to process."
+            #                   f"\n\t'mean_filter_width': {rimutils.WATER_HPFILTER_WIDTH},  # width of the square mean filter that will be subtracted from the original image for spot detection."
+            #                   f"\n\t'threshold': {rimutils.WATER_POSTHPFILTER_THRESHOLD},  # intensity threshold of spots after subtracting an average filtered version of the image."
+            #                   f"\n\t'max_size_merge': {rimutils.WATER_MAX_SIZE_MERGE},  # maximum size of mergeable spots."
+            #                   "\n}")
+            # ui = dialogs.texteditdialog.TextEditDialog(param_str, 'Find puncta ...')
+            # ui.show()
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.findpuncta.FindPunctaDialog(self.pjs)
             firstSlice = self.pjs.curslice + 1
             lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
+            ui.setupUi(dialog, first_slice=self.pjs.curslice+1, last_slice=lastSlice,
+                       mean_filter_width=dialogs.findpuncta.FindPunctaDialog.mean_filter_width,
+                       difference_threshold=dialogs.findpuncta.FindPunctaDialog.difference_threshold,
+                       max_size_merge=dialogs.findpuncta.FindPunctaDialog.max_size_merge)
 
-            param_str: str = ("{"
-                              f"\n\t'first_slice': {firstSlice},  # first slice to process (starting at 1)."
-                              f"\n\t'last_slice': {lastSlice},  # last slice to process."
-                              f"\n\t'mean_filter_width': {rimutils.WATER_HPFILTER_WIDTH},  # width of the square mean filter that will be subtracted from the original image for spot detection."
-                              f"\n\t'threshold': {rimutils.WATER_POSTHPFILTER_THRESHOLD},  # intensity threshold of spots after subtracting an average filtered version of the image."
-                              f"\n\t'max_size_merge': {rimutils.WATER_MAX_SIZE_MERGE},  # maximum size of mergeable spots."
-                              "\n}")
-            ui = dialogs.texteditdialog.TextEditDialog(param_str, 'Find puncta ...')
-            ui.show()
+            # If you try to make this dialog non-modal, make sure to switch from dialog to using self.dialog.
+            # Otherwise, when you delete the exec line and the method ends, there are no references to the
+            # dialog object and it will disappear.
+            # You will also need to comment out the dialog.close() below.
+            dialog.exec()
+            dialog.show()
 
             # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = ui.result() == QtWidgets.QDialog.DialogCode.Accepted
-            theparameters = eval(ui.parameters())
-            # ----------------------------------------------------------------------------------------------------------
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
+            theparameters = ui.parameters()
+
+            dialog.close()
 
         else:
             theparameters = {'first_slice': firstSlice, 'last_slice': lastSlice, 'mean_filter_width': mean_filter_width,
@@ -1155,17 +1173,25 @@ class RCBImage(RCallback):
 
         # When you have the input parameters:
         if continue_flag:
-            # Move forward.
+
+            #self.pjs.min_pix_percentile = min_percentile
+            #self.pjs.max_pix_percentile = max_percentile
+
+            #self.pjs.displayData()
+
+            # Propagate forward.
             if theparameters['first_slice'] <= theparameters['last_slice']:
                 theslicenumbers = numpy.arange(theparameters['first_slice'] - 1, theparameters['last_slice'])
 
-            # ... or backwards.
+            # Propagate backwards.
             else:
                 theslicenumbers = numpy.arange(theparameters['first_slice'] - 1, theparameters['last_slice'] - 2, -1)
 
             start = min(theparameters['first_slice'], theparameters['last_slice'])
             end = max(theparameters['first_slice'], theparameters['last_slice'])
-            self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (start - 1, end), 'index': (False, True),
+
+            self.pjs.undo_stack.push({'changetype': undo_modes.MULTI, 'frame': (start - 1, end),
+                                      'index': (False, True, True),
                                       'details': self.pjs.copy_annotations((start-1, end))})
 
             self.launch_thread(self.find_puncta,
