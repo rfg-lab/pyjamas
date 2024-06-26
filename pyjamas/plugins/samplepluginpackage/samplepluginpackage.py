@@ -7,7 +7,7 @@ from functools import partial
 
 class PJSPlugin(PJSPluginABC):
     def name(self) -> str:
-        return "Sample plugin"
+        return "Sample plugin package"
 
     def run(self, parameters: dict) -> bool:
         print(parameters['text'])

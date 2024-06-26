@@ -1,12 +1,12 @@
-.. _sampleplugin:
+.. _samplepluginpackage:
 
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 
-=============
-Sample plugin
-=============
+=====================
+Sample plugin package
+=====================
 
-This plugin displays a hello message both on the status bar of the PyJAMAS_ window and in the terminal.
+This example demonstrates a more complex plugin that includes multiple functions callable from a dropdown in the plugins menu.
 
 .. code-block:: python
 
@@ -25,7 +25,7 @@ This plugin displays a hello message both on the status bar of the PyJAMAS_ wind
      # This method returns the name of the menu item used to
      # launch the plugin.
      def name(self) -> str:
-         return "Sample plugin"
+         return "Sample plugin package"
 
     # This method implements the functionality of the plugin.
      def run(self, parameters: dict) -> bool:
