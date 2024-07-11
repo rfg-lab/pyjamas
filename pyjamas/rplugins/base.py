@@ -37,3 +37,9 @@ class PJSPluginABC(ABC, RCallback):
     def run(self, parameters: dict) -> bool:
         # callback code
         pass
+
+    def build_menu(self):
+        """
+        Provides an inherited implementation of menu-building. Must assign self menu to a single menu action.
+        """
+        self.menu = self.pjs.addMenuItem(self.pjs.menuPlugins, self.name(), None, self.run)

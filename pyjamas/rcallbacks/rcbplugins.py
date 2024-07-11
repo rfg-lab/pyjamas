@@ -90,7 +90,7 @@ class RCBPlugins(RCallback):
         self.pjs.plugin_list.append(plugin)
         self.pjs.plugin_path_list.append(dest_folder)
 
-        self.pjs.addMenuItem(self.pjs.menuPlugins, plugin.name(), None, plugin.run)
+        plugin.build_menu()
 
         return True
 
@@ -129,7 +129,7 @@ class RCBPlugins(RCallback):
 
     def uninstall_plugin(self, plugin_index):
         shutil.rmtree(self.pjs.plugin_path_list[plugin_index])
-        self.pjs.menuPlugins.removeAction(self.pjs.menuPlugins.actions()[plugin_index + 3])  # first three indices are install, uninstall, and separator
+        self.pjs.menuPlugins.removeAction(self.pjs.plugin_list[plugin_index].menu)
         self.pjs.plugin_list.pop(plugin_index)
         self.pjs.plugin_path_list.pop(plugin_index)
         return True
