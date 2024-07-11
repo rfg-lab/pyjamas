@@ -740,7 +740,7 @@ class PyJAMAS(QtCore.QObject):
 
         themenu.addAction(newAction)
 
-        return True
+        return newAction
 
     def resize_window(self) -> bool:
         self.gScene.setSceneRect(0, 0, self.width, self.height)
