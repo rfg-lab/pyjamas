@@ -193,7 +193,6 @@ class RCBClassifiers(RCallback):
 
             dialog.close()
 
-        print(parameters)
         if continue_flag:
             self.pjs.batch_classifier.image_classifier = rimrescunet.ReSCUNet(parameters)
 
