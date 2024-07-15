@@ -193,6 +193,7 @@ class RCBClassifiers(RCallback):
 
             dialog.close()
 
+        print(parameters)
         if continue_flag:
             self.pjs.batch_classifier.image_classifier = rimrescunet.ReSCUNet(parameters)
 
@@ -327,7 +328,7 @@ class RCBClassifiers(RCallback):
 
         rows, cols = parameters.get('train_image_size', rimunet.UNet.TRAIN_IMAGE_SIZE[0:2])
         code =  f"BATCH_SIZE = {parameters.get('mini_batch_size', rimunet.UNet.BATCH_SIZE)}\n" \
-                f"CLASSIFIER_TYPE = {classifier_types.UNET.value}\n" \
+                f"CLASSIFIER_TYPE = '{classifier_types.UNET.value}'\n" \
                 f"EPOCHS = {parameters.get('epochs', rimunet.UNet.EPOCHS)}\n" \
                 f"LEARNING_RATE = {parameters.get('learning_rate', rimunet.UNet.LEARNING_RATE)}\n" \
                 f"IMG_WIDTH = {cols}\n" \
@@ -409,14 +410,14 @@ W_train = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, 1), dtype=float)
 print('Getting and resizing train images and masks ... ')
 sys.stdout.flush()
 for n, id_ in tqdm(enumerate(train_ids), total=len(train_ids)):
-    path = TRAIN_PATH + id_
-    im_file = path+"/image/"+os.listdir(path+"/image/")[0]
+    path = os.path.join(TRAIN_PATH, id_)
+    im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
     img = imread(im_file)
     if img.ndim == 3:
         img = img[0,:,:]
     img = np.expand_dims(resize(img, (IMG_HEIGHT, IMG_WIDTH), mode='constant', preserve_range=True),axis=-1)
     X_train[n] = img
-    msk_file = path+"/mask/"+os.listdir(path+"/mask/")[0]
+    msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
     mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     mask_ = imread(msk_file)
     mask_ = np.expand_dims(resize(mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
@@ -432,14 +433,14 @@ Y_test = np.zeros((len(test_ids), IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
 print('Getting and resizing test images ... ')
 sys.stdout.flush()
 for n, id_ in tqdm(enumerate(test_ids), total=len(test_ids)):
-    path = TEST_PATH + id_
-    im_file = path+"/image/"+os.listdir(path+"/image/")[0]
+    path = os.path.join(TEST_PATH, id_)
+    im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
     img = imread(im_file)
     if img.ndim == 3:
         img = img[0,:,:]
     img = np.expand_dims(resize(img, (IMG_HEIGHT, IMG_WIDTH), mode='constant', preserve_range=True),axis=-1)
     X_test[n] = img
-    msk_file = path+"/mask/"+os.listdir(path+"/mask/")[0]
+    msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
     mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     mask_ = imread(msk_file)
     mask_ = np.expand_dims(resize(mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
@@ -561,8 +562,10 @@ def make_weighted_loss_unet(input_shape, n_classes):
         code =  f"model = make_weighted_loss_unet((IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), 2)\n" \
                 f"adam = tf.keras.optimizers.Adam(learning_rate=LEARNING_RATE)\n" \
                 f"model.compile(adam, loss=my_loss)\n" \
-                f"history = model.fit([X_train, wmap], ycat, batch_size=BATCH_SIZE, epochs=EPOCHS)\n" \
-                f"plt.plot(history.history['loss'])"
+                f"early_stopping = EarlyStopping(patience=10, monitor='val_loss', restore_best_weights=True)\n" \
+                f"history = model.fit([X_train, wmap], ycat, batch_size=BATCH_SIZE, epochs=EPOCHS, callbacks=early_stopping, validation_split=0.1)\n" \
+                f"plt.plot(history.history['loss'])\n" \
+                f"plt.plot(history.history['val_loss'])\n"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """Save and download the model (can be loaded into PyJAMAS):"""
@@ -580,7 +583,7 @@ def make_weighted_loss_unet(input_shape, n_classes):
 }
 
 try:
-    fh = gzip.open('/content/'+MODEL_FILE_NAME, "wb")
+    fh = gzip.open(os.path.join('/content', MODEL_FILE_NAME), "wb")
     pickle.dump(theclassifier, fh, PICKLE_PROTOCOL)
 
 except (IOError, OSError) as ex:
@@ -590,7 +593,7 @@ except (IOError, OSError) as ex:
 fh.close()
 
 from google.colab import files
-files.download('/content/'+MODEL_FILE_NAME)"""
+files.download(os.path.join('/content', MODEL_FILE_NAME))"""
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """Grab output layers for testing here in the notebook:"""
@@ -704,7 +707,7 @@ files.download('/content/'+MODEL_FILE_NAME)"""
                f"import pandas as pd\n" \
                f"from itertools import chain\n" \
                f"import tensorflow as tf\n" \
-               f"import tensorflow.keras.backend as kb" \
+               f"import tensorflow.keras.backend as kb\n" \
                f"import tensorflow.keras.utils as ku\n" \
                f"from tensorflow.keras.metrics import MeanIoU\n" \
                f"from tensorflow.keras.models import Model, load_model\n" \
@@ -729,7 +732,7 @@ files.download('/content/'+MODEL_FILE_NAME)"""
         code =  f"BATCH_SIZE = {parameters.get('mini_batch_size', rimrescunet.ReSCUNet.BATCH_SIZE)}\n" \
                 f"EPOCHS = {parameters.get('epochs', rimrescunet.ReSCUNet.EPOCHS)}\n" \
                 f"LEARNING_RATE = {parameters.get('learning_rate', rimrescunet.ReSCUNet.LEARNING_RATE)}\n" \
-                f"CLASSIFIER_TYPE = {classifier_types.RESCUNET.value}\n" \
+                f"CLASSIFIER_TYPE = '{classifier_types.RESCUNET.value}'\n" \
                 f"CONCATENATION_LEVEL = {parameters.get('concatenation_level', rimrescunet.ReSCUNet.CONCATENATION_LEVEL)}\n" \
                 f"IMG_WIDTH = {cols}\n" \
                 f"IMG_HEIGHT = {rows}\n" \
@@ -805,20 +808,20 @@ train_ids = next(os.walk(TRAIN_PATH))[1]
 test_ids = next(os.walk(TEST_PATH))[1]
 
 X_train = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=np.uint16)
-X_train_mask = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=np.bool)
+X_train_mask = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=bool)
 Y_train = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
 W_train = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, 1), dtype=float)
 print('Getting and resizing train images and masks ... ')
 sys.stdout.flush()
 for n, id_ in tqdm(enumerate(train_ids), total=len(train_ids)):
-    path = TRAIN_PATH + id_
-    im_file = path+"/image/"+os.listdir(path+"/image/")[0]
+    path = os.path.join(TRAIN_PATH, id_)
+    im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
     img = imread(im_file)
     if img.ndim == 3:
         img = img[0,:,:]
     img = np.expand_dims(resize(img, (IMG_HEIGHT, IMG_WIDTH), mode='constant', preserve_range=True),axis=-1)
     X_train[n] = img
-    prev_msk_file = path+"/prev_mask/"+os.listdir(path+"/prev_mask/")[0]
+    prev_msk_file = os.path.join(path, "prev_mask", os.listdir(os.path.join(path, "prev_mask"))[0])
     prev_mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     prev_mask_ = imread(prev_msk_file)
     prev_mask_ = np.expand_dims(resize(prev_mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
@@ -829,7 +832,7 @@ for n, id_ in tqdm(enumerate(train_ids), total=len(train_ids)):
     prev_mask = np.maximum(prev_mask, prev_mask_)
     X_train_mask[n] = prev_mask
     
-    msk_file = path+"/mask/"+os.listdir(path+"/mask/")[0]
+    msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
     mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     mask_ = imread(msk_file)
     mask_ = np.expand_dims(resize(mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
@@ -844,19 +847,19 @@ for n, id_ in tqdm(enumerate(train_ids), total=len(train_ids)):
 
 # Get and resize test images
 X_test = np.zeros((len(test_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=np.uint16)
-X_test_mask = np.zeros((len(test_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=np.bool)
+X_test_mask = np.zeros((len(test_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=bool)
 Y_test = np.zeros((len(test_ids), IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
 print('Getting and resizing test images ... ')
 sys.stdout.flush()
 for n, id_ in tqdm(enumerate(test_ids), total=len(test_ids)):
-    path = TEST_PATH + id_
-    im_file = path+"/image/"+os.listdir(path+"/image/")[0]
+    path = os.path.join(TEST_PATH, id_)
+    im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
     img = imread(im_file)
     if img.ndim == 3:
         img = img[0,:,:]
     img = np.expand_dims(resize(img, (IMG_HEIGHT, IMG_WIDTH), mode='constant', preserve_range=True),axis=-1)
     X_test[n] = img
-    prev_msk_file = path+"/prev_mask/"+os.listdir(path+"/prev_mask/")[0]
+    prev_msk_file = os.path.join(path, "prev_mask", os.listdir(os.path.join(path, "prev_mask"))[0])
     prev_mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     prev_mask_ = imread(prev_msk_file)
     prev_mask_ = np.expand_dims(resize(prev_mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
@@ -867,12 +870,12 @@ for n, id_ in tqdm(enumerate(test_ids), total=len(test_ids)):
     prev_mask = np.maximum(prev_mask, prev_mask_)
     X_test_mask[n] = prev_mask
     
-    msk_file = path+"/mask/"+os.listdir(path+"/mask/")[0]
+    msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
     mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     mask_ = imread(msk_file)
     mask_ = np.expand_dims(resize(mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
                                       preserve_range=True), axis=-1)
-            max_value = np.max(np.max(mask_))
+    max_value = np.max(np.max(mask_))
     mask_ = np.round(np.divide(mask_, np.full(mask_.shape, max_value)))
     mask_ = np.multiply(mask_, np.full(mask_.shape, max_value))
     mask = np.maximum(mask, mask_)
@@ -923,7 +926,7 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     # the shape of the weight maps has to be such that it can be element-wise
     # multiplied to the softmax output.
     weight_ip = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
-    mask_ip = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
+    mask_ip = tf.keras.Input(shape=input_shape, name="mask_input")
 
     if concatenation_level < 0 or concatenation_level > 4:
         print("Invalid concatenation level, setting concatenation level to 0.")
@@ -931,7 +934,7 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
 
     curr_level = 0
     if concatenation_level == curr_level:
-        in1 = [kl.Concatenate()([ip, mask_ip])
+        in1 = [L.Concatenate()([ip, mask_ip])]
     else:
         in1 = [ip]
         
@@ -943,14 +946,14 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     
     if concatenation_level > curr_level:
         # mask convolutions
-        convm1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mask_ip)
-        convm1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(convm1)
-        convm1 = kl.Dropout(0.1)(convm1)
-        mpoolm1 = kl.MaxPool2D()(convm1)
+        convm1 = L.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mask_ip)
+        convm1 = L.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(convm1)
+        convm1 = L.Dropout(0.1)(convm1)
+        mpoolm1 = L.MaxPool2D()(convm1)
 
     curr_level += 1
     if concatenation_level == curr_level:
-        in2 = [kl.Concatenate()([mpool1, mpoolm1])]
+        in2 = [L.Concatenate()([mpool1, mpoolm1])]
     else:
         in2 = [mpool1]
 
@@ -961,14 +964,14 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     
     if concatenation_level > curr_level:
         # mask convolutions
-        convm2 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpoolm1)
-        convm2 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(convm2)
-        convm2 = kl.Dropout(0.2)(convm2)
-        mpoolm2 = kl.MaxPool2D()(convm2)
+        convm2 = L.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpoolm1)
+        convm2 = L.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(convm2)
+        convm2 = L.Dropout(0.2)(convm2)
+        mpoolm2 = L.MaxPool2D()(convm2)
 
     curr_level += 1
     if concatenation_level == curr_level:
-        in3 = [kl.Concatenate()([mpool2, mpoolm2])]
+        in3 = [L.Concatenate()([mpool2, mpoolm2])]
     else:
         in3 = [mpool2]
 
@@ -979,14 +982,14 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     
     if concatenation_level > curr_level:
         # mask convolutions
-        convm3 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpoolm2)
-        convm3 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(convm3)
-        convm3 = kl.Dropout(0.3)(convm3)
-        mpoolm3 = kl.MaxPool2D()(convm3)
+        convm3 = L.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpoolm2)
+        convm3 = L.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(convm3)
+        convm3 = L.Dropout(0.3)(convm3)
+        mpoolm3 = L.MaxPool2D()(convm3)
 
     curr_level += 1
     if concatenation_level == curr_level:
-        in4 = [kl.Concatenate()([mpool3, mpoolm3])]
+        in4 = [L.Concatenate()([mpool3, mpoolm3])]
     else:
         in4 = [mpool3]
 
@@ -996,14 +999,14 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     mpool4 = L.MaxPool2D()(conv4)
     
     if concatenation_level > curr_level:
-        convm4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpoolm3)
-        convm4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(convm4)
-        convm4 = kl.Dropout(0.4)(convm4)
-        mpoolm4 = kl.MaxPool2D()(convm4)
+        convm4 = L.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpoolm3)
+        convm4 = L.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(convm4)
+        convm4 = L.Dropout(0.4)(convm4)
+        mpoolm4 = L.MaxPool2D()(convm4)
 
     curr_level += 1
     if concatenation_level == curr_level:
-        in5 = [kl.Concatenate()([mpool4, mpoolm4])]
+        in5 = [L.Concatenate()([mpool4, mpoolm4])]
     else:
         in5 = [mpool4]
 
@@ -1055,8 +1058,11 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
         code = f"model = make_weighted_loss_rescunet((IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), 2, CONCATENATION_LEVEL)\n" \
                f"adam = tf.keras.optimizers.Adam(learning_rate=LEARNING_RATE)\n" \
                f"model.compile(adam, loss=my_loss)\n" \
-               f"history = model.fit([X_train, wmap, X_train_mask], ycat, batch_size=BATCH_SIZE, epochs=EPOCHS)\n" \
-               f"plt.plot(history.history['loss'])"
+               f"early_stopping = EarlyStopping(patience=10, monitor='val_loss', restore_best_weights=True)\n" \
+               f"history = model.fit([X_train, wmap, X_train_mask], ycat, batch_size=BATCH_SIZE, epochs=EPOCHS, " \
+               f"validation_split=0.1, callbacks=early_stopping)\n" \
+               f"plt.plot(history.history['loss'])\n" \
+               f"plt.plot(history.history['val_loss'])"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """Save and download the model (can be loaded into PyJAMAS):"""
@@ -1075,7 +1081,7 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
 }
 
 try:
-    fh = gzip.open('/content/'+MODEL_FILE_NAME, "wb")
+    fh = gzip.open(os.path.join('/content', MODEL_FILE_NAME), "wb")
     pickle.dump(theclassifier, fh, PICKLE_PROTOCOL)
 
 except (IOError, OSError) as ex:
@@ -1085,7 +1091,7 @@ except (IOError, OSError) as ex:
 fh.close()
 
 from google.colab import files
-files.download('/content/'+MODEL_FILE_NAME)"""
+files.download(os.path.join('/content', MODEL_FILE_NAME))"""
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """Grab output layers for testing here in the notebook:"""

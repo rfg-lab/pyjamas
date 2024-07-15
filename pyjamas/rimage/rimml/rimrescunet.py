@@ -317,8 +317,8 @@ class ReSCUNet(rimrecurrentneuralnet):
 
         for n, id_ in enumerate(train_ids):
             print(f"Image number: {n}/{len(train_ids)}")
-            path = self.positive_training_folder + id_
-            im_file = path + "/image/" + os.listdir(path + "/image/")[0]
+            path = os.path.join(self.positive_training_folder, id_)
+            im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
             img = sio.imread(im_file)
             if img.ndim == 3:
                 img = img[0, :, :]
@@ -326,7 +326,7 @@ class ReSCUNet(rimrecurrentneuralnet):
                                               mode='constant', preserve_range=True), axis=-1)
             self.X_train[n] = img
 
-            prev_mask_file = path + "/prev_mask/" + os.listdir(path + "/prev_mask/")[0]
+            prev_mask_file = os.path.join(path, "prev_mask", os.listdir(os.path.join(path, "prev_mask"))[0])
             prev_mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
             prev_mask_ = sio.imread(prev_mask_file)
             prev_mask_ = numpy.expand_dims(st.resize(prev_mask_, (self.train_image_size[0], self.train_image_size[1]), order=3,
@@ -339,7 +339,7 @@ class ReSCUNet(rimrecurrentneuralnet):
             prev_mask = numpy.maximum(prev_mask, prev_mask_)
             self.X_train_mask[n] = prev_mask
 
-            msk_file = path + "/mask/" + os.listdir(path + "/mask/")[0]
+            msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
             mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
             mask_ = sio.imread(msk_file)
             mask_ = numpy.expand_dims(st.resize(mask_, (self.train_image_size[0], self.train_image_size[1]), order=3,
