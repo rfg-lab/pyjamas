@@ -452,7 +452,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuClassifiers, 'Apply classifier ...', None, self.classifiers.cbApplyClassifier)
 
         self.addMenuItem(self.menuClassifiers, 'Apply classifier to current slice ...', 'Shift+A',
-                         self.classifiers.cbApplyClassifierCurrentSlice)
+                         lambda: self.classifiers.cbApplyClassifier(firstSlice=self.curslice + 1, lastSlice=self.curslice + 1))
 
         self.menuClassifiers.addSeparator()
 

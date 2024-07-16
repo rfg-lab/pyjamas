@@ -1175,9 +1175,6 @@ files.download(os.path.join('/content', MODEL_FILE_NAME))"""
         else:
             return False
 
-    def cbApplyClassifierCurrentSlice(self):
-        return self.cbApplyClassifier(firstSlice=self.pjs.curslice + 1, lastSlice=self.pjs.curslice + 1)
-
     def cbApplyClassifier(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
                           wait_for_thread: bool = False) -> bool:    # Handle IO errors.
         """
