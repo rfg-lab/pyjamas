@@ -21,8 +21,10 @@ from typing import Optional, Tuple
 
 import skimage.io as sio
 import skimage.morphology as sm
+import skimage.measure as sme
 import skimage.segmentation as ss
 import skimage.transform as st
+import scipy.ndimage as ndimage
 
 import tensorflow as tf
 import tensorflow.keras.backend as kb
@@ -395,6 +397,21 @@ class ReSCUNet(rimrecurrentneuralnet):
                 = numpy.logical_or(testLabel[(therow - half_height):(therow + half_height),
                                    (thecol - half_width):(thecol + half_width)], yhat)
             testProb[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] = p
+
+        # perform postprocessing to fill holes and take only the one object that best matches the previous mask
+        testLabel = ndimage.binary_fill_holes(testLabel)
+        labelled_mask = sme.label(testLabel)
+        best_IOU = None
+        best_id = None
+        for this_id in numpy.unique(labelled_mask[labelled_mask > 0]):
+            this_region = labelled_mask == this_id
+            intersection = numpy.logical_and(this_region, prev_mask)
+            union = numpy.logical_or(this_region, prev_mask)
+            this_IOU = intersection / union
+            if best_id is None or this_IOU > best_IOU:
+                best_IOU = this_IOU
+                best_id = this_id
+        testLabel = labelled_mask == best_id
 
         if self.EROSION_WIDTH is not None and self.EROSION_WIDTH != 0:
             self.object_array = numpy.asarray(rimutils.extract_contours(
