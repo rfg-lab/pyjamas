@@ -1077,6 +1077,7 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     'mini_batch_size': BATCH_SIZE,
     'learning_rate': LEARNING_RATE,
     'classifier': model.get_weights(),
+    'concatenation_level': CONCATENATION_LEVEL,
 }
 
 try:
