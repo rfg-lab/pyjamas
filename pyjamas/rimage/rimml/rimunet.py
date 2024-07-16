@@ -244,15 +244,15 @@ class UNet(rimneuralnet):
         print('Getting and resizing train images and masks ... ')
 
         for n, id_ in enumerate(train_ids):
-            path = self.positive_training_folder + id_
-            im_file = path + "/image/" + os.listdir(path + "/image/")[0]
+            path = os.path.join(self.positive_training_folder, id_)
+            im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
             img = sio.imread(im_file)
             if img.ndim == 3:
                 img = img[0, :, :]
             img = numpy.expand_dims(st.resize(img, (self.train_image_size[0], self.train_image_size[1]), order=3,
                                               mode='constant', preserve_range=True), axis=-1)
             self.X_train[n] = img
-            msk_file = path + "/mask/" + os.listdir(path + "/mask/")[0]
+            msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
             mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
             mask_ = sio.imread(msk_file)
             mask_ = numpy.expand_dims(st.resize(mask_, (self.train_image_size[0], self.train_image_size[1]), order=3,

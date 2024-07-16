@@ -318,8 +318,8 @@ class RCBClassifiers(RCallback):
                 f"from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint\n" \
                 f"from tensorflow.keras.optimizers import Adam\n" \
                 f"from tensorflow.keras.preprocessing import image\n" \
-                f"from tensorflow.keras import backend as K\n" \
-                f"from tensorflow.keras import layers as L"
+                f"from tensorflow.keras import backend as kb\n" \
+                f"from tensorflow.keras import layers as kl"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = f"Set some parameters:"
@@ -327,7 +327,7 @@ class RCBClassifiers(RCallback):
 
         rows, cols = parameters.get('train_image_size', rimunet.UNet.TRAIN_IMAGE_SIZE[0:2])
         code =  f"BATCH_SIZE = {parameters.get('mini_batch_size', rimunet.UNet.BATCH_SIZE)}\n" \
-                f"CLASSIFIER_TYPE = {classifier_types.UNET.value}\n" \
+                f"CLASSIFIER_TYPE = '{classifier_types.UNET.value}'\n" \
                 f"EPOCHS = {parameters.get('epochs', rimunet.UNet.EPOCHS)}\n" \
                 f"LEARNING_RATE = {parameters.get('learning_rate', rimunet.UNet.LEARNING_RATE)}\n" \
                 f"IMG_WIDTH = {cols}\n" \
@@ -409,14 +409,14 @@ W_train = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, 1), dtype=float)
 print('Getting and resizing train images and masks ... ')
 sys.stdout.flush()
 for n, id_ in tqdm(enumerate(train_ids), total=len(train_ids)):
-    path = TRAIN_PATH + id_
-    im_file = path+"/image/"+os.listdir(path+"/image/")[0]
+    path = os.path.join(TRAIN_PATH, id_)
+    im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
     img = imread(im_file)
     if img.ndim == 3:
         img = img[0,:,:]
     img = np.expand_dims(resize(img, (IMG_HEIGHT, IMG_WIDTH), mode='constant', preserve_range=True),axis=-1)
     X_train[n] = img
-    msk_file = path+"/mask/"+os.listdir(path+"/mask/")[0]
+    msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
     mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     mask_ = imread(msk_file)
     mask_ = np.expand_dims(resize(mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
@@ -432,14 +432,14 @@ Y_test = np.zeros((len(test_ids), IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
 print('Getting and resizing test images ... ')
 sys.stdout.flush()
 for n, id_ in tqdm(enumerate(test_ids), total=len(test_ids)):
-    path = TEST_PATH + id_
-    im_file = path+"/image/"+os.listdir(path+"/image/")[0]
+    path = os.path.join(TEST_PATH, id_)
+    im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
     img = imread(im_file)
     if img.ndim == 3:
         img = img[0,:,:]
     img = np.expand_dims(resize(img, (IMG_HEIGHT, IMG_WIDTH), mode='constant', preserve_range=True),axis=-1)
     X_test[n] = img
-    msk_file = path+"/mask/"+os.listdir(path+"/mask/")[0]
+    msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
     mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     mask_ = imread(msk_file)
     mask_ = np.expand_dims(resize(mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
@@ -463,7 +463,7 @@ wmap[..., 1] = W_train.squeeze()"""
         text = """Define loss function and build UNet:"""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
-        code = """_epsilon = tf.convert_to_tensor(K.epsilon(), np.float32)
+        code = """_epsilon = tf.convert_to_tensor(kb.epsilon(), np.float32)
 
 def my_loss(target, output):
     \"\"\"
@@ -493,63 +493,63 @@ def make_weighted_loss_unet(input_shape, n_classes):
     weight_ip = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
 
     # adding the layers
-    conv1 = L.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(ip)
-    conv1 = L.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv1)
-    conv1 = L.Dropout(0.1)(conv1)
-    mpool1 = L.MaxPool2D()(conv1)
+    conv1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(ip)
+    conv1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv1)
+    conv1 = kl.Dropout(0.1)(conv1)
+    mpool1 = kl.MaxPool2D()(conv1)
 
-    conv2 = L.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool1)
-    conv2 = L.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv2)
-    conv2 = L.Dropout(0.2)(conv2)
-    mpool2 = L.MaxPool2D()(conv2)
+    conv2 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool1)
+    conv2 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv2)
+    conv2 = kl.Dropout(0.2)(conv2)
+    mpool2 = kl.MaxPool2D()(conv2)
 
-    conv3 = L.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool2)
-    conv3 = L.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv3)
-    conv3 = L.Dropout(0.3)(conv3)
-    mpool3 = L.MaxPool2D()(conv3)
+    conv3 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool2)
+    conv3 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv3)
+    conv3 = kl.Dropout(0.3)(conv3)
+    mpool3 = kl.MaxPool2D()(conv3)
 
-    conv4 = L.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool3)
-    conv4 = L.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv4)
-    conv4 = L.Dropout(0.4)(conv4)
-    mpool4 = L.MaxPool2D()(conv4)
+    conv4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool3)
+    conv4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv4)
+    conv4 = kl.Dropout(0.4)(conv4)
+    mpool4 = kl.MaxPool2D()(conv4)
 
-    conv5 = L.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool4)
-    conv5 = L.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv5)
-    conv5 = L.Dropout(0.5)(conv5)
+    conv5 = kl.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool4)
+    conv5 = kl.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv5)
+    conv5 = kl.Dropout(0.5)(conv5)
 
-    up6 = L.Conv2DTranspose(512, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv5)
-    conv6 = L.Concatenate()([up6, conv4])
-    conv6 = L.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
-    conv6 = L.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
-    conv6 = L.Dropout(0.4)(conv6)
+    up6 = kl.Conv2DTranspose(512, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv5)
+    conv6 = kl.Concatenate()([up6, conv4])
+    conv6 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
+    conv6 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
+    conv6 = kl.Dropout(0.4)(conv6)
 
-    up7 = L.Conv2DTranspose(256, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv6)
-    conv7 = L.Concatenate()([up7, conv3])
-    conv7 = L.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
-    conv7 = L.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
-    conv7 = L.Dropout(0.3)(conv7)
+    up7 = kl.Conv2DTranspose(256, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv6)
+    conv7 = kl.Concatenate()([up7, conv3])
+    conv7 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
+    conv7 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
+    conv7 = kl.Dropout(0.3)(conv7)
 
-    up8 = L.Conv2DTranspose(128, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv7)
-    conv8 = L.Concatenate()([up8, conv2])
-    conv8 = L.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
-    conv8 = L.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
-    conv8 = L.Dropout(0.2)(conv8)
+    up8 = kl.Conv2DTranspose(128, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv7)
+    conv8 = kl.Concatenate()([up8, conv2])
+    conv8 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
+    conv8 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
+    conv8 = kl.Dropout(0.2)(conv8)
 
-    up9 = L.Conv2DTranspose(64, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv8)
-    conv9 = L.Concatenate()([up9, conv1])
-    conv9 = L.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
-    conv9 = L.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
-    conv9 = L.Dropout(0.1)(conv9)
+    up9 = kl.Conv2DTranspose(64, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv8)
+    conv9 = kl.Concatenate()([up9, conv1])
+    conv9 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
+    conv9 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
+    conv9 = kl.Dropout(0.1)(conv9)
 
-    c10 = L.Conv2D(n_classes, 1, activation='softmax', kernel_initializer='he_normal', name="unet-activation")(conv9)
+    c10 = kl.Conv2D(n_classes, 1, activation='softmax', kernel_initializer='he_normal', name="unet-activation")(conv9)
 
     # Add a few non trainable layers to mimic the computation of the crossentropy
     # loss, so that the actual loss function just has to peform the
     # aggregation.
-    c11 = L.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
-    c11 = L.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
-    c11 = L.Lambda(lambda x: K.log(x))(c11)
-    weighted_sm = L.multiply([c11, weight_ip])
+    c11 = kl.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
+    c11 = kl.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
+    c11 = kl.Lambda(lambda x: kb.log(x))(c11)
+    weighted_sm = kl.multiply([c11, weight_ip])
 
     model = Model(inputs=[ip, weight_ip], outputs=[weighted_sm])
     return model"""
@@ -561,8 +561,10 @@ def make_weighted_loss_unet(input_shape, n_classes):
         code =  f"model = make_weighted_loss_unet((IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), 2)\n" \
                 f"adam = tf.keras.optimizers.Adam(learning_rate=LEARNING_RATE)\n" \
                 f"model.compile(adam, loss=my_loss)\n" \
-                f"history = model.fit([X_train, wmap], ycat, batch_size=BATCH_SIZE, epochs=EPOCHS)\n" \
-                f"plt.plot(history.history['loss'])"
+                f"early_stopping = EarlyStopping(patience=10, monitor='val_loss', restore_best_weights=True)\n" \
+                f"history = model.fit([X_train, wmap], ycat, batch_size=BATCH_SIZE, epochs=EPOCHS, callbacks=early_stopping, validation_split=0.1)\n" \
+                f"plt.plot(history.history['loss'])\n" \
+                f"plt.plot(history.history['val_loss'])\n"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """Save and download the model (can be loaded into PyJAMAS):"""
@@ -580,7 +582,7 @@ def make_weighted_loss_unet(input_shape, n_classes):
 }
 
 try:
-    fh = gzip.open('/content/'+MODEL_FILE_NAME, "wb")
+    fh = gzip.open(os.path.join('/content', MODEL_FILE_NAME), "wb")
     pickle.dump(theclassifier, fh, PICKLE_PROTOCOL)
 
 except (IOError, OSError) as ex:
@@ -590,7 +592,7 @@ except (IOError, OSError) as ex:
 fh.close()
 
 from google.colab import files
-files.download('/content/'+MODEL_FILE_NAME)"""
+files.download(os.path.join('/content', MODEL_FILE_NAME))"""
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """Grab output layers for testing here in the notebook:"""
@@ -598,7 +600,7 @@ files.download('/content/'+MODEL_FILE_NAME)"""
 
         code = f"image_input = model.get_layer('image_input').input\n" \
                f"softmax_output = model.get_layer('unet-activation').output\n" \
-               f"predictor = K.function([image_input], [softmax_output])"
+               f"predictor = kb.function([image_input], [softmax_output])"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """Sample test for the first image in the test set (set ind=i for the (i+1)th image):"""
@@ -704,7 +706,7 @@ files.download('/content/'+MODEL_FILE_NAME)"""
                f"import pandas as pd\n" \
                f"from itertools import chain\n" \
                f"import tensorflow as tf\n" \
-               f"import tensorflow.keras.backend as kb" \
+               f"import tensorflow.keras.backend as kb\n" \
                f"import tensorflow.keras.utils as ku\n" \
                f"from tensorflow.keras.metrics import MeanIoU\n" \
                f"from tensorflow.keras.models import Model, load_model\n" \
@@ -718,8 +720,8 @@ files.download('/content/'+MODEL_FILE_NAME)"""
                f"from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint\n" \
                f"from tensorflow.keras.optimizers import Adam\n" \
                f"from tensorflow.keras.preprocessing import image\n" \
-               f"from tensorflow.keras import backend as K\n" \
-               f"from tensorflow.keras import layers as L"
+               f"from tensorflow.keras import backend as kb\n" \
+               f"from tensorflow.keras import layers as kl"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = f"Set some parameters:"
@@ -729,7 +731,7 @@ files.download('/content/'+MODEL_FILE_NAME)"""
         code =  f"BATCH_SIZE = {parameters.get('mini_batch_size', rimrescunet.ReSCUNet.BATCH_SIZE)}\n" \
                 f"EPOCHS = {parameters.get('epochs', rimrescunet.ReSCUNet.EPOCHS)}\n" \
                 f"LEARNING_RATE = {parameters.get('learning_rate', rimrescunet.ReSCUNet.LEARNING_RATE)}\n" \
-                f"CLASSIFIER_TYPE = {classifier_types.RESCUNET.value}\n" \
+                f"CLASSIFIER_TYPE = '{classifier_types.RESCUNET.value}'\n" \
                 f"CONCATENATION_LEVEL = {parameters.get('concatenation_level', rimrescunet.ReSCUNet.CONCATENATION_LEVEL)}\n" \
                 f"IMG_WIDTH = {cols}\n" \
                 f"IMG_HEIGHT = {rows}\n" \
@@ -805,20 +807,20 @@ train_ids = next(os.walk(TRAIN_PATH))[1]
 test_ids = next(os.walk(TEST_PATH))[1]
 
 X_train = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=np.uint16)
-X_train_mask = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=np.bool)
+X_train_mask = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=bool)
 Y_train = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
 W_train = np.zeros((len(train_ids), IMG_HEIGHT, IMG_WIDTH, 1), dtype=float)
 print('Getting and resizing train images and masks ... ')
 sys.stdout.flush()
 for n, id_ in tqdm(enumerate(train_ids), total=len(train_ids)):
-    path = TRAIN_PATH + id_
-    im_file = path+"/image/"+os.listdir(path+"/image/")[0]
+    path = os.path.join(TRAIN_PATH, id_)
+    im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
     img = imread(im_file)
     if img.ndim == 3:
         img = img[0,:,:]
     img = np.expand_dims(resize(img, (IMG_HEIGHT, IMG_WIDTH), mode='constant', preserve_range=True),axis=-1)
     X_train[n] = img
-    prev_msk_file = path+"/prev_mask/"+os.listdir(path+"/prev_mask/")[0]
+    prev_msk_file = os.path.join(path, "prev_mask", os.listdir(os.path.join(path, "prev_mask"))[0])
     prev_mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     prev_mask_ = imread(prev_msk_file)
     prev_mask_ = np.expand_dims(resize(prev_mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
@@ -829,7 +831,7 @@ for n, id_ in tqdm(enumerate(train_ids), total=len(train_ids)):
     prev_mask = np.maximum(prev_mask, prev_mask_)
     X_train_mask[n] = prev_mask
     
-    msk_file = path+"/mask/"+os.listdir(path+"/mask/")[0]
+    msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
     mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     mask_ = imread(msk_file)
     mask_ = np.expand_dims(resize(mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
@@ -844,19 +846,19 @@ for n, id_ in tqdm(enumerate(train_ids), total=len(train_ids)):
 
 # Get and resize test images
 X_test = np.zeros((len(test_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=np.uint16)
-X_test_mask = np.zeros((len(test_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=np.bool)
+X_test_mask = np.zeros((len(test_ids), IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), dtype=bool)
 Y_test = np.zeros((len(test_ids), IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
 print('Getting and resizing test images ... ')
 sys.stdout.flush()
 for n, id_ in tqdm(enumerate(test_ids), total=len(test_ids)):
-    path = TEST_PATH + id_
-    im_file = path+"/image/"+os.listdir(path+"/image/")[0]
+    path = os.path.join(TEST_PATH, id_)
+    im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
     img = imread(im_file)
     if img.ndim == 3:
         img = img[0,:,:]
     img = np.expand_dims(resize(img, (IMG_HEIGHT, IMG_WIDTH), mode='constant', preserve_range=True),axis=-1)
     X_test[n] = img
-    prev_msk_file = path+"/prev_mask/"+os.listdir(path+"/prev_mask/")[0]
+    prev_msk_file = os.path.join(path, "prev_mask", os.listdir(os.path.join(path, "prev_mask"))[0])
     prev_mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     prev_mask_ = imread(prev_msk_file)
     prev_mask_ = np.expand_dims(resize(prev_mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
@@ -867,12 +869,12 @@ for n, id_ in tqdm(enumerate(test_ids), total=len(test_ids)):
     prev_mask = np.maximum(prev_mask, prev_mask_)
     X_test_mask[n] = prev_mask
     
-    msk_file = path+"/mask/"+os.listdir(path+"/mask/")[0]
+    msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
     mask = np.zeros((IMG_HEIGHT, IMG_WIDTH, 1), dtype=bool)
     mask_ = imread(msk_file)
     mask_ = np.expand_dims(resize(mask_, (IMG_HEIGHT, IMG_WIDTH), mode='constant', 
                                       preserve_range=True), axis=-1)
-            max_value = np.max(np.max(mask_))
+    max_value = np.max(np.max(mask_))
     mask_ = np.round(np.divide(mask_, np.full(mask_.shape, max_value)))
     mask_ = np.multiply(mask_, np.full(mask_.shape, max_value))
     mask = np.maximum(mask, mask_)
@@ -894,7 +896,7 @@ wmap[..., 1] = W_train.squeeze()"""
         text = """Define loss function and build UNet:"""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
-        code = """_epsilon = tf.convert_to_tensor(K.epsilon(), np.float32)
+        code = """_epsilon = tf.convert_to_tensor(kb.epsilon(), np.float32)
 
 def my_loss(target, output):
     \"\"\"
@@ -923,7 +925,7 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     # the shape of the weight maps has to be such that it can be element-wise
     # multiplied to the softmax output.
     weight_ip = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
-    mask_ip = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
+    mask_ip = tf.keras.Input(shape=input_shape, name="mask_input")
 
     if concatenation_level < 0 or concatenation_level > 4:
         print("Invalid concatenation level, setting concatenation level to 0.")
@@ -931,15 +933,15 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
 
     curr_level = 0
     if concatenation_level == curr_level:
-        in1 = [kl.Concatenate()([ip, mask_ip])
+        in1 = [kl.Concatenate()([ip, mask_ip])]
     else:
         in1 = [ip]
         
     # adding the layers
-    conv1 = L.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(in1[0])
-    conv1 = L.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv1)
-    conv1 = L.Dropout(0.1)(conv1)
-    mpool1 = L.MaxPool2D()(conv1)
+    conv1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(in1[0])
+    conv1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv1)
+    conv1 = kl.Dropout(0.1)(conv1)
+    mpool1 = kl.MaxPool2D()(conv1)
     
     if concatenation_level > curr_level:
         # mask convolutions
@@ -954,10 +956,10 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     else:
         in2 = [mpool1]
 
-    conv2 = L.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(in2[0])
-    conv2 = L.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv2)
-    conv2 = L.Dropout(0.2)(conv2)
-    mpool2 = L.MaxPool2D()(conv2)
+    conv2 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(in2[0])
+    conv2 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv2)
+    conv2 = kl.Dropout(0.2)(conv2)
+    mpool2 = kl.MaxPool2D()(conv2)
     
     if concatenation_level > curr_level:
         # mask convolutions
@@ -972,10 +974,10 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     else:
         in3 = [mpool2]
 
-    conv3 = L.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(in3[0])
-    conv3 = L.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv3)
-    conv3 = L.Dropout(0.3)(conv3)
-    mpool3 = L.MaxPool2D()(conv3)
+    conv3 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(in3[0])
+    conv3 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv3)
+    conv3 = kl.Dropout(0.3)(conv3)
+    mpool3 = kl.MaxPool2D()(conv3)
     
     if concatenation_level > curr_level:
         # mask convolutions
@@ -990,10 +992,10 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     else:
         in4 = [mpool3]
 
-    conv4 = L.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(in4[0])
-    conv4 = L.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv4)
-    conv4 = L.Dropout(0.4)(conv4)
-    mpool4 = L.MaxPool2D()(conv4)
+    conv4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(in4[0])
+    conv4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv4)
+    conv4 = kl.Dropout(0.4)(conv4)
+    mpool4 = kl.MaxPool2D()(conv4)
     
     if concatenation_level > curr_level:
         convm4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpoolm3)
@@ -1007,43 +1009,43 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     else:
         in5 = [mpool4]
 
-    conv5 = L.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(in5[0])
-    conv5 = L.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv5)
-    conv5 = L.Dropout(0.5)(conv5)
+    conv5 = kl.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(in5[0])
+    conv5 = kl.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv5)
+    conv5 = kl.Dropout(0.5)(conv5)
 
-    up6 = L.Conv2DTranspose(512, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv5)
-    conv6 = L.Concatenate()([up6, conv4])
-    conv6 = L.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
-    conv6 = L.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
-    conv6 = L.Dropout(0.4)(conv6)
+    up6 = kl.Conv2DTranspose(512, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv5)
+    conv6 = kl.Concatenate()([up6, conv4])
+    conv6 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
+    conv6 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
+    conv6 = kl.Dropout(0.4)(conv6)
 
-    up7 = L.Conv2DTranspose(256, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv6)
-    conv7 = L.Concatenate()([up7, conv3])
-    conv7 = L.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
-    conv7 = L.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
-    conv7 = L.Dropout(0.3)(conv7)
+    up7 = kl.Conv2DTranspose(256, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv6)
+    conv7 = kl.Concatenate()([up7, conv3])
+    conv7 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
+    conv7 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
+    conv7 = kl.Dropout(0.3)(conv7)
 
-    up8 = L.Conv2DTranspose(128, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv7)
-    conv8 = L.Concatenate()([up8, conv2])
-    conv8 = L.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
-    conv8 = L.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
-    conv8 = L.Dropout(0.2)(conv8)
+    up8 = kl.Conv2DTranspose(128, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv7)
+    conv8 = kl.Concatenate()([up8, conv2])
+    conv8 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
+    conv8 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
+    conv8 = kl.Dropout(0.2)(conv8)
 
-    up9 = L.Conv2DTranspose(64, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv8)
-    conv9 = L.Concatenate()([up9, conv1])
-    conv9 = L.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
-    conv9 = L.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
-    conv9 = L.Dropout(0.1)(conv9)
+    up9 = kl.Conv2DTranspose(64, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv8)
+    conv9 = kl.Concatenate()([up9, conv1])
+    conv9 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
+    conv9 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
+    conv9 = kl.Dropout(0.1)(conv9)
 
-    c10 = L.Conv2D(n_classes, 1, activation='softmax', kernel_initializer='he_normal', name="unet-activation")(conv9)
+    c10 = kl.Conv2D(n_classes, 1, activation='softmax', kernel_initializer='he_normal', name="unet-activation")(conv9)
 
     # Add a few non trainable layers to mimic the computation of the crossentropy
     # loss, so that the actual loss function just has to peform the
     # aggregation.
-    c11 = L.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
-    c11 = L.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
-    c11 = L.Lambda(lambda x: K.log(x))(c11)
-    weighted_sm = L.multiply([c11, weight_ip])
+    c11 = kl.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
+    c11 = kl.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
+    c11 = kl.Lambda(lambda x: kb.log(x))(c11)
+    weighted_sm = kl.multiply([c11, weight_ip])
 
     model = Model(inputs=[ip, weight_ip, mask_ip], outputs=[weighted_sm])
     return model"""
@@ -1055,8 +1057,11 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
         code = f"model = make_weighted_loss_rescunet((IMG_HEIGHT, IMG_WIDTH, IMG_CHANNELS), 2, CONCATENATION_LEVEL)\n" \
                f"adam = tf.keras.optimizers.Adam(learning_rate=LEARNING_RATE)\n" \
                f"model.compile(adam, loss=my_loss)\n" \
-               f"history = model.fit([X_train, wmap, X_train_mask], ycat, batch_size=BATCH_SIZE, epochs=EPOCHS)\n" \
-               f"plt.plot(history.history['loss'])"
+               f"early_stopping = EarlyStopping(patience=10, monitor='val_loss', restore_best_weights=True)\n" \
+               f"history = model.fit([X_train, wmap, X_train_mask], ycat, batch_size=BATCH_SIZE, epochs=EPOCHS, " \
+               f"validation_split=0.1, callbacks=early_stopping)\n" \
+               f"plt.plot(history.history['loss'])\n" \
+               f"plt.plot(history.history['val_loss'])"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """Save and download the model (can be loaded into PyJAMAS):"""
@@ -1072,10 +1077,11 @@ def make_weighted_loss_rescunet(input_shape, n_classes, concatenation_level):
     'mini_batch_size': BATCH_SIZE,
     'learning_rate': LEARNING_RATE,
     'classifier': model.get_weights(),
+    'concatenation_level': CONCATENATION_LEVEL,
 }
 
 try:
-    fh = gzip.open('/content/'+MODEL_FILE_NAME, "wb")
+    fh = gzip.open(os.path.join('/content', MODEL_FILE_NAME), "wb")
     pickle.dump(theclassifier, fh, PICKLE_PROTOCOL)
 
 except (IOError, OSError) as ex:
@@ -1085,15 +1091,16 @@ except (IOError, OSError) as ex:
 fh.close()
 
 from google.colab import files
-files.download('/content/'+MODEL_FILE_NAME)"""
+files.download(os.path.join('/content', MODEL_FILE_NAME))"""
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """Grab output layers for testing here in the notebook:"""
         nb['cells'].append(nbf.v4.new_markdown_cell(text))
 
         code = f"image_input = model.get_layer('image_input').input\n" \
+               f"mask_input = model.get_layer('mask_input').input\n" \
                f"softmax_output = model.get_layer('unet-activation').output\n" \
-               f"predictor = K.function([image_input], [softmax_output])"
+               f"predictor = kb.function([image_input, mask_input], [softmax_output])"
         nb['cells'].append(nbf.v4.new_code_cell(code))
 
         text = """Sample test for the first image in the test set (set ind=i for the (i+1)th image):"""
