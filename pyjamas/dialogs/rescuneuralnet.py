@@ -230,7 +230,7 @@ class ReSCUNeuralNetDialog(ClassifierDialogABC):
         ReSCUNeuralNetDialog.erosion_width = int(self.lnErosionWidth.text())
         ReSCUNeuralNetDialog.generate_notebook = self.cbGenerateNotebook.isChecked()
         ReSCUNeuralNetDialog.notebook_path = self.notebook_path_edit.text()
-        ReSCUNeuralNetDialog.concatenation_level = int(self.lnErosionWidth.text())
+        ReSCUNeuralNetDialog.concatenation_level = int(self.lnConcatenationLevel.text())
 
         return {
             'positive_training_folder': ReSCUNeuralNetDialog.positive_training_folder,
