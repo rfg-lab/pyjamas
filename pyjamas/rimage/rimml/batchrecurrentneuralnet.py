@@ -90,7 +90,7 @@ class BatchRecurrentNeuralNet(BatchML):
                         continue
 
                     this_object_array, this_prob_array = self.image_classifier.predict(theimage, this_mask)
-                    self.object_arrays[index].append(this_object_array)
+                    self.object_arrays[index].append(this_object_array[0])
                     self.prob_arrays[index].append(this_prob_array)
                     self.object_ids[index].append(self.object_ids[index - 1][obj_num])
 
@@ -99,7 +99,6 @@ class BatchRecurrentNeuralNet(BatchML):
 
             if progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
-
         return True
 
     def reset_objects(self, n_frames: int) -> bool:

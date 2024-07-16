@@ -452,7 +452,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuClassifiers, 'Apply classifier ...', None, self.classifiers.cbApplyClassifier)
 
         self.addMenuItem(self.menuClassifiers, 'Apply classifier to current slice ...', 'Shift+A',
-                         partial(self.classifiers.cbApplyClassifier, theslices=numpy.array(self.curslice + 1, self.curslice + 1)))
+                         self.classifiers.cbApplyClassifierCurrentSlice)
 
         self.menuClassifiers.addSeparator()
 
@@ -660,6 +660,7 @@ class PyJAMAS(QtCore.QObject):
         self._agraphicsitem_ = None  # Stores a graphicsitem transiently (e.g. a rectangle as it is being dragged).
 
         self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)
+        self.curslice: int = 0
         self.slicetracker: tuple = None
 
         return True
