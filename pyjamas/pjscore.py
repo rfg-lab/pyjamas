@@ -205,10 +205,22 @@ class PyJAMAS(QtCore.QObject):
         self.threadpool = QtCore.QThreadPool()
         # print("Multithreading with maximum %d threads" % self.threadpool.maxThreadCount())
 
+        self.io = rcallbacks.rcbio.RCBIO(self)
+        self.options = rcallbacks.rcboptions.RCBOptions(self)
+        self.image = rcallbacks.rcbimage.RCBImage(self)
+        self.classifiers = rcallbacks.rcbclassifiers.RCBClassifiers(self)
+        self.annotations = rcallbacks.rcbannotations.RCBAnnotations(self)
+        self.measurements = rcallbacks.rcbmeasure.RCBMeasure(self)
+        self.batch = rcallbacks.rcbbatchprocess.RCBBatchProcess(self)
+        self.plugins = rcallbacks.rcbplugins.RCBPlugins(self)
+        self.about = rcallbacks.rcbabout.RCBAbout(self)
+
+        # Time slider and default image
+        self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
+        self.io.cbLoadTimeSeries(PyJAMAS.logo_path)
+
         # IO MENU ----------------------------------------------------------------------
         # Load image action
-        self.io = rcallbacks.rcbio.RCBIO(self)
-
         self.addMenuItem(self.menuIO, 'Load image ...', 't',
                          self.io.cbLoadTimeSeries)
 
@@ -284,7 +296,6 @@ class PyJAMAS(QtCore.QObject):
 
         # OPTIONS MENU ----------------------------------------------------------------------
         # Set brush size.
-        self.options = rcallbacks.rcboptions.RCBOptions(self)
 
         self.addMenuItem(self.menuOptions, 'Undo',
                          'Ctrl+Z',
@@ -325,7 +336,6 @@ class PyJAMAS(QtCore.QObject):
         self.menubar.addMenu(self.menuOptions)
 
         # IMAGE MENU ----------------------------------------------------------------------
-        self.image = rcallbacks.rcbimage.RCBImage(self)
 
         # Adjust contrast
         self.addMenuItem(self.menuImage, 'Adjust contrast ...', 'Shift+C',
@@ -433,7 +443,6 @@ class PyJAMAS(QtCore.QObject):
         # Classifiers.
         self.menuImage.addMenu(self.menuClassifiers)
         # -- Display Classifier: YellowBrick?
-        self.classifiers = rcallbacks.rcbclassifiers.RCBClassifiers(self)
         self.addMenuItem(self.menuClassifiers, 'Create and train logistic regression model ...', None,
                          self.classifiers.cbCreateLR)
         self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', None,
@@ -482,13 +491,8 @@ class PyJAMAS(QtCore.QObject):
 
         self.menubar.addMenu(self.menuImage)
 
-        # Time slider
-        self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
-
         # ANNOTATIONS MENU ----------------------------------------------------------------------
         # No annotations.
-        self.annotations = rcallbacks.rcbannotations.RCBAnnotations(self)
-
         self.addMenuItem(self.menuAnnotations, 'No annotations', 'n', self.annotations.cbNoAnn)
 
         self.addMenuItem(self.menuAnnotations, 'Hide/display annotations', 'h', self.annotations.cbHideAnn)
@@ -563,14 +567,11 @@ class PyJAMAS(QtCore.QObject):
         self.menubar.addMenu(self.menuAnnotations)
 
         # MEASUREMENTS MENU --------------------------------------------------------------------
-        self.measurements = rcallbacks.rcbmeasure.RCBMeasure(self)
-
         self.addMenuItem(self.menuMeasurements, 'Measure polylines ...', None, self.measurements.cbMeasurePoly)
 
         self.menubar.addMenu(self.menuMeasurements)
 
         # BATCH MENU ---------------------------------------------------------------------------
-        self.batch = rcallbacks.rcbbatchprocess.RCBBatchProcess(self)
         # Max project and concatenate.
         self.addMenuItem(self.menuBatch, "Max project and concatenate ...", None,
                          partial(self.batch.cbBatchProjectConcat,
@@ -597,7 +598,6 @@ class PyJAMAS(QtCore.QObject):
 
         # PLUGINS MENU ---------------------------------------------------------------------------
         # Install plugin.
-        self.plugins = rcallbacks.rcbplugins.RCBPlugins(self)
         self.addMenuItem(self.menuPlugins, "Install plugin ...", None,
                          self.plugins.cbInstallPlugin)
 
@@ -613,7 +613,6 @@ class PyJAMAS(QtCore.QObject):
 
         # PyJAMAS MENU ---------------------------------------------------------------------------
         # About.
-        self.about = rcallbacks.rcbabout.RCBAbout(self)
         self.addMenuItem(self.menuHelp, "About", None,
                          self.about.cbAbout)
 
@@ -623,7 +622,7 @@ class PyJAMAS(QtCore.QObject):
         self.retranslateUi()
 
         # Init UI.
-        self.io.cbLoadTimeSeries(PyJAMAS.logo_path)
+        # self.io.cbLoadTimeSeries(PyJAMAS.logo_path)
         QtCore.QMetaObject.connectSlotsByName(self.MainWindow)
 
         self.gView.show()
@@ -660,7 +659,6 @@ class PyJAMAS(QtCore.QObject):
         self._agraphicsitem_ = None  # Stores a graphicsitem transiently (e.g. a rectangle as it is being dragged).
 
         self.undo_stack: SizedStack = SizedStack(PyJAMAS.undo_stack_size)
-        self.curslice: int = 0
         self.slicetracker: tuple = None
 
         return True
