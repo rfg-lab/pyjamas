@@ -70,6 +70,7 @@ setuptools.setup(
                       "scipy>=1.10.1", "seaborn>=0.13.0", "setuptools>=67.8.0",
                       "shapely>=2.0.1",
                       "tensorflow==2.13.0", ## 6.4.2 is the last version that works in Windows 11 2024/04/27
+                      "tomlkit>=0.13.0",
                      ],
     python_requires='>=3.8',
     entry_points={
