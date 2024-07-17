@@ -34,7 +34,7 @@ cbChangeDisplayTheme = ""
 
 # Image menu -------------------------
 cbAdjustContrast = "Shift+C"
-cbPlay = '\\'
+cbPlay = '\'
 cbRotateImageCW = "Shift+Right"
 cbRotateImageCCW = "Shift+Left"
 cbFlipImageLR = "Alt+Right"
