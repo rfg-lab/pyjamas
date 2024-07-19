@@ -318,6 +318,8 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuOptions, 'Dark/light display theme', 'cbChangeDisplayTheme',
                          self.options.cbChangeDisplayTheme)
 
+        self.addMenuItem(self.menuOptions, 'Change key bindings ...', 'cbChangeKeyBindings', self.options.cbChangeKeyBindings)
+
         self.menubar.addMenu(self.menuOptions)
 
         # IMAGE MENU ----------------------------------------------------------------------
@@ -725,9 +727,11 @@ class PyJAMAS(QtCore.QObject):
 
             # There are other possible values for the ShortcutContext in Qt.ShortcutContext. This is key for shortcuts to work when setNativeMenuBar(True) is used.
             newAction.setShortcutContext(QtCore.Qt.ShortcutContext.WidgetWithChildrenShortcut)
-            newShortcut = QtGui.QShortcut(QtGui.QKeySequence(theshortcut),
-                                              self.MainWindow)
+            newShortcut = QtGui.QShortcut(QtGui.QKeySequence(theshortcut), self.MainWindow)
             newShortcut.activated.connect(thecallbackfunction)
+            newAction.setData({'shortcut': newShortcut, 'callback': thecallbackfunction})
+        else:
+            newAction.setData({'shortcut': None, 'callback': thecallbackfunction})
 
         themenu.addAction(newAction)
 
@@ -1225,6 +1229,13 @@ class PyJAMAS(QtCore.QObject):
         self.polyline_ids[arange[0]:arange[1]] = polyline_ids
 
         return True
+
+
+class metaAction(QtGui.QAction):
+    """
+    An extension of the PyQt6 QAction class that allows for storage and retrieval of shortcuts and signals.
+    """
+
 def main():
     aPyJAMA: PyJAMAS = PyJAMAS()
     sys.exit(aPyJAMA.app.exec())

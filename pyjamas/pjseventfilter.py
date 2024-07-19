@@ -28,6 +28,7 @@ from pyjamas.rannotations.rpolyline import RPolyline
 from skimage.morphology import binary_erosion, binary_dilation, disk, label
 
 from matplotlib import pyplot as plt
+import time
 
 class PJSEventFilter(QtCore.QObject):
     POLYLINE_MOVE_STEP: int = 1
@@ -59,7 +60,6 @@ class PJSEventFilter(QtCore.QObject):
         :param event:
         :return:
         """
-
         # IMPORTANT!!!!! ------------
         # CAPTURE MOUSE EVENTS HERE!!! SEE BELOW (elif) FOR KEYBOARD EVENTS.
         if type(source) == QtWidgets.QWidget:

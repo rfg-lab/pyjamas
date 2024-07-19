@@ -17,15 +17,19 @@
 """
 
 import os
+import re
+import tomlkit
 from typing import Callable, Optional
 
 import matplotlib.pyplot as plt
 import matplotlib as mpl
-from PyQt6 import QtWidgets
+from PyQt6 import QtWidgets, QtGui, QtCore
 
 from pyjamas.pjscore import undo_modes
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimcore import rimage
+from pyjamas.dialogs.configurekeybindingsdialog import ConfigureKeyBindingsDialog
+
 
 class RCBOptions(RCallback):
     def cbUndo(self) -> bool:
@@ -368,3 +372,79 @@ class RCBOptions(RCallback):
             return True
         else:
             return False
+
+    def cbChangeKeyBindings(self, key_bindings: Optional[dict] = None):
+        """
+        Configure which keyboard shortcuts are used for which PyJAMAS functions.
+
+        :param key_bindings: dict of dicts of format {'menu1_title': {'action1_text': 'action1_shortcut'}}
+        :return: True if key bindings were changed, False otherwise.
+        """
+        continue_flag: bool = True
+        key_bindings = None
+        if key_bindings is None or key_bindings is False:
+            key_bindings = {}
+            for this_menu in self.pjs.menubar.children():
+                if type(this_menu) == QtWidgets.QToolButton:
+                    continue  # the menubar also has a tool button that is not one of the dropdown menus
+                these_shortcuts = {}
+                for this_action in self.get_menu_children(this_menu):
+                    these_shortcuts[this_action.text()] = this_action.shortcut().toString()
+                key_bindings[this_menu.title()] = these_shortcuts
+
+            dialog = QtWidgets.QDialog()
+            ui = ConfigureKeyBindingsDialog()
+            ui.setupUi(dialog, key_bindings)
+
+            dialog.exec()
+            dialog.show()
+
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
+
+            if continue_flag:
+                key_bindings = ui.parameters()
+            dialog.close()
+
+        if continue_flag:
+            return self.configure_key_bindings(key_bindings)
+        else:
+            return False
+
+    def configure_key_bindings(self, key_bindings: dict):
+        pjs_menus = self.pjs.menubar.children()[1:]  # skip zeroth index (QToolBar)
+        for menu_index, this_menu in enumerate(key_bindings.keys()):
+            these_actions = self.get_menu_children(pjs_menus[menu_index])
+            for option_index, option_shortcut in enumerate(key_bindings[this_menu].values()):
+                self.pjs.config["key_bindings"][
+                    re.sub('[^A-Za-z0-9]+', '', these_actions[option_index].objectName())] = option_shortcut
+                these_actions[option_index].setShortcut(option_shortcut)
+                old_shortcut = these_actions[option_index].data()['shortcut']
+
+                if option_shortcut != "":
+                    if old_shortcut is None:
+                        new_shortcut = QtGui.QShortcut(QtGui.QKeySequence(option_shortcut), self.pjs.MainWindow)
+                        callback = these_actions[option_index].data()['callback']
+                        new_shortcut.activated.connect(callback)
+                        these_actions[option_index].setData({'shortcut': new_shortcut, 'callback': callback})
+                    else:
+                        old_shortcut.setKey(QtGui.QKeySequence(option_shortcut))
+
+        with open(self.pjs.config_path, 'w') as f:
+            tomlkit.dump(self.pjs.config, f)
+
+        return True
+
+    def get_menu_children(self, menu: QtWidgets.QMenu):
+        menu_actions = menu.actions()
+        menu_children = []
+        for this_action in menu_actions:
+            if this_action.isSeparator():  # Separator
+                continue
+            elif menu.menuInAction(this_action) is not None:  # Submenu
+                menu_children.extend(self.get_menu_children(menu.menuInAction(this_action)))
+            else:  # Action connected to a callback function
+                menu_children.append(this_action)
+        return menu_children
+
+
+
