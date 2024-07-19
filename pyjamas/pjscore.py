@@ -129,11 +129,6 @@ class PyJAMAS(QtCore.QObject):
 
     zoom_factors: tuple = (1., 2., 4., 8., .125, .25, .5)
 
-    livewire_margin: int = 5
-    livewire_gaussian_sigma: float = 0.
-    balloon_crop_size: int = 50  # crop size used to inflate balloons
-    livewire_shortest_path_fn = tuple(rimcore.rimage.livewire_shortest_path_fns.values())[0]  # fn to calculate shortest path between two pixels
-
     undo_stack_size: int = 500
 
     # Read version.
@@ -150,7 +145,7 @@ class PyJAMAS(QtCore.QObject):
         import pyjamas.rcallbacks as rcallbacks
 
         QtCore.QObject.__init__(self)
-        self.MainWindow = DragDropMainWindow()
+        self.MainWindow = DragDropMainWindow(self)
 
         self.MainWindow.dropped.connect(self.file_dropped)
 
@@ -179,7 +174,7 @@ class PyJAMAS(QtCore.QObject):
         self.timeSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.timeSlider.setObjectName("timeSlider")
 
-        self.darktheme = False
+        self.darktheme: bool = self.config["options"]["darktheme"]
 
         self.menubar = QtWidgets.QMenuBar(self.MainWindow)
         self.menubar.setGeometry(QtCore.QRect(0, 0, 1183, 22))
@@ -224,11 +219,12 @@ class PyJAMAS(QtCore.QObject):
         # Time slider and default image
         self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
         self.io.cbLoadTimeSeries(PyJAMAS.logo_path)
+        self.cwd = self.config["options"]["cwd"]  # so cwd is not overwritten when default image is loaded
+        if self.cwd == "" or self.pjs_path == "":
+            self.cwd = os.getcwd()
 
         # IO MENU ----------------------------------------------------------------------
         # Load image action
-        self.addMenuItem(self.menuIO, 'Load image ...', 'cbLoadTimeSeries', self.io.cbLoadTimeSeries)
-
         self.addMenuItem(self.menuIO, 'Load image ...', 'cbLoadTimeSeries', self.io.cbLoadTimeSeries)
 
         # Save time-lapse.
@@ -618,24 +614,27 @@ class PyJAMAS(QtCore.QObject):
 
         self._imageItem = None  # pixmap containing the image currently being displayed.
         self.zoom_index = 0  # index into PyJAMAS.zoom_factors to establish the zoom level.
-        self.brush_size: int = 3  # brush size to paint polylines
+        self.brush_size: int = self.config["options"]["brush_size"]  # brush size to paint polylines
         self.show_annotations: bool = True  # display or not annotations.
-        self.display_fiducial_ids: bool = False  # display an identifier next to each fiducial
-        self.margin_size: int = 0  # margin size for cropping
-        self.crop_tracked_polyline: bool = False  # crop function takes polyline on one slice or all slices
-        self.fps: int = 7  # frames per second used to play the current sequence or when exporting as a movie
-        self.close_all_polylines: bool = False  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
+        self.display_fiducial_ids: bool = self.config["options"]["display_fiducial_ids"]  # display an identifier next to each fiducial
+        self.margin_size: int = self.config["options"]["margin_size"]  # margin size for cropping
+        self.crop_tracked_polyline: bool = self.config["options"]["crop_tracked_polyline"]  # crop function takes polyline on one slice or all slices
+        self.fps: int = self.config["options"]["fps"]  # frames per second used to play the current sequence or when exporting as a movie
+        self.close_all_polylines: bool = self.config["options"]["close_all_polylines"]  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchML = None
         self.gaussian_sigma: float = 0.0
         self.scale_factor: Tuple[float, float] = (1.0, 1.0)
+        self.balloon_crop_size: int = self.config["options"]["balloon_crop_size"]  # crop size used to inflate balloons
+
+        self.livewire_margin: int = self.config["options"]["livewire_margin"]
+        self.livewire_gaussian_sigma: float = self.config["options"]["livewire_gaussian_sigma"]
+        self.livewire_shortest_path_fn = tuple(rimcore.rimage.livewire_shortest_path_fns.values())[self.config["options"]["livewire_function_index"]]  # fn to calculate shortest path between two pixels
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
 
-        self.cwd = os.getcwd()
         self.pjs_path, _ = os.path.split(os.path.realpath(__file__))
-
         self.plugin_list: List = []
         self.plugin_path_list: List = []
         self.plugin_path: str = os.path.join(self.pjs_path, 'plugins')
@@ -1229,6 +1228,13 @@ class PyJAMAS(QtCore.QObject):
         self.polyline_ids[arange[0]:arange[1]] = polyline_ids
 
         return True
+
+    def save_config(self):
+        with open(self.config_path, 'w') as f:
+            tomlkit.dump(self.config, f)
+
+        return True
+
 def main():
     aPyJAMA: PyJAMAS = PyJAMAS()
     sys.exit(aPyJAMA.app.exec())

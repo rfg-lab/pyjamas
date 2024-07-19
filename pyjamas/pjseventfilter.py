@@ -265,7 +265,7 @@ class PJSEventFilter(QtCore.QObject):
                                 thesource = self.pjs._poly_[-1][::-1]
                                 thedest = [self.y, self.x]
                                 thepoints = rimage(self.pjs.imagedata).livewire(thesource, thedest,
-                                                                                PyJAMAS.livewire_margin,
+                                                                                self.pjs.livewire_margin,
                                                                                 True,
                                                                                 self.pjs.livewire_gaussian_sigma,
                                                                                 self.pjs.livewire_shortest_path_fn)  # Make livewire a static method?
@@ -306,7 +306,7 @@ class PJSEventFilter(QtCore.QObject):
                             thesource = apoly.copy()[-1][::-1]
                             thedest = [self.y, self.x]
                             thepoints = rimage(self.pjs.imagedata).livewire(thesource, thedest,
-                                                                            PyJAMAS.livewire_margin,
+                                                                            self.pjs.livewire_margin,
                                                                             True,
                                                                             self.pjs.livewire_gaussian_sigma,
                                                                             self.pjs.livewire_shortest_path_fn)  # Make livewire a static method? Or make self.imagedata an RImage?
@@ -332,7 +332,7 @@ class PJSEventFilter(QtCore.QObject):
                             thesource = self.pjs._poly_[-1][::-1]
                             thedest = self.pjs._poly_[0][::-1]
                             thepoints = rimage(self.pjs.imagedata).livewire(thesource, thedest,
-                                                                            PyJAMAS.livewire_margin,
+                                                                            self.pjs.livewire_margin,
                                                                             True,
                                                                             self.pjs.livewire_gaussian_sigma,
                                                                             self.pjs.livewire_shortest_path_fn)  # Make livewire a static method? Or make self.imagedata an RImage?

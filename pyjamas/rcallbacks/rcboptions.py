@@ -18,7 +18,6 @@
 
 import os
 import re
-import tomlkit
 from typing import Callable, Optional
 
 import matplotlib.pyplot as plt
@@ -111,8 +110,8 @@ class RCBOptions(RCallback):
 
         if ok_flag and brush_size > 0:
             self.pjs.brush_size = brush_size
+            self.pjs.config["options"]["brush_size"] = brush_size
             self.pjs.repaint()
-
             return True
 
         else:
@@ -128,8 +127,8 @@ class RCBOptions(RCallback):
             self.pjs.display_fiducial_ids = False
         else:
             self.pjs.display_fiducial_ids = True
-
         self.pjs.repaint()
+        self.pjs.config["options"]["display_fiducial_ids"] = self.pjs.display_fiducial_ids
 
         return True
 
@@ -155,7 +154,7 @@ class RCBOptions(RCallback):
 
         if ok_flag and thefps > 0:
             self.pjs.fps = thefps
-
+            self.pjs.config["options"]["fps"] = thefps
             return True
 
         else:
@@ -177,8 +176,8 @@ class RCBOptions(RCallback):
 
         if os.path.exists(folder_name):
             self.pjs.cwd = os.path.abspath(folder_name)
+            self.pjs.config["options"]["cwd"] = self.pjs.cwd
             self.pjs.statusbar.showMessage(f"Working folder set to {self.pjs.cwd}.")
-
             return True
 
         else:
@@ -205,6 +204,7 @@ class RCBOptions(RCallback):
 
         if ok_flag and (themargin >= 0):
             self.pjs.margin_size = themargin
+            self.pjs.config["options"]["margin_size"] = themargin
             return True
         else:
             return False
@@ -230,6 +230,7 @@ class RCBOptions(RCallback):
 
         if ok_flag and (thesize >= 0):
             self.pjs.balloon_crop_size = int(thesize / 2)
+            self.pjs.config["options"]["balloon_crop_size"] = int(thesize / 2)
             return True
         else:
             return False
@@ -242,6 +243,7 @@ class RCBOptions(RCallback):
         """
 
         self.pjs.crop_tracked_polyline = not self.pjs.crop_tracked_polyline
+        self.pjs.config["options"]["crop_tracked_polyline"] = self.pjs.crop_tracked_polyline
 
         if self.pjs.crop_tracked_polyline:
             self.pjs.statusbar.showMessage('Crop tracked polyline turned ON.')
@@ -302,6 +304,7 @@ class RCBOptions(RCallback):
             plt.style.use('default')
             mpl.rcdefaults()
             self.pjs.darktheme = False
+        self.pjs.config["options"]["darktheme"] = self.pjs.darktheme
         
         return True
 
@@ -313,6 +316,7 @@ class RCBOptions(RCallback):
         """
 
         self.pjs.close_all_polylines = not self.pjs.close_all_polylines
+        self.pjs.config["options"]["close_all_polylines"] = self.pjs.close_all_polylines
 
         if self.pjs.close_all_polylines:
             self.pjs.statusbar.showMessage('Close all polylines turned ON.')
@@ -343,6 +347,7 @@ class RCBOptions(RCallback):
 
         if ok_flag and (thesigma >= 0.):
             self.pjs.livewire_gaussian_sigma = thesigma
+            self.pjs.config["options"]["livewire_gaussian_sigma"] = thesigma
             return True
         else:
             return False
@@ -369,6 +374,7 @@ class RCBOptions(RCallback):
 
         if ok_flag:
             self.pjs.livewire_shortest_path_fn = thefn
+            self.pjs.config["options"]["livewire_function_index"] = fns.index(thefn)
             return True
         else:
             return False
@@ -428,9 +434,6 @@ class RCBOptions(RCallback):
                         these_actions[option_index].setData({'shortcut': new_shortcut, 'callback': callback})
                     else:
                         old_shortcut.setKey(QtGui.QKeySequence(option_shortcut))
-
-        with open(self.pjs.config_path, 'w') as f:
-            tomlkit.dump(self.pjs.config, f)
 
         return True
 
