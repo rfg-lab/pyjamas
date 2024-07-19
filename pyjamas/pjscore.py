@@ -174,7 +174,7 @@ class PyJAMAS(QtCore.QObject):
         self.timeSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.timeSlider.setObjectName("timeSlider")
 
-        self.darktheme: bool = self.config["options"]["darktheme"]
+        self.darktheme: bool = self.config["options"].get("darktheme", False)
 
         self.menubar = QtWidgets.QMenuBar(self.MainWindow)
         self.menubar.setGeometry(QtCore.QRect(0, 0, 1183, 22))
@@ -219,9 +219,10 @@ class PyJAMAS(QtCore.QObject):
         # Time slider and default image
         self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
         self.io.cbLoadTimeSeries(PyJAMAS.logo_path)
-        self.cwd = self.config["options"]["cwd"]  # so cwd is not overwritten when default image is loaded
+        self.cwd = self.config["options"].get("cwd", "")  # so cwd is not overwritten when default image is loaded
         if self.cwd == "" or self.pjs_path == "":
             self.cwd = os.getcwd()
+            self.config["options"]["cwd"] = self.cwd
 
         # IO MENU ----------------------------------------------------------------------
         # Load image action
@@ -614,22 +615,22 @@ class PyJAMAS(QtCore.QObject):
 
         self._imageItem = None  # pixmap containing the image currently being displayed.
         self.zoom_index = 0  # index into PyJAMAS.zoom_factors to establish the zoom level.
-        self.brush_size: int = self.config["options"]["brush_size"]  # brush size to paint polylines
+        self.brush_size: int = self.config["options"].get("brush_size", 3)  # brush size to paint polylines
         self.show_annotations: bool = True  # display or not annotations.
-        self.display_fiducial_ids: bool = self.config["options"]["display_fiducial_ids"]  # display an identifier next to each fiducial
-        self.margin_size: int = self.config["options"]["margin_size"]  # margin size for cropping
-        self.crop_tracked_polyline: bool = self.config["options"]["crop_tracked_polyline"]  # crop function takes polyline on one slice or all slices
-        self.fps: int = self.config["options"]["fps"]  # frames per second used to play the current sequence or when exporting as a movie
-        self.close_all_polylines: bool = self.config["options"]["close_all_polylines"]  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
+        self.display_fiducial_ids: bool = self.config["options"].get("display_fiducial_ids", False)  # display an identifier next to each fiducial
+        self.margin_size: int = self.config["options"].get("margin_size", 0)  # margin size for cropping
+        self.crop_tracked_polyline: bool = self.config["options"].get("crop_tracked_polyline", False)  # crop function takes polyline on one slice or all slices
+        self.fps: int = self.config["options"].get("fps", 7)  # frames per second used to play the current sequence or when exporting as a movie
+        self.close_all_polylines: bool = self.config["options"].get("close_all_polylines", False)  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchML = None
         self.gaussian_sigma: float = 0.0
         self.scale_factor: Tuple[float, float] = (1.0, 1.0)
-        self.balloon_crop_size: int = self.config["options"]["balloon_crop_size"]  # crop size used to inflate balloons
+        self.balloon_crop_size: int = self.config["options"].get("balloon_crop_size", 50)  # crop size used to inflate balloons
 
-        self.livewire_margin: int = self.config["options"]["livewire_margin"]
-        self.livewire_gaussian_sigma: float = self.config["options"]["livewire_gaussian_sigma"]
-        self.livewire_shortest_path_fn = tuple(rimcore.rimage.livewire_shortest_path_fns.values())[self.config["options"]["livewire_function_index"]]  # fn to calculate shortest path between two pixels
+        self.livewire_margin: int = self.config["options"].get("livewire_margin", 5)
+        self.livewire_gaussian_sigma: float = self.config["options"].get("livewire_gaussian_sigma", 5.0)
+        self.livewire_shortest_path_fn = tuple(rimcore.rimage.livewire_shortest_path_fns.values())[self.config["options"].get("livewire_function_index", 0)]  # fn to calculate shortest path between two pixels
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
