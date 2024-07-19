@@ -1225,9 +1225,11 @@ files.download(os.path.join('/content', MODEL_FILE_NAME))"""
             stop_signal.emit("Applying classifier ...")
 
         if type(self.pjs.batch_classifier.image_classifier) is rimrescunet.ReSCUNet:
-            self.pjs.batch_classifier.predict(self.pjs.slices, theslices, progress_signal, self.pjs.polylines)
+            self.pjs.batch_classifier.predict(self.pjs.slices, theslices, progress_signal, self.pjs.polylines,
+                                              self.pjs.polyline_ids)
         else:
             self.pjs.batch_classifier.predict(self.pjs.slices, theslices, progress_signal)
+
         # For every slice ...
         for index in theslices:
             if type(self.pjs.batch_classifier.image_classifier) in [rimlr.lr, rimsvm.svm]:
@@ -1238,76 +1240,12 @@ files.download(os.path.join('/content', MODEL_FILE_NAME))"""
             elif type(self.pjs.batch_classifier.image_classifier) is rimunet.UNet:
                 self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index], slice_index=index,
                                              paint=False)
+            elif type(self.pjs.batch_classifier.image_classifier) is rimrescunet.ReSCUNet:
+                self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index],
+                                             self.pjs.batch_classifier.object_ids[index], index, False)
             else:
                 self.pjs.statusbar.showMessage(f"Wrong classifier type.")
                 return False
-
-        return True
-
-    def cbApplyTrackingClassifier(self, firstSlice: Optional[int] = None, lastSlice: Optional[int] = None,
-                                  wait_for_thread: bool = False) -> bool:    # Handle IO errors.
-        """
-        Apply the current classifier to detect and track objects in the open image. Currently only compatible with
-        ReSCU-Nets, this option will give each polyline mask to the network as individual inputs, rather than the
-        mask including all of the polylines, allowing the network to produce outputs that correspond to each object.
-
-        :param firstSlice: slice number for the first slice to use (minimum is 1); a dialog will open if this parameter is None.
-        :param lastSlice: slice number for the last slice to use; a dialog will open if this parameter is None.
-        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
-        :return: True if the classifier is applied, False if the process is cancelled.
-        """
-        if (firstSlice is False or firstSlice is None or lastSlice is False or lastSlice is None) and self.pjs is not None:
-            dialog = QtWidgets.QDialog()
-            ui = dialogs.timepoints.TimePointsDialog()
-
-            lastSlice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
-            ui.setupUi(dialog, firstslice=self.pjs.curslice + 1, lastslice=lastSlice)
-
-            dialog.exec()
-            dialog.show()
-            # If the dialog was closed by pressing OK, then run the measurements.
-            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
-            firstSlice, lastSlice = ui.parameters()
-
-            dialog.close()
-        else:
-            continue_flag = True
-
-        if continue_flag:
-            if firstSlice <= lastSlice:
-                theslicenumbers = numpy.arange(firstSlice - 1, lastSlice, dtype=int)
-            else:
-                theslicenumbers = numpy.arange(lastSlice - 1, firstSlice, dtype=int)
-            print("Launching thread ...")
-            self.launch_thread(self.apply_tracking_classifier,
-                               {'theslices': theslicenumbers, 'progress': True, 'stop': True},
-                               finished_fn=self.finished_fn, progress_fn=self.progress_fn, stop_fn=self.stop_fn,
-                               wait_for_thread=wait_for_thread)
-
-            return True
-        else:
-            return False
-
-    def apply_tracking_classifier(self, theslices: numpy.ndarray, progress_signal: ThreadSignals,
-                                  stop_signal: ThreadSignals) -> bool:
-        # TO DO: test tracking classifier
-        # Make sure that the slices are in a 1D numpy array.
-        theslices = numpy.atleast_1d(theslices)
-
-        if stop_signal is not None:
-            stop_signal.emit("Applying classifier ...")
-        if type(self.pjs.batch_classifier.image_classifier) is rimrescunet.ReSCUNet:
-            print("Applying classifier ...")
-            self.pjs.batch_classifier.predict(self.pjs.slices, theslices, progress_signal, self.pjs.polylines,
-                                              self.pjs.polyline_ids, max(max(self.pjs.polyline_ids)), track=True)
-        else:
-            self.pjs.statusbar.showMessage(f"Wrong classifier type.")
-            return False
-
-        # For every slice ...
-        for index in theslices:
-            self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index],
-                                         self.pjs.batch_classifier.object_ids[index], index, False)
 
         return True
 

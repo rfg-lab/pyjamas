@@ -560,9 +560,9 @@ class PJSEventFilter(QtCore.QObject):
         except IndexError:
             return False
 
-        if event.buttons() == QtCore.Qt.LeftButton:  # Dilation
+        if event.buttons() == QtCore.Qt.MouseButton.LeftButton:  # Dilation
             obj_mask = binary_dilation(obj_mask, disk(self.pjs.brush_size))
-        elif event.buttons() == QtCore.Qt.RightButton:  # Erosion
+        elif event.buttons() == QtCore.Qt.MouseButton.RightButton:  # Erosion
             if self.pjs.brush_size > 1:
                 obj_mask = binary_erosion(obj_mask, disk(self.pjs.brush_size - 1))
             else:
