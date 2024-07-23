@@ -76,14 +76,14 @@ class ConfigureKeyBindingsDialog(QtWidgets.QWidget):
 
             self.TabBox.addTab(self.menu_scrollareas[this_menu], this_menu)
 
-        self.retranslateUi(self.dialog)
+        self.retranslateUi()
         self.buttonsOkCancel.accepted.connect(self.dialog.accept)
         self.buttonsOkCancel.rejected.connect(self.dialog.reject)
         QtCore.QMetaObject.connectSlotsByName(self.dialog)
 
-    def retranslateUi(self, Dialog):
+    def retranslateUi(self):
         _translate = QtCore.QCoreApplication.translate
-        Dialog.setWindowTitle(_translate("Dialog", "Configure key bindings"))
+        self.dialog.setWindowTitle(_translate("Dialog", "Configure key bindings"))
 
         for this_menu in self.key_configs.keys():
             for menu_option, option_shortcut in zip(self.key_configs[this_menu].keys(),
@@ -102,6 +102,9 @@ class ConfigureKeyBindingsDialog(QtWidgets.QWidget):
     def button_clicked(self, bttn: QtWidgets.QPushButton, menu: str, option: str):
         _translate = QtCore.QCoreApplication.translate
         bttn.setText(_translate('Dialog', ''))
+        palette = bttn.palette()
+        palette.setColor(palette.ColorGroup.Active, palette.ColorRole.Button, palette.light().color())
+        bttn.setPalette(palette)
         self.gView.grabKeyboard()
         self.bttn = bttn
         self.menu = menu
@@ -124,11 +127,12 @@ class ConfigureKeyBindingsDialog(QtWidgets.QWidget):
     def finish_search(self, key_string: str):
         self.searching = False
         if self.bttn is not None:
+            self.bttn.setStyleSheet("")
             if key_string != "":  # If not empty string, replace matching shortcuts with empty strings
                 for this_menu in self.key_configs.keys():
                     for this_option in self.key_configs[this_menu].keys():
                         if self.key_configs[this_menu][this_option] == key_string:
                             self.key_configs[this_menu][this_option] = ""
             self.key_configs[self.menu][self.option] = key_string
-        self.retranslateUi(self.dialog)
+        self.retranslateUi()
 
