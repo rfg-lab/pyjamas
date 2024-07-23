@@ -52,4 +52,4 @@ class DragDropMainWindow(QtWidgets.QMainWindow):
 
     def closeEvent(self, *args, **kwargs):
         super(QtWidgets.QMainWindow, self).closeEvent(*args, **kwargs)
-        self.core.save_config()
+        pass

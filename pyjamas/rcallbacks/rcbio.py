@@ -19,6 +19,7 @@
 import gzip
 import os
 import pickle
+import tomlkit
 from typing import List, Optional, Tuple
 
 import cv2
@@ -1109,5 +1110,57 @@ class RCBIO(RCallback):
 
         return True
 
+    def cbLoadConfig(self, filename: Optional[str] = None, message: Optional[str] = "Load config file ..."):
+        """
+                Load a configuration file using tomlkit.
 
+                :param filename: file to open.
+                :param message: string to display as the dialog box title.
+                :return: True if the config file was loaded with no problems, False otherwise.
+                """
 
+        # Get file name.
+        if filename is None or filename is False:
+            file_dialog = QtWidgets.QFileDialog(None, message, self.pjs.config_path, filter="Config files (*.toml)")
+            file_dialog.setFileMode(file_dialog.FileMode.ExistingFile)
+            file_dialog.exec()
+            filename = file_dialog.selectedFiles()[0]
+            if filename == '':
+                return False
+
+        self.pjs.cwd = os.path.dirname(filename)
+        try:
+            with open(filename, 'r') as f:
+                self.pjs.config = tomlkit.load(f)
+            return True
+        except FileNotFoundError:
+            self.pjs.statusbar.showMessage("Could not find specified file.")
+            return False
+
+    def cbSaveConfig(self, filename: Optional[str] = None, message: Optional[str] = "Save config file ..."):
+        """
+                Save the current pjs.config as a .toml file.
+
+                :param filename: filepath to save to.
+                :param message: string to display as the dialog box title.
+                :return: True if the config file was saved with no problems, False otherwise.
+                """
+
+        # Get file name.
+        if filename is None or filename is False or filename == '':
+            file_dialog = QtWidgets.QFileDialog(None, message, self.pjs.config_path, filter="Config files (*.toml)")
+            file_dialog.setFileMode(file_dialog.FileMode.AnyFile)
+            file_dialog.exec()
+            filename = file_dialog.selectedFiles()[0]
+
+        if filename == '':
+            filename = self.pjs.config_path
+
+        self.pjs.config_path = filename
+
+        if os.path.splitext(filename)[1] != ".toml":
+            filename = RUtils.set_extension(filename, ".toml")
+
+        self.pjs.update_config()
+
+        return self.pjs.save_config(filename)

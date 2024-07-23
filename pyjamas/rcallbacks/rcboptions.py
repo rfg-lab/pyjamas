@@ -110,7 +110,6 @@ class RCBOptions(RCallback):
 
         if ok_flag and brush_size > 0:
             self.pjs.brush_size = brush_size
-            self.pjs.config["options"]["brush_size"] = brush_size
             self.pjs.repaint()
             return True
 
@@ -128,7 +127,6 @@ class RCBOptions(RCallback):
         else:
             self.pjs.display_fiducial_ids = True
         self.pjs.repaint()
-        self.pjs.config["options"]["display_fiducial_ids"] = self.pjs.display_fiducial_ids
 
         return True
 
@@ -154,7 +152,6 @@ class RCBOptions(RCallback):
 
         if ok_flag and thefps > 0:
             self.pjs.fps = thefps
-            self.pjs.config["options"]["fps"] = thefps
             return True
 
         else:
@@ -176,7 +173,6 @@ class RCBOptions(RCallback):
 
         if os.path.exists(folder_name):
             self.pjs.cwd = os.path.abspath(folder_name)
-            self.pjs.config["options"]["cwd"] = self.pjs.cwd
             self.pjs.statusbar.showMessage(f"Working folder set to {self.pjs.cwd}.")
             return True
 
@@ -204,7 +200,6 @@ class RCBOptions(RCallback):
 
         if ok_flag and (themargin >= 0):
             self.pjs.margin_size = themargin
-            self.pjs.config["options"]["margin_size"] = themargin
             return True
         else:
             return False
@@ -230,7 +225,6 @@ class RCBOptions(RCallback):
 
         if ok_flag and (thesize >= 0):
             self.pjs.balloon_crop_size = int(thesize / 2)
-            self.pjs.config["options"]["balloon_crop_size"] = int(thesize / 2)
             return True
         else:
             return False
@@ -243,7 +237,6 @@ class RCBOptions(RCallback):
         """
 
         self.pjs.crop_tracked_polyline = not self.pjs.crop_tracked_polyline
-        self.pjs.config["options"]["crop_tracked_polyline"] = self.pjs.crop_tracked_polyline
 
         if self.pjs.crop_tracked_polyline:
             self.pjs.statusbar.showMessage('Crop tracked polyline turned ON.')
@@ -304,7 +297,6 @@ class RCBOptions(RCallback):
             plt.style.use('default')
             mpl.rcdefaults()
             self.pjs.darktheme = False
-        self.pjs.config["options"]["darktheme"] = self.pjs.darktheme
         
         return True
 
@@ -316,7 +308,6 @@ class RCBOptions(RCallback):
         """
 
         self.pjs.close_all_polylines = not self.pjs.close_all_polylines
-        self.pjs.config["options"]["close_all_polylines"] = self.pjs.close_all_polylines
 
         if self.pjs.close_all_polylines:
             self.pjs.statusbar.showMessage('Close all polylines turned ON.')
@@ -347,7 +338,6 @@ class RCBOptions(RCallback):
 
         if ok_flag and (thesigma >= 0.):
             self.pjs.livewire_gaussian_sigma = thesigma
-            self.pjs.config["options"]["livewire_gaussian_sigma"] = thesigma
             return True
         else:
             return False
@@ -374,7 +364,6 @@ class RCBOptions(RCallback):
 
         if ok_flag:
             self.pjs.livewire_shortest_path_fn = thefn
-            self.pjs.config["options"]["livewire_function_index"] = fns.index(thefn)
             return True
         else:
             return False
@@ -394,7 +383,7 @@ class RCBOptions(RCallback):
                 if type(this_menu) == QtWidgets.QToolButton:
                     continue  # the menubar also has a tool button that is not one of the dropdown menus
                 these_shortcuts = {}
-                for this_action in self.get_menu_children(this_menu):
+                for this_action in self.pjs.get_menu_children(this_menu):
                     these_shortcuts[this_action.text()] = this_action.shortcut().toString()
                 key_bindings[this_menu.title()] = these_shortcuts
 
@@ -419,7 +408,7 @@ class RCBOptions(RCallback):
     def configure_key_bindings(self, key_bindings: dict):
         pjs_menus = self.pjs.menubar.children()[1:]  # skip zeroth index (QToolBar)
         for menu_index, this_menu in enumerate(key_bindings.keys()):
-            these_actions = self.get_menu_children(pjs_menus[menu_index])
+            these_actions = self.pjs.get_menu_children(pjs_menus[menu_index])
             for option_index, option_shortcut in enumerate(key_bindings[this_menu].values()):
                 self.pjs.config["key_bindings"][
                     re.sub('[^A-Za-z0-9]+', '', these_actions[option_index].objectName())] = option_shortcut
@@ -437,17 +426,7 @@ class RCBOptions(RCallback):
 
         return True
 
-    def get_menu_children(self, menu: QtWidgets.QMenu):
-        menu_actions = menu.actions()
-        menu_children = []
-        for this_action in menu_actions:
-            if this_action.isSeparator():  # Separator
-                continue
-            elif menu.menuInAction(this_action) is not None:  # Submenu
-                menu_children.extend(self.get_menu_children(menu.menuInAction(this_action)))
-            else:  # Action connected to a callback function
-                menu_children.append(this_action)
-        return menu_children
+
 
 
 

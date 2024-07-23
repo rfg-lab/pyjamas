@@ -127,6 +127,20 @@ class PyJAMAS(QtCore.QObject):
     polyline_brush_style: QtGui.QBrush = QtGui.QBrush()
     fiducial_font: QtGui.QFont = QtGui.QFont('Arial', 8)
 
+    # default options
+    brush_size = 3
+    display_fiducial_ids = False
+    fps = 7
+    cwd = os.getcwd()
+    margin_size = 0
+    balloon_crop_size = 50
+    crop_tracked_polyline = False
+    darktheme = False
+    close_all_polylines = False
+    livewire_margin = 5
+    livewire_gaussian_sigma = 5.0
+    livewire_function_index = 0
+
     zoom_factors: tuple = (1., 2., 4., 8., .125, .25, .5)
 
     undo_stack_size: int = 500
@@ -174,7 +188,7 @@ class PyJAMAS(QtCore.QObject):
         self.timeSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.timeSlider.setObjectName("timeSlider")
 
-        self.darktheme: bool = self.config["options"].get("darktheme", False)
+        self.darktheme: bool = self.config["options"].get("darktheme", PyJAMAS.darktheme)
 
         self.menubar = QtWidgets.QMenuBar(self.MainWindow)
         self.menubar.setGeometry(QtCore.QRect(0, 0, 1183, 22))
@@ -219,10 +233,7 @@ class PyJAMAS(QtCore.QObject):
         # Time slider and default image
         self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
         self.io.cbLoadTimeSeries(PyJAMAS.logo_path)
-        self.cwd = self.config["options"].get("cwd", "")  # so cwd is not overwritten when default image is loaded
-        if self.cwd == "" or self.pjs_path == "":
-            self.cwd = os.getcwd()
-            self.config["options"]["cwd"] = self.cwd
+        self.cwd = self.config["options"].get("cwd", PyJAMAS.cwd)  # so cwd is not overwritten when default image is loaded
 
         # IO MENU ----------------------------------------------------------------------
         # Load image action
@@ -292,6 +303,14 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuIO, 'Export movie with annotations ...', 'cbExportMovie', self.io.cbExportMovie)
 
         self.menubar.addMenu(self.menuIO)
+
+        self.menuIO.addSeparator()
+
+        # Load configuration from file.
+        self.addMenuItem(self.menuIO, 'Load config ...', 'cbLoadConfig', self.io.cbLoadConfig)
+
+        # Save configuration to file.
+        self.addMenuItem(self.menuIO, 'Save config ...', 'cbSaveConfig', self.io.cbSaveConfig)
 
         # OPTIONS MENU ----------------------------------------------------------------------
         # Set brush size.
@@ -610,27 +629,31 @@ class PyJAMAS(QtCore.QObject):
 
     def initData(self) -> bool:
         # Load the config file
-        with open(self.config_path, 'r') as f:
-            self.config = tomlkit.load(f)
+        try:
+            with open(self.config_path, 'r') as f:
+                self.config = tomlkit.load(f)
+        except FileNotFoundError:
+            self.config = self._generate_config()
+            self.save_config(self.config_path)
 
         self._imageItem = None  # pixmap containing the image currently being displayed.
         self.zoom_index = 0  # index into PyJAMAS.zoom_factors to establish the zoom level.
-        self.brush_size: int = self.config["options"].get("brush_size", 3)  # brush size to paint polylines
+        self.brush_size: int = self.config["options"].get("brush_size", PyJAMAS.brush_size)  # brush size to paint polylines
         self.show_annotations: bool = True  # display or not annotations.
-        self.display_fiducial_ids: bool = self.config["options"].get("display_fiducial_ids", False)  # display an identifier next to each fiducial
-        self.margin_size: int = self.config["options"].get("margin_size", 0)  # margin size for cropping
-        self.crop_tracked_polyline: bool = self.config["options"].get("crop_tracked_polyline", False)  # crop function takes polyline on one slice or all slices
-        self.fps: int = self.config["options"].get("fps", 7)  # frames per second used to play the current sequence or when exporting as a movie
-        self.close_all_polylines: bool = self.config["options"].get("close_all_polylines", False)  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
+        self.display_fiducial_ids: bool = self.config["options"].get("display_fiducial_ids", PyJAMAS.display_fiducial_ids)  # display an identifier next to each fiducial
+        self.margin_size: int = self.config["options"].get("margin_size", PyJAMAS.margin_size)  # margin size for cropping
+        self.crop_tracked_polyline: bool = self.config["options"].get("crop_tracked_polyline", PyJAMAS.crop_tracked_polyline)  # crop function takes polyline on one slice or all slices
+        self.fps: int = self.config["options"].get("fps", PyJAMAS.fps)  # frames per second used to play the current sequence or when exporting as a movie
+        self.close_all_polylines: bool = self.config["options"].get("close_all_polylines", PyJAMAS.close_all_polylines)  # close all polylines loaded from file or load as open polylines those whose first and last point are not the same
         self.annotation_mode = PyJAMAS.no_annotations
         self.batch_classifier: BatchML = None
         self.gaussian_sigma: float = 0.0
         self.scale_factor: Tuple[float, float] = (1.0, 1.0)
-        self.balloon_crop_size: int = self.config["options"].get("balloon_crop_size", 50)  # crop size used to inflate balloons
+        self.balloon_crop_size: int = self.config["options"].get("balloon_crop_size", PyJAMAS.balloon_crop_size)  # crop size used to inflate balloons
 
-        self.livewire_margin: int = self.config["options"].get("livewire_margin", 5)
-        self.livewire_gaussian_sigma: float = self.config["options"].get("livewire_gaussian_sigma", 5.0)
-        self.livewire_shortest_path_fn = tuple(rimcore.rimage.livewire_shortest_path_fns.values())[self.config["options"].get("livewire_function_index", 0)]  # fn to calculate shortest path between two pixels
+        self.livewire_margin: int = self.config["options"].get("livewire_margin", PyJAMAS.livewire_margin)
+        self.livewire_gaussian_sigma: float = self.config["options"].get("livewire_gaussian_sigma", PyJAMAS.livewire_gaussian_sigma)
+        self.livewire_shortest_path_fn = tuple(rimcore.rimage.livewire_shortest_path_fns.values())[self.config["options"].get("livewire_function_index", PyJAMAS.livewire_function_index)]  # fn to calculate shortest path between two pixels
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
@@ -1230,11 +1253,206 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def save_config(self):
-        with open(self.config_path, 'w') as f:
-            tomlkit.dump(self.config, f)
+    def save_config(self, fpath: str) -> bool:
+        try:
+            with open(fpath, 'w') as f:
+                tomlkit.dump(self.config, f)
+            return True
+        except:
+            self.statusbar.showMessage("Failed writing the config file.")
+            return False
+
+    def update_config(self) -> bool:
+        # Update options fields
+        self.config["options"]["brush_size"] = self.brush_size
+        self.config["options"]["display_fiducial_ids"] = self.display_fiducial_ids
+        self.config["options"]["fps"] = self.fps
+        self.config["options"]["cwd"] = self.cwd
+        self.config["options"]["margin_size"] = self.margin_size
+        self.config["options"]["balloon_crop_size"] = self.balloon_crop_size
+        self.config["options"]["crop_tracked_polyline"] = self.crop_tracked_polyline
+        self.config["options"]["darktheme"] = self.darktheme
+        self.config["options"]["close_all_polylines"] = self.close_all_polylines
+        self.config["options"]["livewire_margin"] = self.livewire_margin
+        self.config["options"]["livewire_gaussian_sigma"] = self.livewire_gaussian_sigma
+        self.config["options"]["livewire_function_index"] = tuple(rimcore.rimage.livewire_shortest_path_fns.values()).index(self.livewire_shortest_path_fn)
+
+        # Update keyboard shortcuts
+        for this_menu in self.menubar.children():
+            if type(this_menu) == QtWidgets.QToolButton:
+                continue
+            these_actions = self.get_menu_children(this_menu)
+            for this_action in these_actions:
+                self.config["key_bindings"][
+                    re.sub('[^A-Za-z0-9]+', '', this_action.objectName())] = this_action.shortcut().toString()
 
         return True
+
+    def get_menu_children(self, menu: QtWidgets.QMenu) -> list:
+        menu_actions = menu.actions()
+        menu_children = []
+        for this_action in menu_actions:
+            if this_action.isSeparator():  # Separator
+                continue
+            elif menu.menuInAction(this_action) is not None:  # Submenu
+                menu_children.extend(self.get_menu_children(menu.menuInAction(this_action)))
+            else:  # Action connected to a callback function
+                menu_children.append(this_action)
+        return menu_children
+
+    def _generate_config(self) -> tomlkit.TOMLDocument:
+        config = tomlkit.document()
+
+        # Create options fields using PyJAMAS defaults
+        options = tomlkit.table()
+        options["brush_size"] = PyJAMAS.brush_size
+        options["display_fiducial_ids"] = PyJAMAS.display_fiducial_ids
+        options["fps"] = PyJAMAS.fps
+        options["cwd"] = PyJAMAS.cwd
+        options["margin_size"] = PyJAMAS.margin_size
+        options["balloon_crop_size"] = PyJAMAS.balloon_crop_size
+        options["crop_tracked_polyline"] = PyJAMAS.crop_tracked_polyline
+        options["darktheme"] = PyJAMAS.darktheme
+        options["close_all_polylines"] = PyJAMAS.close_all_polylines
+        options["livewire_margin"] = PyJAMAS.livewire_margin
+        options["livewire_gaussian_sigma"] = PyJAMAS.livewire_gaussian_sigma
+        options["livewire_function_index"] = PyJAMAS.livewire_function_index
+        config.add("options", options)
+        config.add(tomlkit.nl())
+
+        # Create key binding fields
+        key_bindings = tomlkit.table()
+        key_bindings.add(tomlkit.comment(" IO menu ------------------------------"))
+        key_bindings["cbLoadTimeSeries"] = "T"
+        key_bindings["cbSaveTimeSeries"] = "S"
+        key_bindings["cbSaveROIPolyline"] = "U"
+        key_bindings["cbLoadAnnotations"] = "Shift+L"
+        key_bindings["cbLoadAnnotationsAdditive"] = "Alt+Shift+L"
+        key_bindings["cbSaveAnnotations"] = "A"
+        key_bindings["cbExportPolylineAnnotations"] = ""
+        key_bindings["cbExportAllPolylineAnnotations"] = ""
+        key_bindings["cbLoadClassifier"] = ""
+        key_bindings["cbSaveClassifier"] = ""
+        key_bindings["cbExportROIAndMasks"] = "Shift+M"
+        key_bindings["cbExportCurrentAnnotationsBinaryImage"] = "B"
+        key_bindings["cbImportSIESTAAnnotations"] = ""
+        key_bindings["cbImportSIESTAAnnotationsAdditive"] = ""
+        key_bindings["cbExportSIESTAAnnotations"] = ""
+        key_bindings["cbSaveDisplay"] = ""
+        key_bindings["cbExportMovie"] = ""
+        key_bindings["cbSaveConfig"] = ""
+        key_bindings["cbLoadConfig"] = ""
+
+        # Options menu -----------------------
+        key_bindings.add(tomlkit.nl())
+        key_bindings.add(tomlkit.comment(" Options menu -----------------------"))
+        key_bindings["cbUndo"] = "Ctrl+Z"
+        key_bindings["cbSetBrushSize"] = ""
+        key_bindings["cbCloseAllPolylines"] = ""
+        key_bindings["cbDisplayFiducialIDs"] = "I"
+        key_bindings["cbFramesPerSec"] = ""
+        key_bindings["cbSetCWD"] = ""
+        key_bindings["cbSetMarginSize"] = ""
+        key_bindings["cbSetImageProcessingCropSize"] = ""
+        key_bindings["cbSetLiveWireSmoothGaussian"] = ""
+        key_bindings["cbSetLivewireShortestPathFunction"] = ""
+        key_bindings["cbCropTracked"] = ""
+        key_bindings["cbChangeDisplayTheme"] = ""
+        key_bindings["cbChangeKeyBindings"] = ""
+
+        # Image menu -------------------------
+        key_bindings.add(tomlkit.nl())
+        key_bindings.add(tomlkit.comment(" Image menu -----------------------"))
+        key_bindings["cbAdjustContrast"] = "Shift+C"
+        key_bindings["cbPlay"] = "\\"
+        key_bindings["cbRotateImageCW"] = "Shift+Right"
+        key_bindings["cbRotateImageCCW"] = "Shift+Left"
+        key_bindings["cbFlipImageLR"] = "Alt+Right"
+        key_bindings["cbFlipImageUD"] = "Alt+Up"
+        key_bindings["cbInvertImage"] = ""
+        key_bindings["cbGaussianImage"] = ""
+        key_bindings["cbGradientImage"] = ""
+        key_bindings["cbProjectImageMax"] = ""
+        key_bindings["cbProjectImageSum"] = ""
+        key_bindings["cbRegisterImage"] = "Shift+R"
+        key_bindings["cbRescaleImage"] = ""
+        key_bindings["cbZoom"] = "Z"
+        key_bindings["cbCrop"] = "Shift+P"
+        key_bindings["cbKymograph"] = ""
+        key_bindings["cbOrthogonalViews"] = "O"
+        key_bindings["cbFindSeeds"] = "Shift+S"
+        key_bindings["cbCentroidSeeds"] = ""
+        key_bindings["cbPropagateSeeds"] = "Shift+E"
+        key_bindings["cbExpandSeeds"] = "Shift+X"
+        key_bindings["cbExpandNPropagateSeeds"] = "Shift+Z"
+        key_bindings["cbPropagateBalloons"] = ""
+        key_bindings["cbFindPuncta"] = "P"
+        key_bindings["cbCreateLR"] = ""
+        key_bindings["cbCreateSVM"] = ""
+        key_bindings["cbCreateUNet"] = ""
+        key_bindings["cbCreateReSCUNet"] = ""
+        key_bindings["cbApplyClassifier"] = ""
+        key_bindings["cbApplyClassifierCurrentSlice"] = ""
+        key_bindings["cbNonMaxSuppression"] = ""
+        key_bindings["cbSegmentDetectedObjects"] = ""
+        key_bindings["cbNextFrame"] = "."
+        key_bindings["cbPrevFrame"] = ","
+        key_bindings["cbGoToBeginning"] = "1"
+        key_bindings["cbGoToEnd"] = "0"
+        key_bindings["cbDisplayInfo"] = "Ctrl+I"
+
+        # Annotations Menu ------------------
+        key_bindings.add(tomlkit.nl())
+        key_bindings.add(tomlkit.comment(" Annotations menu -----------------------"))
+        key_bindings["cbNoAnn"] = "N"
+        key_bindings["cbHideAnn"] = "H"
+        key_bindings["cbFiducials"] = "F"
+        key_bindings["cbRectangles"] = "R"
+        key_bindings["cbPolylines"] = "Y"
+        key_bindings["cbLiveWire"] = "W"
+        key_bindings["cbInflateBalloon"] = "Shift+B"
+        key_bindings["cbCopyPolyline"] = "C"
+        key_bindings["cbPastePolyline"] = "V"
+        key_bindings["cbMovePolyline"] = "M"
+        key_bindings["cbDilateErodePolyline"] = ""
+        key_bindings["cbTrackFiducials"] = "Shift+T"
+        key_bindings["cbDeleteSlicePoly"] = "Backspace"
+        key_bindings["cbDeleteSliceFiducials"] = ""
+        key_bindings["cbDeleteSliceAnn"] = "-"
+        key_bindings["cbDeleteAllAnn"] = "_"
+        key_bindings["cbDeleteAllFiducials"] = ""
+        key_bindings["cbDeleteFiducialsOutsidePoly"] = "Shift+O"
+        key_bindings["cbDeleteFiducialsInsidePoly"] = "Shift+I"
+
+        # Measurements Menu --------------------
+        key_bindings.add(tomlkit.nl())
+        key_bindings.add(tomlkit.comment(" Measurements menu -----------------------"))
+        key_bindings["cbMeasurePoly"] = ""
+
+        # Batch Menu ---------------------------
+        key_bindings.add(tomlkit.nl())
+        key_bindings.add(tomlkit.comment(" Batch menu -----------------------"))
+        key_bindings["cbBatchProjectConcatMax"] = ""
+        key_bindings["cbBatchProjectConcatSum"] = ""
+        key_bindings["cbBatchResize"] = ""
+        key_bindings["cbBatchFlatFieldCorrection"] = ""
+        key_bindings["cbMeasureBatch"] = "Ctrl+M"
+
+        # Help Menu ---------------------------
+        key_bindings.add(tomlkit.nl())
+        key_bindings.add(tomlkit.comment(" Help menu -----------------------"))
+        key_bindings["cbAbout"] = ""
+
+        # Plugins Menu ------------------------
+        key_bindings.add(tomlkit.nl())
+        key_bindings.add(tomlkit.comment(" Plugins menu -----------------------"))
+        key_bindings["cbInstallPlugin"] = ""
+        key_bindings["cbUninstallPlugin"] = ""
+
+        config.add("key_bindings", key_bindings)
+
+        return config
+
 
 def main():
     aPyJAMA: PyJAMAS = PyJAMAS()
