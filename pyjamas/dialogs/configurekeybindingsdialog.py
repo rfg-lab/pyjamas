@@ -101,10 +101,7 @@ class ConfigureKeyBindingsDialog(QtWidgets.QWidget):
 
     def button_clicked(self, bttn: QtWidgets.QPushButton, menu: str, option: str):
         _translate = QtCore.QCoreApplication.translate
-        bttn.setText(_translate('Dialog', ''))
-        palette = bttn.palette()
-        palette.setColor(palette.ColorGroup.Active, palette.ColorRole.Button, palette.light().color())
-        bttn.setPalette(palette)
+        bttn.setText(_translate('Dialog', '...'))
         self.gView.grabKeyboard()
         self.bttn = bttn
         self.menu = menu
@@ -127,7 +124,6 @@ class ConfigureKeyBindingsDialog(QtWidgets.QWidget):
     def finish_search(self, key_string: str):
         self.searching = False
         if self.bttn is not None:
-            self.bttn.setStyleSheet("")
             if key_string != "":  # If not empty string, replace matching shortcuts with empty strings
                 for this_menu in self.key_configs.keys():
                     for this_option in self.key_configs[this_menu].keys():
