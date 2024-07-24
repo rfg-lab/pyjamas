@@ -1,0 +1,127 @@
+[options]
+brush_size = 3
+display_fiducial_ids = false
+fps = 7
+cwd = "/Users/ray/Documents/PycharmProjects/pyjamas_pyqt6"
+margin_size = 0
+balloon_crop_size = 50
+crop_tracked_polyline = false
+darktheme = false
+close_all_polylines = false
+livewire_margin = 5
+livewire_gaussian_sigma = 5.0
+livewire_function_index = 0
+
+[key_bindings]
+#  IO menu ------------------------------
+cbLoadTimeSeries = "T"
+cbSaveTimeSeries = "S"
+cbSaveROIPolyline = "U"
+cbLoadAnnotations = "Shift+L"
+cbLoadAnnotationsAdditive = "Alt+Shift+L"
+cbSaveAnnotations = "A"
+cbExportPolylineAnnotations = ""
+cbExportAllPolylineAnnotations = ""
+cbLoadClassifier = ""
+cbSaveClassifier = ""
+cbExportROIAndMasks = "Shift+M"
+cbExportCurrentAnnotationsBinaryImage = "B"
+cbImportSIESTAAnnotations = ""
+cbImportSIESTAAnnotationsAdditive = ""
+cbExportSIESTAAnnotations = ""
+cbSaveDisplay = ""
+cbExportMovie = ""
+cbSaveConfig = ""
+cbLoadConfig = ""
+
+#  Options menu -----------------------
+cbUndo = "Ctrl+Z"
+cbSetBrushSize = ""
+cbCloseAllPolylines = ""
+cbDisplayFiducialIDs = "I"
+cbFramesPerSec = ""
+cbSetCWD = ""
+cbSetMarginSize = ""
+cbSetImageProcessingCropSize = ""
+cbSetLiveWireSmoothGaussian = ""
+cbSetLivewireShortestPathFunction = ""
+cbCropTracked = ""
+cbChangeDisplayTheme = ""
+cbChangeKeyBindings = ""
+
+#  Image menu -----------------------
+cbAdjustContrast = "Shift+C"
+cbPlay = "\\"
+cbRotateImageCW = "Shift+Right"
+cbRotateImageCCW = "Shift+Left"
+cbFlipImageLR = "Alt+Right"
+cbFlipImageUD = "Alt+Up"
+cbInvertImage = ""
+cbGaussianImage = ""
+cbGradientImage = ""
+cbProjectImageMax = ""
+cbProjectImageSum = ""
+cbRegisterImage = "Shift+R"
+cbRescaleImage = ""
+cbZoom = "Z"
+cbCrop = "Shift+P"
+cbKymograph = ""
+cbOrthogonalViews = "O"
+cbFindSeeds = "Shift+S"
+cbCentroidSeeds = ""
+cbPropagateSeeds = "Shift+E"
+cbExpandSeeds = "Shift+X"
+cbExpandNPropagateSeeds = "Shift+Z"
+cbPropagateBalloons = ""
+cbFindPuncta = "P"
+cbCreateLR = ""
+cbCreateSVM = ""
+cbCreateUNet = ""
+cbCreateReSCUNet = ""
+cbApplyClassifier = ""
+cbApplyClassifierCurrentSlice = ""
+cbNonMaxSuppression = ""
+cbSegmentDetectedObjects = ""
+cbNextFrame = "."
+cbPrevFrame = ","
+cbGoToBeginning = "1"
+cbGoToEnd = "0"
+cbDisplayInfo = "Ctrl+I"
+
+#  Annotations menu -----------------------
+cbNoAnn = "N"
+cbHideAnn = "H"
+cbFiducials = "F"
+cbRectangles = "R"
+cbPolylines = "Y"
+cbLiveWire = "W"
+cbInflateBalloon = "Shift+B"
+cbCopyPolyline = "C"
+cbPastePolyline = "V"
+cbMovePolyline = "M"
+cbDilateErodePolyline = ""
+cbTrackFiducials = "Shift+T"
+cbDeleteSlicePoly = "Backspace"
+cbDeleteSliceFiducials = ""
+cbDeleteSliceAnn = "-"
+cbDeleteAllAnn = "_"
+cbDeleteAllFiducials = ""
+cbDeleteFiducialsOutsidePoly = "Shift+O"
+cbDeleteFiducialsInsidePoly = "Shift+I"
+
+#  Measurements menu -----------------------
+cbMeasurePoly = ""
+
+#  Batch menu -----------------------
+cbBatchProjectConcatMax = ""
+cbBatchProjectConcatSum = ""
+cbBatchResize = ""
+cbBatchFlatFieldCorrection = ""
+cbMeasureBatch = "Ctrl+M"
+
+#  Help menu -----------------------
+cbAbout = ""
+
+#  Plugins menu -----------------------
+cbInstallPlugin = ""
+cbUninstallPlugin = ""

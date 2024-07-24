@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 import os.path
+import tomlkit
+import pytest
 
 # tests for options menu
 # for coverage, run:
@@ -61,4 +63,21 @@ def test_cbSetLivewireShortestPathFunction():
     assert PyJAMAS_FIXTURE.options.cbSetLivewireShortestPathFunction(rimage.livewire_shortest_path_fns[fn_names[-1]])
 
     assert PyJAMAS_FIXTURE.options.cbSetLivewireShortestPathFunction(rimage.livewire_shortest_path_fns[fn_names[0]])
+
+@pytest.mark.usefixtures("config_path_fixture")
+@pytest.mark.usefixtures("key_bindings_path_fixture")
+def test_cbConfigureKeyBindings(config_path_fixture, key_bindings_path_fixture):
+    with open(key_bindings_path_fixture, 'r') as f:
+        new_bindings = tomlkit.load(f)
+    all_keys = {}
+    for this_menu in new_bindings.values():  # Flatten dictionary to match config dictionary formatting
+        for [this_key, this_value] in zip(this_menu.keys(), this_menu.values()):
+            all_keys[this_key] = this_value
+    for this_key, this_value in zip(PyJAMAS_FIXTURE.config.keys(), PyJAMAS_FIXTURE.config.values()):  # Add plugins to the plugins dict
+        if this_key not in all_keys:
+            new_bindings["Plugins"][this_key] = this_value
+    PyJAMAS_FIXTURE.options.cbChangeKeyBindings(new_bindings)
+    PyJAMAS_FIXTURE.update_config()
+    assert PyJAMAS_FIXTURE.config["key_bindings"]["cbLoadTimeSeries"] == "" and \
+           PyJAMAS_FIXTURE.config["cbUndo"] == "ALT+P"
 

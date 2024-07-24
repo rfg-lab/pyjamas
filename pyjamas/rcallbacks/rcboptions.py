@@ -376,7 +376,6 @@ class RCBOptions(RCallback):
         :return: True if key bindings were changed, False otherwise.
         """
         continue_flag: bool = True
-        key_bindings = None
         if key_bindings is None or key_bindings is False:
             key_bindings = {}
             for this_menu in self.pjs.menubar.children():
@@ -410,8 +409,6 @@ class RCBOptions(RCallback):
         for menu_index, this_menu in enumerate(key_bindings.keys()):
             these_actions = self.pjs.get_menu_children(pjs_menus[menu_index])
             for option_index, option_shortcut in enumerate(key_bindings[this_menu].values()):
-                self.pjs.config["key_bindings"][
-                    re.sub('[^A-Za-z0-9]+', '', these_actions[option_index].objectName())] = option_shortcut
                 these_actions[option_index].setShortcut(option_shortcut)
                 old_shortcut = these_actions[option_index].data()['shortcut']
 
