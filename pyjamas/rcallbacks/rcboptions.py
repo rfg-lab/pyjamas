@@ -392,7 +392,6 @@ class RCBOptions(RCallback):
             dialog.close()
 
         if continue_flag:
-            print(key_bindings)
             return self.configure_key_bindings(key_bindings)
         else:
             return False

@@ -236,6 +236,8 @@ class PyJAMAS(QtCore.QObject):
         self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
         self.io.cbLoadTimeSeries(PyJAMAS.logo_path)
         self.cwd = self.config["options"].get("cwd", PyJAMAS.cwd)  # so cwd is not overwritten when default image is loaded
+        if self.cwd == "":  # Default config loaded
+            self.cwd = os.getcwd()
 
         # IO MENU ----------------------------------------------------------------------
         # Load image action
