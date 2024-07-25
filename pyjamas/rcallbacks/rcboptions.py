@@ -377,15 +377,7 @@ class RCBOptions(RCallback):
         """
         continue_flag: bool = True
         if key_bindings is None or key_bindings is False:
-            key_bindings = {}
-            for this_menu in self.pjs.menubar.children():
-                if type(this_menu) == QtWidgets.QToolButton:
-                    continue  # the menubar also has a tool button that is not one of the dropdown menus
-                these_shortcuts = {}
-                for this_action in self.pjs.get_menu_children(this_menu):
-                    these_shortcuts[this_action.text()] = this_action.shortcut().toString()
-                key_bindings[this_menu.title()] = these_shortcuts
-
+            key_bindings = self.pjs.get_key_bindings()
             dialog = QtWidgets.QDialog()
             ui = ConfigureKeyBindingsDialog()
             ui.setupUi(dialog, key_bindings)
@@ -400,6 +392,7 @@ class RCBOptions(RCallback):
             dialog.close()
 
         if continue_flag:
+            print(key_bindings)
             return self.configure_key_bindings(key_bindings)
         else:
             return False
@@ -422,8 +415,3 @@ class RCBOptions(RCallback):
                         old_shortcut.setKey(QtGui.QKeySequence(option_shortcut))
 
         return True
-
-
-
-
-

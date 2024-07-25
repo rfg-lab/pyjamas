@@ -64,7 +64,6 @@ PUNCTA_MEAN_FILTER_WIDTH: int = 25
 PUNCTA_THRESHOLD: int = 50
 PUNCTA_MAX_SIZE_MERGE: int = 20
 CONFIG_PATH: str = 'sample_config.toml'
-KEY_BINDINGS_PATH: str = 'sample_key_bindings.toml'
 
 @pytest.fixture
 def image_fixture():
@@ -274,7 +273,3 @@ def fieldcorrection_fixture():
 @pytest.fixture
 def config_path_fixture():
     return os.path.join(FIXTURE_DIR, CONFIG_PATH)
-
-@pytest.fixture
-def key_bindings_path_fixture():
-    return os.path.join(FIXTURE_DIR, KEY_BINDINGS_PATH)

@@ -1253,6 +1253,17 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
+    def get_key_bindings(self):
+        key_bindings = {}
+        for this_menu in self.menubar.children():
+            if type(this_menu) == QtWidgets.QToolButton:
+                continue  # the menubar also has a tool button that is not one of the dropdown menus
+            these_shortcuts = {}
+            for this_action in self.get_menu_children(this_menu):
+                these_shortcuts[this_action.text()] = this_action.shortcut().toString()
+            key_bindings[this_menu.title()] = these_shortcuts
+        return key_bindings
+
     def save_config(self, fpath: str) -> bool:
         try:
             with open(fpath, 'w') as f:
