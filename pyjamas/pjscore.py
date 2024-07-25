@@ -90,6 +90,8 @@ class PyJAMAS(QtCore.QObject):
     # Config path
     config_filename = 'config.toml'
     config_path = os.path.join(folder, config_filename)
+    default_config_filename = 'default_config.toml'
+    default_config_path = os.path.join(folder, default_config_filename)
 
     # Annotation modes.
     no_annotations: int = 0
@@ -633,8 +635,8 @@ class PyJAMAS(QtCore.QObject):
             with open(self.config_path, 'r') as f:
                 self.config = tomlkit.load(f)
         except FileNotFoundError:
-            self.config = self._generate_config()
-            self.save_config(self.config_path)
+            with open(self.default_config_path, 'r') as f:
+                self.config = tomlkit.load(f)
 
         self._imageItem = None  # pixmap containing the image currently being displayed.
         self.zoom_index = 0  # index into PyJAMAS.zoom_factors to establish the zoom level.
@@ -1310,159 +1312,6 @@ class PyJAMAS(QtCore.QObject):
             else:  # Action connected to a callback function
                 menu_children.append(this_action)
         return menu_children
-
-    def _generate_config(self) -> tomlkit.TOMLDocument:
-        config = tomlkit.document()
-
-        # Create options fields using PyJAMAS defaults
-        options = tomlkit.table()
-        options["brush_size"] = PyJAMAS.brush_size
-        options["display_fiducial_ids"] = PyJAMAS.display_fiducial_ids
-        options["fps"] = PyJAMAS.fps
-        options["cwd"] = PyJAMAS.cwd
-        options["margin_size"] = PyJAMAS.margin_size
-        options["balloon_crop_size"] = PyJAMAS.balloon_crop_size
-        options["crop_tracked_polyline"] = PyJAMAS.crop_tracked_polyline
-        options["darktheme"] = PyJAMAS.darktheme
-        options["close_all_polylines"] = PyJAMAS.close_all_polylines
-        options["livewire_margin"] = PyJAMAS.livewire_margin
-        options["livewire_gaussian_sigma"] = PyJAMAS.livewire_gaussian_sigma
-        options["livewire_function_index"] = PyJAMAS.livewire_function_index
-        config.add("options", options)
-        config.add(tomlkit.nl())
-
-        # Create key binding fields
-        key_bindings = tomlkit.table()
-        key_bindings.add(tomlkit.comment(" IO menu ------------------------------"))
-        key_bindings["cbLoadTimeSeries"] = "T"
-        key_bindings["cbSaveTimeSeries"] = "S"
-        key_bindings["cbSaveROIPolyline"] = "U"
-        key_bindings["cbLoadAnnotations"] = "Shift+L"
-        key_bindings["cbLoadAnnotationsAdditive"] = "Alt+Shift+L"
-        key_bindings["cbSaveAnnotations"] = "A"
-        key_bindings["cbExportPolylineAnnotations"] = ""
-        key_bindings["cbExportAllPolylineAnnotations"] = ""
-        key_bindings["cbLoadClassifier"] = ""
-        key_bindings["cbSaveClassifier"] = ""
-        key_bindings["cbExportROIAndMasks"] = "Shift+M"
-        key_bindings["cbExportCurrentAnnotationsBinaryImage"] = "B"
-        key_bindings["cbImportSIESTAAnnotations"] = ""
-        key_bindings["cbImportSIESTAAnnotationsAdditive"] = ""
-        key_bindings["cbExportSIESTAAnnotations"] = ""
-        key_bindings["cbSaveDisplay"] = ""
-        key_bindings["cbExportMovie"] = ""
-        key_bindings["cbSaveConfig"] = ""
-        key_bindings["cbLoadConfig"] = ""
-
-        # Options menu -----------------------
-        key_bindings.add(tomlkit.nl())
-        key_bindings.add(tomlkit.comment(" Options menu -----------------------"))
-        key_bindings["cbUndo"] = "Ctrl+Z"
-        key_bindings["cbSetBrushSize"] = ""
-        key_bindings["cbCloseAllPolylines"] = ""
-        key_bindings["cbDisplayFiducialIDs"] = "I"
-        key_bindings["cbFramesPerSec"] = ""
-        key_bindings["cbSetCWD"] = ""
-        key_bindings["cbSetMarginSize"] = ""
-        key_bindings["cbSetImageProcessingCropSize"] = ""
-        key_bindings["cbSetLiveWireSmoothGaussian"] = ""
-        key_bindings["cbSetLivewireShortestPathFunction"] = ""
-        key_bindings["cbCropTracked"] = ""
-        key_bindings["cbChangeDisplayTheme"] = ""
-        key_bindings["cbChangeKeyBindings"] = ""
-
-        # Image menu -------------------------
-        key_bindings.add(tomlkit.nl())
-        key_bindings.add(tomlkit.comment(" Image menu -----------------------"))
-        key_bindings["cbAdjustContrast"] = "Shift+C"
-        key_bindings["cbPlay"] = "\\"
-        key_bindings["cbRotateImageCW"] = "Shift+Right"
-        key_bindings["cbRotateImageCCW"] = "Shift+Left"
-        key_bindings["cbFlipImageLR"] = "Alt+Right"
-        key_bindings["cbFlipImageUD"] = "Alt+Up"
-        key_bindings["cbInvertImage"] = ""
-        key_bindings["cbGaussianImage"] = ""
-        key_bindings["cbGradientImage"] = ""
-        key_bindings["cbProjectImageMax"] = ""
-        key_bindings["cbProjectImageSum"] = ""
-        key_bindings["cbRegisterImage"] = "Shift+R"
-        key_bindings["cbRescaleImage"] = ""
-        key_bindings["cbZoom"] = "Z"
-        key_bindings["cbCrop"] = "Shift+P"
-        key_bindings["cbKymograph"] = ""
-        key_bindings["cbOrthogonalViews"] = "O"
-        key_bindings["cbFindSeeds"] = "Shift+S"
-        key_bindings["cbCentroidSeeds"] = ""
-        key_bindings["cbPropagateSeeds"] = "Shift+E"
-        key_bindings["cbExpandSeeds"] = "Shift+X"
-        key_bindings["cbExpandNPropagateSeeds"] = "Shift+Z"
-        key_bindings["cbPropagateBalloons"] = ""
-        key_bindings["cbFindPuncta"] = "P"
-        key_bindings["cbCreateLR"] = ""
-        key_bindings["cbCreateSVM"] = ""
-        key_bindings["cbCreateUNet"] = ""
-        key_bindings["cbCreateReSCUNet"] = ""
-        key_bindings["cbApplyClassifier"] = ""
-        key_bindings["cbApplyClassifierCurrentSlice"] = ""
-        key_bindings["cbNonMaxSuppression"] = ""
-        key_bindings["cbSegmentDetectedObjects"] = ""
-        key_bindings["cbNextFrame"] = "."
-        key_bindings["cbPrevFrame"] = ","
-        key_bindings["cbGoToBeginning"] = "1"
-        key_bindings["cbGoToEnd"] = "0"
-        key_bindings["cbDisplayInfo"] = "Ctrl+I"
-
-        # Annotations Menu ------------------
-        key_bindings.add(tomlkit.nl())
-        key_bindings.add(tomlkit.comment(" Annotations menu -----------------------"))
-        key_bindings["cbNoAnn"] = "N"
-        key_bindings["cbHideAnn"] = "H"
-        key_bindings["cbFiducials"] = "F"
-        key_bindings["cbRectangles"] = "R"
-        key_bindings["cbPolylines"] = "Y"
-        key_bindings["cbLiveWire"] = "W"
-        key_bindings["cbInflateBalloon"] = "Shift+B"
-        key_bindings["cbCopyPolyline"] = "C"
-        key_bindings["cbPastePolyline"] = "V"
-        key_bindings["cbMovePolyline"] = "M"
-        key_bindings["cbDilateErodePolyline"] = ""
-        key_bindings["cbTrackFiducials"] = "Shift+T"
-        key_bindings["cbDeleteSlicePoly"] = "Backspace"
-        key_bindings["cbDeleteSliceFiducials"] = ""
-        key_bindings["cbDeleteSliceAnn"] = "-"
-        key_bindings["cbDeleteAllAnn"] = "_"
-        key_bindings["cbDeleteAllFiducials"] = ""
-        key_bindings["cbDeleteFiducialsOutsidePoly"] = "Shift+O"
-        key_bindings["cbDeleteFiducialsInsidePoly"] = "Shift+I"
-
-        # Measurements Menu --------------------
-        key_bindings.add(tomlkit.nl())
-        key_bindings.add(tomlkit.comment(" Measurements menu -----------------------"))
-        key_bindings["cbMeasurePoly"] = ""
-
-        # Batch Menu ---------------------------
-        key_bindings.add(tomlkit.nl())
-        key_bindings.add(tomlkit.comment(" Batch menu -----------------------"))
-        key_bindings["cbBatchProjectConcatMax"] = ""
-        key_bindings["cbBatchProjectConcatSum"] = ""
-        key_bindings["cbBatchResize"] = ""
-        key_bindings["cbBatchFlatFieldCorrection"] = ""
-        key_bindings["cbMeasureBatch"] = "Ctrl+M"
-
-        # Help Menu ---------------------------
-        key_bindings.add(tomlkit.nl())
-        key_bindings.add(tomlkit.comment(" Help menu -----------------------"))
-        key_bindings["cbAbout"] = ""
-
-        # Plugins Menu ------------------------
-        key_bindings.add(tomlkit.nl())
-        key_bindings.add(tomlkit.comment(" Plugins menu -----------------------"))
-        key_bindings["cbInstallPlugin"] = ""
-        key_bindings["cbUninstallPlugin"] = ""
-
-        config.add("key_bindings", key_bindings)
-
-        return config
 
 
 def main():
