@@ -20,6 +20,7 @@ import gzip
 import os
 import pickle
 import tomlkit
+import re
 from typing import List, Optional, Tuple
 
 import cv2
@@ -30,6 +31,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
 
 from pyjamas.external import pascal_voc_io
+import pyjamas.rimage.rimcore as rimcore
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjscore import undo_modes
 from pyjamas.rcallbacks.rcallback import RCallback
@@ -1161,6 +1163,42 @@ class RCBIO(RCallback):
         if os.path.splitext(filename)[1] != ".toml":
             filename = RUtils.set_extension(filename, ".toml")
 
-        self.pjs.update_config()
+        self.update_config()
 
-        return self.pjs.save_config(filename)
+        return self.save_config(filename)
+    
+    def update_config(self) -> bool:
+        # Update options fields
+        self.pjs.config["options"]["brush_size"] = self.pjs.brush_size
+        self.pjs.config["options"]["display_fiducial_ids"] = self.pjs.display_fiducial_ids
+        self.pjs.config["options"]["fps"] = self.pjs.fps
+        self.pjs.config["options"]["cwd"] = self.pjs.cwd
+        self.pjs.config["options"]["margin_size"] = self.pjs.margin_size
+        self.pjs.config["options"]["balloon_crop_size"] = self.pjs.balloon_crop_size
+        self.pjs.config["options"]["crop_tracked_polyline"] = self.pjs.crop_tracked_polyline
+        self.pjs.config["options"]["darktheme"] = self.pjs.darktheme
+        self.pjs.config["options"]["close_all_polylines"] = self.pjs.close_all_polylines
+        self.pjs.config["options"]["livewire_margin"] = self.pjs.livewire_margin
+        self.pjs.config["options"]["livewire_gaussian_sigma"] = self.pjs.livewire_gaussian_sigma
+        self.pjs.config["options"]["livewire_function_index"] = tuple(rimcore.rimage.livewire_shortest_path_fns.values()).index(self.pjs.livewire_shortest_path_fn)
+
+        # Update keyboard shortcuts
+        for this_menu in self.pjs.menubar.children():
+            if type(this_menu) == QtWidgets.QToolButton:
+                continue
+            these_actions = self.pjs.get_menu_children(this_menu)
+            for this_action in these_actions:
+                self.pjs.config["key_bindings"][
+                    re.sub('[^A-Za-z0-9]+', '', this_action.objectName())] = this_action.shortcut().toString()
+
+        return True
+    
+    def save_config(self, fpath: str) -> bool:
+        try:
+            with open(fpath, 'w') as f:
+                tomlkit.dump(self.pjs.config, f)
+        except:
+            self.pjs.statusbar.showMessage("Failed writing the config file.")
+            return False
+        return True
+    

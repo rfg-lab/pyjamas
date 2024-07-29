@@ -1268,41 +1268,6 @@ class PyJAMAS(QtCore.QObject):
             key_bindings[this_menu.title()] = these_shortcuts
         return key_bindings
 
-    def save_config(self, fpath: str) -> bool:
-        try:
-            with open(fpath, 'w') as f:
-                tomlkit.dump(self.config, f)
-        except:
-            self.statusbar.showMessage("Failed writing the config file.")
-            return False
-        return True
-
-    def update_config(self) -> bool:
-        # Update options fields
-        self.config["options"]["brush_size"] = self.brush_size
-        self.config["options"]["display_fiducial_ids"] = self.display_fiducial_ids
-        self.config["options"]["fps"] = self.fps
-        self.config["options"]["cwd"] = self.cwd
-        self.config["options"]["margin_size"] = self.margin_size
-        self.config["options"]["balloon_crop_size"] = self.balloon_crop_size
-        self.config["options"]["crop_tracked_polyline"] = self.crop_tracked_polyline
-        self.config["options"]["darktheme"] = self.darktheme
-        self.config["options"]["close_all_polylines"] = self.close_all_polylines
-        self.config["options"]["livewire_margin"] = self.livewire_margin
-        self.config["options"]["livewire_gaussian_sigma"] = self.livewire_gaussian_sigma
-        self.config["options"]["livewire_function_index"] = tuple(rimcore.rimage.livewire_shortest_path_fns.values()).index(self.livewire_shortest_path_fn)
-
-        # Update keyboard shortcuts
-        for this_menu in self.menubar.children():
-            if type(this_menu) == QtWidgets.QToolButton:
-                continue
-            these_actions = self.get_menu_children(this_menu)
-            for this_action in these_actions:
-                self.config["key_bindings"][
-                    re.sub('[^A-Za-z0-9]+', '', this_action.objectName())] = this_action.shortcut().toString()
-
-        return True
-
     def get_menu_children(self, menu: QtWidgets.QMenu) -> list:
         menu_actions = menu.actions()
         menu_children = []
