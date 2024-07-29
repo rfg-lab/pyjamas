@@ -161,7 +161,7 @@ class PyJAMAS(QtCore.QObject):
         import pyjamas.rcallbacks as rcallbacks
 
         QtCore.QObject.__init__(self)
-        self.MainWindow = DragDropMainWindow(self)
+        self.MainWindow = DragDropMainWindow()
 
         self.MainWindow.dropped.connect(self.file_dropped)
 

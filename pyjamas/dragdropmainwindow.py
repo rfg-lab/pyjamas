@@ -23,10 +23,9 @@ class DragDropMainWindow(QtWidgets.QMainWindow):
     # dropped must be defined out here for things to work.
     dropped = QtCore.pyqtSignal(list, QtCore.Qt.KeyboardModifier)
 
-    def __init__(self, core):
+    def __init__(self):
         super().__init__()
         self.setAcceptDrops(True)
-        self.core = core
 
     def dragEnterEvent(self, a0: QtGui.QDragEnterEvent):
         if a0.mimeData().hasUrls:
@@ -49,7 +48,3 @@ class DragDropMainWindow(QtWidgets.QMainWindow):
             self.dropped.emit(links, a0.modifiers())
         else:
             a0.ignore()
-
-    def closeEvent(self, *args, **kwargs):
-        super(QtWidgets.QMainWindow, self).closeEvent(*args, **kwargs)
-        pass
