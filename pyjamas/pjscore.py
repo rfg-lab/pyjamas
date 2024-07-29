@@ -1272,10 +1272,10 @@ class PyJAMAS(QtCore.QObject):
         try:
             with open(fpath, 'w') as f:
                 tomlkit.dump(self.config, f)
-            return True
         except:
             self.statusbar.showMessage("Failed writing the config file.")
             return False
+        return True
 
     def update_config(self) -> bool:
         # Update options fields
