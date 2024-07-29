@@ -130,18 +130,18 @@ class PyJAMAS(QtCore.QObject):
     fiducial_font: QtGui.QFont = QtGui.QFont('Arial', 8)
 
     # default options
-    brush_size = 3
-    display_fiducial_ids = False
-    fps = 7
-    cwd = os.getcwd()
-    margin_size = 0
-    balloon_crop_size = 50
-    crop_tracked_polyline = False
-    darktheme = False
-    close_all_polylines = False
-    livewire_margin = 5
-    livewire_gaussian_sigma = 5.0
-    livewire_function_index = 0
+    brush_size: int = 3
+    display_fiducial_ids: bool = False
+    fps: int = 7
+    cwd: str = os.getcwd()
+    margin_size: int = 0
+    balloon_crop_size: int = 50
+    crop_tracked_polyline: bool = False
+    darktheme: bool = False
+    close_all_polylines: bool = False
+    livewire_margin: int = 5
+    livewire_gaussian_sigma: float = 5.0
+    livewire_function_index: int = 0
 
     zoom_factors: tuple = (1., 2., 4., 8., .125, .25, .5)
 
