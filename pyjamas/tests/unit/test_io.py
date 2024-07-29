@@ -366,7 +366,7 @@ def test_cbLoadConfig(config_path_fixture):
 
 @pytest.mark.usefixtures("config_path_fixture")
 def test_cbSaveConfig(config_path_fixture):
-    PyJAMAS_FIXTURE.save_config(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.CONFIG_PATH))
+    PyJAMAS_FIXTURE.io.cbSaveConfig(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.CONFIG_PATH))
 
     with open(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.CONFIG_PATH), 'r') as f:
         saved_config = tomlkit.load(f)

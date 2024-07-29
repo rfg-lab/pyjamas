@@ -1152,6 +1152,7 @@ class RCBIO(RCallback):
         if filename is None or filename is False or filename == '':
             file_dialog = QtWidgets.QFileDialog(None, message, self.pjs.config_path, filter="Config files (*.toml)")
             file_dialog.setFileMode(file_dialog.FileMode.AnyFile)
+            file_dialog.setAcceptMode(file_dialog.AcceptMode.AcceptSave)
             file_dialog.exec()
             filename = file_dialog.selectedFiles()[0]
 

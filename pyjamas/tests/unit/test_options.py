@@ -73,7 +73,7 @@ def test_cbConfigureKeyBindings(config_path_fixture):
     new_bindings["Options"]["Undo"] = "Alt+P"
 
     PyJAMAS_FIXTURE.options.cbChangeKeyBindings(new_bindings)
-    PyJAMAS_FIXTURE.update_config()
+    PyJAMAS_FIXTURE.io.update_config()
     assert PyJAMAS_FIXTURE.config["key_bindings"]["cbLoadTimeSeries"] == "" and \
            PyJAMAS_FIXTURE.config["key_bindings"]["cbUndo"] == "Alt+P"
 
