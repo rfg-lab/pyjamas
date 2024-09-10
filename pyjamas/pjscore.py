@@ -241,374 +241,355 @@ class PyJAMAS(QtCore.QObject):
 
         # IO MENU ----------------------------------------------------------------------
         # Load image action
-        self.addMenuItem(self.menuIO, 'Load image ...', 'cbLoadTimeSeries', self.io.cbLoadTimeSeries)
+        self.addMenuItem(self.menuIO, 'Load image ...', self.io.cbLoadTimeSeries)
 
         # Save time-lapse.
-        self.addMenuItem(self.menuIO, 'Save image ...', 'cbSaveTimeSeries', self.io.cbSaveTimeSeries)
+        self.addMenuItem(self.menuIO, 'Save image ...', self.io.cbSaveTimeSeries)
 
         # Save time-lapse, but only ROI inside the polygon.
-        self.addMenuItem(self.menuIO, 'Save image in polyline to working folder', 'cbSaveROIPolyline',
-                         partial(self.io.cbSaveROI, filename=''))
+        self.addMenuItem(self.menuIO, 'Save image in polyline to working folder',
+                         partial(self.io.cbSaveROI, filename=''), 'cbSaveROIPolyline')
 
         self.menuIO.addSeparator()
 
         # Load annotations.
-        self.addMenuItem(self.menuIO, 'Load annotations ...', 'cbLoadAnnotations', self.io.cbLoadAnnotations)
+        self.addMenuItem(self.menuIO, 'Load annotations ...', self.io.cbLoadAnnotations)
 
-        self.addMenuItem(self.menuIO, 'Load annotations (additive) ...', 'cbLoadAnnotationsAdditive',
-                         lambda: self.io.cbLoadAnnotations(replace=False))
+        self.addMenuItem(self.menuIO, 'Load annotations (additive) ...',
+                         lambda: self.io.cbLoadAnnotations(replace=False), 'cbLoadAnnotationsAdditive',)
 
         # Save annotations.
-        self.addMenuItem(self.menuIO, 'Save annotations ...', 'cbSaveAnnotations',
-                         self.io.cbSaveAnnotations)
+        self.addMenuItem(self.menuIO, 'Save annotations ...', self.io.cbSaveAnnotations)
 
-        self.addMenuItem(self.menuIO, 'Export individual fiducial-polyline annotations', 'cbExportPolylineAnnotations',
+        self.addMenuItem(self.menuIO, 'Export individual fiducial-polyline annotations',
                          self.io.cbExportPolylineAnnotations)
 
-        self.addMenuItem(self.menuIO, 'Export ALL fiducial-polyline annotations ...', 'cbExportAllPolylineAnnotations',
+        self.addMenuItem(self.menuIO, 'Export ALL fiducial-polyline annotations ...',
                          self.io.cbExportAllPolylineAnnotations)
 
         self.menuIO.addSeparator()
 
-        self.addMenuItem(self.menuIO, 'Load classifier ...', 'cbLoadClassifier', self.io.cbLoadClassifier)
+        self.addMenuItem(self.menuIO, 'Load classifier ...', self.io.cbLoadClassifier)
 
-        self.addMenuItem(self.menuIO, 'Save current classifier ...', 'cbSaveClassifier', self.io.cbSaveClassifier)
+        self.addMenuItem(self.menuIO, 'Save current classifier ...', self.io.cbSaveClassifier)
 
         self.menuIO.addSeparator()
 
         # Export roi and  masks.
-        self.addMenuItem(self.menuIO, 'Export ROI and binary masks ...', 'cbExportROIAndMasks',
-                         partial(self.io.cbExportROIAndMasks, polyline=None))
+        self.addMenuItem(self.menuIO, 'Export ROI and binary masks ...',
+                         partial(self.io.cbExportROIAndMasks, polyline=None), 'cbExportROIAndMasks')
 
         # Export binary image roi.
-        self.addMenuItem(self.menuIO, 'Export current ROIs as binary image ...', 'cbExportCurrentAnnotationsBinaryImage',
+        self.addMenuItem(self.menuIO, 'Export current ROIs as binary image ...',
                          self.io.cbExportCurrentAnnotationsBinaryImage)
 
         self.menuIO.addSeparator()
 
         # Import SIESTA annotations.
-        self.addMenuItem(self.menuIO, 'Import SIESTA annotations ...', 'cbImportSIESTAAnnotations',
-                         self.io.cbImportSIESTAAnnotations)
+        self.addMenuItem(self.menuIO, 'Import SIESTA annotations ...', self.io.cbImportSIESTAAnnotations)
 
         # Add SIESTA annotations.
-        self.addMenuItem(self.menuIO, 'Import SIESTA annotations (additive) ...', 'cbImportSIESTAAnnotationsAdditive',
-                         lambda: self.io.cbImportSIESTAAnnotations(replace=False))
+        self.addMenuItem(self.menuIO, 'Import SIESTA annotations (additive) ...',
+                         lambda: self.io.cbImportSIESTAAnnotations(replace=False), 'cbImportSIESTAAnnotationsAdditive')
 
         # Export SIESTA annotations.
-        self.addMenuItem(self.menuIO, 'Export SIESTA annotations ...', 'cbExportSIESTAAnnotations',
-                         self.io.cbExportSIESTAAnnotations)
+        self.addMenuItem(self.menuIO, 'Export SIESTA annotations ...', self.io.cbExportSIESTAAnnotations)
 
         self.menuIO.addSeparator()
 
         # Save display.
-        self.addMenuItem(self.menuIO, 'Save display ...', 'cbSaveDisplay', self.io.cbSaveDisplay)
+        self.addMenuItem(self.menuIO, 'Save display ...', self.io.cbSaveDisplay)
 
         # Save annotations movie.
-        self.addMenuItem(self.menuIO, 'Export movie with annotations ...', 'cbExportMovie', self.io.cbExportMovie)
+        self.addMenuItem(self.menuIO, 'Export movie with annotations ...', self.io.cbExportMovie)
 
         self.menubar.addMenu(self.menuIO)
 
         self.menuIO.addSeparator()
 
         # Load configuration from file.
-        self.addMenuItem(self.menuIO, 'Load config ...', 'cbLoadConfig', self.io.cbLoadConfig)
+        self.addMenuItem(self.menuIO, 'Load config ...', self.io.cbLoadConfig)
 
         # Save configuration to file.
-        self.addMenuItem(self.menuIO, 'Save config ...', 'cbSaveConfig', self.io.cbSaveConfig)
+        self.addMenuItem(self.menuIO, 'Save config ...', self.io.cbSaveConfig)
 
         # OPTIONS MENU ----------------------------------------------------------------------
         # Set brush size.
 
-        self.addMenuItem(self.menuOptions, 'Undo', 'cbUndo', self.options.cbUndo)
+        self.addMenuItem(self.menuOptions, 'Undo', self.options.cbUndo)
 
         self.menuOptions.addSeparator()
 
-        self.addMenuItem(self.menuOptions, 'Set brush size ...', 'cbSetBrushSize', self.options.cbSetBrushSize)
+        self.addMenuItem(self.menuOptions, 'Set brush size ...', self.options.cbSetBrushSize)
 
-        self.addMenuItem(self.menuOptions, 'Close all loaded polylines', 'cbCloseAllPolylines',
-                         self.options.cbCloseAllPolylines)
+        self.addMenuItem(self.menuOptions, 'Close all loaded polylines', self.options.cbCloseAllPolylines)
 
-        self.addMenuItem(self.menuOptions, 'Display fiducial and polyline ids', 'cbDisplayFiducialIDs',
-                         self.options.cbDisplayFiducialIDs, )
+        self.addMenuItem(self.menuOptions, 'Display fiducial and polyline ids', self.options.cbDisplayFiducialIDs)
 
-        self.addMenuItem(self.menuOptions, 'Set frames per sec ...', 'cbFramesPerSec', self.options.cbFramesPerSec)
+        self.addMenuItem(self.menuOptions, 'Set frames per sec ...', self.options.cbFramesPerSec)
 
-        self.addMenuItem(self.menuOptions, 'Set working folder ...', 'cbSetCWD', self.options.cbSetCWD)
+        self.addMenuItem(self.menuOptions, 'Set working folder ...', self.options.cbSetCWD)
 
-        self.addMenuItem(self.menuOptions, 'Set crop margins ...', 'cbSetMarginSize', self.options.cbSetMarginSize)
+        self.addMenuItem(self.menuOptions, 'Set crop margins ...', self.options.cbSetMarginSize)
 
-        self.addMenuItem(self.menuOptions, 'Set balloon crop size ...', 'cbSetImageProcessingCropSize',
-                         self.options.cbSetImageProcessingCropSize)
+        self.addMenuItem(self.menuOptions, 'Set balloon crop size ...', self.options.cbSetImageProcessingCropSize)
 
-        self.addMenuItem(self.menuOptions, 'LiveWire Gaussian smoothing ...', 'cbSetLiveWireSmoothGaussian',
-                         self.options.cbSetLiveWireSmoothGaussian)
+        self.addMenuItem(self.menuOptions, 'LiveWire Gaussian smoothing ...', self.options.cbSetLiveWireSmoothGaussian)
 
-        self.addMenuItem(self.menuOptions, 'LiveWire shortest path function ...', 'cbSetLivewireShortestPathFunction',
-                         self.options.cbSetLivewireShortestPathFunction)
+        self.addMenuItem(self.menuOptions, 'LiveWire shortest path function ...', self.options.cbSetLivewireShortestPathFunction)
 
-        self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline', 'cbCropTracked', self.options.cbCropTracked)
+        self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline', self.options.cbCropTracked)
 
-        self.addMenuItem(self.menuOptions, 'Dark/light display theme', 'cbChangeDisplayTheme',
-                         self.options.cbChangeDisplayTheme)
+        self.addMenuItem(self.menuOptions, 'Dark/light display theme', self.options.cbChangeDisplayTheme)
 
-        self.addMenuItem(self.menuOptions, 'Change key bindings ...', 'cbChangeKeyBindings', self.options.cbChangeKeyBindings)
+        self.addMenuItem(self.menuOptions, 'Change key bindings ...', self.options.cbChangeKeyBindings)
 
         self.menubar.addMenu(self.menuOptions)
 
         # IMAGE MENU ----------------------------------------------------------------------
 
         # Adjust contrast
-        self.addMenuItem(self.menuImage, 'Adjust contrast ...', 'cbAdjustContrast', self.image.cbAdjustContrast)
+        self.addMenuItem(self.menuImage, 'Adjust contrast ...', self.image.cbAdjustContrast)
 
         self.menuImage.addSeparator()
 
         # Rotate image CW.
-        self.addMenuItem(self.menuImage, 'Play sequence', 'cbPlay', self.image.cbPlay)
+        self.addMenuItem(self.menuImage, 'Play sequence', self.image.cbPlay)
 
         self.menuImage.addSeparator()
 
-        self.addMenuItem(self.menuImage, 'Rotate 90 degree clockwise', 'cbRotateImageCW',
-                         partial(self.image.cbRotateImage, direction=rcallbacks.rcbimage.RCBImage.CW))
+        self.addMenuItem(self.menuImage, 'Rotate 90 degree clockwise',
+                         partial(self.image.cbRotateImage, direction=rcallbacks.rcbimage.RCBImage.CW), 'cbRotateImageCW')
 
         # Rotate image CCW.
-        self.addMenuItem(self.menuImage, 'Rotate 90 degree counter-clockwise', 'cbRotateImageCCW',
-                         partial(self.image.cbRotateImage, direction=rcallbacks.rcbimage.RCBImage.CCW))
+        self.addMenuItem(self.menuImage, 'Rotate 90 degree counter-clockwise',
+                         partial(self.image.cbRotateImage, direction=rcallbacks.rcbimage.RCBImage.CCW), 'cbRotateImageCCW')
 
         # Flip left-right.
-        self.addMenuItem(self.menuImage, 'Flip left-right', 'cbFlipImageLR',
-                         partial(self.image.cbFlipImage, direction=rcallbacks.rcbimage.RCBImage.LEFT_RIGHT))
+        self.addMenuItem(self.menuImage, 'Flip left-right',
+                         partial(self.image.cbFlipImage, direction=rcallbacks.rcbimage.RCBImage.LEFT_RIGHT), 'cbFlipImageLR')
 
         # Flip top-bottom.
-        self.addMenuItem(self.menuImage, 'Flip up-down', 'cbFlipImageUD',
-                         partial(self.image.cbFlipImage, direction=rcallbacks.rcbimage.RCBImage.UP_DOWN))
+        self.addMenuItem(self.menuImage, 'Flip up-down',
+                         partial(self.image.cbFlipImage, direction=rcallbacks.rcbimage.RCBImage.UP_DOWN), 'cbFlipImageUD')
 
         self.menuImage.addSeparator()
 
         # Invert image.
-        self.addMenuItem(self.menuImage, 'Invert image', 'cbInvertImage', self.image.cbInvertImage)
+        self.addMenuItem(self.menuImage, 'Invert image', self.image.cbInvertImage)
 
         # Smoothen image.
-        self.addMenuItem(self.menuImage, 'Gaussian smoothing ...', 'cbGaussianImage', self.image.cbGaussianImage)
+        self.addMenuItem(self.menuImage, 'Gaussian smoothing ...', self.image.cbGaussianImage)
 
         # Gradient.
-        self.addMenuItem(self.menuImage, 'Gradient', 'cbGradientImage', self.image.cbGradientImage)
+        self.addMenuItem(self.menuImage, 'Gradient', self.image.cbGradientImage)
 
         # Maximum intensity projection.
-        self.addMenuItem(self.menuImage, 'Maximum intensity projection', 'cbProjectImageMax',
-                         partial(self.image.cbProjectImage, projection_type=rcallbacks.rcbimage.projection_types.MAX))
+        self.addMenuItem(self.menuImage, 'Maximum intensity projection',
+                         partial(self.image.cbProjectImage, projection_type=rcallbacks.rcbimage.projection_types.MAX),
+                         'cbProjectImageMax')
 
         # Sum intensity projection.
-        self.addMenuItem(self.menuImage, 'Sum intensity projection', 'cbProjectImageSum',
-                         partial(self.image.cbProjectImage, projection_type=rcallbacks.rcbimage.projection_types.SUM))
+        self.addMenuItem(self.menuImage, 'Sum intensity projection',
+                         partial(self.image.cbProjectImage, projection_type=rcallbacks.rcbimage.projection_types.SUM),
+                         'cbProjectImageSum')
 
         self.menuImage.addSeparator()
 
-        self.addMenuItem(self.menuImage, 'Register image', 'cbRegisterImage', self.image.cbRegisterImage)
+        self.addMenuItem(self.menuImage, 'Register image', self.image.cbRegisterImage)
 
-        self.addMenuItem(self.menuImage, 'Rescale image ...', 'cbRescaleImage', self.image.cbRescaleImage)
+        self.addMenuItem(self.menuImage, 'Rescale image ...', self.image.cbRescaleImage)
 
         self.menuImage.addSeparator()
         # Zoom action.
-        self.addMenuItem(self.menuImage, 'Zoom', 'cbZoom', self.image.cbZoom)
+        self.addMenuItem(self.menuImage, 'Zoom', self.image.cbZoom)
 
         # Crop action.
-        self.addMenuItem(self.menuImage, 'Crop', 'cbCrop', partial(self.image.cbCrop, polyline=None))
+        self.addMenuItem(self.menuImage, 'Crop', partial(self.image.cbCrop, polyline=None), 'cbCrop')
 
         # Kymograph.
-        self.addMenuItem(self.menuImage, 'Kymograph', 'cbKymograph', partial(self.image.cbKymograph, polyline=None))
+        self.addMenuItem(self.menuImage, 'Kymograph', partial(self.image.cbKymograph, polyline=None), 'cbKymograph')
 
         # Orthogonal views.
-        self.addMenuItem(self.menuImage, 'Orthogonal views', 'cbOrthogonalViews', self.image.cbOrthogonalViews)
+        self.addMenuItem(self.menuImage, 'Orthogonal views', self.image.cbOrthogonalViews)
 
         self.menuImage.addSeparator()
 
         # Find seeds.
-        self.addMenuItem(self.menuImage, 'Find seeds ...', 'cbFindSeeds', self.image.cbFindSeeds)
+        self.addMenuItem(self.menuImage, 'Find seeds ...', self.image.cbFindSeeds)
 
         # Add fiducials in the centre of polylines.
-        self.addMenuItem(self.menuImage, 'Add seeds in polyline centroids ...', 'cbCentroidSeeds',
-                         self.image.cbCentroidSeeds)
+        self.addMenuItem(self.menuImage, 'Add seeds in polyline centroids ...', self.image.cbCentroidSeeds)
 
         # Propagate seeds.
-        self.addMenuItem(self.menuImage, 'Propagate seeds ...', 'cbPropagateSeeds', self.image.cbPropagateSeeds)
+        self.addMenuItem(self.menuImage, 'Propagate seeds ...', self.image.cbPropagateSeeds)
 
         # Expand seeds.
-        self.addMenuItem(self.menuImage, 'Expand seeds ...', 'cbExpandSeeds', self.image.cbExpandSeeds)
+        self.addMenuItem(self.menuImage, 'Expand seeds ...', self.image.cbExpandSeeds)
 
         # Expand and propagate seeds.
-        self.addMenuItem(self.menuImage, 'Expand and propagate seeds ...', 'cbExpandNPropagateSeeds',
-                         self.image.cbExpandNPropagateSeeds)
+        self.addMenuItem(self.menuImage, 'Expand and propagate seeds ...', self.image.cbExpandNPropagateSeeds)
 
         # Propagate and expand balloons.
-        self.addMenuItem(self.menuImage, 'Propagate balloons ...', 'cbPropagateBalloons',
-                         self.image.cbPropagateBalloons)
+        self.addMenuItem(self.menuImage, 'Propagate balloons ...', self.image.cbPropagateBalloons)
 
         # Find puncta.
-        self.addMenuItem(self.menuImage, 'Find puncta ...', 'cbFindPuncta', self.image.cbFindPuncta)
+        self.addMenuItem(self.menuImage, 'Find puncta ...', self.image.cbFindPuncta)
 
         # Classifiers.
         self.menuImage.addMenu(self.menuClassifiers)
         # -- Display Classifier: YellowBrick?
-        self.addMenuItem(self.menuClassifiers, 'Create and train logistic regression model ...', 'cbCreateLR',
+        self.addMenuItem(self.menuClassifiers, 'Create and train logistic regression model ...',
                          self.classifiers.cbCreateLR)
-        self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...', 'cbCreateSVM',
+        self.addMenuItem(self.menuClassifiers, 'Create and train support vector machine ...',
                          self.classifiers.cbCreateSVM)
         # self.addMenuItem(self.menuClassifiers, 'Create and train convolutional neural network ...', None,
         #                 self.classifiers.cbCreateCNN)
-        self.addMenuItem(self.menuClassifiers, 'Create and train UNet ...', 'cbCreateUNet',
-                         self.classifiers.cbCreateUNet)
-        self.addMenuItem(self.menuClassifiers, 'Create and train ReSCUNet ...', 'cbCreateReSCUNet',
-                         self.classifiers.cbCreateReSCUNet)
+        self.addMenuItem(self.menuClassifiers, 'Create and train UNet ...', self.classifiers.cbCreateUNet)
+        self.addMenuItem(self.menuClassifiers, 'Create and train ReSCUNet ...', self.classifiers.cbCreateReSCUNet)
 
         # -- Decision Trees
 
         self.menuClassifiers.addSeparator()
 
-        self.addMenuItem(self.menuClassifiers, 'Apply classifier ...', 'cbApplyClassifier',
-                         self.classifiers.cbApplyClassifier)
+        self.addMenuItem(self.menuClassifiers, 'Apply classifier ...', self.classifiers.cbApplyClassifier)
 
-        self.addMenuItem(self.menuClassifiers, 'Apply classifier to current slice ...', 'cbApplyClassifierCurrentSlice',
-                         lambda: self.classifiers.cbApplyClassifier(firstSlice=self.curslice + 1, lastSlice=self.curslice + 1))
+        self.addMenuItem(self.menuClassifiers, 'Apply classifier to current slice ...',
+                         lambda: self.classifiers.cbApplyClassifier(firstSlice=self.curslice + 1, lastSlice=self.curslice + 1),
+                         'cbApplyClassifierCurrentSlice')
 
         self.menuClassifiers.addSeparator()
 
-        self.addMenuItem(self.menuClassifiers, 'Non-maximum suppression ...', 'cbNonMaxSuppression',
-                         self.classifiers.cbNonMaxSuppression)
+        self.addMenuItem(self.menuClassifiers, 'Non-maximum suppression ...', self.classifiers.cbNonMaxSuppression)
 
-        self.addMenuItem(self.menuClassifiers, 'Segment detected objects ...', 'cbSegmentDetectedObjects',
-                         self.image.cbSegmentDetectedObjects)
+        self.addMenuItem(self.menuClassifiers, 'Segment detected objects ...', self.image.cbSegmentDetectedObjects)
 
         self.menuImage.addSeparator()
 
         # Next image action
-        self.addMenuItem(self.menuImage, 'Next frame', 'cbNextFrame', self.image.cbNextFrame)
+        self.addMenuItem(self.menuImage, 'Next frame', self.image.cbNextFrame)
 
         # Previous image action
-        self.addMenuItem(self.menuImage, 'Previous frame', 'cbPrevFrame', self.image.cbPrevFrame)
+        self.addMenuItem(self.menuImage, 'Previous frame', self.image.cbPrevFrame)
 
         # Beginning and end actions
-        self.addMenuItem(self.menuImage, 'Go to beginning', 'cbGoToBeginning',
-                         partial(self.image.cbGoTo, slice_index=0))
-        self.addMenuItem(self.menuImage, 'Go to end', 'cbGoToEnd', partial(self.image.cbGoTo, slice_index=-1))
+        self.addMenuItem(self.menuImage, 'Go to beginning', partial(self.image.cbGoTo, slice_index=0),
+                         'cbGoToBeginning')
+        self.addMenuItem(self.menuImage, 'Go to end', partial(self.image.cbGoTo, slice_index=-1), 'cbGoToEnd')
 
         self.menuImage.addSeparator()
 
         # Display info.
-        self.addMenuItem(self.menuImage, 'Display info', 'cbDisplayInfo', self.image.cbDisplayInfo)
+        self.addMenuItem(self.menuImage, 'Display info', self.image.cbDisplayInfo)
 
         self.menubar.addMenu(self.menuImage)
 
         # ANNOTATIONS MENU ----------------------------------------------------------------------
         # No annotations.
-        self.addMenuItem(self.menuAnnotations, 'No annotations', 'cbNoAnn', self.annotations.cbNoAnn)
+        self.addMenuItem(self.menuAnnotations, 'No annotations', self.annotations.cbNoAnn)
 
-        self.addMenuItem(self.menuAnnotations, 'Hide/display annotations', 'cbHideAnn', self.annotations.cbHideAnn)
+        self.addMenuItem(self.menuAnnotations, 'Hide/display annotations', self.annotations.cbHideAnn)
 
         # Fiducials
-        self.addMenuItem(self.menuAnnotations, 'Fiducials', 'cbFiducials', self.annotations.cbFiducials)
+        self.addMenuItem(self.menuAnnotations, 'Fiducials', self.annotations.cbFiducials)
 
         # Rectangles
-        self.addMenuItem(self.menuAnnotations, 'Rectangles', 'cbRectangles', self.annotations.cbRectangles)
+        self.addMenuItem(self.menuAnnotations, 'Rectangles', self.annotations.cbRectangles)
 
         # Polylines
-        self.addMenuItem(self.menuAnnotations, 'Polylines', 'cbPolylines', self.annotations.cbPolylines)
+        self.addMenuItem(self.menuAnnotations, 'Polylines', self.annotations.cbPolylines)
 
         # Livewire
-        self.addMenuItem(self.menuAnnotations, 'LiveWire', 'cbLiveWire', self.annotations.cbLiveWire)
+        self.addMenuItem(self.menuAnnotations, 'LiveWire', self.annotations.cbLiveWire)
 
         # Balloon
-        self.addMenuItem(self.menuAnnotations, 'Balloon', 'cbInflateBalloon', self.annotations.cbInflateBalloon)
+        self.addMenuItem(self.menuAnnotations, 'Balloon', self.annotations.cbInflateBalloon)
 
         self.menuAnnotations.addSeparator()
 
         # Copy and paste polyline
-        self.addMenuItem(self.menuAnnotations, 'Copy polyline', 'cbCopyPolyline', self.annotations.cbCopyPolyline)
+        self.addMenuItem(self.menuAnnotations, 'Copy polyline', self.annotations.cbCopyPolyline)
 
-        self.addMenuItem(self.menuAnnotations, 'Paste polyline', 'cbPastePolyline', self.annotations.cbPastePolyline)
+        self.addMenuItem(self.menuAnnotations, 'Paste polyline', self.annotations.cbPastePolyline)
 
         # Move polyline.
-        self.addMenuItem(self.menuAnnotations, 'Move polyline', 'cbMovePolyline', self.annotations.cbMovePolyline)
+        self.addMenuItem(self.menuAnnotations, 'Move polyline', self.annotations.cbMovePolyline)
 
         # Dilate/erode polyline
-        self.addMenuItem(self.menuAnnotations, 'Dilate/Erode polyline', 'cbDilateErodePolyline',
-                         self.annotations.cbDilateErodePolyline)
+        self.addMenuItem(self.menuAnnotations, 'Dilate/Erode polyline', self.annotations.cbDilateErodePolyline)
 
         self.menuAnnotations.addSeparator()
 
-        self.addMenuItem(self.menuAnnotations, 'Track fiducials ...', 'cbTrackFiducials',
-                         self.annotations.cbTrackFiducials)
+        self.addMenuItem(self.menuAnnotations, 'Track fiducials ...', self.annotations.cbTrackFiducials)
 
         self.menuAnnotations.addSeparator()
 
         # Delete polylines on the current image.
-        self.addMenuItem(self.menuAnnotations, 'Delete polylines on current frame', 'cbDeleteSlicePoly',
-                         self.annotations.cbDeleteSlicePoly)
+        self.addMenuItem(self.menuAnnotations, 'Delete polylines on current frame', self.annotations.cbDeleteSlicePoly)
 
         # Delete fiducials on current image.
-        self.addMenuItem(self.menuAnnotations, 'Delete fiducials on current frame', 'cbDeleteSliceFiducials',
+        self.addMenuItem(self.menuAnnotations, 'Delete fiducials on current frame',
                          self.annotations.cbDeleteSliceFiducials)
 
         # Delete annotations on the current image.
-        self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame', 'cbDeleteSliceAnn',
+        self.addMenuItem(self.menuAnnotations, 'Delete all annotations on current frame',
                          self.annotations.cbDeleteSliceAnn)
 
         # Delete ALL annotations.
-        self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence', 'cbDeleteAllAnn',
+        self.addMenuItem(self.menuAnnotations, 'Delete all annotations in the sequence',
                          self.annotations.cbDeleteAllAnn)
 
         # Delete ALL fiducials.
-        self.addMenuItem(self.menuAnnotations, 'Delete all fiducials in the sequence', 'cbDeleteAllFiducials',
+        self.addMenuItem(self.menuAnnotations, 'Delete all fiducials in the sequence',
                          self.annotations.cbDeleteAllFiducials)
 
         # Delete fiducials OUTSIDE polyline.
-        self.addMenuItem(self.menuAnnotations, 'Delete fiducials outside polyline', 'cbDeleteFiducialsOutsidePoly',
+        self.addMenuItem(self.menuAnnotations, 'Delete fiducials outside polyline',
                          self.annotations.cbDeleteFiducialsOutsidePoly)
 
         self.menubar.addMenu(self.menuAnnotations)
 
         # Delete fiducials INSIDE polyline.
-        self.addMenuItem(self.menuAnnotations, 'Delete fiducials inside polyline', 'cbDeleteFiducialsInsidePoly',
+        self.addMenuItem(self.menuAnnotations, 'Delete fiducials inside polyline',
                          self.annotations.cbDeleteFiducialsInsidePoly)
 
         self.menubar.addMenu(self.menuAnnotations)
 
         # MEASUREMENTS MENU --------------------------------------------------------------------
-        self.addMenuItem(self.menuMeasurements, 'Measure polylines ...', 'cbMeasurePoly',
-                         self.measurements.cbMeasurePoly)
+        self.addMenuItem(self.menuMeasurements, 'Measure polylines ...', self.measurements.cbMeasurePoly)
 
         self.menubar.addMenu(self.menuMeasurements)
 
         # BATCH MENU ---------------------------------------------------------------------------
         # Max project and concatenate.
-        self.addMenuItem(self.menuBatch, "Max project and concatenate ...", 'cbBatchProjectConcatMax',
-                         partial(self.batch.cbBatchProjectConcat,
-                                 projection_type=rcallbacks.rcbimage.projection_types.MAX))
+        self.addMenuItem(self.menuBatch, "Max project and concatenate ...",
+                         partial(self.batch.cbBatchProjectConcat, projection_type=rcallbacks.rcbimage.projection_types.MAX),
+                         'cbBatchProjectConcatMax')
 
         # Sum project and concatenate.
-        self.addMenuItem(self.menuBatch, "Sum project and concatenate ...", 'cbBatchProjectConcatSum',
-                         partial(self.batch.cbBatchProjectConcat,
-                                 projection_type=rcallbacks.rcbimage.projection_types.SUM))
+        self.addMenuItem(self.menuBatch, "Sum project and concatenate ...",
+                         partial(self.batch.cbBatchProjectConcat, projection_type=rcallbacks.rcbimage.projection_types.SUM),
+                         'cbBatchProjectConcatSum')
 
         # Resize images.
-        self.addMenuItem(self.menuBatch, "Resize images ...", 'cbBatchResize', self.batch.cbBatchResize)
+        self.addMenuItem(self.menuBatch, "Resize images ...", self.batch.cbBatchResize)
 
         # Resize images.
-        self.addMenuItem(self.menuBatch, "Correct images ...", 'cbBatchFlatFieldCorrection',
-                         self.batch.cbBatchFlatFieldCorrection)
+        self.addMenuItem(self.menuBatch, "Correct images ...", self.batch.cbBatchFlatFieldCorrection)
 
         self.menuBatch.addSeparator()
 
         # Measure.
-        self.addMenuItem(self.menuBatch, "Measure ...", 'cbMeasureBatch', self.batch.cbMeasureBatch)
+        self.addMenuItem(self.menuBatch, "Measure ...", self.batch.cbMeasureBatch)
 
         self.menubar.addMenu(self.menuBatch)
 
         # PLUGINS MENU ---------------------------------------------------------------------------
         # Install plugin.
-        self.addMenuItem(self.menuPlugins, "Install plugin ...", 'cbInstallPlugin', self.plugins.cbInstallPlugin)
+        self.addMenuItem(self.menuPlugins, "Install plugin ...", self.plugins.cbInstallPlugin)
 
         # Uninstall plugin.
-        self.addMenuItem(self.menuPlugins, "Uninstall plugin ...", 'cbUninstallPlugin', self.plugins.cbUninstallPlugin)
+        self.addMenuItem(self.menuPlugins, "Uninstall plugin ...", self.plugins.cbUninstallPlugin)
 
         self.menuPlugins.addSeparator()
 
@@ -618,7 +599,7 @@ class PyJAMAS(QtCore.QObject):
 
         # PyJAMAS MENU ---------------------------------------------------------------------------
         # About.
-        self.addMenuItem(self.menuHelp, "About", 'cbAbout', self.about.cbAbout)
+        self.addMenuItem(self.menuHelp, "About", self.about.cbAbout)
 
         self.menubar.addMenu(self.menuHelp)
 
@@ -733,7 +714,12 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def addMenuItem(self, themenu, thetext, thename, thecallbackfunction):
+    def addMenuItem(self, themenu, thetext, thecallbackfunction, thename: Optional[str] = None):
+        if thename is None:
+            thename = getattr(thecallbackfunction, '__name__', None)
+            if thename is None or thename == '<lambda>':
+                raise AttributeError("When creating a menu item with a partial or lambda the name must also be set.")
+
         # regex to remove special characters from item names (e.g. plugin names may have spaces, numbers, etc.)
         theshortcut = self.config["key_bindings"].get(re.sub('[^A-Za-z0-9]+', '', thename), None)
         if theshortcut is None:  # menu item that is not in the config, let's add it to the config file
