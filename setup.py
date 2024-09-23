@@ -62,7 +62,7 @@ setuptools.setup(
                       "numba==0.57.1",  ## 0.59.1 fails with "Measure polylines" 2024/04/17
                       "numpy==1.23.5",  ## 1.24.3 has an error when exporting mat files.
                       "opencv-python-headless==4.6.0.66",  ## greater than this will not work on Big Sur 2024/04/17
-                      "pandas>=1.5.3",
+                      "pandas==2.1.4",  # avoid an issue with string cells, which must be initialized (see https://stackoverflow.com/questions/77098113/solving-incompatible-dtype-warning-for-pandas-dataframe-when-setting-new-column)
                       "pyqt6==6.4.2", ## 6.4.2 is the last version that works in Windows 11 2024/04/27
                       "pyqt6-qt6==6.4.2", ## 6.4.2 is the last version that works in Windows 11 2024/04/27
                       "scikit-image>=0.21.0",
