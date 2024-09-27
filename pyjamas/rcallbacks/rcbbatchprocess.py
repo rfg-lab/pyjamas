@@ -946,7 +946,7 @@ class RCBBatchProcess(RCallback):
 
         elif self.normalize_intensity_flag in [normalization_modes.PHOTOBLEACHING,
                                                normalization_modes.PHOTOBLEACHING_MEAN_SAMPLE]:
-            first_mean_values = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).head(1)['image mean'].values.repeat(self.ntp)  # use to multiply values after photobleaching correction, such that the photobleaching correction factor == 1 for the first image in the sequence.
+            first_mean_values = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()['image mean'].values.repeat(self.ntp)  # use to multiply values after photobleaching correction, such that the photobleaching correction factor == 1 for the first image in the sequence.
             all_data['normalized pixel values interior'] = first_mean_values * all_data['raw pixel values interior'].values / all_data[
                 'image mean'].values
             all_data['normalized pixel values perimeter'] = first_mean_values * all_data['raw pixel values perimeter'] / all_data[
@@ -957,7 +957,7 @@ class RCBBatchProcess(RCallback):
         elif self.normalize_intensity_flag in [normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE,
                                                normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE,
                                                normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_FILE]:
-            first_mean_values = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).head(1)['image mean'].values.repeat(self.ntp)  # use to multiply values after photobleaching correction, such that the photobleaching correction factor == 1 for the first image in the sequence.
+            first_mean_values = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()['image mean'].values.repeat(self.ntp)  # use to multiply values after photobleaching correction, such that the photobleaching correction factor == 1 for the first image in the sequence.
             all_data['normalized pixel values interior'] = first_mean_values * (all_data['raw pixel values interior'].values - all_data[
                 'image mode'].values) / all_data['image mean'].values
             all_data['normalized pixel values perimeter'] = first_mean_values * (all_data['raw pixel values perimeter'] - all_data[
