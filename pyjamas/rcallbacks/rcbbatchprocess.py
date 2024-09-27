@@ -665,10 +665,6 @@ class RCBBatchProcess(RCallback):
         self.xy_res: float = parameters.get('xy_res', RCBBatchProcess.XY_RES_BM)  # Spatial resolution in microns.
         self.index_time_zero: int = parameters.get('index_time_zero',
                                                    RCBBatchProcess.INDEX_TIME_ZERO_BM)  # Number of time points before treatment (e.g. number of images before wounding).
-        if self.index_time_zero == 0:
-            RCBBatchProcess.MEASUREMENT_LIST_BM = RCBBatchProcess.MEASUREMENTS_ABS
-        else:
-            RCBBatchProcess.MEASUREMENT_LIST_BM = RCBBatchProcess.MEASUREMENTS_ABS + RCBBatchProcess.MEASUREMENTS_PCTG
 
         self.plot_flag: bool = parameters.get('plot_flag', RCBBatchProcess.PLOT_FLAG_BM)  # Generate and display plots.
         self.group_labels: List[str] = parameters.get('names', RCBBatchProcess.GROUP_LABELS_BM)
