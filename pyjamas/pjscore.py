@@ -248,7 +248,7 @@ class PyJAMAS(QtCore.QObject):
 
         # Save time-lapse, but only ROI inside the polygon.
         self.addMenuItem(self.menuIO, 'Save image in polyline to working folder',
-                         partial(self.io.cbSaveROI, filename=''), 'cbSaveROIPolyline')
+                         partial(self.io.cbSaveROI, filename=''))
 
         self.menuIO.addSeparator()
 
@@ -256,7 +256,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuIO, 'Load annotations ...', self.io.cbLoadAnnotations)
 
         self.addMenuItem(self.menuIO, 'Load annotations (additive) ...',
-                         lambda: self.io.cbLoadAnnotations(replace=False), 'cbLoadAnnotationsAdditive',)
+                         lambda: self.io.cbLoadAnnotations(replace=False))
 
         # Save annotations.
         self.addMenuItem(self.menuIO, 'Save annotations ...', self.io.cbSaveAnnotations)
@@ -277,7 +277,7 @@ class PyJAMAS(QtCore.QObject):
 
         # Export roi and  masks.
         self.addMenuItem(self.menuIO, 'Export ROI and binary masks ...',
-                         partial(self.io.cbExportROIAndMasks, polyline=None), 'cbExportROIAndMasks')
+                         partial(self.io.cbExportROIAndMasks, polyline=None))
 
         # Export binary image roi.
         self.addMenuItem(self.menuIO, 'Export current ROIs as binary image ...',
@@ -290,7 +290,7 @@ class PyJAMAS(QtCore.QObject):
 
         # Add SIESTA annotations.
         self.addMenuItem(self.menuIO, 'Import SIESTA annotations (additive) ...',
-                         lambda: self.io.cbImportSIESTAAnnotations(replace=False), 'cbImportSIESTAAnnotationsAdditive')
+                         lambda: self.io.cbImportSIESTAAnnotations(replace=False))
 
         # Export SIESTA annotations.
         self.addMenuItem(self.menuIO, 'Export SIESTA annotations ...', self.io.cbExportSIESTAAnnotations)
@@ -359,19 +359,19 @@ class PyJAMAS(QtCore.QObject):
         self.menuImage.addSeparator()
 
         self.addMenuItem(self.menuImage, 'Rotate 90 degree clockwise',
-                         partial(self.image.cbRotateImage, direction=rcallbacks.rcbimage.RCBImage.CW), 'cbRotateImageCW')
+                         partial(self.image.cbRotateImage, direction=rcallbacks.rcbimage.RCBImage.CW))
 
         # Rotate image CCW.
         self.addMenuItem(self.menuImage, 'Rotate 90 degree counter-clockwise',
-                         partial(self.image.cbRotateImage, direction=rcallbacks.rcbimage.RCBImage.CCW), 'cbRotateImageCCW')
+                         partial(self.image.cbRotateImage, direction=rcallbacks.rcbimage.RCBImage.CCW))
 
         # Flip left-right.
         self.addMenuItem(self.menuImage, 'Flip left-right',
-                         partial(self.image.cbFlipImage, direction=rcallbacks.rcbimage.RCBImage.LEFT_RIGHT), 'cbFlipImageLR')
+                         partial(self.image.cbFlipImage, direction=rcallbacks.rcbimage.RCBImage.LEFT_RIGHT))
 
         # Flip top-bottom.
         self.addMenuItem(self.menuImage, 'Flip up-down',
-                         partial(self.image.cbFlipImage, direction=rcallbacks.rcbimage.RCBImage.UP_DOWN), 'cbFlipImageUD')
+                         partial(self.image.cbFlipImage, direction=rcallbacks.rcbimage.RCBImage.UP_DOWN))
 
         self.menuImage.addSeparator()
 
@@ -386,13 +386,11 @@ class PyJAMAS(QtCore.QObject):
 
         # Maximum intensity projection.
         self.addMenuItem(self.menuImage, 'Maximum intensity projection',
-                         partial(self.image.cbProjectImage, projection_type=rcallbacks.rcbimage.projection_types.MAX),
-                         'cbProjectImageMax')
+                         partial(self.image.cbProjectImage, projection_type=rcallbacks.rcbimage.projection_types.MAX))
 
         # Sum intensity projection.
         self.addMenuItem(self.menuImage, 'Sum intensity projection',
-                         partial(self.image.cbProjectImage, projection_type=rcallbacks.rcbimage.projection_types.SUM),
-                         'cbProjectImageSum')
+                         partial(self.image.cbProjectImage, projection_type=rcallbacks.rcbimage.projection_types.SUM))
 
         self.menuImage.addSeparator()
 
@@ -405,10 +403,10 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Zoom', self.image.cbZoom)
 
         # Crop action.
-        self.addMenuItem(self.menuImage, 'Crop', partial(self.image.cbCrop, polyline=None), 'cbCrop')
+        self.addMenuItem(self.menuImage, 'Crop', partial(self.image.cbCrop, polyline=None))
 
         # Kymograph.
-        self.addMenuItem(self.menuImage, 'Kymograph', partial(self.image.cbKymograph, polyline=None), 'cbKymograph')
+        self.addMenuItem(self.menuImage, 'Kymograph', partial(self.image.cbKymograph, polyline=None))
 
         # Orthogonal views.
         self.addMenuItem(self.menuImage, 'Orthogonal views', self.image.cbOrthogonalViews)
@@ -455,8 +453,7 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuClassifiers, 'Apply classifier ...', self.classifiers.cbApplyClassifier)
 
         self.addMenuItem(self.menuClassifiers, 'Apply classifier to current slice ...',
-                         lambda: self.classifiers.cbApplyClassifier(firstSlice=self.curslice + 1, lastSlice=self.curslice + 1),
-                         'cbApplyClassifierCurrentSlice')
+                         lambda: self.classifiers.cbApplyClassifier(firstSlice=self.curslice + 1, lastSlice=self.curslice + 1))
 
         self.menuClassifiers.addSeparator()
 
@@ -473,9 +470,8 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuImage, 'Previous frame', self.image.cbPrevFrame)
 
         # Beginning and end actions
-        self.addMenuItem(self.menuImage, 'Go to beginning', partial(self.image.cbGoTo, slice_index=0),
-                         'cbGoToBeginning')
-        self.addMenuItem(self.menuImage, 'Go to end', partial(self.image.cbGoTo, slice_index=-1), 'cbGoToEnd')
+        self.addMenuItem(self.menuImage, 'Go to beginning', partial(self.image.cbGoTo, slice_index=0))
+        self.addMenuItem(self.menuImage, 'Go to end', partial(self.image.cbGoTo, slice_index=-1))
 
         self.menuImage.addSeparator()
 
@@ -563,13 +559,11 @@ class PyJAMAS(QtCore.QObject):
         # BATCH MENU ---------------------------------------------------------------------------
         # Max project and concatenate.
         self.addMenuItem(self.menuBatch, "Max project and concatenate ...",
-                         partial(self.batch.cbBatchProjectConcat, projection_type=rcallbacks.rcbimage.projection_types.MAX),
-                         'cbBatchProjectConcatMax')
+                         partial(self.batch.cbBatchProjectConcat, projection_type=rcallbacks.rcbimage.projection_types.MAX))
 
         # Sum project and concatenate.
         self.addMenuItem(self.menuBatch, "Sum project and concatenate ...",
-                         partial(self.batch.cbBatchProjectConcat, projection_type=rcallbacks.rcbimage.projection_types.SUM),
-                         'cbBatchProjectConcatSum')
+                         partial(self.batch.cbBatchProjectConcat, projection_type=rcallbacks.rcbimage.projection_types.SUM))
 
         # Resize images.
         self.addMenuItem(self.menuBatch, "Resize images ...", self.batch.cbBatchResize)
@@ -714,14 +708,14 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def addMenuItem(self, themenu, thetext, thecallbackfunction, thename: Optional[str] = None):
-        if thename is None:
-            thename = getattr(thecallbackfunction, '__name__', None)
-            if thename is None or thename == '<lambda>':
-                raise AttributeError("When creating a menu item with a partial or lambda the name must also be set.")
+    def addMenuItem(self, themenu, thetext, thecallbackfunction):
+        # Get a config name by replacing spaces with underscores and removing special characters
+        thename = re.sub('\s+', '_', thetext.strip())
+        thename = re.sub('[^A-Za-z0-9_]+', '', thename).lower()
+        if thename.endswith('_'):
+            thename = thename[:-1]
 
-        # regex to remove special characters from item names (e.g. plugin names may have spaces, numbers, etc.)
-        theshortcut = self.config["key_bindings"].get(re.sub('[^A-Za-z0-9]+', '', thename), None)
+        theshortcut = self.config["key_bindings"].get(thename, None)
         if theshortcut is None:  # menu item that is not in the config, let's add it to the config file
             self.config["key_bindings"][thename] = ""
         elif theshortcut == "":  # no keyboard shortcut, set to None

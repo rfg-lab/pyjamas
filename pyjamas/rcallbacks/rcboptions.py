@@ -404,13 +404,12 @@ class RCBOptions(RCallback):
                 these_actions[option_index].setShortcut(option_shortcut)
                 old_shortcut = these_actions[option_index].data()['shortcut']
 
-                if option_shortcut != "":
-                    if old_shortcut is None:
-                        new_shortcut = QtGui.QShortcut(QtGui.QKeySequence(option_shortcut), self.pjs.MainWindow)
-                        callback = these_actions[option_index].data()['callback']
-                        new_shortcut.activated.connect(callback)
-                        these_actions[option_index].setData({'shortcut': new_shortcut, 'callback': callback})
-                    else:
-                        old_shortcut.setKey(QtGui.QKeySequence(option_shortcut))
+                if old_shortcut is None:
+                    new_shortcut = QtGui.QShortcut(QtGui.QKeySequence(option_shortcut), self.pjs.MainWindow)
+                    callback = these_actions[option_index].data()['callback']
+                    new_shortcut.activated.connect(callback)
+                    these_actions[option_index].setData({'shortcut': new_shortcut, 'callback': callback})
+                else:
+                    old_shortcut.setKey(QtGui.QKeySequence(option_shortcut))
 
         return True
