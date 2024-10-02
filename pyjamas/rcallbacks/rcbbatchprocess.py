@@ -665,10 +665,6 @@ class RCBBatchProcess(RCallback):
         self.xy_res: float = parameters.get('xy_res', RCBBatchProcess.XY_RES_BM)  # Spatial resolution in microns.
         self.index_time_zero: int = parameters.get('index_time_zero',
                                                    RCBBatchProcess.INDEX_TIME_ZERO_BM)  # Number of time points before treatment (e.g. number of images before wounding).
-        if self.index_time_zero == 0:
-            RCBBatchProcess.MEASUREMENT_LIST_BM = RCBBatchProcess.MEASUREMENTS_ABS
-        else:
-            RCBBatchProcess.MEASUREMENT_LIST_BM = RCBBatchProcess.MEASUREMENTS_ABS + RCBBatchProcess.MEASUREMENTS_PCTG
 
         self.plot_flag: bool = parameters.get('plot_flag', RCBBatchProcess.PLOT_FLAG_BM)  # Generate and display plots.
         self.group_labels: List[str] = parameters.get('names', RCBBatchProcess.GROUP_LABELS_BM)
@@ -801,6 +797,8 @@ class RCBBatchProcess(RCallback):
         min_ind: int = 0
         max_ind: int = 0
 
+        the_time_zero = self.index_time_zero if self.index_time_zero else 1  ## if the first image is the first time point, use one image to calculate % changes.
+
         for ii, annotations_file in enumerate(chain.from_iterable(self.dirs)):
             file_path, full_file_name = os.path.split(annotations_file)
             file_name, ext = os.path.splitext(full_file_name)
@@ -855,8 +853,8 @@ class RCBBatchProcess(RCallback):
             else:
                 self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - area (1/min)'))
 
-            mean_area_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero])
-            mean_area_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'][-self.index_time_zero:]))
+            mean_area_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'])[0:the_time_zero])
+            mean_area_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'][-the_time_zero:]))
 
             all_data.iloc[min_ind+index_list, all_data.columns.get_loc('area (%)')] = 100. * numpy.asarray(
                 msr_df.loc['area_1']) / mean_area_beg
@@ -889,8 +887,8 @@ class RCBBatchProcess(RCallback):
             else:
                 self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - perimeter (1/min)'))
 
-            mean_perimeter_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'])[0:self.index_time_zero])
-            mean_perimeter_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'][-self.index_time_zero:]))
+            mean_perimeter_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'])[0:the_time_zero])
+            mean_perimeter_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'][-the_time_zero:]))
 
             all_data.iloc[min_ind+index_list, all_data.columns.get_loc('perimeter (%)')] = 100. * numpy.asarray(
                 msr_df.loc['perimeter_1']) / mean_perimeter_beg
@@ -898,13 +896,13 @@ class RCBBatchProcess(RCallback):
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
             mean_circularity_beg: float = numpy.nanmean(
-                numpy.asarray(msr_df.loc['area_1'])[0:self.index_time_zero] * (self.xy_res ** 2) / (
+                numpy.asarray(msr_df.loc['area_1'])[0:the_time_zero] * (self.xy_res ** 2) / (
                         numpy.asarray(msr_df.loc['perimeter_1'])[
-                        0:self.index_time_zero] * self.xy_res))
+                        0:the_time_zero] * self.xy_res))
             mean_circularity_end: float = numpy.nanmean(
-                numpy.asarray(msr_df.loc['area_1'])[-self.index_time_zero] * (self.xy_res ** 2) / (
+                numpy.asarray(msr_df.loc['area_1'])[-the_time_zero] * (self.xy_res ** 2) / (
                         numpy.asarray(msr_df.loc['perimeter_1'])[
-                        -self.index_time_zero:] * self.xy_res))
+                        -the_time_zero:] * self.xy_res))
 
             all_data.iloc[min_ind+index_list, all_data.columns.get_loc('circularity (%)')] = 100. * (
                     all_data['area (\u03BCm\u00B2)'].values[
@@ -919,13 +917,13 @@ class RCBBatchProcess(RCallback):
                 msr_df.loc['pixel_values_interior_1'])
             all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values interior (%)')] = 100. * numpy.asarray(
                 msr_df.loc['pixel_values_interior_1']) / numpy.nanmean(
-                numpy.asarray(msr_df.loc['pixel_values_interior_1'])[0:self.index_time_zero])
+                numpy.asarray(msr_df.loc['pixel_values_interior_1'])[0:the_time_zero])
 
             all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values perimeter')] = numpy.asarray(
                 msr_df.loc['pixel_values_perimeter_1'])
             all_data.iloc[min_ind+index_list, all_data.columns.get_loc('raw pixel values perimeter (%)')] = 100. * numpy.asarray(
                 msr_df.loc['pixel_values_perimeter_1']) / numpy.nanmean(
-                numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])[0:self.index_time_zero])
+                numpy.asarray(msr_df.loc['pixel_values_perimeter_1'])[0:the_time_zero])
 
             all_data.iloc[min_ind+index_list, all_data.columns.get_loc('std interior')] = numpy.asarray(
                 msr_df.loc['std_interior_1'])
@@ -946,7 +944,7 @@ class RCBBatchProcess(RCallback):
 
         elif self.normalize_intensity_flag in [normalization_modes.PHOTOBLEACHING,
                                                normalization_modes.PHOTOBLEACHING_MEAN_SAMPLE]:
-            first_mean_values = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).head(1)['image mean'].values.repeat(self.ntp)  # use to multiply values after photobleaching correction, such that the photobleaching correction factor == 1 for the first image in the sequence.
+            first_mean_values = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()['image mean'].values.repeat(self.ntp)  # use to multiply values after photobleaching correction, such that the photobleaching correction factor == 1 for the first image in the sequence.
             all_data['normalized pixel values interior'] = first_mean_values * all_data['raw pixel values interior'].values / all_data[
                 'image mean'].values
             all_data['normalized pixel values perimeter'] = first_mean_values * all_data['raw pixel values perimeter'] / all_data[
@@ -957,7 +955,7 @@ class RCBBatchProcess(RCallback):
         elif self.normalize_intensity_flag in [normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_IMAGE,
                                                normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_SAMPLE,
                                                normalization_modes.BACKGROUND_PHOTOBLEACHING_MEAN_FILE]:
-            first_mean_values = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).head(1)['image mean'].values.repeat(self.ntp)  # use to multiply values after photobleaching correction, such that the photobleaching correction factor == 1 for the first image in the sequence.
+            first_mean_values = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()['image mean'].values.repeat(self.ntp)  # use to multiply values after photobleaching correction, such that the photobleaching correction factor == 1 for the first image in the sequence.
             all_data['normalized pixel values interior'] = first_mean_values * (all_data['raw pixel values interior'].values - all_data[
                 'image mode'].values) / all_data['image mean'].values
             all_data['normalized pixel values perimeter'] = first_mean_values * (all_data['raw pixel values perimeter'] - all_data[
@@ -987,12 +985,12 @@ class RCBBatchProcess(RCallback):
             the_group = a_group[a_group['time (min)'].notna()]
 
             values_interior = the_group['normalized pixel values interior'].values
-            mean_interior_beg: float = numpy.nanmean(values_interior[0:self.index_time_zero])
-            mean_interior_end: float = numpy.nanmean(values_interior[-self.index_time_zero:])
+            mean_interior_beg: float = numpy.nanmean(values_interior[0:the_time_zero])
+            mean_interior_end: float = numpy.nanmean(values_interior[-the_time_zero:])
 
             values_perimeter = the_group['normalized pixel values perimeter'].values
-            mean_perimeter_beg: float = numpy.nanmean(values_perimeter[0:self.index_time_zero])
-            mean_perimeter_end: float = numpy.nanmean(values_perimeter[-self.index_time_zero:])
+            mean_perimeter_beg: float = numpy.nanmean(values_perimeter[0:the_time_zero])
+            mean_perimeter_end: float = numpy.nanmean(values_perimeter[-the_time_zero:])
 
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data['time (min)'].notna()), 'normalized pixel values interior (% change)'] = 100. * (
@@ -1002,7 +1000,7 @@ class RCBBatchProcess(RCallback):
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
             values_image = the_group['image mean'].values
-            mean_image_beg: float = numpy.nanmean(values_image[0:self.index_time_zero])
+            mean_image_beg: float = numpy.nanmean(values_image[0:the_time_zero])
 
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data[
@@ -1012,12 +1010,12 @@ class RCBBatchProcess(RCallback):
                     'time (min)'].notna()), 'scaled normalized pixel values perimeter'] = mean_image_beg * values_perimeter
 
             values_interior = the_group['total normalized pixel values interior'].values
-            mean_interior_beg = numpy.nanmean(values_interior[0:self.index_time_zero])
-            mean_interior_end = numpy.nanmean(values_interior[-self.index_time_zero:])
+            mean_interior_beg = numpy.nanmean(values_interior[0:the_time_zero])
+            mean_interior_end = numpy.nanmean(values_interior[-the_time_zero:])
 
             values_perimeter = the_group['total normalized pixel values perimeter'].values
-            mean_perimeter_beg = numpy.nanmean(values_perimeter[0:self.index_time_zero])
-            mean_perimeter_end = numpy.nanmean(values_perimeter[-self.index_time_zero:])
+            mean_perimeter_beg = numpy.nanmean(values_perimeter[0:the_time_zero])
+            mean_perimeter_end = numpy.nanmean(values_perimeter[-the_time_zero:])
 
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data['time (min)'].notna()), 'total normalized pixel values interior (% change)'] = 100. * (
@@ -1027,12 +1025,12 @@ class RCBBatchProcess(RCallback):
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
             values_interior = the_group['heterogeneity interior'].values
-            mean_interior_beg = numpy.nanmean(values_interior[0:self.index_time_zero])
-            mean_interior_end = numpy.nanmean(values_interior[-self.index_time_zero:])
+            mean_interior_beg = numpy.nanmean(values_interior[0:the_time_zero])
+            mean_interior_end = numpy.nanmean(values_interior[-the_time_zero:])
 
             values_perimeter = the_group['heterogeneity perimeter'].values
-            mean_perimeter_beg = numpy.nanmean(values_perimeter[0:self.index_time_zero])
-            mean_perimeter_end = numpy.nanmean(values_perimeter[-self.index_time_zero:])
+            mean_perimeter_beg = numpy.nanmean(values_perimeter[0:the_time_zero])
+            mean_perimeter_end = numpy.nanmean(values_perimeter[-the_time_zero:])
 
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
                 all_data['time (min)'].notna()), 'heterogeneity interior (% change)'] = 100. * (
