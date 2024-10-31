@@ -35,6 +35,7 @@ use of PyJAMAS_ in Python programs and scripts.
    manual/inflate_balloon
    manual/segmentation_supervised_classifiers
    manual/segmentation_unet
+   manual/segmentation_rescunet
    manual/measuring
    manual/plugins
    manual/sampleplugin
