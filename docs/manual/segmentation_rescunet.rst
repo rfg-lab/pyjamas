@@ -1,4 +1,4 @@
-.. _segmentation_unet:
+.. _segmentation_rescunet:
 
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
 
