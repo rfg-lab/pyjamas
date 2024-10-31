@@ -29,8 +29,8 @@ Creating training sets
             :width: 75%
             :align: center
 
-Training a U-Net
-================
+Training a ReSCU-Net
+====================
 
 #. Select *Create and train ReSCUNet ...* from the **Image**, **Classifiers** menu.
 
@@ -65,7 +65,7 @@ Training a U-Net
 #. Trained networks can be loaded using the *Load classifier ...* option from the **IO** menu.
 
 Training a ReSCU-Net in Colab
-=========================
+=============================
 
 #. When you create the ReSCU-Net_, make sure to check **generate training notebook**.
 
@@ -78,7 +78,7 @@ Training a ReSCU-Net in Colab
 #. In Colab_, run through the notebook. Training will take some time. When training is done, make sure to download the generated model.
 
 Using a ReSCU-Net
-=============
+=================
 
 #. To detect structures in an image using a ReSCU-Net_, open the image and make sure to train a network or load a trained network.
 
