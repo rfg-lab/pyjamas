@@ -7,7 +7,7 @@
 .. _U-Net: https://arxiv.org/abs/1505.04597
 
 ================================================
-Object segmentation using deep neural networks
+Object segmentation using U-Nets
 ================================================
 
 Deep neural networks are supervised machine learning methods amenable for application to complex, non-linear classification tasks. For this reason, training is significantly more computationally expensive than in the case of linear classifiers. PyJAMAS_ implements U-Net_, a deep neural network architecture.
