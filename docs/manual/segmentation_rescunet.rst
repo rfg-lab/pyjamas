@@ -56,10 +56,6 @@ Training a ReSCU-Net
 
 #. Select *OK* and wait for the network to be trained. A message on the status bar will indicate training completion.
 
-        .. image:: ../images/create_unet_local.gif
-            :width: 75%
-            :align: center
-
 #. Save the trained network using the *Save current classifier ...* option from the **IO** menu. Or run the notebook in Colab_ and download the trained networks.
 
 #. Trained networks can be loaded using the *Load classifier ...* option from the **IO** menu.
