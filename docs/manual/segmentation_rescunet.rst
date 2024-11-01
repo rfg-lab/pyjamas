@@ -18,6 +18,7 @@ To segment an object in an image, the ReSCU-Net_ uses the image data, as well as
 
 The training dataset consists of a set of images of the objects to be detected (cells, nuclei, etc.), corresponding binary image masks labelling the objects in the input images, and binary image masks labelling the same objects in the previous timepoint. During training, a loss function measures how far the network prediction is from the target segmentation. The loss function is weighed with a map that has greater values at pixels in the proximity of the edges of structures. Increasing the weight of edge pixels penalizes segmentation errors at boundaries, ensuring that the network can correctly find object boundaries.
 
+
 Creating training sets
 ======================
 
@@ -28,6 +29,7 @@ Creating training sets
         .. image:: ../images/rescunet_file_structure.png
             :width: 75%
             :align: center
+
 
 Training a ReSCU-Net
 ====================
@@ -60,6 +62,7 @@ Training a ReSCU-Net
 
 #. Trained networks can be loaded using the *Load classifier ...* option from the **IO** menu.
 
+
 Training a ReSCU-Net in Colab
 =============================
 
@@ -72,6 +75,7 @@ Training a ReSCU-Net in Colab
 #. Make sure that your connection is to a runtime equipped with a GPU (you can validate this with the *Change runtime* option under the **Runtime** menu).
 
 #. In Colab_, run through the notebook. Training will take some time. When training is done, make sure to download the generated model.
+
 
 Using a ReSCU-Net
 =================
