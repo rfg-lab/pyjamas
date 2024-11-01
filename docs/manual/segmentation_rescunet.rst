@@ -18,6 +18,7 @@ To segment an object in an image, the ReSCU-Net_ uses the image data, as well as
 
 The training dataset consists of a set of images of the objects to be detected (cells, nuclei, etc.), corresponding binary image masks labelling the objects in the input images, and binary image masks labelling the same objects in the previous timepoint. During training, a loss function measures how far the network prediction is from the target segmentation. The loss function is weighed with a map that has greater values at pixels in the proximity of the edges of structures. Increasing the weight of edge pixels penalizes segmentation errors at boundaries, ensuring that the network can correctly find object boundaries.
 
+
 Creating training sets
 ======================
 
@@ -28,6 +29,7 @@ Creating training sets
         .. image:: ../images/rescunet_file_structure.png
             :width: 75%
             :align: center
+
 
 Training a ReSCU-Net
 ====================
@@ -56,13 +58,10 @@ Training a ReSCU-Net
 
 #. Select *OK* and wait for the network to be trained. A message on the status bar will indicate training completion.
 
-        .. image:: ../images/create_unet_local.gif
-            :width: 75%
-            :align: center
-
 #. Save the trained network using the *Save current classifier ...* option from the **IO** menu. Or run the notebook in Colab_ and download the trained networks.
 
 #. Trained networks can be loaded using the *Load classifier ...* option from the **IO** menu.
+
 
 Training a ReSCU-Net in Colab
 =============================
@@ -76,6 +75,7 @@ Training a ReSCU-Net in Colab
 #. Make sure that your connection is to a runtime equipped with a GPU (you can validate this with the *Change runtime* option under the **Runtime** menu).
 
 #. In Colab_, run through the notebook. Training will take some time. When training is done, make sure to download the generated model.
+
 
 Using a ReSCU-Net
 =================
@@ -94,17 +94,19 @@ Using a ReSCU-Net
 
 6. If the network performs poorly on some slices, you can correct the erroneous segmentation for the first incorrect slice, then reapply the network for the following slices.
 
-**Option 2: segment videos frame-by-frame** (works well if you have many objects, or objects that are difficult for the network to segment)
 
         .. image:: ../images/rescunet_prediction_whole_video.gif
             :width: 75%
             :align: center
+
+**Option 2: segment videos frame-by-frame** (works well if you have many objects, or objects that are difficult for the network to segment)
 
 4. Select *Apply classifier to current slice ...* from the **Image**, **Classifiers** menu (or use the Shift+A shortcut).
 
 5. Correct any erroneous segmentations produced by the network.
 
 6. Advance to the next slice and repeat.
+
 
         .. image:: ../images/rescunet_prediction_framebyframe.gif
             :width: 75%
