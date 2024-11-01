@@ -94,17 +94,19 @@ Using a ReSCU-Net
 
 6. If the network performs poorly on some slices, you can correct the erroneous segmentation for the first incorrect slice, then reapply the network for the following slices.
 
-**Option 2: segment videos frame-by-frame** (works well if you have many objects, or objects that are difficult for the network to segment)
 
         .. image:: ../images/rescunet_prediction_whole_video.gif
             :width: 75%
             :align: center
+
+**Option 2: segment videos frame-by-frame** (works well if you have many objects, or objects that are difficult for the network to segment)
 
 4. Select *Apply classifier to current slice ...* from the **Image**, **Classifiers** menu (or use the Shift+A shortcut).
 
 5. Correct any erroneous segmentations produced by the network.
 
 6. Advance to the next slice and repeat.
+
 
         .. image:: ../images/rescunet_prediction_framebyframe.gif
             :width: 75%
