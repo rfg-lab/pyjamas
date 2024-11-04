@@ -45,7 +45,7 @@ class rimage:
         self.image_array: numpy.array = image_in
 
     # Return a tuple with all the points between thesrc and thedst. thesrc and thedst are in (r, c) format
-    def livewire(self, thesrc, thedst, margin, xy=False, smooth_factor=0.0, shortest_path_fn: Optional=rimutils.rimutils.path_dijkstra):
+    def livewire(self, thesrc, thedst, margin, xy=False, smooth_factor=0.0, shortest_path_fn_name: Optional='Dijkstra'):
         # Copy parameters. This is critical. I had a headache, because the function was modifying the parameter values.
         src = thesrc.copy()
         dst = thedst.copy()
@@ -78,6 +78,7 @@ class rimage:
         G = rimutils.rimutils.makeGraphX(rimutils.rimutils.gaussian_smoothing(im, smooth_factor))
 
         # Find shortest path.
+        shortest_path_fn = self.livewire_shortest_path_fns.get(shortest_path_fn_name)
         path = shortest_path_fn(G, tuple(src), tuple(dst))
 
         # Generate coordinates.

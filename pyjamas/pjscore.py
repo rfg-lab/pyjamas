@@ -141,7 +141,7 @@ class PyJAMAS(QtCore.QObject):
     close_all_polylines: bool = False
     livewire_margin: int = 5
     livewire_gaussian_sigma: float = 5.0
-    livewire_function_index: int = 0
+    livewire_shortest_path_fn: str = 'Dijkstra'
 
     zoom_factors: tuple = (1., 2., 4., 8., .125, .25, .5)
 
@@ -632,7 +632,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.livewire_margin: int = self.config["options"].get("livewire_margin", PyJAMAS.livewire_margin)
         self.livewire_gaussian_sigma: float = self.config["options"].get("livewire_gaussian_sigma", PyJAMAS.livewire_gaussian_sigma)
-        self.livewire_shortest_path_fn = tuple(rimcore.rimage.livewire_shortest_path_fns.values())[self.config["options"].get("livewire_function_index", PyJAMAS.livewire_function_index)]  # fn to calculate shortest path between two pixels
+        self.livewire_shortest_path_fn: str = self.config["options"].get("livewire_shortest_path_fn", PyJAMAS.livewire_shortest_path_fn)
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
