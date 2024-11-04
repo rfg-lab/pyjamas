@@ -29,6 +29,10 @@ Editing a configuration file
 
 #. Config files that are not named "config.toml" or are in other directories can be loaded after startup by selecting *Load config ...* from the **I/O** menu. Only one config file can be loaded at a time.
 
+        .. image:: ../images/editing_config_files_PyJAMAS.gif
+            :width: 75%
+            :align: center
+
 **Option 2: edit a config file directly using a text editor**
 
 Configuration files are saved using the TOML_ format, making them accessible through standard text editors.
@@ -47,9 +51,12 @@ Configuration files are saved using the TOML_ format, making them accessible thr
 
     **Text:** the text, surrounded by double quotation marks. Case-sensitive. (e.g. cwd = "/user/home/PyJAMAS")
 
-    **Key bindings:** key bindings are a special case of text which follow the PyQt6_ QKeySequence_ naming convention. Keys are represented by case-sensitive names and can be modified by preceding them by the name of a modifier key (e.g. "Shift", "Ctrl", "Alt") separated by a "+". (e.g. load_annotations = "Shift+L")
+    **Key bindings:** key bindings are a special case of text which follow the PyQt6_ QKeySequence_ naming convention. Keys are represented by case-sensitive names and can be modified by preceding them with the name of a modifier key (e.g. "Shift", "Ctrl", "Alt") separated by a "+". (e.g. load_annotations = "Shift+L")
 
 #. Save the config file. It is not recommended to overwrite the default config file. Instead, the config file should be saved with a new name. **Note:** for the config to be loaded on startup it needs to be saved in the PyJAMAS directory as "config.toml".
 
 #. Load the config file by restarting PyJAMAS_ (if the config file is named config.toml and is located in the PyJAMAS_ directory) or by selecting *Load config ...* from the **I/O** menu.
 
+        .. image:: ../images/editing_config_files_text.gif
+            :width: 75%
+            :align: center
