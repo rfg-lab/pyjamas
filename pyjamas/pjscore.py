@@ -115,6 +115,7 @@ class PyJAMAS(QtCore.QObject):
     matlab_extension: str = '.mat'
     image_extensions: Tuple[str] = rimcore.rimage.image_extensions
     plugin_extension: str = '.py'
+    config_extension: str = '.toml'
     notebook_extension: str = '.ipynb'
     classifier_extension: str = '.cfr'
     backgroundimage_extension: str = '.bg'
@@ -1166,6 +1167,8 @@ class PyJAMAS(QtCore.QObject):
                 self.io.cbLoadClassifier(file_name_str)
             elif extension == PyJAMAS.plugin_extension:
                 self.plugins.cbInstallPlugin(file_name_str)
+            elif extension == PyJAMAS.config_extension:
+                self.io.cbLoadConfig(file_name_str)
 
         if pjfiles:
             self.io.cbLoadAnnotations(pjfiles, replace=replace_flag)
