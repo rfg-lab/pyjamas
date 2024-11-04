@@ -1134,11 +1134,18 @@ class RCBIO(RCallback):
         try:
             with open(filename, 'r') as f:
                 self.pjs.config = tomlkit.load(f)
-            self.pjs.options.update_options()
+            self.update_options()
             return True
         except FileNotFoundError:
             self.pjs.statusbar.showMessage("Could not find specified file.")
             return False
+
+    def update_options(self):
+        """ Updates values for options using the values from self.pjs.config"""
+        for this_key in self.pjs.config['options'].keys():
+            if getattr(self.pjs, this_key, None) is not None:
+                setattr(self.pjs, this_key, self.pjs.config['options'][this_key])
+        return True
 
     def cbSaveConfig(self, filename: Optional[str] = None, message: Optional[str] = "Save config file ..."):
         """

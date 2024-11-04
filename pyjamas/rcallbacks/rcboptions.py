@@ -349,14 +349,11 @@ class RCBOptions(RCallback):
         :return: True if function was changed, False otherwise.
         """
         thefn = None
-
         if shortest_path_fn is None or not shortest_path_fn:
             fn_names = tuple(rimage.livewire_shortest_path_fns.keys())
-            fns = tuple(rimage.livewire_shortest_path_fns.values())
             thefn, ok_flag = QtWidgets.QInputDialog.getItem(None, 'Select shortest path function for LiveWire segmentation: ',
-                                            'Function', fn_names, fns.index(self.pjs.livewire_shortest_path_fn), False)
-            if thefn is not None:
-                thefn = rimage.livewire_shortest_path_fns.get(thefn)
+                                            'Function', fn_names, fn_names.index(self.pjs.livewire_shortest_path_fn), False)
+
         else:
             thefn = shortest_path_fn
             ok_flag = True
@@ -412,9 +409,3 @@ class RCBOptions(RCallback):
                     old_shortcut.setKey(QtGui.QKeySequence(option_shortcut))
 
         return True
-
-    def update_options(self):
-        """ Updates values for options using the values from self.pjs.config"""
-        for this_key in self.pjs.config['options'].keys():
-            if getattr(self.pjs, this_key, None) is not None:
-                setattr(self.pjs, this_key, self.pjs.config['options'][this_key])
