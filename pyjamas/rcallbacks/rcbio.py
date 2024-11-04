@@ -1134,6 +1134,7 @@ class RCBIO(RCallback):
         try:
             with open(filename, 'r') as f:
                 self.pjs.config = tomlkit.load(f)
+            self.pjs.options.update_options()
             return True
         except FileNotFoundError:
             self.pjs.statusbar.showMessage("Could not find specified file.")
@@ -1170,18 +1171,10 @@ class RCBIO(RCallback):
     
     def update_config(self) -> bool:
         # Update options fields
-        self.pjs.config["options"]["brush_size"] = self.pjs.brush_size
-        self.pjs.config["options"]["display_fiducial_ids"] = self.pjs.display_fiducial_ids
-        self.pjs.config["options"]["fps"] = self.pjs.fps
-        self.pjs.config["options"]["cwd"] = self.pjs.cwd
-        self.pjs.config["options"]["margin_size"] = self.pjs.margin_size
-        self.pjs.config["options"]["balloon_crop_size"] = self.pjs.balloon_crop_size
-        self.pjs.config["options"]["crop_tracked_polyline"] = self.pjs.crop_tracked_polyline
-        self.pjs.config["options"]["darktheme"] = self.pjs.darktheme
-        self.pjs.config["options"]["close_all_polylines"] = self.pjs.close_all_polylines
-        self.pjs.config["options"]["livewire_margin"] = self.pjs.livewire_margin
-        self.pjs.config["options"]["livewire_gaussian_sigma"] = self.pjs.livewire_gaussian_sigma
-        self.pjs.config["options"]["livewire_function_index"] = tuple(rimcore.rimage.livewire_shortest_path_fns.values()).index(self.pjs.livewire_shortest_path_fn)
+        for this_key in self.pjs.config["options"].keys():
+            this_val = getattr(self.pjs, this_key, None)
+            if this_val is not None:
+                self.pjs.config["options"][this_key] = this_val
 
         # Update keyboard shortcuts
         for this_menu in self.pjs.menubar.children():

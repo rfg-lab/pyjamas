@@ -412,3 +412,9 @@ class RCBOptions(RCallback):
                     old_shortcut.setKey(QtGui.QKeySequence(option_shortcut))
 
         return True
+
+    def update_options(self):
+        """ Updates values for options using the values from self.pjs.config"""
+        for this_key in self.pjs.config['options'].keys():
+            if getattr(self.pjs, this_key, None) is not None:
+                setattr(self.pjs, this_key, self.pjs.config['options'][this_key])
