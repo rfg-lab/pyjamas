@@ -1135,6 +1135,7 @@ class RCBIO(RCallback):
             with open(filename, 'r') as f:
                 self.pjs.config = tomlkit.load(f)
             self.update_options()
+            self.update_key_bindings()
             return True
         except FileNotFoundError:
             self.pjs.statusbar.showMessage("Could not find specified file.")
@@ -1146,6 +1147,32 @@ class RCBIO(RCallback):
             if getattr(self.pjs, this_key, None) is not None:
                 setattr(self.pjs, this_key, self.pjs.config['options'][this_key])
         return True
+
+    def update_key_bindings(self):
+        """Updates values for key bindings using the values from self.pjs.config"""
+        curr_bindings = self.pjs.get_key_bindings()
+        new_bindings = curr_bindings.copy()
+
+        # Get a translation dictionary to go from option names to config names (lowercase, replace spaces with _)
+        translation_dict = {}
+        for menu_name, this_menu in curr_bindings.items():
+            menu_keys = this_menu.keys()
+            translated_keys = []
+            for this_key in menu_keys:
+                this_key = re.sub('\s+', '_', this_key.strip())
+                this_key = re.sub('[^A-Za-z0-9_]+', '', this_key).lower()
+                if this_key.endswith('_'):
+                    this_key = this_key[:-1]
+                translated_keys.append(this_key)
+            translation_dict[menu_name] = translated_keys
+
+        for this_action, this_shortcut in self.pjs.config['key_bindings'].items():
+            for menu_name, this_menu in curr_bindings.items():
+                if this_action in translation_dict[menu_name]:
+                    this_key = list(this_menu.keys())[translation_dict[menu_name].index(this_action)]
+                    new_bindings[menu_name][this_key] = this_shortcut
+                    break
+        return self.pjs.options.configure_key_bindings(new_bindings)
 
     def cbSaveConfig(self, filename: Optional[str] = None, message: Optional[str] = "Save config file ..."):
         """
@@ -1173,7 +1200,6 @@ class RCBIO(RCallback):
             filename = RUtils.set_extension(filename, ".toml")
 
         self.update_config()
-
         return self.save_config(filename)
     
     def update_config(self) -> bool:
@@ -1190,7 +1216,7 @@ class RCBIO(RCallback):
             these_actions = self.pjs.get_menu_children(this_menu)
             for this_action in these_actions:
                 self.pjs.config["key_bindings"][
-                    re.sub('[^A-Za-z0-9]+', '', this_action.objectName())] = this_action.shortcut().toString()
+                    re.sub('[^A-Za-z0-9_]+', '', this_action.objectName())] = this_action.shortcut().toString()
 
         return True
     
