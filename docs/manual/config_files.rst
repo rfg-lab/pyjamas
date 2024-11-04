@@ -27,7 +27,7 @@ Editing a configuration file
 
 #. Give the config a name. **Note:** for the config to be loaded on startup it needs to be saved in the PyJAMAS directory as "config.toml".
 
-#. Config files that are not named "config.toml" or are in other directories can be loaded after startup by selecting *Load config ...* from the **I/O** menu. Only one config file can be loaded at a time.
+#. Config files that are not named "config.toml" or that are in other directories can be loaded after startup by selecting *Load config ...* from the **I/O** menu. Only one config file can be loaded at a time.
 
         .. image:: ../images/editing_config_files_PyJAMAS.gif
             :width: 75%
