@@ -10,7 +10,7 @@ darktheme = false
 close_all_polylines = false
 livewire_margin = 5
 livewire_gaussian_sigma = 5.0
-livewire_shortest_path_fn = "Dijkstra"
+livewire_shortest_path_fn = "A*"
 
 [key_bindings]
 #  IO menu ------------------------------
