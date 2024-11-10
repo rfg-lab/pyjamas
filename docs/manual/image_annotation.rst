@@ -38,6 +38,11 @@ Image annotation
         :width: 75%
         :align: center
 
+#. If you press Alt while using the LiveWire, a straight line will be drawn.
+    .. image:: ../images/livewire_straight.gif
+        :width: 75%
+        :align: center
+
 #. Annotations can be toggled on/off using the *Hide/display annotations* option from the **Annotations** menu.
 
         .. image:: ../images/hide_annotations.gif
