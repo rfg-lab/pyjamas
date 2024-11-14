@@ -230,7 +230,7 @@ class RCBOptions(RCallback):
         else:
             return False
 
-    def cbCropTracked(self):
+    def cbCropTracked(self) -> bool:
         """
         Toggles cropping with tracked polylines on or off.
 
