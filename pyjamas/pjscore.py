@@ -128,7 +128,7 @@ class PyJAMAS(QtCore.QObject):
     balloon_crop_size: int = 50  # crop size used to inflate balloons
     livewire_shortest_path_fn = tuple(rimcore.rimage.livewire_shortest_path_fns.values())[0]  # fn to calculate shortest path between two pixels
 
-    undo_stack_size: int = 500
+    undo_stack_size: int = 5000
 
     # Read version.
     __version__: str = '2024.11.0'
