@@ -61,6 +61,12 @@ Image annotation
             :width: 75%
             :align: center
 
+#. Polylines can also be dilated or eroded by selecting *Dilate/Erode polyline* under the **Annotations** menu and left clicking (to dilate) or right clicking (to erode) inside the polyline. Both operations use a circular kernel whose radius can be set by changing the brush size in *Set brush size ...* under the **Options** menu.
+
+        .. image:: ../images/dilate_erode_polyline.gif
+            :width: 75%
+            :align: center
+
 #. Annotations can be reverted using the *Undo* option under the **Options** menu.
 
 #. It is possible to use polylines to generate binary masks (with the pixels inside the polyline and under the edge set to True, and those outside set to False) using *Export current ROIs as binary image ...* from the **IO** menu.
