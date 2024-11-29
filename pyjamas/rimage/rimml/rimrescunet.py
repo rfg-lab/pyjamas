@@ -84,7 +84,6 @@ class ReSCUNet(rimrecurrentneuralnet):
         parameter_step_sz = parameters.get('step_sz', None)
         if parameter_step_sz is not None and type(parameter_step_sz) == int and parameter_step_sz > 0:
             self.step_sz = (parameter_step_sz, parameter_step_sz)
-            print(self.step_sz)
         elif type(parameter_step_sz) == tuple and parameter_step_sz[0] > 0 and parameter_step_sz[1] > 0:
             self.step_sz = parameter_step_sz
         else:
