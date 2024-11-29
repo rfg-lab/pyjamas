@@ -49,10 +49,11 @@ Training a ReSCU-Net
     i. **generate training notebook**: we want to train locally, so we'll uncheck this box.
 
 #. Select **OK**. The network will begin training. If you launched PyJAMAS_ from the command line you can open the terminal to see progress updates.
+**Note**: Networks are randomly initialized so even with the same parameters some networks may perform better than others. Try training and applying a few networks to see if one performs better than others.
 
 #. Save the classifier by selecting *Save current classifier ...* from the **I/O** menu.
 
-        .. image:: ../images/rescunet_demo.gif
+        .. image:: ../images/rescunet_demo_training.gif
             :width: 75%
             :align: center
 
@@ -70,3 +71,7 @@ Applying the ReSCU-Net
 #. Correct errors if needed using another annotation method.
 
 #. Repeat to segment the frames in the sequence. Or, if your network works reliably well, apply to many slices at once using *Apply classifier ...* from the **Image > Classifiers** menu.
+
+        .. image:: ../images/rescunet_demo_testing.gif
+            :width: 75%
+            :align: center
