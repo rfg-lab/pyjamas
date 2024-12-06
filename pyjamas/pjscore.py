@@ -131,7 +131,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 50
 
     # Read version.
-    __version__: str = '2024.11.2'
+    __version__: str = '2024.12.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
