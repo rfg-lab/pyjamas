@@ -28,7 +28,6 @@
 import gc
 gc.disable()
 
-import numpy
 import pytest
 
 from pyjamas.pjscore import PyJAMAS
@@ -36,3 +35,16 @@ import pyjamas.tests.unit.pjsfixtures as pjsfixtures
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
 PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
+
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
+def test_cbDeleteAllFiducials(image_fixture, pjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)  # loads a sample image
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])  # loads sample annotations
+
+    assert len(PyJAMAS_FIXTURE.fiducials[0]) > 0  # checking that fiducials are present in the first time point after loading annotation fixture
+    assert len(PyJAMAS_FIXTURE.polylines[0]) > 0  # checking that polylines are present in the first time point
+    assert PyJAMAS_FIXTURE.annotations.cbDeleteAllFiducials()  # checking that the function runs and returns True (success!!)
+    assert len(PyJAMAS_FIXTURE.fiducials[0]) == 0  # checking that fiducials have been deleted in the first time point
+    assert len(PyJAMAS_FIXTURE.fiducials[-1]) == 0  # and in the last
+    assert len(PyJAMAS_FIXTURE.polylines[0]) > 0  # but polylines are still there
