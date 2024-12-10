@@ -62,3 +62,6 @@ def test_cbSetLivewireShortestPathFunction():
 
     assert PyJAMAS_FIXTURE.options.cbSetLivewireShortestPathFunction(rimage.livewire_shortest_path_fns[fn_names[0]])
 
+def test_cbChangeDisplayTheme():
+    assert PyJAMAS_FIXTURE.options.cbChangeDisplayTheme()
+    assert PyJAMAS_FIXTURE.options.cbChangeDisplayTheme()
