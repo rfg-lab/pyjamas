@@ -38,6 +38,11 @@ Image annotation
         :width: 75%
         :align: center
 
+#. If you press Alt while using the LiveWire, a straight line will be drawn.
+    .. image:: ../images/livewire_straight.gif
+        :width: 75%
+        :align: center
+
 #. Annotations can be toggled on/off using the *Hide/display annotations* option from the **Annotations** menu.
 
         .. image:: ../images/hide_annotations.gif
@@ -53,6 +58,12 @@ Image annotation
 #. Polylines can be copied, pasted and moved using the corresponding options under the **Annotations** menu.
 
         .. image:: ../images/edit_polylines.gif
+            :width: 75%
+            :align: center
+
+#. Polylines can also be dilated or eroded by selecting *Dilate/Erode polyline* under the **Annotations** menu and left clicking (to dilate) or right clicking (to erode) inside the polyline. Both operations use a circular kernel whose radius can be set by changing the brush size in *Set brush size ...* under the **Options** menu.
+
+        .. image:: ../images/dilate_erode_polyline.gif
             :width: 75%
             :align: center
 

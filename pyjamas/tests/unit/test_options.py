@@ -77,3 +77,7 @@ def test_cbConfigureKeyBindings(config_path_fixture):
     assert PyJAMAS_FIXTURE.config["key_bindings"]["cbLoadTimeSeries"] == "" and \
            PyJAMAS_FIXTURE.config["key_bindings"]["cbUndo"] == "Alt+P"
 
+
+def test_cbChangeDisplayTheme():
+    assert PyJAMAS_FIXTURE.options.cbChangeDisplayTheme()
+    assert PyJAMAS_FIXTURE.options.cbChangeDisplayTheme()

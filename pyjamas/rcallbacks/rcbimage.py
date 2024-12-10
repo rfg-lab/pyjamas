@@ -587,6 +587,12 @@ class RCBImage(RCallback):
         :return:
         """
 
+        # When the annotation mode is a polyline-related mode, zooming does not scale the slide bar properly.
+        # So we just transiently set the annotation mode to none before zooming, and then revert back to the
+        # annotation mode that was selected.
+        tmp_annotation_mode = self.pjs.annotation_mode
+        self.pjs.annotation_mode = PyJAMAS.no_annotations
+
         # When callbacks are assigned with addMenuItem, if no parameter values are provided
         # (using partial), they are set to False if the callback is triggered by pressing on the menu option,
         # and to the default value if using the quick key. This here ensures that zoom_index is not False.
@@ -606,6 +612,8 @@ class RCBImage(RCallback):
                                    int(self.pjs.height * self.pjs.zoom_factors[self.pjs.zoom_index]) + 60)
         self.pjs.statusbar.showMessage(str(self.pjs.curslice + 1) + '/' + str(self.pjs.n_frames) +
                                        ' zoom: ' + str(PyJAMAS.zoom_factors[self.pjs.zoom_index]) + 'x')
+
+        self.pjs.annotation_mode = tmp_annotation_mode
 
         return True
 

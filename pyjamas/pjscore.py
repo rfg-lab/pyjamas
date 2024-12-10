@@ -146,10 +146,10 @@ class PyJAMAS(QtCore.QObject):
 
     zoom_factors: tuple = (1., 2., 4., 8., .125, .25, .5)
 
-    undo_stack_size: int = 500
+    undo_stack_size: int = 50
 
     # Read version.
-    __version__: str = '2024.10.0'
+    __version__: str = '2024.12.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.

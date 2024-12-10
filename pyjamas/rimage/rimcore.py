@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
 
 import matplotlib.pyplot as plt
 
@@ -44,8 +44,8 @@ class rimage:
     def __init__(self, image_in):
         self.image_array: numpy.array = image_in
 
-    # Return a tuple with all the points between thesrc and thedst. thesrc and thedst are in (r, c) format
-    def livewire(self, thesrc, thedst, margin, xy=False, smooth_factor=0.0, shortest_path_fn_name: Optional='Dijkstra'):
+    # Return a list with all the points between thesrc and thedst. thesrc and thedst are in (r, c) format
+    def livewire(self, thesrc, thedst, margin, xy=False, smooth_factor=0.0, shortest_path_fn_name: Optional='Dijkstra') -> List:
         # Copy parameters. This is critical. I had a headache, because the function was modifying the parameter values.
         src = thesrc.copy()
         dst = thedst.copy()
