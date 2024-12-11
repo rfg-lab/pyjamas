@@ -61,9 +61,9 @@ def test_cbSetCWD():
 
 def test_cbSetLivewireShortestPathFunction():
     fn_names = tuple(rimage.livewire_shortest_path_fns.keys())
-    assert PyJAMAS_FIXTURE.options.cbSetLivewireShortestPathFunction(rimage.livewire_shortest_path_fns[fn_names[-1]])
+    assert PyJAMAS_FIXTURE.options.cbSetLivewireShortestPathFunction(fn_names[-1])
 
-    assert PyJAMAS_FIXTURE.options.cbSetLivewireShortestPathFunction(rimage.livewire_shortest_path_fns[fn_names[0]])
+    assert PyJAMAS_FIXTURE.options.cbSetLivewireShortestPathFunction(fn_names[0])
 
 @pytest.mark.usefixtures("config_path_fixture")
 def test_cbConfigureKeyBindings(config_path_fixture):
@@ -74,8 +74,8 @@ def test_cbConfigureKeyBindings(config_path_fixture):
 
     PyJAMAS_FIXTURE.options.cbChangeKeyBindings(new_bindings)
     PyJAMAS_FIXTURE.io.update_config()
-    assert PyJAMAS_FIXTURE.config["key_bindings"]["cbLoadTimeSeries"] == "" and \
-           PyJAMAS_FIXTURE.config["key_bindings"]["cbUndo"] == "Alt+P"
+    assert PyJAMAS_FIXTURE.config["key_bindings"]["load_image"] == "" and \
+           PyJAMAS_FIXTURE.config["key_bindings"]["undo"] == "Alt+P"
 
 
 def test_cbChangeDisplayTheme():

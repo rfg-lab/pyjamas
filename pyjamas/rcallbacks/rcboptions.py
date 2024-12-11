@@ -341,11 +341,11 @@ class RCBOptions(RCallback):
         else:
             return False
 
-    def cbSetLivewireShortestPathFunction(self, shortest_path_fn: Optional[Callable]=None):
+    def cbSetLivewireShortestPathFunction(self, shortest_path_fn: Optional[str]=None):
         """
         Set the function used to calculate the shortest path between two pixels using LiveWire segmentation.
 
-        :param shortest_path_fn: function to calculate the shortest path between two pixels (see rimage.rimcore.rimage.livewire_shortest_path_fns for examples).
+        :param shortest_path_fn: name of the function to calculate the shortest path between two pixels (see rimage.rimcore.rimage.livewire_shortest_path_fns for examples).
         :return: True if function was changed, False otherwise.
         """
         thefn = None
