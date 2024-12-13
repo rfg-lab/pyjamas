@@ -221,7 +221,7 @@ class RCBBatchProcess(RCallback):
             if save_folder == '':
                 save_folder = input_folder + f"_resized_{im_size[0]}x{im_size[1]}"
             if not os.path.exists(save_folder):
-                os.mkdir(save_folder)
+                os.makedirs(save_folder)
             self.batch_resize_images(input_folder, save_folder, im_size, recurr)
             self.pjs.statusbar.showMessage('Finished.')
 
@@ -235,7 +235,7 @@ class RCBBatchProcess(RCallback):
             subfile_path = os.path.join(input_folder, subfile)
             if os.path.isdir(subfile_path) and recurr:
                 if not os.path.exists(os.path.join(save_folder, subfile)):
-                    os.mkdir(os.path.join(save_folder, subfile))
+                    os.makedirs(os.path.join(save_folder, subfile))
                 self.batch_resize_images(subfile_path, os.path.join(save_folder, subfile), im_size, recurr)
             elif os.path.splitext(subfile_path)[1] == '.tif':
                 img = sio.imread(subfile_path)
@@ -1160,7 +1160,7 @@ class RCBBatchProcess(RCallback):
 
         # Create folder self.results_folder if it does not exist.
         if not os.path.isdir(self.results_folder):
-            os.mkdir(self.results_folder)
+            os.makedirs(self.results_folder)
 
         # Create filename.
         thenow = datetime.now()
