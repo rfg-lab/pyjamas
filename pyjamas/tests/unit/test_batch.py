@@ -35,7 +35,6 @@ from typing import List
 import numpy
 import pandas
 import pytest
-import skimage
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils

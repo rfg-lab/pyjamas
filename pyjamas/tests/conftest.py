@@ -16,6 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-import pytest
+import shutil
 
 from pyjamas.tests.unit.pjsfixtures import *
+
+def pytest_sessionfinish():
+    shutil.rmtree(TMP_DIR)
