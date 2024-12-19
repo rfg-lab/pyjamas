@@ -59,7 +59,7 @@ setuptools.setup(
                       "joblib>=1.2.0", "lxml>=4.9.2", "matplotlib>=3.7.1",
                       "nbformat>=5.7.0",
                       "networkx>=2.8.4",
-                      "numba==0.57.1",  ## 0.59.1 fails with "Measure polylines" 2024/04/17
+                      "numba==0.60.0",
                       "numpy==1.23.5",  ## 1.24.3 has an error when exporting mat files.
                       "opencv-python-headless==4.6.0.66",  ## greater than this will not work on Big Sur 2024/04/17
                       "pandas==2.1.4",  # avoid an issue with string cells, which must be initialized (see https://stackoverflow.com/questions/77098113/solving-incompatible-dtype-warning-for-pandas-dataframe-when-setting-new-column)
