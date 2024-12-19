@@ -299,7 +299,7 @@ class RCBIO(RCallback):
         :return: True if the image is cropped, False otherwise.
 
         """
-        if (polyline is None) | (polyline == []):
+        if (polyline is None) | (numpy.array_equal(polyline, [])):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines == [] or thepolylines[0] == []:
@@ -623,7 +623,7 @@ class RCBIO(RCallback):
         else:
             continue_flag = True
 
-        if (polyline is None) | (polyline == []) | (polyline is False):
+        if (polyline is None) | (numpy.array_equal(polyline, [])) | (polyline is False):
             minx = 0
             miny = 0
             maxx = self.pjs.width - 1
