@@ -51,7 +51,10 @@ setuptools.setup(
     # this does not yet exclude tests, but it will at some point: https://github.com/pypa/setuptools/issues/3260
     include_package_data=True,
     classifiers=[
+        "Programming Language :: Python",
+        "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
         "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
         "Operating System :: OS Independent",
     ],
