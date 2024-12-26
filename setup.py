@@ -74,7 +74,7 @@ setuptools.setup(
                       "scikit-learn>=1.2.2",
                       "scipy>=1.10.1", "seaborn>=0.13.0", "setuptools>=67.8.0",
                       "shapely>=2.0.1",
-                      "tensorflow==2.18.0",
+                      "tensorflow==2.18.0",  # CPU versions above 2.13 will only work in processors with AVX instructions. This seems to be a problem running PyJAMAS under Windows in Parallel.
                      ],
     python_requires='>=3.8',
     entry_points={
