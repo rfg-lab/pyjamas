@@ -386,16 +386,8 @@ class RUtils:
         """
         fh = None
 
-        try:
-            fh = gzip.open(filename, "wb")
+        with gzip.open(filename, "wb") as fh:
             pickle.dump(an_object, fh, pickle_protocol)
-
-        except (IOError, OSError) as ex:
-            if fh is not None:
-                fh.close()
-
-            print(ex)
-            return False
 
         return True
 

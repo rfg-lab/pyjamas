@@ -552,18 +552,10 @@ class RCBIO(RCallback):
         # Open file for writing.
         fh = None
 
-        try:
-            fh = gzip.open(filename, "wb")
+        with gzip.open(filename, "wb") as fh:
             pickle.dump(fiducials, fh, protocol=pickle_protocol)
             pickle.dump(polyline_list, fh, protocol=pickle_protocol)
             pickle.dump(polyline_ids, fh, protocol=pickle_protocol)
-
-        except (IOError, OSError) as ex:
-            if fh is not None:
-                fh.close()
-
-            print(ex)
-            return False
 
         self.pjs.cwd = os.path.dirname(filename)
 
