@@ -70,7 +70,7 @@ setuptools.setup(
                       "pandas==2.1.4",  # avoid an issue with string cells, which must be initialized (see https://stackoverflow.com/questions/77098113/solving-incompatible-dtype-warning-for-pandas-dataframe-when-setting-new-column)
                       "pyqt6==6.4.2", ## 6.4.2 is the last version that works in Windows 11 2024/04/27
                       "pyqt6-qt6==6.4.2", ## 6.4.2 is the last version that works in Windows 11 2024/04/27
-                      "scikit-image>=0.21.0",
+                      "scikit-image==0.24.0",  # something changes in 0.25.0 that makes the results of skimage.segmentation.watershed occassionally one pixel off. Updating to a version greater than 0.24 requires updating the fixtures for test_cbExpandNPropagateSeeds
                       "scikit-learn>=1.2.2",
                       "scipy>=1.10.1", "seaborn>=0.13.0", "setuptools>=67.8.0",
                       "shapely>=2.0.1",
