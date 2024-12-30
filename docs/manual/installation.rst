@@ -12,6 +12,7 @@
 .. _PyQt6: https://www.riverbankcomputing.com/software/pyqt/
 .. _pypi: https://pypi.org
 .. _Python: https://www.python.org/downloads/
+.. _uv: https://github.com/astral-sh/uv
 .. _venv: https://docs.python.org/3/library/venv.html
 .. _virtualenv: https://virtualenv.pypa.io/
 
@@ -22,7 +23,7 @@ Installation
 The `app <https://www.quantmorph.ca/software/pyjamas-python>`_
 ==============================================================
 
-The easiest way to install PyJAMAS_ is using the app for MacOS-Intel, MacOS-Silicon and Windows 11, which can be downloaded `here <https://www.quantmorph.ca/software/pyjamas-python>`_. **HOWEVER**, if you want to take advantage of machine learning models and GPU capabilities on MacOS or Windows machines, you should use the pypi_ installation as described below.
+The easiest way to install PyJAMAS_ is using the app for MacOS-Silicon, MacOS-Intel, and Windows 11, which can be downloaded `here <https://www.quantmorph.ca/software/pyjamas-python>`_. **HOWEVER**, if you want to take advantage of machine learning models and GPU capabilities on MacOS or Windows machines, you should use the pypi_ installation as described below.
 
 **Known problems**:
 
@@ -46,19 +47,9 @@ Using pypi_
 
 Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
-**APPLE-INTEL**
-
-#. Install Python_ 3.10.
-
-#. Download and install PyJAMAS_ by opening a terminal and typing:
-
-   .. code-block:: bash
-
-    $ python -m pip install pyjamas-rfglab
-
 **APPLE-SILICON**
 
-#. Install Python_ 3.10.
+#. Install Python_ 3.10-3.12.
 
 #. Download and install PyJAMAS_:
 
@@ -80,9 +71,19 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ python -m pip install pyjamas-rfglab==2023.8.0
 
+**APPLE-INTEL**
+
+#. Install Python_ 3.10-3.12.
+
+#. Download and install PyJAMAS_ by opening a terminal and typing:
+
+   .. code-block:: bash
+
+    $ python -m pip install pyjamas-rfglab
+
 **WINDOWS**
 
-#. Install Python_ 3.10.
+#. Install Python_ 3.10-3.12.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
@@ -116,7 +117,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
 **LINUX**
 
-#. Install Python_ 3.10.
+#. Install Python_ 3.10-3.12.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
@@ -173,7 +174,26 @@ Using virtual environments
 
 Virtual environments allow isolation of Python_ packages, preventing interference and incompatibilities between different package dependencies and versions thereof.
 
-PyJAMAS_ can be used inside a virtual environment. We strongly recommend the use of conda_ environments.
+PyJAMAS_ can be used inside a virtual environment. We strongly recommend the use of uv_ environments.
+
+*uv*
+****
+
+Download and install uv_. In a terminal, create a virtual environment with:
+
+.. code-block:: bash
+
+ $ uv venv envpyjamas --python 3.12
+
+substituting *3.12* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the path of the folder that will store the virtual environment. Note that the folder will be created if it did not exist.
+
+Next, activate the environment with:
+
+.. code-block:: bash
+
+ $ source envpyjamas/.venv/bin/activate
+
+Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* as the name of the Python_ interpreter.
 
 *conda*
 *******
@@ -182,9 +202,9 @@ Download and install anaconda_, miniconda_ or mamba_. In a terminal or an anacon
 
 .. code-block:: bash
 
- $ conda create -n envpyjamas python=3.10
+ $ conda create -n envpyjamas python=3.12
 
-substituting *3.10* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment. If you use mamba_, use *mamba* instead of *conda*.
+substituting *3.12* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment. If you use mamba_, use *mamba* instead of *conda*.
 
 anaconda_ stores virtual environments within the folder that contains the anaconda_ distribution. You can find the location of your virtual environment with:
 
