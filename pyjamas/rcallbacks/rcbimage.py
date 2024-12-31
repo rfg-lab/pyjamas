@@ -477,7 +477,7 @@ class RCBImage(RCallback):
 
         """
 
-        if (polyline is None) | (polyline == []):
+        if (polyline is None) | (numpy.array_equal(polyline, [])):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines == [] or thepolylines[0] == []:
@@ -547,7 +547,7 @@ class RCBImage(RCallback):
         :param new_window: set to False.
         :return: True if the kymograph is created, False otherwise.
         """
-        if (polyline is None) | (polyline == []):
+        if (polyline is None) | (numpy.array_equal(polyline, [])):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines == [] or thepolylines[0] == []:

@@ -299,7 +299,7 @@ class RCBIO(RCallback):
         :return: True if the image is cropped, False otherwise.
 
         """
-        if (polyline is None) | (polyline == []):
+        if (polyline is None) | (numpy.array_equal(polyline, [])):
             thepolylines = self.pjs.polylines[self.pjs.curslice]
 
             if thepolylines == [] or thepolylines[0] == []:
@@ -552,18 +552,10 @@ class RCBIO(RCallback):
         # Open file for writing.
         fh = None
 
-        try:
-            fh = gzip.open(filename, "wb")
+        with gzip.open(filename, "wb") as fh:
             pickle.dump(fiducials, fh, protocol=pickle_protocol)
             pickle.dump(polyline_list, fh, protocol=pickle_protocol)
             pickle.dump(polyline_ids, fh, protocol=pickle_protocol)
-
-        except (IOError, OSError) as ex:
-            if fh is not None:
-                fh.close()
-
-            print(ex)
-            return False
 
         self.pjs.cwd = os.path.dirname(filename)
 
@@ -623,7 +615,7 @@ class RCBIO(RCallback):
         else:
             continue_flag = True
 
-        if (polyline is None) | (polyline == []) | (polyline is False):
+        if (polyline is None) | (numpy.array_equal(polyline, [])) | (polyline is False):
             minx = 0
             miny = 0
             maxx = self.pjs.width - 1

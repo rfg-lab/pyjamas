@@ -40,6 +40,7 @@ import pyjamas.tests.unit.pjsfixtures as pjsfixtures
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
 PyJAMAS_FIXTURE.io.cbLoadTimeSeries(os.path.join(pjsfixtures.FIXTURE_DIR, pjsfixtures.LOGO_FIXTURE))
+os.makedirs(pjsfixtures.TMP_DIR, exist_ok=True)
 PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 
 

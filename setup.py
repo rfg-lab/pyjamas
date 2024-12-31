@@ -51,7 +51,11 @@ setuptools.setup(
     # this does not yet exclude tests, but it will at some point: https://github.com/pypa/setuptools/issues/3260
     include_package_data=True,
     classifiers=[
+        "Programming Language :: Python",
+        "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
         "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
         "Operating System :: OS Independent",
     ],
@@ -59,19 +63,19 @@ setuptools.setup(
                       "joblib>=1.2.0", "lxml>=4.9.2", "matplotlib>=3.7.1",
                       "nbformat>=5.7.0",
                       "networkx>=2.8.4",
-                      "numba==0.57.1",  ## 0.59.1 fails with "Measure polylines" 2024/04/17
-                      "numpy==1.23.5",  ## 1.24.3 has an error when exporting mat files.
+                      "numba==0.60.0",
+                      "numpy==1.26.4",  ## 1.24.3 has an error when exporting mat files.
                       "opencv-python-headless==4.6.0.66",  ## greater than this will not work on Big Sur 2024/04/17
                       "pandas==2.1.4",  # avoid an issue with string cells, which must be initialized (see https://stackoverflow.com/questions/77098113/solving-incompatible-dtype-warning-for-pandas-dataframe-when-setting-new-column)
                       "pyqt6==6.4.2", ## 6.4.2 is the last version that works in Windows 11 2024/04/27
                       "pyqt6-qt6==6.4.2", ## 6.4.2 is the last version that works in Windows 11 2024/04/27
-                      "scikit-image>=0.21.0",
+                      "scikit-image==0.24.0",  # something changes in 0.25.0 that makes the results of skimage.segmentation.watershed occassionally one pixel off. Updating to a version greater than 0.24 requires updating the fixtures for test_cbExpandNPropagateSeeds
                       "scikit-learn>=1.2.2",
                       "scipy>=1.10.1", "seaborn>=0.13.0", "setuptools>=67.8.0",
                       "shapely>=2.0.1",
-                      "tensorflow==2.13.0", ## 6.4.2 is the last version that works in Windows 11 2024/04/27
+                      "tensorflow==2.16.2",  # This is the last version that seems to work in Intel processors. At some point, we may need to drop Mac-Intel support. CPU versions above 2.13 will only work in processors with AVX instructions. This seems to be a problem running PyJAMAS under Windows in Parallels.
                      ],
-    python_requires='>=3.8',
+    python_requires='>=3.10',
     entry_points={
         'console_scripts': [
             'pyjamas=pyjamas.pjscore:main'

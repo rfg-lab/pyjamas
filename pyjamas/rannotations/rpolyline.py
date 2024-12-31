@@ -138,7 +138,7 @@ class RPolyline(rannotation.RAnnotation):
 
     @staticmethod
     @numba.jit  # makes function 6x faster
-    def bresenham_singlepix_line3d(p1: numpy.ndarray, p2: numpy.ndarray, precision: numpy.double = 0.) -> (
+    def bresenham_singlepix_line3d(p1: numpy.ndarray, p2: numpy.ndarray, precision: int = 0) -> (
             numpy.ndarray, numpy.ndarray, numpy.ndarray):
         """"
         Generate X Y Z coordinates of a 3D Bresenham's line between
@@ -191,7 +191,7 @@ class RPolyline(rannotation.RAnnotation):
 
         :param p1: numpy.ndarray (x1, y1, z1)
         :param p2: numpy.ndarray (x2, y2, z2)
-        :param precision: numpy.double=0. Although according to Bresenham's line
+        :param precision: numpy.int=0. Although according to Bresenham's line
                 algorithm, point coordinates x1 y1 z1 and x2 y2 z2 should
                 be integer numbers, this program extends its limit to all
                 real numbers. If any of them are floating numbers, you
