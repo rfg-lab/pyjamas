@@ -57,6 +57,13 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ python -m pip install pyjamas-rfglab
 
+
+   Or if you are using uv_ (see below):
+
+   .. code-block:: bash
+
+    $ uv pip install pyjamas-rfglab
+
 #. PyJAMAS_ supports the use of the GPU on the Silicon chips. You just need to install tensorflow-metal:
 
    .. code-block:: bash
@@ -81,6 +88,13 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
     $ python -m pip install pyjamas-rfglab
 
+
+   Or if you are using uv_ (see below):
+
+   .. code-block:: bash
+
+    $ uv pip install pyjamas-rfglab
+
 **WINDOWS**
 
 #. Install Python_ 3.10-3.12.
@@ -90,6 +104,13 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
    .. code-block:: bash
 
     $ python -m pip install pyjamas-rfglab
+
+
+   Or if you are using uv_ (see below):
+
+   .. code-block:: bash
+
+    $ envpyjamas\Scripts\activate
 
 #. PyJAMAS_ supports the use of CUDA-enabled GPUs in Windows. Please, check here (https://tensorflow.org/install/gpu) for instructions on how to configure your system. Briefly:
 
@@ -124,6 +145,13 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
    .. code-block:: bash
 
     $ python -m pip install pyjamas-rfglab
+
+
+   Or if you are using uv_ (see below):
+
+   .. code-block:: bash
+
+    $ uv pip install pyjamas-rfglab
 
 **Known problems**:
 
@@ -199,7 +227,11 @@ and in Windows:
 
  $ envpyjamas\Scripts\activate
 
-Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* as the name of the Python_ interpreter.
+Now you may proceed with the download and installation of PyJAMAS_:
+
+.. code-block:: bash
+
+ $ uv pip install pyjamas-rfglab
 
 *conda*
 *******
