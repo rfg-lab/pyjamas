@@ -187,11 +187,17 @@ Download and install uv_. In a terminal, create a virtual environment with:
 
 substituting *3.12* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the path of the folder that will store the virtual environment. Note that the folder will be created if it did not exist.
 
-Next, activate the environment with:
+Next, activate the environment. In MacOS or Linux, use:
 
 .. code-block:: bash
 
  $ source envpyjamas/.venv/bin/activate
+
+and in Windows:
+
+.. code-block:: bash
+
+ $ envpyjamas\Scripts\activate
 
 Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* as the name of the Python_ interpreter.
 
