@@ -40,6 +40,7 @@ from pyjamas.rutils import RUtils
 import pyjamas.tests.unit.pjsfixtures as pjsfixtures
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
+os.makedirs(pjsfixtures.TMP_DIR, exist_ok=True)
 PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 
 
