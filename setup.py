@@ -55,7 +55,6 @@ setuptools.setup(
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
-        "Programming Language :: Python :: 3.12",
         "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
         "Operating System :: OS Independent",
     ],
@@ -74,7 +73,7 @@ setuptools.setup(
                       "shapely>=2.0.1",
                       "tensorflow==2.16.2",  # This is the last version that seems to work in Intel processors. At some point, we may need to drop Mac-Intel support. CPU versions above 2.13 will only work in processors with AVX instructions. This seems to be a problem running PyJAMAS under Windows in Parallels.
                      ],
-    python_requires='>=3.10',
+    python_requires='>=3.10, <3.12',
     entry_points={
         'console_scripts': [
             'pyjamas=pyjamas.pjscore:main'
