@@ -71,7 +71,7 @@ setuptools.setup(
                       "scikit-learn>=1.2.2",
                       "scipy>=1.10.1", "seaborn>=0.13.0", "setuptools>=67.8.0",
                       "shapely>=2.0.1",
-                      "tensorflow==2.16.2",  # This is the last version that seems to work in Intel processors. At some point, we may need to drop Mac-Intel support. CPU versions above 2.13 will only work in processors with AVX instructions. This seems to be a problem running PyJAMAS under Windows in Parallels.
+                      "tensorflow==2.15.0",  # This is the last version that seems to work in Intel processors. At some point, we may need to drop Mac-Intel support. CPU versions above 2.13 will only work in processors with AVX instructions. This seems to be a problem running PyJAMAS under Windows in Parallels.
                      ],
     python_requires='>=3.10, <3.12',
     entry_points={
