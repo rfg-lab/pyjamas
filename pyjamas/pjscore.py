@@ -1018,26 +1018,10 @@ class PyJAMAS(QtCore.QObject):
         return True
 
     def removePolyline(self, x, y, z, paint=True, pushundo=False) -> Optional[QtGui.QPolygonF]:
-        # Grab items within a small square around the click point.
-        """theItems = self.gScene.items(
-            QtCore.QRectF(x - PyJAMAS.fiducial_radius / 4, y - PyJAMAS.fiducial_radius / 4, PyJAMAS.fiducial_radius / 2,
-                          PyJAMAS.fiducial_radius / 2))
-
-        # Because there are layers, if something was drawn on the polygon, that other thing will come first. So we look for the first polygon.
-        for theClickedItem in theItems:
-            if type(theClickedItem) == QtWidgets.QGraphicsPolygonItem:
-                break
-        """
-
         poly: QtGui.QPolygonF = None
 
-        found_one_polyline: bool = False
-        for index_polyline, one_polyline in reversed(list(enumerate(self.polylines[z]))):
-            if one_polyline.containsPoint(QtCore.QPointF(x, y), QtCore.Qt.FillRule.OddEvenFill):
-                found_one_polyline = True
-                break
-
-        if found_one_polyline:
+        index_polyline = self.find_clicked_polyline(x, y)  # stores the clicked graphic item in self._agraphicsitem_
+        if index_polyline >= 0:
             poly = self.polylines[z].pop(index_polyline)
             poly_id = self.polyline_ids[z].pop(index_polyline)
             if pushundo:
@@ -1045,8 +1029,7 @@ class PyJAMAS(QtCore.QObject):
                     {'changetype': undo_modes.POLYLINE_DELETED, 'frame': z, 'index': poly_id, 'details': poly})
 
             if paint and self.curslice == z:
-                self.gScene.removeItem(
-                    self.findGraphicItem(x, y, (QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsPathItem)))
+                self.gScene.removeItem(self._agraphicsitem_)
 
                 # If ids are on display, repaint them.
                 if self.display_fiducial_ids:
