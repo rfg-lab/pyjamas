@@ -1032,7 +1032,7 @@ class PyJAMAS(QtCore.QObject):
         poly: QtGui.QPolygonF = None
 
         found_one_polyline: bool = False
-        for index_polyline, one_polyline in enumerate(self.polylines[z]):
+        for index_polyline, one_polyline in reversed(list(enumerate(self.polylines[z]))):
             if one_polyline.containsPoint(QtCore.QPointF(x, y), QtCore.Qt.FillRule.OddEvenFill):
                 found_one_polyline = True
                 break
