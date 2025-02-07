@@ -131,7 +131,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 50
 
     # Read version.
-    __version__: str = '2025.1.1'
+    __version__: str = '2025.2.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -1032,7 +1032,7 @@ class PyJAMAS(QtCore.QObject):
         poly: QtGui.QPolygonF = None
 
         found_one_polyline: bool = False
-        for index_polyline, one_polyline in enumerate(self.polylines[z]):
+        for index_polyline, one_polyline in reversed(list(enumerate(self.polylines[z]))):
             if one_polyline.containsPoint(QtCore.QPointF(x, y), QtCore.Qt.FillRule.OddEvenFill):
                 found_one_polyline = True
                 break

@@ -90,9 +90,10 @@ class BatchRecurrentNeuralNet(BatchML):
                         continue
 
                     this_object_array, this_prob_array = self.image_classifier.predict(theimage, this_mask)
-                    self.object_arrays[index].append(this_object_array[0])
-                    self.prob_arrays[index].append(this_prob_array)
-                    self.object_ids[index].append(self.object_ids[index - 1][obj_num])
+                    if len(this_object_array) > 0:
+                        self.object_arrays[index].append(this_object_array[0])
+                        self.prob_arrays[index].append(this_prob_array)
+                        self.object_ids[index].append(self.object_ids[index - 1][obj_num])
 
             else:
                 return False
