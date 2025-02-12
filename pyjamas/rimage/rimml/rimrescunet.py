@@ -387,6 +387,10 @@ class ReSCUNet(rimrecurrentneuralnet):
                                                                    self.step_sz, True):
             prev_mask_subimage = prev_mask[(therow - half_height):(therow + half_height),
                                            (thecol - half_width):(thecol + half_width)]
+
+            if numpy.sum(prev_mask_subimage) == 0:  # empty prev mask in this subimage, skip area
+                continue
+
             yhat = predictor([numpy.expand_dims(animage, axis=0), numpy.expand_dims(prev_mask_subimage, axis=0)])[0]
             yhat = numpy.argmax(yhat[0], axis=-1)
             p = numpy.amax(yhat[0], axis=-1)
