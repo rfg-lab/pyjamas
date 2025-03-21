@@ -81,7 +81,7 @@ class ReSCUNet(rimrecurrentneuralnet):
         if type(classifier_representation) is list:
             self.classifier.set_weights(classifier_representation)
 
-        parameter_step_sz = parameters.get('step_sz', None)
+        parameter_step_sz = parameters.get("step_sz", ReSCUNet.STEP_SIZE)
         if parameter_step_sz is not None and type(parameter_step_sz) == int and parameter_step_sz > 0:
             self.step_sz = (parameter_step_sz, parameter_step_sz)
         elif type(parameter_step_sz) == tuple and parameter_step_sz[0] > 0 and parameter_step_sz[1] > 0:
@@ -387,6 +387,10 @@ class ReSCUNet(rimrecurrentneuralnet):
                                                                    self.step_sz, True):
             prev_mask_subimage = prev_mask[(therow - half_height):(therow + half_height),
                                            (thecol - half_width):(thecol + half_width)]
+
+            if numpy.sum(prev_mask_subimage) == 0:  # empty prev mask in this subimage, skip area
+                continue
+
             yhat = predictor([numpy.expand_dims(animage, axis=0), numpy.expand_dims(prev_mask_subimage, axis=0)])[0]
             yhat = numpy.argmax(yhat[0], axis=-1)
             p = numpy.amax(yhat[0], axis=-1)
