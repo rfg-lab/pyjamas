@@ -49,7 +49,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
 **APPLE-SILICON**
 
-#. Install Python_ 3.10-3.12.
+#. Install Python_ 3.10-3.11.
 
 #. Download and install PyJAMAS_:
 
@@ -80,7 +80,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
 **APPLE-INTEL**
 
-#. Install Python_ 3.10-3.12.
+#. Install Python_ 3.10-3.11.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
@@ -97,7 +97,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
 **WINDOWS**
 
-#. Install Python_ 3.10-3.12.
+#. Install Python_ 3.10-3.11.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
@@ -138,7 +138,7 @@ Follow the steps below to install PyJAMAS_ from the pypi_ repository.
 
 **LINUX**
 
-#. Install Python_ 3.10-3.12.
+#. Install Python_ 3.10-3.11.
 
 #. Download and install PyJAMAS_ by opening a terminal and typing:
 
@@ -211,9 +211,9 @@ Download and install uv_. In a terminal, create a virtual environment with:
 
 .. code-block:: bash
 
- $ uv venv envpyjamas --python 3.12
+ $ uv venv envpyjamas --python 3.11
 
-substituting *3.12* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the path of the folder that will store the virtual environment. Note that the folder will be created if it did not exist.
+substituting *3.11* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the path of the folder that will store the virtual environment. Note that the folder will be created if it did not exist.
 
 Next, activate the environment. In MacOS or Linux, use:
 
@@ -240,9 +240,9 @@ Download and install anaconda_, miniconda_ or mamba_. In a terminal or an anacon
 
 .. code-block:: bash
 
- $ conda create -n envpyjamas python=3.12
+ $ conda create -n envpyjamas python=3.11
 
-substituting *3.12* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment. If you use mamba_, use *mamba* instead of *conda*.
+substituting *3.11* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment. If you use mamba_, use *mamba* instead of *conda*.
 
 anaconda_ stores virtual environments within the folder that contains the anaconda_ distribution. You can find the location of your virtual environment with:
 
