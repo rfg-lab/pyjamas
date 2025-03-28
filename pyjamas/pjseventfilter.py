@@ -27,7 +27,6 @@ import pyjamas.rutils as rutils
 from pyjamas.rannotations.rpolyline import RPolyline
 from skimage.morphology import binary_erosion, binary_dilation, disk, label
 
-from matplotlib import pyplot as plt
 
 class PJSEventFilter(QtCore.QObject):
     POLYLINE_MOVE_STEP: int = 1
@@ -83,6 +82,10 @@ class PJSEventFilter(QtCore.QObject):
                     self.y = 0
                 elif self.y >= self.pjs.height:
                     self.y = self.pjs.height - 1
+
+                if self.pjs.highlight_on_hover:
+                    # Get the scene element under the mouse and highlight it (change the colour)
+                    self.pjs.paint_active_element(self.x, self.y)
 
             # Mouse click: display pixel coordinates and value.
             if event.type() == QtCore.QEvent.Type.MouseMove and 0 <= self.x < self.pjs.width and 0 <= self.y < self.pjs.height:

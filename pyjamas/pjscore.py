@@ -101,6 +101,11 @@ class PyJAMAS(QtCore.QObject):
     select_polyline_kymo: int = 12
     inflate_balloon: int = 13
     select_polyline_erosion_dilation: int = 14
+    fiducial_highlight_modes = [fiducial_annotations, export_fiducial_polyline]
+    polyline_highlight_modes = [rectangle_annotations, polyline_annotations, livewire_annotations, move_polyline,
+                                delete_fiducials_outside_polyline, delete_fiducials_inside_polyline, copy_polyline,
+                                select_polyline_crop, select_polyline_exportroi, select_polyline_kymo, inflate_balloon,
+                                select_polyline_erosion_dilation]
 
     # Data file extension.
     data_extension: str = '.pjs'
@@ -116,6 +121,7 @@ class PyJAMAS(QtCore.QObject):
     polyline_color = QtCore.Qt.GlobalColor.green
     trajectory_color = QtCore.Qt.GlobalColor.cyan
     vector_color = QtCore.Qt.GlobalColor.darkCyan
+    highlight_color = QtCore.Qt.GlobalColor.blue
     fiducial_radius: int = 6
     fiducial_brush_style: QtGui.QBrush = QtGui.QBrush()  # No fill for fiducials (open circles).
     polyline_brush_style: QtGui.QBrush = QtGui.QBrush()
@@ -332,6 +338,9 @@ class PyJAMAS(QtCore.QObject):
 
         self.addMenuItem(self.menuOptions, 'Dark/light display theme', None,
                          self.options.cbChangeDisplayTheme)
+
+        self.addMenuItem(self.menuOptions, 'Toggle highlighting objects under cursor', None,
+                         self.options.cbToggleHighlightOnHover)
 
         self.menubar.addMenu(self.menuOptions)
 
@@ -645,6 +654,8 @@ class PyJAMAS(QtCore.QObject):
         self.batch_classifier: BatchML = None
         self.gaussian_sigma: float = 0.0
         self.scale_factor: Tuple[float, float] = (1.0, 1.0)
+        self.active_element = None  # will hold the scene element that is under the mouse (for changing colour on hover)
+        self.highlight_on_hover: bool = True  # whether to highlight the object under the cursor
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
@@ -1063,6 +1074,8 @@ class PyJAMAS(QtCore.QObject):
                           ):
                 self.gScene.removeItem(i)
 
+        self.active_element = None
+
         return True
 
     def paintAnnotations(self) -> bool:
@@ -1081,7 +1094,8 @@ class PyJAMAS(QtCore.QObject):
             if thepoly == [] or list(thepoly) == []:
                 continue
 
-            self.drawPolyline(thepoly)
+            thePolyline = self.drawPolyline(thepoly)
+            thePolyline.setData(0, None)  # will store the ID text item when IDs are shown
             # self.gScene.addPolygon(thepoly, pen, PyJAMAS.polyline_brush_style)
 
             if self.display_fiducial_ids:
@@ -1092,22 +1106,29 @@ class PyJAMAS(QtCore.QObject):
                     theItem.setDefaultTextColor(self.polyline_color)
                 else:
                     theItem.setDefaultTextColor(self.trajectory_color)
+                thePolyline.setData(0, theItem)
 
         # Paint fiducials after polylines so that polylines are in the foreground.
         for i, thefiducial in enumerate(self.fiducials[self.curslice]):
             # Add ellipse at (0,0). Then move it to the right position. This is important so that scenePos() returns the proper coordinates for the item.
             # If you add here directly in the (x, y) coordinates, scenePos() returns [0, 0].
-            theItem = self.gScene.addEllipse(0, 0, self.fiducial_radius, self.fiducial_radius, self.fiducial_color,
-                                             self.fiducial_brush_style)
+            theFiducial = self.gScene.addEllipse(0, 0, self.fiducial_radius, self.fiducial_radius, self.fiducial_color,
+                                                 self.fiducial_brush_style)
+            theFiducial.setData(0, None)  # will store the ID text item when IDs are shown
 
             x = thefiducial[0]
             y = thefiducial[1]
-            theItem.setPos(x - PyJAMAS.fiducial_radius / 2, y - PyJAMAS.fiducial_radius / 2)
+            theFiducial.setPos(x - PyJAMAS.fiducial_radius / 2, y - PyJAMAS.fiducial_radius / 2)
 
             if self.display_fiducial_ids:
                 theItem = self.gScene.addText(str(i + 1), PyJAMAS.fiducial_font)
                 theItem.setPos(x - PyJAMAS.fiducial_radius / 2, y - PyJAMAS.fiducial_radius / 2)
                 theItem.setDefaultTextColor(self.fiducial_color)
+                theFiducial.setData(0, theItem)
+
+        # Re-color the active element
+        if self.highlight_on_hover:
+            self.paint_active_element(self.filter.x, self.filter.y)
 
         # Make sure focus goes back to the main window.
         self.MainWindow.activateWindow()
@@ -1219,6 +1240,41 @@ class PyJAMAS(QtCore.QObject):
         self.polyline_ids[arange[0]:arange[1]] = polyline_ids
 
         return True
+
+    def paint_active_element(self, x: int, y: int) -> QtWidgets.QAbstractGraphicsShapeItem:
+        if self.annotation_mode in self.fiducial_highlight_modes:
+            object_types = QtWidgets.QGraphicsEllipseItem
+        elif self.annotation_mode in self.polyline_highlight_modes:
+            object_types = QtWidgets.QGraphicsPolygonItem
+        else:
+            object_types = (QtWidgets.QGraphicsPolygonItem, QtWidgets.QGraphicsEllipseItem)
+        scene_element = self.findGraphicItem(x, y, object_types)
+
+        if self.active_element is not None and self.active_element != scene_element:
+            # return previous active element to normal colour
+            pen = QtGui.QPen()
+            if isinstance(self.active_element, QtWidgets.QGraphicsPolygonItem):
+                pen.setWidth(self.brush_size)
+                pen.setColor(PyJAMAS.polyline_color)
+            else:
+                pen.setBrush(PyJAMAS.fiducial_brush_style)
+                pen.setColor(PyJAMAS.fiducial_color)
+            self.active_element.setPen(pen)
+            if self.active_element.data(0) is not None:  # Change ID color if present
+                self.active_element.data(0).setDefaultTextColor(pen.color())
+            self.active_element = None
+
+        if scene_element is not None:
+            self.active_element = scene_element  # store pointer to active element
+            pen = self.active_element.pen()
+            pen.setColor(PyJAMAS.highlight_color)
+            self.active_element.setPen(pen)
+            if self.active_element.data(0) is not None:  # Change ID color if present
+                self.active_element.data(0).setDefaultTextColor(pen.color())
+
+        return self.active_element
+
+
 def main():
     aPyJAMA: PyJAMAS = PyJAMAS()
     sys.exit(aPyJAMA.app.exec())
