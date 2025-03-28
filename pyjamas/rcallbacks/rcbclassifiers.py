@@ -34,6 +34,8 @@ import pyjamas.rimage.rimml.rimlr as rimlr
 import pyjamas.rimage.rimml.rimsvm as rimsvm
 import pyjamas.rimage.rimml.rimunet as rimunet
 import pyjamas.rimage.rimml.rimrescunet as rimrescunet
+from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
+from pyjamas.rimage.rimml.rimrecurrentneuralnet import rimrecurrentneuralnet
 from pyjamas.rutils import RUtils
 from pyjamas.rimage.rimml.classifier_types import classifier_types
 
@@ -1357,4 +1359,35 @@ files.download(os.path.join('/content', MODEL_FILE_NAME))"""
 
         return True
 
+    def cbSetNeuralNetStepSize(self, step_sz: tuple = None) -> bool:
+        """
+        Set the step size for tiling over an input image when applying a convolutional neural network.
+        If step_sz >= train_image_size no tiling occurs.
 
+        :param step_sz: the step size (int, int) for tiling in the vertical and horizontal directions.
+        :return: True if option is succesfully set, False otherwise.
+        """
+        ok_flag = True
+        print(type(self.pjs.batch_classifier.image_classifier))
+        if not issubclass(type(self.pjs.batch_classifier.image_classifier), (rimneuralnet, rimrecurrentneuralnet)):
+            print("Classifier must be a neural network.")
+            return False
+
+        if step_sz is None or not step_sz:
+            # Read user input for step size and then prediction image size.
+            step_sz_str, ok_flag = QtWidgets.QInputDialog.getText(None, 'Step Size',
+                                                                   '(row, column) step size: ',
+                                                                   QtWidgets.QLineEdit.EchoMode.Normal,
+                                                                   f"{self.pjs.batch_classifier.image_classifier.step_sz}")
+        if ok_flag:
+            try:
+                step_sz = eval(step_sz_str)
+            except:
+                print(f"Incorrect input tuple.")
+                ok_flag = False
+
+        if ok_flag:
+            self.pjs.batch_classifier.image_classifier.step_sz = step_sz
+            return True
+        else:
+            return False
