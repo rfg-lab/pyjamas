@@ -471,6 +471,9 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuClassifiers, 'Segment detected objects ...', None,
                          self.image.cbSegmentDetectedObjects)
 
+        self.addMenuItem(self.menuClassifiers, 'Change neural net step size ...', None,
+                         self.classifiers.cbSetNeuralNetStepSize)
+
         self.menuImage.addSeparator()
 
         # Next image action
