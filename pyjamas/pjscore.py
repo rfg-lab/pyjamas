@@ -268,7 +268,7 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuIO.addSeparator()
 
-        self.addMenuItem(self.menuIO, 'Import mask as polylines ...', self.io.cbImportMasks)
+        self.addMenuItem(self.menuIO, 'Import mask as polylines ...', None, self.io.cbImportMasks)
 
         # Export roi and  masks.
         self.addMenuItem(self.menuIO, 'Export ROI and binary masks ...', 'Shift+M',

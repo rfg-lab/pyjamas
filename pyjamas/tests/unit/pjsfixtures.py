@@ -14,6 +14,7 @@ PUNCTA_FIXTURE: str = 'puncta.tif'
 CLASSIFIER_FIXTURE: Tuple[str, str] = ('classifier_lr.cfr', 'classifier_svm.cfr')
 DISPLAY_FIXTURE: str = 'display.tif'
 BINMASKS_FIXTURE: str = 'binmasks.tif'
+LABELLEDMASKS_FIXTURE: str = 'labelled_masks.tif'
 MOVIE_FIXTURE: str = 'movie.avi'
 PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
 LOGOANNOTATIONS_FIXTURE: str = 'logoannotations.pjs'
@@ -80,9 +81,14 @@ def binmasks_fixture():
     return skimage.io.imread(os.path.join(FIXTURE_DIR, BINMASKS_FIXTURE))
 
 
-@pytest.ficture
+@pytest.fixture
 def binmaskspath_fixture():
     return os.path.join(FIXTURE_DIR, BINMASKS_FIXTURE)
+
+
+@pytest.fixture
+def labelledmaskspath_fixture():
+    return os.path.join(FIXTURE_DIR, LABELLEDMASKS_FIXTURE)
 
 
 @pytest.fixture
