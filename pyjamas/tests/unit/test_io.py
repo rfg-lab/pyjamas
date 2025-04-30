@@ -305,6 +305,17 @@ def test_cbExportMovie(movie_fixture, image_fixture, pjsannotationspath_fixture)
 
 
 @pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("binmaskspath_fixture")
+@pytest.mark.usefixtures("allcellpjsannotationspath_fixture")
+def test_cbImportMasks(image_fixture, binmaskspath_fixture, allcellpjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)
+    PyJAMAS_FIXTURE.io.cbImportMasks(binmaskspath_fixture)
+    imported_annotations, imported_ids = PyJAMAS_FIXTURE.polylines, PyJAMAS_FIXTURE.polyline_ids
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([allcellpjsannotationspath_fixture])
+    assert imported_annotations == PyJAMAS_FIXTURE.polylines and imported_ids == PyJAMAS_FIXTURE.polyline_ids
+
+
+@pytest.mark.usefixtures("image_fixture")
 @pytest.mark.usefixtures("pjsannotationspath_fixture")
 @pytest.mark.usefixtures("binmasks_fixture")
 def test_cbExportROIAndMasks(image_fixture, pjsannotationspath_fixture, binmasks_fixture):

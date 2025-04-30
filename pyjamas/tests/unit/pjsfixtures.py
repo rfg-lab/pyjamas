@@ -20,6 +20,7 @@ LOGOANNOTATIONS_FIXTURE: str = 'logoannotations.pjs'
 REGISTRATIONANNOTATIONS_FIXTURE: str = 'logoregannotations.pjs'
 MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
 SINGLE_CELL_PJSANNOTATIONS_FIXTURE: str = 'cell_00001.pjs'
+ALL_CELL_PJSANNOTATIONS_FIXTURE: str = 'cells.pjs'
 PROJECTION_FIXTURE: Tuple[str, str] = ('max_projection.tif', 'sum_projection.tif')
 ZPROJECTIONS_FIXTURE: Tuple[str, str] = ('xz.tif', 'yz.tif')
 ROTATED_CW_FIXTURE: str = 'rotated_cw.tif'
@@ -79,6 +80,11 @@ def binmasks_fixture():
     return skimage.io.imread(os.path.join(FIXTURE_DIR, BINMASKS_FIXTURE))
 
 
+@pytest.ficture
+def binmaskspath_fixture():
+    return os.path.join(FIXTURE_DIR, BINMASKS_FIXTURE)
+
+
 @pytest.fixture
 def pjsannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, PJSANNOTATIONS_FIXTURE)
@@ -92,6 +98,11 @@ def logoannotationspath_fixture():
 @pytest.fixture
 def singlecellpjsannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, SINGLE_CELL_PJSANNOTATIONS_FIXTURE)
+
+
+@pytest.fixture
+def allcellpjsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, ALL_CELL_PJSANNOTATIONS_FIXTURE)
 
 
 @pytest.fixture
