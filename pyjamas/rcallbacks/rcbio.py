@@ -197,10 +197,10 @@ class RCBIO(RCallback):
                             if thepolyline:
                                 curpolyline_ids[slice_index].append(thepolyline_index + 1)
 
-            for i in range(len(allfiducials)):
+            for i in range(min(len(allfiducials), len(curfiducials))):
                 allfiducials[i].extend(curfiducials[i])
 
-            for i in range(len(allpolylines)):
+            for i in range(min(len(allpolylines), len(curpolylines))):
                 allpolylines[i].extend([apolylinelist for apolylinelist in curpolylines[i]])
                 allpolyline_ids[i].extend((numpy.asarray(curpolyline_ids[i]) + maxid).tolist())
 
