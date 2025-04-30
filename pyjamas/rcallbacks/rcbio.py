@@ -330,15 +330,23 @@ class RCBIO(RCallback):
             self.pjs.statusbar.showMessage("Could not interpret mask values as polylines.")
             return False
 
+        if mask.ndim == 2:
+            mask = mask[None, ...]
+
         for t, this_slice in enumerate(mask):
             if is_binary:
                 labelled_slice = skm.label(this_slice)
             else:
                 labelled_slice = this_slice
-            for this_id in numpy.unique(labelled_slice[labelled_slice > 0]):
+            for this_id in numpy.unique(labelled_slice[labelled_slice > 0]):  # add one polyline per mask region
                 this_region = labelled_slice == this_id
-
-
+                contour_array = numpy.asarray(rimutils.extract_contours(this_region), dtype=object)
+                if len(contour_array) > 1:
+                    self.pjs.statusbar.showMessage("Some polylines may be missing due to holes in the mask regions.")
+                    continue
+                else:
+                    self.pjs.addPolyline(contour_array[0], t, theid=this_id)  # add the polyline to PyJAMAS
+        return True
 
     def cbExportROIAndMasks(self, polyline: Optional[numpy.ndarray] = None, margin_size: int = 0) -> bool:
         """
