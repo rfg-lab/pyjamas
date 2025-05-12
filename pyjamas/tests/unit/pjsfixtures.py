@@ -14,12 +14,14 @@ PUNCTA_FIXTURE: str = 'puncta.tif'
 CLASSIFIER_FIXTURE: Tuple[str, str] = ('classifier_lr.cfr', 'classifier_svm.cfr')
 DISPLAY_FIXTURE: str = 'display.tif'
 BINMASKS_FIXTURE: str = 'binmasks.tif'
+LABELLEDMASKS_FIXTURE: str = 'labelled_masks.tif'
 MOVIE_FIXTURE: str = 'movie.avi'
 PJSANNOTATIONS_FIXTURE: str = 'annotations.pjs'
 LOGOANNOTATIONS_FIXTURE: str = 'logoannotations.pjs'
 REGISTRATIONANNOTATIONS_FIXTURE: str = 'logoregannotations.pjs'
 MATANNOTATIONS_FIXTURE: str = 'annotations.mat'
 SINGLE_CELL_PJSANNOTATIONS_FIXTURE: str = 'cell_00001.pjs'
+ALL_CELL_PJSANNOTATIONS_FIXTURE: str = 'cells.pjs'
 PROJECTION_FIXTURE: Tuple[str, str] = ('max_projection.tif', 'sum_projection.tif')
 ZPROJECTIONS_FIXTURE: Tuple[str, str] = ('xz.tif', 'yz.tif')
 ROTATED_CW_FIXTURE: str = 'rotated_cw.tif'
@@ -80,6 +82,16 @@ def binmasks_fixture():
 
 
 @pytest.fixture
+def binmaskspath_fixture():
+    return os.path.join(FIXTURE_DIR, BINMASKS_FIXTURE)
+
+
+@pytest.fixture
+def labelledmaskspath_fixture():
+    return os.path.join(FIXTURE_DIR, LABELLEDMASKS_FIXTURE)
+
+
+@pytest.fixture
 def pjsannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, PJSANNOTATIONS_FIXTURE)
 
@@ -92,6 +104,11 @@ def logoannotationspath_fixture():
 @pytest.fixture
 def singlecellpjsannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, SINGLE_CELL_PJSANNOTATIONS_FIXTURE)
+
+
+@pytest.fixture
+def allcellpjsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, ALL_CELL_PJSANNOTATIONS_FIXTURE)
 
 
 @pytest.fixture
