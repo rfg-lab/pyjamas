@@ -25,6 +25,7 @@ import cv2
 import numpy
 from PyQt6 import QtWidgets, QtGui, QtCore
 import scipy.io
+import skimage.morphology as skm
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
 
@@ -197,10 +198,10 @@ class RCBIO(RCallback):
                             if thepolyline:
                                 curpolyline_ids[slice_index].append(thepolyline_index + 1)
 
-            for i in range(len(allfiducials)):
+            for i in range(min(len(allfiducials), len(curfiducials))):
                 allfiducials[i].extend(curfiducials[i])
 
-            for i in range(len(allpolylines)):
+            for i in range(min(len(allpolylines), len(curpolylines))):
                 allpolylines[i].extend([apolylinelist for apolylinelist in curpolylines[i]])
                 allpolyline_ids[i].extend((numpy.asarray(curpolyline_ids[i]) + maxid).tolist())
 
@@ -288,6 +289,63 @@ class RCBIO(RCallback):
         self.pjs.cwd = os.path.dirname(filename)  # Path of loaded image.
         self.pjs.filename = filename
 
+        return True
+
+    def cbImportMasks(self, filename: Optional[str] = None, message: str = "Load mask file ...") -> bool:
+        """
+        Load a mask image from file using rimutils.read_stack and convert the mask regions to polyline annotations.
+
+        :param filename: file to open.
+        :param message: string to display as the dialog box title.
+        :return: True if the mask image was loaded with no problems, False otherwise.
+        """
+
+        # Get file name.
+        if filename is None or filename is False:
+            fname = QtWidgets.QFileDialog.getOpenFileName(None, message, self.pjs.cwd,
+                                                          filter='All files (*)')  # fname[0] is the full filename, fname[1] is the filter used.
+            filename = fname[0]
+            if filename == '':
+                return False
+
+        _, ext = os.path.splitext(filename)
+
+        # Read image.
+        themask = rimutils.read_stack(filename)
+        if themask is None:
+            self.pjs.statusbar.showMessage("That does not look like an image.")
+            return False
+
+        # Store current working directory.
+        self.pjs.cwd = os.path.dirname(filename)  # Path of loaded image.
+
+        return self.add_masks_as_polylines(themask)
+
+    def add_masks_as_polylines(self, mask: numpy.ndarray):
+        if len(numpy.unique(mask)) == 2:
+            is_binary = True
+        elif len(numpy.unique(mask)) > 2:
+            is_binary = False
+        else:
+            self.pjs.statusbar.showMessage("Could not interpret mask values as polylines.")
+            return False
+
+        if mask.ndim == 2:
+            mask = mask[None, ...]
+
+        for t, this_slice in enumerate(mask):
+            if is_binary:
+                labelled_slice = skm.label(this_slice)
+            else:
+                labelled_slice = this_slice
+            for this_id in numpy.unique(labelled_slice[labelled_slice > 0]):  # add one polyline per mask region
+                this_region = labelled_slice == this_id
+                contour_array = numpy.asarray(rimutils.extract_contours(this_region), dtype=object)
+                if len(contour_array) > 1:
+                    self.pjs.statusbar.showMessage("Some polylines may be missing due to holes in the mask regions.")
+                    continue
+                else:
+                    self.pjs.addPolyline(contour_array[0], t, theid=this_id)  # add the polyline to PyJAMAS
         return True
 
     def cbExportROIAndMasks(self, polyline: Optional[numpy.ndarray] = None, margin_size: int = 0) -> bool:

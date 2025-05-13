@@ -304,6 +304,26 @@ def test_cbExportMovie(movie_fixture, image_fixture, pjsannotationspath_fixture)
     assert numpy.array_equal(movie_fixture, movie_array)
 
 
+@pytest.mark.usefixtures("imagepath_fixture")
+@pytest.mark.usefixtures("binmaskspath_fixture")
+@pytest.mark.usefixtures("labelledmaskspath_fixture")
+@pytest.mark.usefixtures("allcellpjsannotationspath_fixture")
+def test_cbImportMasks(imagepath_fixture, binmaskspath_fixture, labelledmaskspath_fixture,
+                       allcellpjsannotationspath_fixture):
+    # Test loading a binary mask
+    PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
+    PyJAMAS_FIXTURE.io.cbImportMasks(binmaskspath_fixture)
+    imported_annotations, imported_ids = PyJAMAS_FIXTURE.polylines, PyJAMAS_FIXTURE.polyline_ids
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([allcellpjsannotationspath_fixture])
+    assert imported_annotations == PyJAMAS_FIXTURE.polylines and imported_ids == PyJAMAS_FIXTURE.polyline_ids
+
+    # Test loading a labelled mask
+    real_annotations, real_ids = PyJAMAS_FIXTURE.polylines, PyJAMAS_FIXTURE.polyline_ids
+    PyJAMAS_FIXTURE.annotations.cbDeleteAllAnn()
+    PyJAMAS_FIXTURE.io.cbImportMasks(labelledmaskspath_fixture)
+    assert real_annotations == PyJAMAS_FIXTURE.polylines and real_ids == PyJAMAS_FIXTURE.polyline_ids
+
+
 @pytest.mark.usefixtures("image_fixture")
 @pytest.mark.usefixtures("pjsannotationspath_fixture")
 @pytest.mark.usefixtures("binmasks_fixture")
