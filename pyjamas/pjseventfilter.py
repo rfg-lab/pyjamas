@@ -292,7 +292,7 @@ class PJSEventFilter(QtCore.QObject):
                            self.pjs._agraphicsitem_, _ = self.pjs.drawPath(self.pjs._poly_)
 
                         # Delete last point if right click and in the middle of drawing.
-                        elif event.buttons() == QtCore.Qt.MouseButton.RightButton and self.pjs._poly_ != [] and len(self.pjs._poly_) >= 2:
+                        elif event.buttons() == QtCore.Qt.MouseButton.RightButton and self.pjs._poly_ != [] and len(self.pjs._poly_) >= 1:
                             self.pjs._poly_ = self.pjs._poly_[0:-1]
                             if self.pjs._agraphicsitem_ and self.pjs._agraphicsitem_.scene():
                                 self.pjs.gScene.removeItem(self.pjs._agraphicsitem_)
