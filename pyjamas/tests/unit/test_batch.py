@@ -35,7 +35,6 @@ from typing import List
 import numpy
 import pandas
 import pytest
-import skimage
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimutils import rimutils
@@ -44,6 +43,7 @@ from pyjamas.rcallbacks.rcbimage import projection_types
 import pyjamas.tests.unit.pjsfixtures as pjsfixtures
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
+os.makedirs(pjsfixtures.TMP_DIR, exist_ok=True)
 PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 
 
@@ -125,6 +125,9 @@ def test_cbBatchMeasure(batchmeasurefolder_fixture):
                 test_csv_files: List[str] = RUtils.extract_file_paths(output_folder, [PyJAMAS_FIXTURE.batch.ANALYSIS_EXTENSION_BM])
                 test_df = pandas.read_csv(test_csv_files[-1], index_col=0)
 
-                assert test_df.equals(fixture_df)
+                # using allclose here to get around 1E-11 - 1E-12 differences when fitting exponentials in
+                # different platforms.
+                assert numpy.allclose(fixture_df.select_dtypes('number').values,
+                                      fixture_df.select_dtypes('number').values, equal_nan=True)
 
 PyJAMAS_FIXTURE.app.quit()

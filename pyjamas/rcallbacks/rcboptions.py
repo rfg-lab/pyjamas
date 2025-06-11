@@ -409,3 +409,14 @@ class RCBOptions(RCallback):
                     old_shortcut.setKey(QtGui.QKeySequence(option_shortcut))
 
         return True
+
+    def cbToggleHighlightOnHover(self):
+        """quit()
+
+        Toggle highlighting objects on hover on/off.
+        :return: True.
+        """
+        self.pjs.highlight_on_hover = not self.pjs.highlight_on_hover
+        self.pjs.repaint()
+
+        return True

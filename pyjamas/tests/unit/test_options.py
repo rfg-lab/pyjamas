@@ -81,3 +81,7 @@ def test_cbConfigureKeyBindings(config_path_fixture):
 def test_cbChangeDisplayTheme():
     assert PyJAMAS_FIXTURE.options.cbChangeDisplayTheme()
     assert PyJAMAS_FIXTURE.options.cbChangeDisplayTheme()
+
+def test_cbToggleHighlightOnHover():
+    assert PyJAMAS_FIXTURE.options.cbToggleHighlightOnHover()
+    assert PyJAMAS_FIXTURE.options.cbToggleHighlightOnHover()
