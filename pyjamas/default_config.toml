@@ -11,6 +11,7 @@ close_all_polylines = false
 livewire_margin = 5
 livewire_gaussian_sigma = 5.0
 livewire_shortest_path_fn = "A*"
+highlight_on_hover = true
 
 [key_bindings]
 #  IO menu ------------------------------
@@ -24,6 +25,7 @@ export_individual_fiducialpolyline_annotations = ""
 export_all_fiducialpolyline_annotations = ""
 load_classifier = ""
 save_current_classifier = ""
+import_mask_as_polylines = ""
 export_roi_and_binary_masks = "Shift+M"
 export_current_rois_as_binary_image = "B"
 import_siesta_annotations = ""
@@ -48,6 +50,7 @@ livewire_shortest_path_function = ""
 toggle_crop_tracked_polyline = ""
 darklight_display_theme = ""
 change_key_bindings = ""
+toggle_highlighting_objects_under_cursor = ""
 
 #  Image menu -----------------------
 adjust_contrast = "Shift+C"
@@ -82,6 +85,7 @@ apply_classifier = ""
 apply_classifier_to_current_slice = ""
 nonmaximum_suppression = ""
 segment_detected_objects = ""
+change_neural_net_step_size = ""
 next_frame = "."
 previous_frame = ","
 go_to_beginning = "1"

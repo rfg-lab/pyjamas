@@ -397,17 +397,10 @@ class RCBOptions(RCallback):
         for menu_index, this_menu in enumerate(key_bindings.keys()):
             these_actions = self.pjs.get_menu_children(pjs_menus[menu_index])
             for option_index, option_shortcut in enumerate(key_bindings[this_menu].values()):
-                these_actions[option_index].setShortcut(option_shortcut)
-                old_shortcut = these_actions[option_index].data()['shortcut']
-
-                if old_shortcut is None:
-                    new_shortcut = QtGui.QShortcut(QtGui.QKeySequence(option_shortcut), self.pjs.MainWindow)
-                    callback = these_actions[option_index].data()['callback']
-                    new_shortcut.activated.connect(callback)
-                    these_actions[option_index].setData({'shortcut': new_shortcut, 'callback': callback})
-                else:
+                old_shortcut: QtGui.QShortcut = these_actions[option_index].data()['shortcut']
+                if old_shortcut.key().toString() != option_shortcut:
+                    these_actions[option_index].setShortcut(option_shortcut)
                     old_shortcut.setKey(QtGui.QKeySequence(option_shortcut))
-
         return True
 
     def cbToggleHighlightOnHover(self):

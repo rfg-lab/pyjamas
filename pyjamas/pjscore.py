@@ -648,8 +648,8 @@ class PyJAMAS(QtCore.QObject):
         self.livewire_margin: int = self.config["options"].get("livewire_margin", PyJAMAS.livewire_margin)
         self.livewire_gaussian_sigma: float = self.config["options"].get("livewire_gaussian_sigma", PyJAMAS.livewire_gaussian_sigma)
         self.livewire_shortest_path_fn: str = self.config["options"].get("livewire_shortest_path_fn", PyJAMAS.livewire_shortest_path_fn)
+        self.highlight_on_hover: bool = self.config["options"].get("highlight_on_hover", True)  # whether to highlight the object under the cursor
         self.active_element = None  # will hold the scene element that is under the mouse (for changing colour on hover)
-        self.highlight_on_hover: bool = True  # whether to highlight the object under the cursor
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
         self.max_pix_percentile: int = 100  # Highest percentile of the pixel values to map to display value 255.
@@ -735,8 +735,7 @@ class PyJAMAS(QtCore.QObject):
         theshortcut = self.config["key_bindings"].get(thename, None)
         if theshortcut is None:  # menu item that is not in the config, let's add it to the config file
             self.config["key_bindings"][thename] = ""
-        elif theshortcut == "":  # no keyboard shortcut, set to None
-            theshortcut = None
+            theshortcut = ""
 
         newAction = QtGui.QAction(self.MainWindow)
         newAction.setEnabled(True)
@@ -746,16 +745,13 @@ class PyJAMAS(QtCore.QObject):
         newAction.setObjectName(thename)
         newAction.triggered.connect(thecallbackfunction)
 
-        if theshortcut is not None:
-            newAction.setShortcut(theshortcut)
+        newAction.setShortcut(theshortcut)
 
-            # There are other possible values for the ShortcutContext in Qt.ShortcutContext. This is key for shortcuts to work when setNativeMenuBar(True) is used.
-            newAction.setShortcutContext(QtCore.Qt.ShortcutContext.WidgetWithChildrenShortcut)
-            newShortcut = QtGui.QShortcut(QtGui.QKeySequence(theshortcut), self.MainWindow)
-            newShortcut.activated.connect(thecallbackfunction)
-            newAction.setData({'shortcut': newShortcut, 'callback': thecallbackfunction})
-        else:
-            newAction.setData({'shortcut': None, 'callback': thecallbackfunction})
+        # There are other possible values for the ShortcutContext in Qt.ShortcutContext. This is key for shortcuts to work when setNativeMenuBar(True) is used.
+        newAction.setShortcutContext(QtCore.Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        newShortcut = QtGui.QShortcut(QtGui.QKeySequence(theshortcut), self.MainWindow)
+        newShortcut.activated.connect(thecallbackfunction)
+        newAction.setData({'shortcut': newShortcut, 'callback': thecallbackfunction})
 
         themenu.addAction(newAction)
 

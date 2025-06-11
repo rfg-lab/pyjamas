@@ -131,4 +131,3 @@ class ConfigureKeyBindingsDialog(QtWidgets.QWidget):
                             self.key_configs[this_menu][this_option] = ""
             self.key_configs[self.menu][self.option] = key_string
         self.retranslateUi()
-
