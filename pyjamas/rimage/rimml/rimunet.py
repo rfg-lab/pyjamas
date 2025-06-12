@@ -41,42 +41,13 @@ from pyjamas.rimage.rimml.classifier_types import classifier_types
 
 class UNet(rimneuralnet):
 
-    EROSION_WIDTH: int = 0
     CLASSIFIER_TYPE: str = classifier_types.UNET.value
     VALIDATION_SPLIT: float = 0.1
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
 
-        self.W_train: numpy.ndarray = None
-
-        output_classes: int = parameters.get('output_classes', UNet.OUTPUT_CLASSES)
-        learning_rate: float = parameters.get('learning_rate', UNet.LEARNING_RATE)
-
-        input_size: Tuple[int, int, int] = parameters.get('train_image_size', UNet.TRAIN_IMAGE_SIZE)
-
-        self.epochs: int = parameters.get('epochs', UNet.EPOCHS)
-        self.mini_batch_size: int = parameters.get('mini_batch_size', UNet.BATCH_SIZE)
-        self.EROSION_WIDTH: int = parameters.get('erosion_width', self.EROSION_WIDTH)
-
-        classifier_representation = parameters.get('classifier')
-        if type(classifier_representation) is km.Model:
-            self.classifier = classifier_representation
-        else:
-            if len(input_size) == 2:
-                input_size = input_size + (1, )
-
-            self.classifier = self.make_weighted_loss_unet(input_size, output_classes)
-
-        adam = ko.Adam(learning_rate=learning_rate)
-        self.classifier.compile(adam, loss=self.pixelwise_loss)
-
-        if type(classifier_representation) is list:
-            self.classifier.set_weights(classifier_representation)
-
-        self.step_sz = parameters.get('step_sz', UNet.STEP_SIZE)
-
-    def make_weighted_loss_unet(self, input_shape: Tuple, n_classes: int) -> km.Model:
+    def build_network(self, input_shape: Tuple, n_classes: int) -> km.Model:
         _epsilon = tf.convert_to_tensor(kb.epsilon(), numpy.float32)
 
         # two inputs, one for the image and one for the weight maps
@@ -147,126 +118,6 @@ class UNet(rimneuralnet):
 
         return km.Model(inputs=[ip, weight_ip], outputs=[weighted_sm])
 
-    def pixelwise_loss(self, target, output):
-        """
-        A custom function defined to simply sum the pixelwise loss.
-        This function doesn't compute the crossentropy loss, since that is made a
-        part of the model's computational graph itself.
-        Parameters
-        ----------
-        target : tf.tensor
-            A tensor corresponding to the true labels of an image.
-        output : tf.tensor
-            Model output
-        Returns
-        -------
-        tf.tensor
-            A tensor holding the aggregated loss.
-        """
-        return - tf.reduce_sum(target * output,
-                               len(output.get_shape()) - 1)
-
-    def fit(self) -> bool:
-        self._process_training_data()
-
-        ycat = ku.to_categorical(self.Y_train)
-        wmap = numpy.zeros((self.X_train.shape[0], self.train_image_size[0], self.train_image_size[1], 2),
-                           dtype=numpy.float32)
-        wmap[..., 0] = self.W_train.squeeze()
-        wmap[..., 1] = self.W_train.squeeze()
-
-        self.classifier.fit([self.X_train, wmap], ycat, batch_size=self.mini_batch_size, epochs=self.epochs,
-                            validation_split=self.VALIDATION_SPLIT)
-
-        return True
-
-    @classmethod
-    def weight_map(cls, binmasks: numpy.ndarray, w0: float = 10., sigma: float = 5., show: bool = False):
-        """Compute the weight map for a given mask, as described in Ronneberger et al.
-        (https://arxiv.org/pdf/1505.04597.pdf)
-        """
-
-        labmasks = sm.label(binmasks)
-        n_objs = numpy.amax(labmasks)
-
-        nrows, ncols = labmasks.shape[:2]
-        masks = numpy.zeros((n_objs, nrows, ncols))
-        distMap = numpy.zeros((nrows * ncols, n_objs))
-        X1, Y1 = numpy.meshgrid(numpy.arange(nrows), numpy.arange(ncols))
-        X1, Y1 = numpy.c_[X1.ravel(), Y1.ravel()].T
-        for i in range(n_objs):
-            mask = numpy.squeeze(labmasks == i + 1)
-            bounds = ss.find_boundaries(mask, mode='inner')
-            X2, Y2 = numpy.nonzero(bounds)
-            xSum = (X2.reshape(-1, 1) - X1.reshape(1, -1)) ** 2
-            ySum = (Y2.reshape(-1, 1) - Y1.reshape(1, -1)) ** 2
-            distMap[:, i] = numpy.sqrt(xSum + ySum).min(axis=0)
-            masks[i] = mask
-        ix = numpy.arange(distMap.shape[0])
-        if distMap.shape[1] == 1:
-            d1 = distMap.ravel()
-            border_loss_map = w0 * numpy.exp((-1 * (d1) ** 2) / (2 * (sigma ** 2)))
-        else:
-            if distMap.shape[1] == 2:
-                d1_ix, d2_ix = numpy.argpartition(distMap, 1, axis=1)[:, :2].T
-            else:
-                d1_ix, d2_ix = numpy.argpartition(distMap, 2, axis=1)[:, :2].T
-            d1 = distMap[ix, d1_ix]
-            d2 = distMap[ix, d2_ix]
-            border_loss_map = w0 * numpy.exp((-1 * (d1 + d2) ** 2) / (2 * (sigma ** 2)))
-        xBLoss = numpy.zeros((nrows, ncols))
-        xBLoss[X1, Y1] = border_loss_map
-        # class weight map
-        loss = numpy.zeros((nrows, ncols))
-        w_1 = 1 - masks.sum() / loss.size
-        w_0 = 1 - w_1
-        loss[masks.sum(0) == 1] = w_1
-        loss[masks.sum(0) == 0] = w_0
-        ZZ = xBLoss + loss
-        # ZZ = resize(ZZ, outsize, preserve_range=True)
-        if show:
-            plt.imshow(ZZ)
-            plt.colorbar()
-            plt.axis('off')
-        return ZZ
-
-    def _process_training_data(self) -> bool:
-        """
-        Loads and scales training data and calculates weight maps.
-        :return:
-        """
-        train_ids = next(os.walk(self.positive_training_folder))[1]
-
-        # Get and resize train images and masks
-        self.X_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.uint16)
-        self.Y_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
-        self.W_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=float)
-        print('Getting and resizing train images and masks ... ')
-
-        for n, id_ in enumerate(train_ids):
-            path = os.path.join(self.positive_training_folder, id_)
-            im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
-            img = sio.imread(im_file)
-            if img.ndim == 3:
-                img = img[0, :, :]
-            img = numpy.expand_dims(st.resize(img, (self.train_image_size[0], self.train_image_size[1]), order=3,
-                                              mode='constant', preserve_range=True), axis=-1)
-            self.X_train[n] = img
-            msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
-            mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
-            mask_ = sio.imread(msk_file)
-            mask_ = numpy.expand_dims(st.resize(mask_, (self.train_image_size[0], self.train_image_size[1]), order=3,
-                                                mode='constant', preserve_range=True), axis=-1)
-            mask = numpy.maximum(mask, mask_)
-            weights = UNet.weight_map(mask)
-            self.Y_train[n] = mask
-            self.W_train[n, :, :, 0] = weights
-
-        self.scaler = numpy.amax(self.X_train)
-        self.X_train = self.X_train / self.scaler
-
-        return True
-
     def predict(self, image: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):
         if image is None or image is False:
             return False
@@ -298,10 +149,10 @@ class UNet(rimneuralnet):
             testProb[(therow - half_height):(therow + half_height),
             (thecol - half_width):(thecol + half_width)] = p  # This is not really correct: one should select the probability that makes the pixel get its final value (or an average of those).
 
-        if self.EROSION_WIDTH is not None and self.EROSION_WIDTH != 0:
+        if self.erosion_width is not None and self.erosion_width != 0:
             self.object_array = numpy.asarray(rimutils.extract_contours(
-                sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.EROSION_WIDTH)), connectivity=1),
-                            sm.square(self.EROSION_WIDTH))), dtype=object)
+                sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.erosion_width)), connectivity=1),
+                            sm.square(self.erosion_width))), dtype=object)
         else:
             self.object_array = numpy.asarray(rimutils.extract_contours(sm.label(testLabel, connectivity=1)),
                                               dtype=object)
@@ -310,19 +161,6 @@ class UNet(rimneuralnet):
         return self.object_array.copy(), self.prob_array.copy()
 
     def save(self, filename: str) -> bool:
-        classifier = self.classifier.get_weights() if self.classifier.weights else self.classifier
-
-        theclassifier = {
-            'classifier_type': self.CLASSIFIER_TYPE,
-            'positive_training_folder': self.positive_training_folder,
-            'train_image_size': self.train_image_size,
-            'scaler': self.scaler,
-            'epochs': self.epochs,
-            'mini_batch_size': self.mini_batch_size,
-            'learning_rate': kb.eval(self.classifier.optimizer.lr),
-            'classifier': self.classifier.get_weights(),
-            'step_sz': self.step_sz,
-            'erosion_width': self.EROSION_WIDTH
-        }
-
-        return RUtils.pickle_this(theclassifier, RUtils.set_extension(filename, pyjamas.pjscore.PyJAMAS.classifier_extension))
+        super().build_save_dict()
+        self.save_dict['classifier_type'] = UNet.CLASSIFIER_TYPE
+        return super().save(filename)
