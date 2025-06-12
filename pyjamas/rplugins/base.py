@@ -17,6 +17,7 @@
 """
 
 from abc import ABC, abstractmethod
+from functools import partial
 
 from pyjamas.rcallbacks.rcallback import RCallback
 
@@ -41,7 +42,9 @@ class PJSPluginABC(ABC, RCallback):
     def build_menu(self):
         """
         Provides an inherited implementation of menu-building. Must assign self menu to a single menu action.
+        By default plugins take a parameters dict, but this is unused so we will pass None. If the creator of the plugin
+        would like to pass something specific when the menu button is clicked, they must override this method.
         """
-        self.menu = self.pjs.addMenuItem(self.pjs.menuPlugins, self.name(), self.run)
+        self.menu = self.pjs.addMenuItem(self.pjs.menuPlugins, self.name(), partial(self.run, None))
 
         return True
