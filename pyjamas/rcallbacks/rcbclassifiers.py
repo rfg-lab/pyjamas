@@ -35,7 +35,6 @@ import pyjamas.rimage.rimml.rimsvm as rimsvm
 import pyjamas.rimage.rimml.rimunet as rimunet
 import pyjamas.rimage.rimml.rimrescunet as rimrescunet
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
-from pyjamas.rimage.rimml.rimrecurrentneuralnet import rimrecurrentneuralnet
 from pyjamas.rutils import RUtils
 from pyjamas.rimage.rimml.classifier_types import classifier_types
 
@@ -1369,7 +1368,7 @@ files.download(os.path.join('/content', MODEL_FILE_NAME))"""
         """
         ok_flag = True
         print(type(self.pjs.batch_classifier.image_classifier))
-        if not issubclass(type(self.pjs.batch_classifier.image_classifier), (rimneuralnet, rimrecurrentneuralnet)):
+        if not issubclass(type(self.pjs.batch_classifier.image_classifier), rimneuralnet):
             print("Classifier must be a neural network.")
             return False
 

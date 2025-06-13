@@ -31,6 +31,7 @@ import tensorflow.keras.backend as kb
 import tensorflow.keras.models as km
 import tensorflow.keras.optimizers as ko
 import tensorflow.keras.utils as ku
+import tensorflow.keras.callbacks as kc
 
 import pyjamas.pjscore
 from pyjamas.rimage.rimml.rimml import rimml
@@ -43,14 +44,19 @@ class rimneuralnet(rimml):
     EPOCHS: int = 100
     LEARNING_RATE: float = 0.001
     STEP_SIZE: Tuple[int, int] = (rimml.TRAIN_IMAGE_SIZE[0]//8, rimml.TRAIN_IMAGE_SIZE[1]//8)
-
     EROSION_WIDTH: int = 0
+
     VALIDATION_SPLIT: float = 0.1
+    EARLY_STOPPER: dict = {'active': True, 'kwargs': {'patience': 5}}
+    LR_SCHEDULER: dict = {'active': True, 'kwargs': {'patience': 5}}  # ReduceLROnPlateau callback
+    MODEL_CHECKPOINT: dict = {'active': True, 'kwargs': {'save_best_only': True}}
+    LOGGING: dict = {'active': True, 'kwargs': {}}
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
 
         self.positive_training_folder: str = parameters.get('positive_training_folder')
+        self.save_folder: str = parameters.get('save_folder')
 
         # Size of training images (rows, columns).
         self.train_image_size: Tuple[int, int] = parameters.get('train_image_size', rimneuralnet.TRAIN_IMAGE_SIZE)  # (row, col)
@@ -75,6 +81,11 @@ class rimneuralnet(rimml):
         self.erosion_width: int = parameters.get('erosion_width', rimneuralnet.EROSION_WIDTH)
         self.step_sz = parameters.get('step_sz', rimneuralnet.STEP_SIZE)
         self.validation_split = parameters.get('validation_split', rimneuralnet.VALIDATION_SPLIT)
+
+        self.early_stopper = parameters.get('early_stopper', rimneuralnet.EARLY_STOPPER)
+        self.lr_scheduler = parameters.get('lr_scheduler', rimneuralnet.LR_SCHEDULER)
+        self.model_checkpoint = parameters.get('model_checkpoint', rimneuralnet.MODEL_CHECKPOINT)
+        self.logging = parameters.get('logging', rimneuralnet.LOGGING)
 
         classifier_representation = parameters.get('classifier')
         if type(classifier_representation) is km.Model:
@@ -113,9 +124,11 @@ class rimneuralnet(rimml):
 
     def fit(self):
         self._process_training_data()
-        inputs = self._get_inputs()
+        inputs = self._get_training_inputs()
+        callbacks = self._build_callbacks()
+
         self.classifier.fit(inputs, self.Y_train, batch_size=self.mini_batch_size, epochs=self.epochs,
-                            validation_split=self.validation_split)
+                            validation_split=self.validation_split, callbacks=callbacks if callbacks else None)
         return True
 
     def _process_training_data(self) -> bool:
@@ -211,6 +224,33 @@ class rimneuralnet(rimml):
             plt.colorbar()
             plt.axis('off')
         return ZZ
+
+    def _get_training_inputs(self):
+        return [self.X_train, self.W_train]
+
+    def _build_callbacks(self):
+        callbacks = []
+        if self.early_stopper['active']:
+            if self.validation_split > 0:
+                monitor = 'val_loss'
+            else:
+                raise Warning("Using early stopping without a validation split is not recommended. "
+                              "Setting early stopping to monitor train loss.")
+                monitor = 'train_loss'
+            callbacks.append(kc.EarlyStopping(monitor, restore_best_weights=True, **self.early_stopper['kwargs']))
+        if self.lr_scheduler['active']:
+            callbacks.append(kc.ReduceLROnPlateau(monitor='val_loss' if self.validation_split > 0 else 'train_loss',
+                                                  **self.lr_scheduler['kwargs']))
+        if self.model_checkpoint['active']:
+            callbacks.append(kc.ModelCheckpoint(os.path.join(self.save_folder, "ckpt_epoch_{epoch:02d}.keras"),
+                                                monitor='val_loss' if self.validation_split > 0 else 'train_loss',
+                                                **self.model_checkpoint['kwargs']))
+        if self.logging['active']:
+            log_dir = os.path.join(self.save_folder, 'logs')
+            os.makedirs(log_dir, exist_ok=True)
+            callbacks.append(kc.TensorBoard(log_dir, **self.logging['kwargs']))
+
+        return callbacks
 
     def build_save_dict(self) -> bool:
         self.save_dict = {

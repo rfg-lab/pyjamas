@@ -217,7 +217,7 @@ class ReSCUNet(rimneuralnet):
 
         return True
 
-    def _get_inputs(self) -> list:
+    def _get_training_inputs(self) -> list:
         return [self.X_train, self.W_train, self.X_train_mask]
 
     def predict(self, image: numpy.ndarray, prev_mask: numpy.ndarray) -> (numpy.ndarray, numpy.ndarray):
