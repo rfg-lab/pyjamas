@@ -20,8 +20,8 @@ sys.path.insert(0, os.path.abspath('..'))
 # -- Project information -----------------------------------------------------
 
 project = 'PyJAMAS'
-copyright = '2019, Negar Balaghi and Rodrigo Fernandez-Gonzalez'
-author = 'Negar Balaghi and Rodrigo Fernandez-Gonzalez'
+copyright = '2025, Negar Balaghi, Ray Hawkins and Rodrigo Fernandez-Gonzalez'
+author = 'Negar Balaghi, Ray Hawkins and Rodrigo Fernandez-Gonzalez'
 
 # The short X.Y version
 version = ''
