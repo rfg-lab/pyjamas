@@ -389,7 +389,7 @@ class RCBBatchProcess(RCallback):
                 for anindex, aslice in enumerate(img):
                     tmp_img: numpy.ndarray = aslice.copy()
 
-                    if crop_flag and nrows < tmp_img.shape[0] and ncols < tmp_img.shape[1]:
+                    if crop_flag and nrows <= tmp_img.shape[0] and ncols <= tmp_img.shape[1]:
                         tmp_img = tmp_img[crop_start_rows:crop_start_rows + nrows,
                                   crop_start_cols:crop_start_cols + ncols]
 
