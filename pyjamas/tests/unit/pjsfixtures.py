@@ -65,6 +65,7 @@ BATCH_FLATFIELD_CROPDIMS: Tuple[int, int] = (512, 512)
 PUNCTA_MEAN_FILTER_WIDTH: int = 25
 PUNCTA_THRESHOLD: int = 50
 PUNCTA_MAX_SIZE_MERGE: int = 20
+CONFIG_PATH: str = 'sample_config.toml'
 
 @pytest.fixture
 def image_fixture():
@@ -285,3 +286,7 @@ def fieldcorrection_fixture():
             'input_substr': BATCH_FLATFIELD_SUBSTR,
             'output_folder': os.path.join(FIXTURE_DIR, BATCH_FLATFIELD_OUTPUTDIR)
             }
+
+@pytest.fixture
+def config_path_fixture():
+    return os.path.join(FIXTURE_DIR, CONFIG_PATH)
