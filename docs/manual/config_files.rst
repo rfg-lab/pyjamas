@@ -10,16 +10,12 @@
 
 
 =========================
-Using configuration files
+Creating configuration files
 =========================
 
-PyJAMAS_ uses configuration files to save settings for options under the **Options** menu, including key bindings.
+PyJAMAS_ uses configuration files to save settings for options under the **Options** menu, including key bindings. Configuration files can be created and modified in PyJAMAS_, or using a text editor.
 
-============================
-Editing a configuration file
-============================
-
-**Option 1: save a new config file through PyJAMAS**
+**Option 1: create a config file in PyJAMAS**
 
 #. Edit any options you wish to be set through the **Options** menu.
 
@@ -33,7 +29,7 @@ Editing a configuration file
             :width: 75%
             :align: center
 
-**Option 2: edit a config file directly using a text editor**
+**Option 2: create a config file using a text editor**
 
 Configuration files are saved using the TOML_ format, making them accessible through standard text editors.
 
