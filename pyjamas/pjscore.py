@@ -155,7 +155,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 50
 
     # Read version.
-    __version__: str = '2025.2.1'
+    __version__: str = '2025.6.0'
 
     def __init__(self):
         self.initData()  # Initialize object variables.
@@ -329,32 +329,41 @@ class PyJAMAS(QtCore.QObject):
 
         self.menuOptions.addSeparator()
 
-        self.addMenuItem(self.menuOptions, 'Set brush size ...', self.options.cbSetBrushSize)
+        self.addMenuItem(self.menuOptions, 'Brush size ...', self.options.cbSetBrushSize)
 
-        self.addMenuItem(self.menuOptions, 'Close all loaded polylines', self.options.cbCloseAllPolylines)
+        self.addMenuItem(self.menuOptions, 'Crop margins ...', self.options.cbSetMarginSize)
 
-        self.addMenuItem(self.menuOptions, 'Display fiducial and polyline ids', self.options.cbDisplayFiducialIDs)
+        self.addMenuItem(self.menuOptions, 'Frames per sec ...',
+                         self.options.cbFramesPerSec)
 
-        self.addMenuItem(self.menuOptions, 'Set frames per sec ...', self.options.cbFramesPerSec)
+        self.addMenuItem(self.menuOptions, 'Working folder ...', self.options.cbSetCWD)
 
-        self.addMenuItem(self.menuOptions, 'Set working folder ...', self.options.cbSetCWD)
+        self.menuOptions.addSeparator()
 
-        self.addMenuItem(self.menuOptions, 'Set crop margins ...', self.options.cbSetMarginSize)
-
-        self.addMenuItem(self.menuOptions, 'Set balloon crop size ...', self.options.cbSetImageProcessingCropSize)
+        self.addMenuItem(self.menuOptions, 'Balloon crop size ...', self.options.cbSetImageProcessingCropSize)
 
         self.addMenuItem(self.menuOptions, 'LiveWire Gaussian smoothing ...', self.options.cbSetLiveWireSmoothGaussian)
 
         self.addMenuItem(self.menuOptions, 'LiveWire shortest path function ...', self.options.cbSetLivewireShortestPathFunction)
 
+        self.menuOptions.addSeparator()
+
+        self.addMenuItem(self.menuOptions, 'Close all loaded polylines', self.options.cbCloseAllPolylines)
+
+        self.addMenuItem(self.menuOptions, 'Display fiducial and polyline ids', self.options.cbDisplayFiducialIDs)
+
         self.addMenuItem(self.menuOptions, 'Toggle crop tracked polyline', self.options.cbCropTracked)
-
-        self.addMenuItem(self.menuOptions, 'Dark/light display theme', self.options.cbChangeDisplayTheme)
-
-        self.addMenuItem(self.menuOptions, 'Change key bindings ...', self.options.cbChangeKeyBindings)
 
         self.addMenuItem(self.menuOptions, 'Toggle highlighting objects under cursor',
                          self.options.cbToggleHighlightOnHover)
+
+        self.menuOptions.addSeparator()
+
+        self.addMenuItem(self.menuOptions, 'Dark/light display theme', self.options.cbChangeDisplayTheme)
+
+        self.menuOptions.addSeparator()
+
+        self.addMenuItem(self.menuOptions, 'Change key bindings ...', self.options.cbChangeKeyBindings)
 
         self.menubar.addMenu(self.menuOptions)
 
