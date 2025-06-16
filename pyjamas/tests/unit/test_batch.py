@@ -28,7 +28,6 @@
 import gc
 gc.disable()
 
-from datetime import datetime
 import os
 from typing import List
 
@@ -128,6 +127,6 @@ def test_cbBatchMeasure(batchmeasurefolder_fixture):
                 # using allclose here to get around 1E-11 - 1E-12 differences when fitting exponentials in
                 # different platforms.
                 assert numpy.allclose(fixture_df.select_dtypes('number').values,
-                                      fixture_df.select_dtypes('number').values, equal_nan=True)
+                                      test_df.select_dtypes('number').values, equal_nan=True)
 
 PyJAMAS_FIXTURE.app.quit()

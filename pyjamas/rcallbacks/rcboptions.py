@@ -17,15 +17,18 @@
 """
 
 import os
+import re
 from typing import Callable, Optional
 
 import matplotlib.pyplot as plt
 import matplotlib as mpl
-from PyQt6 import QtWidgets
+from PyQt6 import QtWidgets, QtGui, QtCore
 
 from pyjamas.pjscore import undo_modes
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimcore import rimage
+from pyjamas.dialogs.configurekeybindingsdialog import ConfigureKeyBindingsDialog
+
 
 class RCBOptions(RCallback):
     def cbUndo(self) -> bool:
@@ -104,11 +107,9 @@ class RCBOptions(RCallback):
             brush_size, ok_flag = QtWidgets.QInputDialog.getInt(None, 'Set brush size: ', 'Enter new size: ',
                     self.pjs.brush_size, 1)
 
-
         if ok_flag and brush_size > 0:
             self.pjs.brush_size = brush_size
             self.pjs.repaint()
-
             return True
 
         else:
@@ -124,7 +125,6 @@ class RCBOptions(RCallback):
             self.pjs.display_fiducial_ids = False
         else:
             self.pjs.display_fiducial_ids = True
-
         self.pjs.repaint()
 
         return True
@@ -151,7 +151,6 @@ class RCBOptions(RCallback):
 
         if ok_flag and thefps > 0:
             self.pjs.fps = thefps
-
             return True
 
         else:
@@ -174,7 +173,6 @@ class RCBOptions(RCallback):
         if os.path.exists(folder_name):
             self.pjs.cwd = os.path.abspath(folder_name)
             self.pjs.statusbar.showMessage(f"Working folder set to {self.pjs.cwd}.")
-
             return True
 
         else:
@@ -343,22 +341,19 @@ class RCBOptions(RCallback):
         else:
             return False
 
-    def cbSetLivewireShortestPathFunction(self, shortest_path_fn: Optional[Callable]=None):
+    def cbSetLivewireShortestPathFunction(self, shortest_path_fn: Optional[str]=None):
         """
         Set the function used to calculate the shortest path between two pixels using LiveWire segmentation.
 
-        :param shortest_path_fn: function to calculate the shortest path between two pixels (see rimage.rimcore.rimage.livewire_shortest_path_fns for examples).
+        :param shortest_path_fn: name of the function to calculate the shortest path between two pixels (see rimage.rimcore.rimage.livewire_shortest_path_fns for examples).
         :return: True if function was changed, False otherwise.
         """
         thefn = None
-
         if shortest_path_fn is None or not shortest_path_fn:
             fn_names = tuple(rimage.livewire_shortest_path_fns.keys())
-            fns = tuple(rimage.livewire_shortest_path_fns.values())
             thefn, ok_flag = QtWidgets.QInputDialog.getItem(None, 'Select shortest path function for LiveWire segmentation: ',
-                                            'Function', fn_names, fns.index(self.pjs.livewire_shortest_path_fn), False)
-            if thefn is not None:
-                thefn = rimage.livewire_shortest_path_fns.get(thefn)
+                                            'Function', fn_names, fn_names.index(self.pjs.livewire_shortest_path_fn), False)
+
         else:
             thefn = shortest_path_fn
             ok_flag = True
@@ -368,6 +363,45 @@ class RCBOptions(RCallback):
             return True
         else:
             return False
+
+    def cbChangeKeyBindings(self, key_bindings: Optional[dict] = None):
+        """
+        Configure which keyboard shortcuts are used for which PyJAMAS functions.
+
+        :param key_bindings: dict of dicts of format {'menu1_title': {'action1_text': 'action1_shortcut'}}
+        :return: True if key bindings were changed, False otherwise.
+        """
+        continue_flag: bool = True
+        if key_bindings is None or key_bindings is False:
+            key_bindings = self.pjs.get_key_bindings()
+            dialog = QtWidgets.QDialog()
+            ui = ConfigureKeyBindingsDialog()
+            ui.setupUi(dialog, key_bindings)
+
+            dialog.exec()
+            dialog.show()
+
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
+
+            if continue_flag:
+                key_bindings = ui.parameters()
+            dialog.close()
+
+        if continue_flag:
+            return self.configure_key_bindings(key_bindings)
+        else:
+            return False
+
+    def configure_key_bindings(self, key_bindings: dict):
+        pjs_menus = self.pjs.menubar.children()[1:]  # skip zeroth index (QToolBar)
+        for menu_index, this_menu in enumerate(key_bindings.keys()):
+            these_actions = self.pjs.get_menu_children(pjs_menus[menu_index])
+            for option_index, option_shortcut in enumerate(key_bindings[this_menu].values()):
+                old_shortcut: QtGui.QShortcut = these_actions[option_index].data()['shortcut']
+                if old_shortcut.key().toString() != option_shortcut:
+                    these_actions[option_index].setShortcut(option_shortcut)
+                    old_shortcut.setKey(QtGui.QKeySequence(option_shortcut))
+        return True
 
     def cbToggleHighlightOnHover(self):
         """quit()
