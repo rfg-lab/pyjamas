@@ -89,7 +89,6 @@ class RCBPlugins(RCallback):
 
         self.pjs.plugin_list.append(plugin)
         self.pjs.plugin_path_list.append(dest_folder)
-
         plugin.build_menu()
 
         return True

@@ -72,6 +72,7 @@ setuptools.setup(
                       "scipy>=1.10.1", "seaborn>=0.13.0", "setuptools>=67.8.0",
                       "shapely>=2.0.1",
                       "tensorflow==2.15.0",  # 2.16 does not work with Python 3.12
+                      "tomlkit>=0.13.0",
                      ],
     python_requires='>=3.10, <3.12',
     entry_points={

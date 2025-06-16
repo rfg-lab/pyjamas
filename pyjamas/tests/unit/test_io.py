@@ -27,6 +27,7 @@
 import gzip
 import os.path
 import pickle
+import tomlkit
 
 import cv2
 import numpy
@@ -374,3 +375,21 @@ def test_cbExportCurrentAnnotationsBinaryImage(binmasks_fixture, image_fixture, 
 
 
 PyJAMAS_FIXTURE.app.quit()
+
+@pytest.mark.usefixtures("config_path_fixture")
+def test_cbLoadConfig(config_path_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadConfig(config_path_fixture)
+
+    with open(config_path_fixture, 'r') as f:
+        config = tomlkit.load(f)
+
+    assert config == PyJAMAS_FIXTURE.config
+
+@pytest.mark.usefixtures("config_path_fixture")
+def test_cbSaveConfig(config_path_fixture):
+    PyJAMAS_FIXTURE.io.cbSaveConfig(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.CONFIG_PATH))
+
+    with open(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.CONFIG_PATH), 'r') as f:
+        saved_config = tomlkit.load(f)
+
+    assert saved_config == PyJAMAS_FIXTURE.config
