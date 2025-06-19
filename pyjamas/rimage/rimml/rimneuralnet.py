@@ -68,7 +68,7 @@ class rimneuralnet(rimml):
         self.Y_train: numpy.ndarray = None
         self.W_train: numpy.ndarray = None
 
-        self.save_dict: dict = None
+        self.save_dict: dict = {}
 
         self.object_array: numpy.ndarray = None
         self.prob_array: numpy.ndarray = None
@@ -242,9 +242,8 @@ class rimneuralnet(rimml):
             callbacks.append(kc.ReduceLROnPlateau(monitor='val_loss' if self.validation_split > 0 else 'train_loss',
                                                   **self.lr_scheduler['kwargs']))
         if self.model_checkpoint['active']:
-            callbacks.append(kc.ModelCheckpoint(os.path.join(self.save_folder, "ckpt_epoch_{epoch:02d}.keras"),
-                                                monitor='val_loss' if self.validation_split > 0 else 'train_loss',
-                                                **self.model_checkpoint['kwargs']))
+            callbacks.append(SaveCallback(self, monitor='val_loss' if self.validation_split > 0 else 'train_loss',
+                                          **self.model_checkpoint['kwargs']))
         if self.logging['active']:
             log_dir = os.path.join(self.save_folder, 'logs')
             os.makedirs(log_dir, exist_ok=True)
@@ -253,7 +252,7 @@ class rimneuralnet(rimml):
         return callbacks
 
     def build_save_dict(self) -> bool:
-        self.save_dict = {
+        self.save_dict.update({
             'positive_training_folder': self.positive_training_folder,
             'train_image_size': self.train_image_size,
             'scaler': self.scaler,
@@ -263,9 +262,33 @@ class rimneuralnet(rimml):
             'classifier': self.classifier.get_weights(),
             'step_sz': self.step_sz,
             'erosion_width': self.erosion_width
-        }
+        })
         return True
 
     def save(self, filename: str) -> bool:
+        self.build_save_dict()
         return RUtils.pickle_this(self.save_dict, RUtils.set_extension(filename, pyjamas.pjscore.PyJAMAS.classifier_extension))
 
+
+class SaveCallback(kc.Callback):
+
+    def __init__(self, model: rimneuralnet, save_best_only: bool = True, monitor: str = 'val_loss'):
+        super().__init__()
+
+        if model.save_folder is None or model.save_folder == "" or model.save_folder is False:
+            self.save_folder = os.getcwd()
+        else:
+            self.save_folder = model.save_folder
+
+        self.model = model
+        self.save_best_only = save_best_only
+        self.monitor = monitor
+        if save_best_only:
+            self.best_loss = numpy.inf
+
+    def on_epoch_end(self, epoch, logs=None):
+        if self.save_best_only and logs[self.monitor] < self.best_loss:
+            self.model.save(os.path.join(self.save_folder, "ckpt_best.cfr"))
+            self.best_loss = logs[self.monitor]
+        elif not self.save_best_only:
+            self.model.save(os.path.join(self.save_folder, f"ckpt_epoch{epoch:03d}.cfr"))

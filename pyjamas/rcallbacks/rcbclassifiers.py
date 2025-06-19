@@ -183,7 +183,7 @@ class RCBClassifiers(RCallback):
 
         if parameters is None or parameters is False:
             dialog = QtWidgets.QDialog()
-            ui = dialogs.rescuneuralnet.ReSCUNeuralNetDialog()
+            ui = dialogs.rescuneuralnet.ReSCUNetDialog()
             ui.setupUi(dialog)
 
             dialog.exec()

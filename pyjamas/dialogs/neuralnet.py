@@ -21,9 +21,8 @@ import inspect
 from functools import partial
 from typing import Optional, Tuple
 
-from PyQt6 import QtCore, QtWidgets, QtGui
+from PyQt6 import QtCore, QtWidgets
 
-from pyjamas.dialogs.classifierdialogABC import ClassifierDialogABC
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
 from pyjamas.rutils import RUtils
 
@@ -57,7 +56,7 @@ class NeuralNetDialog:
                 NeuralNetDialog.__setattr__(key, parameters[key])
 
         NNet.setObjectName("NNet")
-        NNet.resize(614, 540)
+        NNet.resize(614, 565)
 
         # ===================================== GroupBox for Folders ===================================================
 
@@ -193,7 +192,7 @@ class NeuralNetDialog:
 
         self.groupBox_7 = QtWidgets.QGroupBox(NNet)
         self.groupBox_7.setObjectName("groupBox_7")
-        self.groupBox_7.setGeometry(30, 365, 551, 125)
+        self.groupBox_7.setGeometry(30, 365, 551, 150)
 
         self.cbEarlyStopper = QtWidgets.QCheckBox(self.groupBox_7)
         self.cbEarlyStopper.setObjectName("cbEarlyStopper")
@@ -246,7 +245,7 @@ class NeuralNetDialog:
         # ======================================== Accept or Reject Buttons ============================================
 
         self.buttonBox = QtWidgets.QDialogButtonBox(NNet)
-        self.buttonBox.setGeometry(240, 500, 341, 32)
+        self.buttonBox.setGeometry(240, 525, 341, 32)
         self.buttonBox.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.StandardButton.Cancel | QtWidgets.QDialogButtonBox.StandardButton.Ok)
         self.buttonBox.setObjectName("buttonBox")
@@ -289,8 +288,8 @@ class NeuralNetDialog:
 
     def parameters(self) -> dict:
         # os.path.join(self.positive_training_folder, '') adds a slash at the end of the filename.
-        self.positive_training_folder = os.path.join(self.positive_training_folder_edit.text(), '')
-        self.save_folder = os.path.join(self.save_folder_edit.text(), '')
+        NeuralNetDialog.positive_training_folder = os.path.join(self.positive_training_folder_edit.text(), '')
+        NeuralNetDialog.save_folder = os.path.join(self.save_folder_edit.text(), '')
 
         # Because of the U-Net architecture, input layer dimensions must be divisible by 16 to avoid issues.
         input_size = (int(self.lnHeight.text()), int(self.lnWidth.text()))
@@ -318,7 +317,7 @@ class NeuralNetDialog:
         return dict([a for a in attributes if not (a[0].startswith('__') and a[0].endswith('__'))])
 
     def _open_positive_folder_dialog(self) -> bool:
-        folder = RUtils.open_folder_dialog("Positive training folder", ClassifierDialogABC.positive_training_folder)
+        folder = RUtils.open_folder_dialog("Positive training folder", NeuralNetDialog.positive_training_folder)
 
         if folder == '' or folder is False or self.positive_training_folder_edit is None:
             return False

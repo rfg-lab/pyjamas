@@ -43,7 +43,7 @@ from pyjamas.rutils import RUtils
 
 class ReSCUNet(rimneuralnet):
     CLASSIFIER_TYPE: str = classifier_types.RESCUNET.value
-    CONCATENATION_LEVEL: int = 0
+    CONCATENATION_LEVEL: int = 1
 
     def __init__(self, parameters: Optional[dict] = None):
         self.X_train_mask = None
@@ -288,7 +288,8 @@ class ReSCUNet(rimneuralnet):
         return self.object_array.copy(), self.prob_array.copy()
 
     def save(self, filename: str) -> bool:
-        super().build_save_dict()
-        self.save_dict['classifier_type'] = ReSCUNet.CLASSIFIER_TYPE
-        self.save_dict['concatenation_level'] = self.concatenation_level
+        self.save_dict.update({
+            'classifier_type': ReSCUNet.CLASSIFIER_TYPE,
+            'concatenation_level': self.concatenation_level,
+        })
         return super().save(filename)

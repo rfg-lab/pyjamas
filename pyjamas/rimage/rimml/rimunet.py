@@ -161,6 +161,7 @@ class UNet(rimneuralnet):
         return self.object_array.copy(), self.prob_array.copy()
 
     def save(self, filename: str) -> bool:
-        super().build_save_dict()
-        self.save_dict['classifier_type'] = UNet.CLASSIFIER_TYPE
+        self.save_dict.update({
+            'classifier_type': UNet.CLASSIFIER_TYPE
+        })
         return super().save(filename)

@@ -27,5 +27,5 @@ __all__ = [measurepoly.MeasurePolyDialog, propagateseeds.PropagateSeedsDialog, e
            findseeds.FindSeedsDialog,
            matplotlibdialog.MatplotlibDialog, logregression.LRDialog,
            adjustcontrast.AdjustContrastDialog, batchanalysis.BatchMeasureDialog,
-           neuralnet.NeuralNetDialog, rescuneuralnet.ReSCUNeuralNetDialog,
+           neuralnet.NeuralNetDialog, rescuneuralnet.ReSCUNetDialog,
            texteditdialog.TextEditDialog]
