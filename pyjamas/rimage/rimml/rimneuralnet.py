@@ -271,16 +271,17 @@ class rimneuralnet(rimml):
 
 
 class SaveCallback(kc.Callback):
+    """This is quite slow, use the ModelCheckpoint callback and implement a "load model weights" in the IO menu?"""
 
-    def __init__(self, model: rimneuralnet, save_best_only: bool = True, monitor: str = 'val_loss'):
+    def __init__(self, neuralnet: rimneuralnet, save_best_only: bool = True, monitor: str = 'val_loss'):
         super().__init__()
 
-        if model.save_folder is None or model.save_folder == "" or model.save_folder is False:
+        if neuralnet.save_folder is None or neuralnet.save_folder == "" or neuralnet.save_folder is False:
             self.save_folder = os.getcwd()
         else:
-            self.save_folder = model.save_folder
+            self.save_folder = neuralnet.save_folder
 
-        self.model = model
+        self.neuralnet = neuralnet
         self.save_best_only = save_best_only
         self.monitor = monitor
         if save_best_only:
@@ -288,7 +289,7 @@ class SaveCallback(kc.Callback):
 
     def on_epoch_end(self, epoch, logs=None):
         if self.save_best_only and logs[self.monitor] < self.best_loss:
-            self.model.save(os.path.join(self.save_folder, "ckpt_best.cfr"))
+            self.neuralnet.save(os.path.join(self.save_folder, "ckpt_best.cfr"))
             self.best_loss = logs[self.monitor]
         elif not self.save_best_only:
-            self.model.save(os.path.join(self.save_folder, f"ckpt_epoch{epoch:03d}.cfr"))
+            self.neuralnet.save(os.path.join(self.save_folder, f"ckpt_epoch{epoch:03d}.cfr"))
