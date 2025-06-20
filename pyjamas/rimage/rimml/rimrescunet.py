@@ -206,7 +206,7 @@ class ReSCUNet(rimneuralnet):
             prev_mask_file = os.path.join(path, "prev_mask", os.listdir(os.path.join(path, "prev_mask"))[0])
             prev_mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
             prev_mask_ = sio.imread(prev_mask_file)
-            prev_mask_ = numpy.expand_dims(st.resize(prev_mask_, (self.train_image_size[0], self.train_image_size[1]), order=3,
+            prev_mask_ = numpy.expand_dims(st.resize(prev_mask_, (self.train_image_size[0], self.train_image_size[1]), order=0,
                                                      mode='constant', preserve_range=True), axis=-1)
 
             max_value = numpy.max(numpy.max(prev_mask_))

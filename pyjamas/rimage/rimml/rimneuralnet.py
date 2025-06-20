@@ -156,7 +156,7 @@ class rimneuralnet(rimml):
             msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
             mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
             mask_ = sio.imread(msk_file)
-            mask_ = numpy.expand_dims(st.resize(mask_, (self.train_image_size[0], self.train_image_size[1]), order=3,
+            mask_ = numpy.expand_dims(st.resize(mask_, (self.train_image_size[0], self.train_image_size[1]), order=0,
                                                 mode='constant', preserve_range=True), axis=-1)
             mask = numpy.maximum(mask, mask_)
             weights = self.weight_map(mask)
@@ -261,7 +261,11 @@ class rimneuralnet(rimml):
             'learning_rate': kb.eval(self.classifier.optimizer.lr),
             'classifier': self.classifier.get_weights(),
             'step_sz': self.step_sz,
-            'erosion_width': self.erosion_width
+            'erosion_width': self.erosion_width,
+            'early_stopper': self.early_stopper,
+            'lr_scheduler': self.lr_scheduler,
+            'model_checkpoint': self.model_checkpoint,
+            'logging': self.logging,
         })
         return True
 
