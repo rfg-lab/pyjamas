@@ -42,7 +42,7 @@ class NeuralNetDialog:
     model_checkpoint: dict = rimneuralnet.MODEL_CHECKPOINT
     logging: dict = rimneuralnet.LOGGING
 
-    generate_notebook: bool = True
+    generate_notebook: bool = False
     notebook_path: str = ''
 
     def __init__(self):
@@ -102,8 +102,21 @@ class NeuralNetDialog:
         self.btnSaveNotebook.setGeometry(490, 90, 26, 22)
         self.btnSaveNotebook.clicked.connect(self._open_notebook_path_dialog)
         self.btnSaveNotebook.setEnabled(NeuralNetDialog.generate_notebook)
-        self.cbGenerateNotebook.stateChanged.connect(partial(self.disable_on_uncheck, self.cbGenerateNotebook, self.notebook_path_edit))
-        self.cbGenerateNotebook.stateChanged.connect(partial(self.disable_on_uncheck, self.cbGenerateNotebook, self.btnSaveNotebook))
+        self.cbGenerateNotebook.stateChanged.connect(partial(self._connect_check, self.cbGenerateNotebook,
+                                                             [self.notebook_path_edit, self.btnSaveNotebook],
+                                                             True))
+
+        self.label_ptf.setEnabled(not self.cbGenerateNotebook.isChecked())
+        self.positive_training_folder_edit.setEnabled(not self.cbGenerateNotebook.isChecked())
+        self.btnSavePositive.setEnabled(not self.cbGenerateNotebook.isChecked())
+        self.label_sf.setEnabled(not self.cbGenerateNotebook.isChecked())
+        self.save_folder_edit.setEnabled(not self.cbGenerateNotebook.isChecked())
+        self.btnSaveSave.setEnabled(not self.cbGenerateNotebook.isChecked())
+        self.cbGenerateNotebook.stateChanged.connect(partial(self._connect_check, self.cbGenerateNotebook,
+                                                             [self.label_ptf, self.positive_training_folder_edit,
+                                                              self.btnSavePositive, self.label_sf,
+                                                              self.save_folder_edit, self.btnSaveSave],
+                                                             False))
 
         # ======================== GroupBox for Network Input Size and Step Size  ======================================
 
@@ -207,8 +220,9 @@ class NeuralNetDialog:
         self.lnESPatience.setGeometry(325, 30, 46, 21)
         self.lnESPatience.setText(str(NeuralNetDialog.early_stopper['kwargs']['patience']))
         self.lnESPatience.setEnabled(NeuralNetDialog.early_stopper['active'])
-        self.cbEarlyStopper.stateChanged.connect(partial(self.disable_on_uncheck, self.cbEarlyStopper, self.label_patience))
-        self.cbEarlyStopper.stateChanged.connect(partial(self.disable_on_uncheck, self.cbEarlyStopper, self.lnESPatience))
+        self.cbEarlyStopper.stateChanged.connect(partial(self._connect_check, self.cbEarlyStopper,
+                                                         [self.label_patience, self.lnESPatience],
+                                                         True))
 
         self.cbLRScheduler = QtWidgets.QCheckBox(self.groupBox_7)
         self.cbLRScheduler.setObjectName("cbLRScheduler")
@@ -223,8 +237,9 @@ class NeuralNetDialog:
         self.lnLRPatience.setGeometry(325, 60, 46, 21)
         self.lnLRPatience.setText(str(NeuralNetDialog.lr_scheduler['kwargs']['patience']))
         self.lnLRPatience.setEnabled(NeuralNetDialog.lr_scheduler['active'])
-        self.cbLRScheduler.stateChanged.connect(partial(self.disable_on_uncheck, self.cbLRScheduler, self.label_lrpatience))
-        self.cbLRScheduler.stateChanged.connect(partial(self.disable_on_uncheck, self.cbLRScheduler, self.lnLRPatience))
+        self.cbLRScheduler.stateChanged.connect(partial(self._connect_check, self.cbLRScheduler,
+                                                        [self.label_lrpatience, self.lnLRPatience],
+                                                        True))
 
         self.cbModelCheckpoint = QtWidgets.QCheckBox(self.groupBox_7)
         self.cbModelCheckpoint.setObjectName("cbModelCheckpoint")
@@ -235,7 +250,8 @@ class NeuralNetDialog:
         self.cbCkptBestOnly.setGeometry(250, 90, 250, 24)
         self.cbCkptBestOnly.setMaximumWidth(175)
         self.cbCkptBestOnly.setChecked(NeuralNetDialog.model_checkpoint['kwargs']['save_best_only'])
-        self.cbModelCheckpoint.stateChanged.connect(partial(self.disable_on_uncheck, self.cbModelCheckpoint, self.cbCkptBestOnly))
+        self.cbModelCheckpoint.stateChanged.connect(partial(self._connect_check, self.cbModelCheckpoint,
+                                                            [self.cbCkptBestOnly], True))
 
         self.cbLogging = QtWidgets.QCheckBox(self.groupBox_7)
         self.cbLogging.setObjectName("cbLogging")
@@ -347,8 +363,6 @@ class NeuralNetDialog:
         return True
 
     @staticmethod
-    def disable_on_uncheck(widget1: QtWidgets.QCheckBox, widget2: QtWidgets.QWidget):
-        if widget1.isChecked():
-            widget2.setEnabled(True)
-        else:
-            widget2.setEnabled(False)
+    def _connect_check(leader: QtWidgets.QCheckBox, followers: list, enable_on_check: bool):
+        for follower in followers:
+            follower.setEnabled(leader.isChecked() == enable_on_check)
