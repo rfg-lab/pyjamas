@@ -103,7 +103,8 @@ class rimneuralnet(rimml):
     def build_network(self, input_shape: Tuple, n_classes: int) -> km.Model:
         pass
 
-    def pixelwise_loss(self, target, output):
+    @staticmethod
+    def pixelwise_loss(target, output):
         """
         A custom function defined to simply sum the pixelwise loss.
         This function doesn't compute the crossentropy loss, since that is made a
@@ -175,8 +176,8 @@ class rimneuralnet(rimml):
         self.Y_train = ku.to_categorical(self.Y_train)
         return True
 
-    @classmethod
-    def weight_map(cls, binmasks: numpy.ndarray, w0: float = 10., sigma: float = 5., show: bool = False):
+    @staticmethod
+    def weight_map(binmasks: numpy.ndarray, w0: float = 10., sigma: float = 5., show: bool = False):
         """Compute the weight map for a given mask, as described in Ronneberger et al.
         (https://arxiv.org/pdf/1505.04597.pdf)
         """

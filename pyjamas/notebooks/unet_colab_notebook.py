@@ -3,22 +3,8 @@ import marimo
 __generated_with = "0.14.0"
 app = marimo.App(width="full")
 
-
-@app.cell
-def _(mo):
-    mo.md(r"""First, downgrade tensorflow to v2.15. Afterwards, you will have to restart the runtime before continuing with the notebook.""")
-    return
-
-
-@app.cell
-def _():
-    import subprocess
-    subprocess.run(["pip", "install", "tensorflow==2.15"])
-    return (subprocess,)
-
-
-@app.cell
-def _():
+with app.setup:
+    # Initialization code that runs before all other cells
     import os
     from typing import Optional, Tuple
     import pickle
@@ -55,8 +41,23 @@ def _():
     from tensorflow.keras.preprocessing import image
     from tensorflow.keras import backend as kb
     from tensorflow.keras import layers as kl
-    from google.colab import files
 
+
+@app.cell
+def _(mo):
+    mo.md(r"""First, downgrade tensorflow to v2.15. Afterwards, you will have to restart the runtime before continuing with the notebook.""")
+    return
+
+
+@app.cell
+def _():
+    import subprocess
+    subprocess.run(["pip", "install", "tensorflow==2.15"])
+    return (subprocess,)
+
+
+@app.cell
+def _():
     ## File paths, change these to the appropriate paths
     train_path = 'train'
     test_path = 'test'
@@ -83,40 +84,21 @@ def _():
     random.seed(seed)
     np.random.seed(seed)
     return (
-        Model,
-        mini_batch_size,
-        binary_erosion,
         classifier_type,
-        disk,
         early_stopper,
         epochs,
         erosion_width,
-        files,
-        find_boundaries,
-        gzip,
         img_channels,
         img_height,
         img_width,
-        imread,
-        kb,
-        kc,
-        kl,
-        ku,
-        label,
         learning_rate,
         logging,
         lr_scheduler,
+        mini_batch_size,
         model_checkpoint,
         model_file_name,
-        np,
-        os,
-        pickle,
         pickle_protocol,
-        plt,
-        resize,
         test_path,
-        tf,
-        tqdm,
         train_path,
         validation_split,
     )
@@ -193,7 +175,7 @@ def _(mo):
 
 
 @app.cell(disabled=True)
-def _(os, subprocess):
+def _(subprocess):
     os.chdir("content")
     subprocess.run(["unzip", "testtrain.zip"], shell=True)
     os.chdir("testtrain")
@@ -207,7 +189,7 @@ def _(mo):
 
 
 @app.cell(disabled=True)
-def _(os):
+def _():
     from google.colab import drive
     drive.mount("/content/drive")
     os.chdir("/drive/MyDrive/path/to/testtrain")
@@ -220,57 +202,55 @@ def _(mo):
     return
 
 
-@app.cell
-def _(find_boundaries, label, np, plt, tqdm):
-    def weight_map(binmasks, w0=10, sigma=5, show=False):
-        """Compute the weight map for a given mask, as described in Ronneberger et al.
-        (https://arxiv.org/pdf/1505.04597.pdf)
-        """
+@app.function
+def weight_map(binmasks, w0=10, sigma=5, show=False):
+    """Compute the weight map for a given mask, as described in Ronneberger et al.
+    (https://arxiv.org/pdf/1505.04597.pdf)
+    """
 
-        labmasks = label(binmasks)
-        n_objs = np.amax(labmasks)
+    labmasks = label(binmasks)
+    n_objs = np.amax(labmasks)
 
-        nrows, ncols = labmasks.shape[:2]
-        masks = np.zeros((n_objs, nrows, ncols))
-        distMap = np.zeros((nrows * ncols, n_objs))
-        X1, Y1 = np.meshgrid(np.arange(nrows), np.arange(ncols))
-        X1, Y1 = np.c_[X1.ravel(), Y1.ravel()].T
-        for i in tqdm(range(n_objs)):
-            mask = np.squeeze(labmasks == i + 1)
-            bounds = find_boundaries(mask, mode='inner')
-            X2, Y2 = np.nonzero(bounds)
-            xSum = (X2.reshape(-1, 1) - X1.reshape(1, -1)) ** 2
-            ySum = (Y2.reshape(-1, 1) - Y1.reshape(1, -1)) ** 2
-            distMap[:, i] = np.sqrt(xSum + ySum).min(axis=0)
-            masks[i] = mask
-        ix = np.arange(distMap.shape[0])
-        if distMap.shape[1] == 1:
-            d1 = distMap.ravel()
-            border_loss_map = w0 * np.exp((-1 * (d1) ** 2) / (2 * (sigma ** 2)))
+    nrows, ncols = labmasks.shape[:2]
+    masks = np.zeros((n_objs, nrows, ncols))
+    distMap = np.zeros((nrows * ncols, n_objs))
+    X1, Y1 = np.meshgrid(np.arange(nrows), np.arange(ncols))
+    X1, Y1 = np.c_[X1.ravel(), Y1.ravel()].T
+    for i in tqdm(range(n_objs)):
+        mask = np.squeeze(labmasks == i + 1)
+        bounds = find_boundaries(mask, mode='inner')
+        X2, Y2 = np.nonzero(bounds)
+        xSum = (X2.reshape(-1, 1) - X1.reshape(1, -1)) ** 2
+        ySum = (Y2.reshape(-1, 1) - Y1.reshape(1, -1)) ** 2
+        distMap[:, i] = np.sqrt(xSum + ySum).min(axis=0)
+        masks[i] = mask
+    ix = np.arange(distMap.shape[0])
+    if distMap.shape[1] == 1:
+        d1 = distMap.ravel()
+        border_loss_map = w0 * np.exp((-1 * (d1) ** 2) / (2 * (sigma ** 2)))
+    else:
+        if distMap.shape[1] == 2:
+            d1_ix, d2_ix = np.argpartition(distMap, 1, axis=1)[:, :2].T
         else:
-            if distMap.shape[1] == 2:
-                d1_ix, d2_ix = np.argpartition(distMap, 1, axis=1)[:, :2].T
-            else:
-                d1_ix, d2_ix = np.argpartition(distMap, 2, axis=1)[:, :2].T
-            d1 = distMap[ix, d1_ix]
-            d2 = distMap[ix, d2_ix]
-            border_loss_map = w0 * np.exp((-1 * (d1 + d2) ** 2) / (2 * (sigma ** 2)))
-        xBLoss = np.zeros((nrows, ncols))
-        xBLoss[X1, Y1] = border_loss_map
-        # class weight map
-        loss = np.zeros((nrows, ncols))
-        w_1 = 1 - masks.sum() / loss.size
-        w_0 = 1 - w_1
-        loss[masks.sum(0) == 1] = w_1
-        loss[masks.sum(0) == 0] = w_0
-        ZZ = xBLoss + loss
-        # ZZ = resize(ZZ, outsize, preserve_range=True)
-        if show:
-            plt.imshow(ZZ)
-            plt.colorbar()
-            plt.axis('off')
-        return ZZ
-    return (weight_map,)
+            d1_ix, d2_ix = np.argpartition(distMap, 2, axis=1)[:, :2].T
+        d1 = distMap[ix, d1_ix]
+        d2 = distMap[ix, d2_ix]
+        border_loss_map = w0 * np.exp((-1 * (d1 + d2) ** 2) / (2 * (sigma ** 2)))
+    xBLoss = np.zeros((nrows, ncols))
+    xBLoss[X1, Y1] = border_loss_map
+    # class weight map
+    loss = np.zeros((nrows, ncols))
+    w_1 = 1 - masks.sum() / loss.size
+    w_0 = 1 - w_1
+    loss[masks.sum(0) == 1] = w_1
+    loss[masks.sum(0) == 0] = w_0
+    ZZ = xBLoss + loss
+    # ZZ = resize(ZZ, outsize, preserve_range=True)
+    if show:
+        plt.imshow(ZZ)
+        plt.colorbar()
+        plt.axis('off')
+    return ZZ
 
 
 @app.cell(hide_code=True)
@@ -279,63 +259,50 @@ def _(mo):
     return
 
 
-@app.cell
-def _(imread, ku, np, os, resize, weight_map):
-    def process_training_data(folder: str, height: int, width: int, channels: int, scaler: float = None):
-        ids = next(os.walk(folder))[1]
+@app.function
+def process_training_data(folder: str, height: int, width: int, channels: int, scaler: float = None):
+    ids = next(os.walk(folder))[1]
 
-        # Get and resize train images and masks
-        X = np.zeros((len(ids), height, width, channels), dtype=np.uint16)
-        Y = np.zeros((len(ids), height, width, 1), dtype=bool)
-        W = np.zeros((len(ids), height, width, 1), dtype=float)
-        print('Getting and resizing train images and masks ... ')
+    # Get and resize train images and masks
+    X = np.zeros((len(ids), height, width, channels), dtype=np.uint16)
+    Y = np.zeros((len(ids), height, width, 1), dtype=bool)
+    W = np.zeros((len(ids), height, width, 1), dtype=float)
+    print('Getting and resizing train images and masks ... ')
 
-        for n, id_ in enumerate(ids):
-            path = os.path.join(folder, id_)
-            im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
-            img = imread(im_file)
-            if img.ndim == 3:
-                img = img[0, :, :]
-            img = np.expand_dims(resize(img, (height, width), order=3,
-                                              mode='constant', preserve_range=True), axis=-1)
-            X[n] = img
-            msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
-            mask = np.zeros((height, width, 1), dtype=bool)
-            mask_ = imread(msk_file)
-            mask_ = np.expand_dims(resize(mask_, (height, width), order=0,
-                                                mode='constant', preserve_range=True), axis=-1)
-            mask = np.maximum(mask, mask_)
-            weights = weight_map(mask)
-            Y[n] = mask
-            W[n, :, :, 0] = weights
+    for n, id_ in enumerate(ids):
+        path = os.path.join(folder, id_)
+        im_file = os.path.join(path, "image", os.listdir(os.path.join(path, "image"))[0])
+        img = imread(im_file)
+        if img.ndim == 3:
+            img = img[0, :, :]
+        img = np.expand_dims(resize(img, (height, width), order=3,
+                                          mode='constant', preserve_range=True), axis=-1)
+        X[n] = img
+        msk_file = os.path.join(path, "mask", os.listdir(os.path.join(path, "mask"))[0])
+        mask = np.zeros((height, width, 1), dtype=bool)
+        mask_ = imread(msk_file)
+        mask_ = np.expand_dims(resize(mask_, (height, width), order=0,
+                                            mode='constant', preserve_range=True), axis=-1)
+        mask = np.maximum(mask, mask_)
+        weights = weight_map(mask)
+        Y[n] = mask
+        W[n, :, :, 0] = weights
 
-        if scaler is None:
-            scaler = np.amax(X)
-        X = X / scaler
+    if scaler is None:
+        scaler = np.amax(X)
+    X = X / scaler
 
-        wmap = np.zeros((X.shape[0], height, width, 2), dtype=np.float32)
-        wmap[..., 0] = W.squeeze()
-        wmap[..., 1] = W.squeeze()
-        W = wmap
+    wmap = np.zeros((X.shape[0], height, width, 2), dtype=np.float32)
+    wmap[..., 0] = W.squeeze()
+    wmap[..., 1] = W.squeeze()
+    W = wmap
 
-        Y = ku.to_categorical(Y)
-        return X, Y, W, scaler
-
-    return (process_training_data,)
+    Y = ku.to_categorical(Y)
+    return X, Y, W, scaler
 
 
 @app.cell
-def _(
-    img_channels,
-    img_height,
-    img_width,
-    kb,
-    np,
-    process_training_data,
-    test_path,
-    tf,
-    train_path,
-):
+def _(img_channels, img_height, img_width, test_path, train_path):
     X_train, Y_train, W_train, scaler = process_training_data(train_path, img_height, img_width, img_channels)
     X_test, Y_test, W_test, _ = process_training_data(test_path, img_height, img_width, img_channels, scaler)
 
@@ -349,27 +316,25 @@ def _(mo):
     return
 
 
-@app.cell
-def _(tf):
-    def pixelwise_loss(target, output):
-        """
-        A custom function defined to simply sum the pixelwise loss.
-        This function doesn't compute the crossentropy loss, since that is made a
-        part of the model's computational graph itself.
-        Parameters
-        ----------
-        target : tf.tensor
-            A tensor corresponding to the true labels of an image.
-        output : tf.tensor
-            Model output
-        Returns
-        -------
-        tf.tensor
-            A tensor holding the aggregated loss.
-        """
-        return - tf.reduce_sum(target * output,
-                               len(output.get_shape()) - 1)
-    return (pixelwise_loss,)
+@app.function
+def pixelwise_loss(target, output):
+    """
+    A custom function defined to simply sum the pixelwise loss.
+    This function doesn't compute the crossentropy loss, since that is made a
+    part of the model's computational graph itself.
+    Parameters
+    ----------
+    target : tf.tensor
+        A tensor corresponding to the true labels of an image.
+    output : tf.tensor
+        Model output
+    Returns
+    -------
+    tf.tensor
+        A tensor holding the aggregated loss.
+    """
+    return - tf.reduce_sum(target * output,
+                           len(output.get_shape()) - 1)
 
 
 @app.cell
@@ -378,77 +343,75 @@ def _(mo):
     return
 
 
-@app.cell
-def _(Model, kb, kl, tf):
-    def make_weighted_loss_unet(input_shape, n_classes):
-        # two inputs, one for the image and one for the weight maps
-        ip = tf.keras.Input(shape=input_shape, name="image_input")
-        # the shape of the weight maps has to be such that it can be element-wise
-        # multiplied to the softmax output.
-        weight_ip = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
+@app.function
+def make_weighted_loss_unet(input_shape, n_classes):
+    # two inputs, one for the image and one for the weight maps
+    ip = tf.keras.Input(shape=input_shape, name="image_input")
+    # the shape of the weight maps has to be such that it can be element-wise
+    # multiplied to the softmax output.
+    weight_ip = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
 
-        # adding the layers
-        conv1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(ip)
-        conv1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv1)
-        conv1 = kl.Dropout(0.1)(conv1)
-        mpool1 = kl.MaxPool2D()(conv1)
+    # adding the layers
+    conv1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(ip)
+    conv1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv1)
+    conv1 = kl.Dropout(0.1)(conv1)
+    mpool1 = kl.MaxPool2D()(conv1)
 
-        conv2 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool1)
-        conv2 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv2)
-        conv2 = kl.Dropout(0.2)(conv2)
-        mpool2 = kl.MaxPool2D()(conv2)
+    conv2 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool1)
+    conv2 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv2)
+    conv2 = kl.Dropout(0.2)(conv2)
+    mpool2 = kl.MaxPool2D()(conv2)
 
-        conv3 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool2)
-        conv3 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv3)
-        conv3 = kl.Dropout(0.3)(conv3)
-        mpool3 = kl.MaxPool2D()(conv3)
+    conv3 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool2)
+    conv3 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv3)
+    conv3 = kl.Dropout(0.3)(conv3)
+    mpool3 = kl.MaxPool2D()(conv3)
 
-        conv4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool3)
-        conv4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv4)
-        conv4 = kl.Dropout(0.4)(conv4)
-        mpool4 = kl.MaxPool2D()(conv4)
+    conv4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool3)
+    conv4 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv4)
+    conv4 = kl.Dropout(0.4)(conv4)
+    mpool4 = kl.MaxPool2D()(conv4)
 
-        conv5 = kl.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool4)
-        conv5 = kl.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv5)
-        conv5 = kl.Dropout(0.5)(conv5)
+    conv5 = kl.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(mpool4)
+    conv5 = kl.Conv2D(1024, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv5)
+    conv5 = kl.Dropout(0.5)(conv5)
 
-        up6 = kl.Conv2DTranspose(512, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv5)
-        conv6 = kl.Concatenate()([up6, conv4])
-        conv6 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
-        conv6 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
-        conv6 = kl.Dropout(0.4)(conv6)
+    up6 = kl.Conv2DTranspose(512, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv5)
+    conv6 = kl.Concatenate()([up6, conv4])
+    conv6 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
+    conv6 = kl.Conv2D(512, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv6)
+    conv6 = kl.Dropout(0.4)(conv6)
 
-        up7 = kl.Conv2DTranspose(256, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv6)
-        conv7 = kl.Concatenate()([up7, conv3])
-        conv7 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
-        conv7 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
-        conv7 = kl.Dropout(0.3)(conv7)
+    up7 = kl.Conv2DTranspose(256, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv6)
+    conv7 = kl.Concatenate()([up7, conv3])
+    conv7 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
+    conv7 = kl.Conv2D(256, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv7)
+    conv7 = kl.Dropout(0.3)(conv7)
 
-        up8 = kl.Conv2DTranspose(128, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv7)
-        conv8 = kl.Concatenate()([up8, conv2])
-        conv8 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
-        conv8 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
-        conv8 = kl.Dropout(0.2)(conv8)
+    up8 = kl.Conv2DTranspose(128, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv7)
+    conv8 = kl.Concatenate()([up8, conv2])
+    conv8 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
+    conv8 = kl.Conv2D(128, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv8)
+    conv8 = kl.Dropout(0.2)(conv8)
 
-        up9 = kl.Conv2DTranspose(64, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv8)
-        conv9 = kl.Concatenate()([up9, conv1])
-        conv9 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
-        conv9 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
-        conv9 = kl.Dropout(0.1)(conv9)
+    up9 = kl.Conv2DTranspose(64, 2, strides=2, kernel_initializer='he_normal', padding='same')(conv8)
+    conv9 = kl.Concatenate()([up9, conv1])
+    conv9 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
+    conv9 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(conv9)
+    conv9 = kl.Dropout(0.1)(conv9)
 
-        c10 = kl.Conv2D(n_classes, 1, activation='softmax', kernel_initializer='he_normal', name="unet-activation")(conv9)
+    c10 = kl.Conv2D(n_classes, 1, activation='softmax', kernel_initializer='he_normal', name="unet-activation")(conv9)
 
-        # Add a few non trainable layers to mimic the computation of the crossentropy
-        # loss, so that the actual loss function just has to peform the
-        # aggregation.
-        c11 = kl.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
-        c11 = kl.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
-        c11 = kl.Lambda(lambda x: kb.log(x))(c11)
-        weighted_sm = kl.multiply([c11, weight_ip])
+    # Add a few non trainable layers to mimic the computation of the crossentropy
+    # loss, so that the actual loss function just has to peform the
+    # aggregation.
+    c11 = kl.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
+    c11 = kl.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
+    c11 = kl.Lambda(lambda x: kb.log(x))(c11)
+    weighted_sm = kl.multiply([c11, weight_ip])
 
-        model = Model(inputs=[ip, weight_ip], outputs=[weighted_sm])
-        return model
-    return (make_weighted_loss_unet,)
+    model = Model(inputs=[ip, weight_ip], outputs=[weighted_sm])
+    return model
 
 
 @app.cell
@@ -457,36 +420,34 @@ def _(mo):
     return
 
 
-@app.cell
-def _(kc, os):
-    def build_callbacks(early_stopper, lr_scheduler, model_checkpoint, logging, validation_split: float = 0.0):
-        callbacks = []
-        if early_stopper['active']:
-            if validation_split > 0:
-                monitor = 'val_loss'
-            else:
-                raise Warning("Using early stopping without a validation split is not recommended. "
-                              "Setting early stopping to monitor train loss.")
-                monitor = 'train_loss'
-            callbacks.append(kc.EarlyStopping(monitor, restore_best_weights=True, **early_stopper['kwargs']))
-        if lr_scheduler['active']:
-            callbacks.append(kc.ReduceLROnPlateau(monitor='val_loss' if validation_split > 0 else 'train_loss',
-                                                  **lr_scheduler['kwargs']))
-        if model_checkpoint['active']:
-            if model_checkpoint['kwargs']['save_best_only']:
-                fname = "ckpt_best.weights.h5"
-            else:
-                fname = "ckpt_epoch{epoch:02d}.weights.h5"
+@app.function
+def build_callbacks(early_stopper, lr_scheduler, model_checkpoint, logging, validation_split: float = 0.0):
+    callbacks = []
+    if early_stopper['active']:
+        if validation_split > 0:
+            monitor = 'val_loss'
+        else:
+            raise Warning("Using early stopping without a validation split is not recommended. "
+                          "Setting early stopping to monitor train loss.")
+            monitor = 'train_loss'
+        callbacks.append(kc.EarlyStopping(monitor, restore_best_weights=True, **early_stopper['kwargs']))
+    if lr_scheduler['active']:
+        callbacks.append(kc.ReduceLROnPlateau(monitor='val_loss' if validation_split > 0 else 'train_loss',
+                                              **lr_scheduler['kwargs']))
+    if model_checkpoint['active']:
+        if model_checkpoint['kwargs']['save_best_only']:
+            fname = "ckpt_best.weights.h5"
+        else:
+            fname = "ckpt_epoch{epoch:02d}.weights.h5"
 
-            callbacks.append(kc.ModelCheckpoint(os.path.join(os.getcwd(), fname), monitor='val_loss' if validation_split > 0 else 'train_loss', save_weights_only=True,
-                                          **model_checkpoint['kwargs']))
-        if logging['active']:
-            log_dir = os.path.join(os.getcwd(), 'logs')
-            os.makedirs(log_dir, exist_ok=True)
-            callbacks.append(kc.TensorBoard(log_dir, **logging['kwargs']))
+        callbacks.append(kc.ModelCheckpoint(os.path.join(os.getcwd(), fname), monitor='val_loss' if validation_split > 0 else 'train_loss', save_weights_only=True,
+                                      **model_checkpoint['kwargs']))
+    if logging['active']:
+        log_dir = os.path.join(os.getcwd(), 'logs')
+        os.makedirs(log_dir, exist_ok=True)
+        callbacks.append(kc.TensorBoard(log_dir, **logging['kwargs']))
 
-        return callbacks
-    return (build_callbacks,)
+    return callbacks
 
 
 @app.cell(hide_code=True)
@@ -500,8 +461,6 @@ def _(
     W_train,
     X_train,
     Y_train,
-    mini_batch_size,
-    build_callbacks,
     early_stopper,
     epochs,
     img_channels,
@@ -510,10 +469,8 @@ def _(
     learning_rate,
     logging,
     lr_scheduler,
-    make_weighted_loss_unet,
+    mini_batch_size,
     model_checkpoint,
-    pixelwise_loss,
-    tf,
     validation_split,
 ):
     model = make_weighted_loss_unet((img_height, img_width, img_channels), 2)
@@ -546,7 +503,7 @@ def _(mo):
 
 
 @app.cell
-def _(history, plt, validation_split):
+def _(history, validation_split):
     plt.plot(history.history['loss'])
     if validation_split > 0:
         plt.plot(history.history['val_loss'])
@@ -563,28 +520,25 @@ def _(mo):
 
 @app.cell
 def _(
-    mini_batch_size,
     classifier_type,
     early_stopper,
     epochs,
     erosion_width,
-    files,
-    gzip,
     img_channels,
     img_height,
     img_width,
     learning_rate,
     logging,
     lr_scheduler,
+    mini_batch_size,
     model,
     model_checkpoint,
     model_file_name,
-    os,
-    pickle,
     pickle_protocol,
     scaler,
     train_path,
 ):
+    from google.colab import files
     theclassifier = {
 
         'classifier_type': classifier_type,
@@ -624,7 +578,7 @@ def _(mo):
 
 
 @app.cell
-def _(kb, model):
+def _(model):
     image_input = model.get_layer('image_input').input
     softmax_output = model.get_layer('unet-activation').output
     predictor = kb.function([image_input], [softmax_output])
@@ -641,14 +595,10 @@ def _(mo):
 def _(
     X_test,
     Y_test,
-    binary_erosion,
-    disk,
     erosion_width,
     img_channels,
     img_height,
     img_width,
-    np,
-    plt,
     predictor,
 ):
     ind = 0
