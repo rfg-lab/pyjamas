@@ -18,6 +18,7 @@
 
 from datetime import datetime
 import os
+import re
 import subprocess
 from typing import Optional
 
@@ -221,11 +222,32 @@ class RCBClassifiers(RCallback):
         fname = RUtils.set_extension(filepath+RCBClassifiers.COLAB_NOTEBOOK_APPENDIX, PyJAMAS.notebook_extension)
 
         if architecture == classifier_types.RESCUNET.value:
-            template_fname = os.path.join(self.folder, "notebooks", "rescunet_colab_notebook.py")
+            template_fname = os.path.join(self.pjs.folder, "notebooks", "rescunet_colab_notebook.py")
+            parameters["model_file_name"] = filename + "_rescunet.cfr"
         else:
-            template_fname = os.path.join(self.folder, "notebooks", "unet_colab_notebook.py")
+            template_fname = os.path.join(self.pjs.folder, "notebooks", "unet_colab_notebook.py")
+            parameters["model_file_name"] = filename + "_unet.cfr"
 
-        subprocess.call(["marimo", "export", template_fname, "-o", fname])
+        with open(template_fname, 'r') as f:
+            template = f.read()
+
+        # The following code works but requires that the template notebooks use the same parameter names as the gui
+        # and DO NOT set parameters used by the gui that are not intended to be set by the gui (e.g. generate_notebook)
+        for key, val in parameters.items():
+            try:
+                key_index = template.index(key + " = ")
+                nl_index = template[key_index:].index("\n")
+                if type(val) is str:
+                    val = f'"{val}"'
+                template = template.replace(template[key_index: key_index + nl_index], f"{key} = {str(val)}", 1)
+            except ValueError:  # not all gui parameters are used in the notebook
+                continue
+
+        temp_fname = RUtils.set_extension(fname, ".py")  # temp marimo notebook file
+        with open(temp_fname, 'w') as f:
+            f.write(template)
+        subprocess.call(["marimo", "export", "ipynb", temp_fname, "-o", fname])
+        # os.remove(temp_fname)
 
         return True
 

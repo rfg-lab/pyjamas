@@ -63,14 +63,12 @@ def _():
     model_file_name = 'rescunet_colab_notebook.cfr'
 
     ## Model training
-    batch_size = 1
+    mini_batch_size = 1
     epochs = 100
     learning_rate = 0.001
     classifier_type = 'ReSCU-Net'
     concatenation_level = 1
-    img_width = 192
-    img_height = 192
-    img_channels = 1
+    train_image_size = (0, 0, 1)
     validation_split = 0.1
     erosion_width = 0
     early_stopper = {'active': True, 'kwargs': {'patience': 5}}
@@ -79,6 +77,7 @@ def _():
     logging = {'active': True, 'kwargs': {}}
 
     ## Extra parameters
+    img_height, img_width, img_channels = train_image_size[0], train_image_size[1], train_image_size[2]
     pickle_protocol = 3
     warnings.filterwarnings('ignore', category=UserWarning, module='skimage')
     seed = 42
@@ -86,7 +85,7 @@ def _():
     np.random.seed(seed)
     return (
         Model,
-        batch_size,
+        mini_batch_size,
         binary_erosion,
         classifier_type,
         concatenation_level,
@@ -127,7 +126,7 @@ def _():
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""# PyJAMAS notebook for Google Colab rescunet_colab_notebook.ipynb""")
+    mo.md(r"""# PyJAMAS notebook for Google Colab""")
     return
 
 
@@ -548,7 +547,6 @@ def _(mo):
 @app.cell
 def _(kc, os):
     def build_callbacks(early_stopper, lr_scheduler, model_checkpoint, logging, validation_split: float = 0.0):
-        save_folder = os.getcwd()
         callbacks = []
         if early_stopper['active']:
             if validation_split > 0:
@@ -567,10 +565,10 @@ def _(kc, os):
             else:
                 fname = "ckpt_epoch{epoch:02d}.weights.h5"
 
-            callbacks.append(kc.ModelCheckpoint(os.path.join(save_folder, fname), monitor='val_loss' if validation_split > 0 else 'train_loss', save_weights_only=True,
+            callbacks.append(kc.ModelCheckpoint(os.path.join(os.getcwd(), fname), monitor='val_loss' if validation_split > 0 else 'train_loss', save_weights_only=True,
                                           **model_checkpoint['kwargs']))
         if logging['active']:
-            log_dir = os.path.join(save_folder, 'logs')
+            log_dir = os.path.join(os.getcwd(), 'logs')
             os.makedirs(log_dir, exist_ok=True)
             callbacks.append(kc.TensorBoard(log_dir, **logging['kwargs']))
 
@@ -590,7 +588,7 @@ def _(
     X_train,
     X_train_mask,
     Y_train,
-    batch_size,
+    mini_batch_size,
     build_callbacks,
     concatenation_level,
     early_stopper,
@@ -613,7 +611,7 @@ def _(
     adam = tf.keras.optimizers.Adam(learning_rate=learning_rate)
     model.compile(adam, loss=pixelwise_loss)
 
-    history = model.fit([X_train, W_train, X_train_mask], Y_train, batch_size=batch_size, epochs=epochs, validation_split=validation_split, callbacks=callbacks)
+    history = model.fit([X_train, W_train, X_train_mask], Y_train, batch_size=mini_batch_size, epochs=epochs, validation_split=validation_split, callbacks=callbacks)
     return history, model
 
 
@@ -654,7 +652,7 @@ def _(mo):
 
 @app.cell
 def _(
-    batch_size,
+    mini_batch_size,
     classifier_type,
     concatenation_level,
     early_stopper,
@@ -684,7 +682,7 @@ def _(
         'train_image_size': (img_height, img_width, img_channels),
         'scaler': scaler,
         'epochs': epochs,
-        'mini_batch_size': batch_size,
+        'mini_batch_size': mini_batch_size,
         'learning_rate': learning_rate,
         'step_sz': (img_height, img_width),
         'erosion_width': erosion_width,
