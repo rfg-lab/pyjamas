@@ -42,7 +42,7 @@ class rimneuralnet(rimml):
     OUTPUT_CLASSES: int = 2
     BATCH_SIZE: int = 1
     EPOCHS: int = 100
-    LEARNING_RATE: float = 0.001
+    LEARNING_RATE: float = 0.01
     STEP_SIZE: Tuple[int, int] = (rimml.TRAIN_IMAGE_SIZE[0]//8, rimml.TRAIN_IMAGE_SIZE[1]//8)
     EROSION_WIDTH: int = 0
 
