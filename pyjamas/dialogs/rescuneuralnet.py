@@ -294,7 +294,7 @@ class ReSCUNetDialog:
         self.groupBox_5.setTitle(_translate("NNet", "Other parameters"))
         self.label_epochs.setText(_translate("NNet", "epochs"))
         self.label_lr.setText(_translate("NNet", "learning rate"))
-        self.groupBox_6.setTitle(_translate("NNet", "Subimage size (testing)"))
+        self.groupBox_6.setTitle(_translate("NNet", "Step size (testing)"))
         self.label_r.setText(_translate("NNet", "rows"))
         self.label_c.setText(_translate("NNet", "columns"))
         self.label_bs.setText(_translate("NNet", "batch size"))
