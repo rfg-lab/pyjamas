@@ -20,6 +20,8 @@ from typing import Optional, Tuple
 
 import os
 import numpy
+import gzip
+import pickle
 import matplotlib.pyplot as plt
 import skimage.io as sio
 import skimage.morphology as sm
@@ -242,13 +244,13 @@ class rimneuralnet(rimml):
         if self.lr_scheduler['active']:
             callbacks.append(kc.ReduceLROnPlateau(monitor='val_loss' if self.validation_split > 0 else 'train_loss',
                                                   **self.lr_scheduler['kwargs']))
-        if self.model_checkpoint['active']:
-            callbacks.append(SaveCallback(self, monitor='val_loss' if self.validation_split > 0 else 'train_loss',
-                                          **self.model_checkpoint['kwargs']))
         if self.logging['active']:
             log_dir = os.path.join(self.save_folder, 'logs')
             os.makedirs(log_dir, exist_ok=True)
             callbacks.append(kc.TensorBoard(log_dir, **self.logging['kwargs']))
+        if self.model_checkpoint['active']:  # add saving last so that it occurs after all other callback operations
+            callbacks.append(SaveCallback(self, monitor='val_loss' if self.validation_split > 0 else 'train_loss',
+                                          **self.model_checkpoint['kwargs']))
 
         return callbacks
 
@@ -298,3 +300,12 @@ class SaveCallback(kc.Callback):
             self.best_loss = logs[self.monitor]
         elif not self.save_best_only:
             self.neuralnet.save(os.path.join(self.save_folder, f"ckpt_epoch{epoch:03d}.cfr"))
+        return {"epoch": epoch, "logs": logs}
+
+    def on_train_end(self, logs):
+        if self.save_best_only:
+            fh = gzip.open(os.path.join(self.save_folder, "ckpt_best.cfr"), "rb")
+            best_cfr = pickle.load(fh)
+            fh.close()
+            self.neuralnet.classifier.set_weights(best_cfr["classifier"])
+        self.neuralnet.save(os.path.join(self.save_folder, "ckpt_final.cfr"))
