@@ -1,5 +1,6 @@
 # The instructions in this file only affect the source distribution, NOT THE WHEEL!!
 include pyjamas/pyjamas.tif
+include pyjamas/default_config.toml
 include *.py
 include pyjamas/LICENSE
 include README.md
