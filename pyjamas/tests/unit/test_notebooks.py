@@ -43,12 +43,18 @@ Some very simple tests to ensure that the neural net notebook functions are givi
 
 
 def test_unet_notebook_weight_map():
+    if not callable(getattr(unet_nb, 'weight_map', None)):
+        raise AttributeError("Could not import function from marimo notebook. Ensure the function is correctly defined"
+                             "according to the criteria here: https://docs.marimo.io/guides/reusing_functions/")
     test_im = numpy.zeros([5, 5])
     test_im[2, 2] = 1
     assert numpy.array_equal(unet_nb.weight_map(test_im), UNet.weight_map(test_im))
 
 
 def test_unet_notebook_loss():
+    if not callable(getattr(unet_nb, 'pixelwise_loss', None)):
+        raise AttributeError("Could not import function from marimo notebook. Ensure the function is correctly defined"
+                             "according to the criteria here: https://docs.marimo.io/guides/reusing_functions/")
     test_target = numpy.zeros([5, 5])
     test_output = numpy.zeros([5, 5])
     test_output[2, 2] = 1
@@ -58,12 +64,18 @@ def test_unet_notebook_loss():
 
 
 def test_rescunet_notebook_weight_map():
+    if not callable(getattr(rescunet_nb, 'weight_map', None)):
+        raise AttributeError("Could not import function from marimo notebook. Ensure the function is correctly defined"
+                             "according to the criteria here: https://docs.marimo.io/guides/reusing_functions/")
     test_im = numpy.zeros([5, 5])
     test_im[2, 2] = 1
     assert numpy.array_equal(rescunet_nb.weight_map(test_im), ReSCUNet.weight_map(test_im))
 
 
 def test_rescunet_notebook_loss():
+    if not callable(getattr(rescunet_nb, 'pixelwise_loss', None)):
+        raise AttributeError("Could not import function from marimo notebook. Ensure the function is correctly defined"
+                             "according to the criteria here: https://docs.marimo.io/guides/reusing_functions/")
     test_target = numpy.zeros([5, 5])
     test_output = numpy.zeros([5, 5])
     test_output[2, 2] = 1
