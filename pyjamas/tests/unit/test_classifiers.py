@@ -83,4 +83,5 @@ def test_cbCreateReSCUNet(trainset_dir_fixture):
     assert os.path.exists(os.path.join(pjsfixtures.TMP_DIR, "rescunet_test", "logs"))
     assert os.path.exists(os.path.join(pjsfixtures.TMP_DIR, "rescunet_test", "ckpt_best.cfr"))
     assert os.path.exists(os.path.join(pjsfixtures.TMP_DIR, "rescunet_test", "ckpt_final.cfr"))
+    PyJAMAS_FIXTURE.threadpool.start()
 
