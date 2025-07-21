@@ -66,21 +66,24 @@ class BatchRecurrentNeuralNet(BatchML):
                 print(f"Slice index {index}, slice number {i}")
                 if index == 0:  # No previous mask to input
                     thepolygons = []
+                    theids = []
                 elif i == 0:  # Use polyline annotation made by user
                     thepolygons = annotations[index - 1]
-                    self.object_ids[index - 1] = ids[index - 1]
+                    theids = ids[index - 1]
                 else:  # Use the previous classifier output
                     thepolygons = []
-                    for apoly in self.object_arrays[index - 1]:
+                    theids = []
+                    for apoly, thisid in zip(self.object_arrays[index - 1], self.object_ids[index - 1]):
                         thispolygon = QtGui.QPolygonF()
                         for thepoint in apoly:
                             thispolygon.append(QtCore.QPointF(thepoint[0], thepoint[1]))
                         thepolygons.append(thispolygon)
+                        theids.append(thisid)
 
                 self.object_ids[index] = []
                 self.object_arrays[index] = []
                 self.prob_arrays[index] = []
-                for obj_num, this_object in enumerate(thepolygons):
+                for obj_num, [this_object, this_id] in enumerate(zip(thepolygons, theids)):
                     print(obj_num)
                     try:
                         this_mask = rimutils.mask_from_polylines(imsize=theimage.shape,
@@ -93,7 +96,8 @@ class BatchRecurrentNeuralNet(BatchML):
                     if len(this_object_array) > 0:
                         self.object_arrays[index].append(this_object_array[0])
                         self.prob_arrays[index].append(this_prob_array)
-                        self.object_ids[index].append(self.object_ids[index - 1][obj_num])
+                        self.object_ids[index].append(this_id)
+                self.object_arrays[index] = numpy.asarray(self.object_arrays[index], dtype=object)
 
             else:
                 return False
