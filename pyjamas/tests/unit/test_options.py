@@ -85,3 +85,7 @@ def test_cbChangeDisplayTheme():
 def test_cbToggleHighlightOnHover():
     assert PyJAMAS_FIXTURE.options.cbToggleHighlightOnHover()
     assert PyJAMAS_FIXTURE.options.cbToggleHighlightOnHover()
+
+def test_cbChangeFootprint():
+    assert PyJAMAS_FIXTURE.options.cbChangeFootprint("square")
+    assert PyJAMAS_FIXTURE.footprint == "square"
