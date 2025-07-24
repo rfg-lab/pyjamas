@@ -16,19 +16,11 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-import gzip
-import pickle
-
-import numpy
 import os
 import pytest
-import skimage
 
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rimage.rimml.classifier_types import classifier_types
-from pyjamas.rimage.rimutils import rimutils
-from pyjamas.rutils import RUtils
-from pyjamas.rcallbacks.rcbimage import projection_types
 import pyjamas.tests.unit.pjsfixtures as pjsfixtures
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
