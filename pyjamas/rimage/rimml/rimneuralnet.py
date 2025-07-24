@@ -17,6 +17,7 @@
 """
 
 from typing import Optional, Tuple
+from abc import abstractmethod
 
 import os
 import numpy
@@ -102,6 +103,7 @@ class rimneuralnet(rimml):
         if type(classifier_representation) is list:
             self.classifier.set_weights(classifier_representation)
 
+    @abstractmethod
     def build_network(self, input_shape: Tuple, n_classes: int) -> km.Model:
         pass
 
