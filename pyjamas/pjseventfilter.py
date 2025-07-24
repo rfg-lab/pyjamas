@@ -25,6 +25,7 @@ from pyjamas.rimage.rimcore import rimage
 from pyjamas.rimage.rimutils import rimutils
 import pyjamas.rutils as rutils
 from pyjamas.rannotations.rpolyline import RPolyline
+import skimage.morphology as skm
 from skimage.morphology import binary_erosion, binary_dilation, disk, label
 
 
@@ -595,11 +596,12 @@ class PJSEventFilter(QtCore.QObject):
         except IndexError:
             return False
 
+        footprint = getattr(skm, self.pjs.footprint, skm.disk)
         if event.buttons() == QtCore.Qt.MouseButton.LeftButton:  # Dilation
-            obj_mask = binary_dilation(obj_mask, disk(self.pjs.brush_size))
+            obj_mask = binary_dilation(obj_mask, footprint(self.pjs.brush_size))
         elif event.buttons() == QtCore.Qt.MouseButton.RightButton:  # Erosion
             if self.pjs.brush_size > 1:
-                obj_mask = binary_erosion(obj_mask, disk(self.pjs.brush_size - 1))
+                obj_mask = binary_erosion(obj_mask, footprint(self.pjs.brush_size - 1))
             else:
                 return False
 
