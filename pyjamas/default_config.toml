@@ -12,6 +12,7 @@ livewire_margin = 5
 livewire_gaussian_sigma = 0.0
 livewire_shortest_path_fn = "A*"
 highlight_on_hover = true
+footprint = "disk"
 
 [key_bindings]
 #  IO menu ------------------------------
@@ -51,6 +52,7 @@ toggle_crop_tracked_polyline = ""
 darklight_display_theme = ""
 change_key_bindings = ""
 toggle_highlighting_objects_under_cursor = ""
+change_dilationerosion_footprint = ""
 
 #  Image menu -----------------------
 adjust_contrast = "Shift+C"
