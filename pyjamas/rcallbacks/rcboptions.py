@@ -22,12 +22,14 @@ from typing import Callable, Optional
 
 import matplotlib.pyplot as plt
 import matplotlib as mpl
+import skimage.morphology as skm
 from PyQt6 import QtWidgets, QtGui, QtCore
 
 from pyjamas.pjscore import undo_modes
 from pyjamas.rcallbacks.rcallback import RCallback
 from pyjamas.rimage.rimcore import rimage
 from pyjamas.dialogs.configurekeybindingsdialog import ConfigureKeyBindingsDialog
+from pyjamas.dialogs.footprintdialog import FootprintDialog
 
 
 class RCBOptions(RCallback):
@@ -412,4 +414,24 @@ class RCBOptions(RCallback):
         self.pjs.highlight_on_hover = not self.pjs.highlight_on_hover
         self.pjs.repaint()
 
+        return True
+
+    def cbChangeFootprint(self, footprint: str):
+        """
+        Change the footprint for dilations and erosions
+        :return: True.
+        """
+        if type(footprint) is not str or not getattr(skm, footprint, False):
+            dialog = QtWidgets.QDialog()
+            ui = FootprintDialog()
+            ui.setupUi(dialog, footprint=self.pjs.footprint)
+            dialog.exec()
+            dialog.show()
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
+            footprint = ui.parameters()
+            dialog.close()
+            if not continue_flag:
+                return False
+
+        self.pjs.footprint = footprint
         return True

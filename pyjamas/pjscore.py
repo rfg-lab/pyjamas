@@ -357,6 +357,8 @@ class PyJAMAS(QtCore.QObject):
         self.addMenuItem(self.menuOptions, 'Toggle highlighting objects under cursor',
                          self.options.cbToggleHighlightOnHover)
 
+        self.addMenuItem(self.menuOptions, 'Change dilation/erosion footprint', self.options.cbChangeFootprint)
+
         self.menuOptions.addSeparator()
 
         self.addMenuItem(self.menuOptions, 'Dark/light display theme', self.options.cbChangeDisplayTheme)
@@ -658,6 +660,7 @@ class PyJAMAS(QtCore.QObject):
         self.livewire_gaussian_sigma: float = self.config["options"].get("livewire_gaussian_sigma", PyJAMAS.livewire_gaussian_sigma)
         self.livewire_shortest_path_fn: str = self.config["options"].get("livewire_shortest_path_fn", PyJAMAS.livewire_shortest_path_fn)
         self.highlight_on_hover: bool = self.config["options"].get("highlight_on_hover", True)  # whether to highlight the object under the cursor
+        self.footprint: str = self.config["options"].get("footprint", "disk")
         self.active_element = None  # will hold the scene element that is under the mouse (for changing colour on hover)
 
         self.min_pix_percentile: int = 0  # Lowest percentile of the pixel values to map to display value 0.
