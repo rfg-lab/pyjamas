@@ -59,7 +59,10 @@ setuptools.setup(
         "Operating System :: OS Independent",
     ],
     install_requires=["ipywidgets>=8.0.4",
-                      "joblib>=1.2.0", "lxml>=4.9.2", "matplotlib>=3.7.1",
+                      "joblib>=1.2.0",
+                      "lxml>=4.9.2",
+                      "marimo == 0.14.17",
+                      "matplotlib>=3.7.1",
                       "nbformat>=5.7.0",
                       "networkx>=2.8.4",
                       "numba==0.60.0",
@@ -73,6 +76,7 @@ setuptools.setup(
                       "shapely>=2.0.1",
                       "tensorflow==2.15.0",  # 2.16 does not work with Python 3.12
                       "tomlkit>=0.13.0",
+                      "tqdm==4.67.1",
                      ],
     python_requires='>=3.10, <3.12',
     entry_points={
