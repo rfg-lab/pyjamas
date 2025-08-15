@@ -23,13 +23,13 @@ from PyQt6 import QtGui, QtCore
 
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rimage.rimml.batchml import BatchML
-from pyjamas.rimage.rimml.rimrecurrentneuralnet import rimrecurrentneuralnet
+from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils
 
 
 class BatchRecurrentNeuralNet(BatchML):
-    def __init__(self, n_frames: int, classifier: Optional[rimrecurrentneuralnet] = None):
+    def __init__(self, n_frames: int, classifier: Optional[rimneuralnet] = None):
         super().__init__(n_frames, classifier)
         self.prob_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
         self.object_arrays = [numpy.empty((1, 0)) for i in range(self.n_frames)]
