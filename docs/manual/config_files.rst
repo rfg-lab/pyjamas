@@ -9,9 +9,9 @@
 .. _QKeySequence: https://doc.qt.io/qtforpython-5/PySide2/QtGui/QKeySequence.html
 
 
-=========================
+============================
 Creating configuration files
-=========================
+============================
 
 PyJAMAS_ uses configuration files to save settings for options under the **Options** menu, including key bindings. Configuration files can be created and modified in PyJAMAS_, or using a text editor.
 

@@ -36,11 +36,13 @@ use of PyJAMAS_ in Python programs and scripts.
    manual/segmentation_supervised_classifiers
    manual/segmentation_unet
    manual/segmentation_rescunet
+   manual/segmentation_rescunet_demo
    manual/measuring
    manual/config_files
    manual/key_bindings
    manual/plugins
    manual/sampleplugin
+   manual/samplepluginpackage
    manual/heterogeneityplugin
    manual/api
    manual/citing

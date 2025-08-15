@@ -19,7 +19,7 @@ ReSCU-Net Demo
 In this demo we will train and apply a ReSCU-Net_ to a dataset showing embryonic wound healing.
 
 Downloading and preparing training sets
-======================
+=======================================
 
 #. Download the dataset_ from the BioImage Archive.
 
