@@ -6,7 +6,7 @@
 
 .. _U-Net: https://arxiv.org/abs/1505.04597
 
-.. _ReSCU-Net: https://bitbucket.org/raymond_hawkins_utor/rescu-net/src/main/
+.. _ReSCU-Net: https://doi.org/10.1083/jcb.202506102
 
 .. _dataset: https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD1410
 
@@ -19,7 +19,7 @@ ReSCU-Net Demo
 In this demo we will train and apply a ReSCU-Net_ to a dataset showing embryonic wound healing.
 
 Downloading and preparing training sets
-======================
+=======================================
 
 #. Download the dataset_ from the BioImage Archive.
 
