@@ -6,7 +6,7 @@
 
 .. _U-Net: https://arxiv.org/abs/1505.04597
 
-.. _ReSCU-Net: https://bitbucket.org/raymond_hawkins_utor/rescu-net/src/main/
+.. _ReSCU-Net: https://doi.org/10.1083/jcb.202506102
 
 ================================================
 Object segmentation using ReSCU-Nets
