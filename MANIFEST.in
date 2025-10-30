@@ -4,6 +4,8 @@ include pyjamas/default_config.toml
 include *.py
 include pyjamas/LICENSE
 include README.md
+graft pyjamas/notebooks
+prune pyjamas/notebooks/__pycache__
 prune dist
 prune build
 prune pyjamas_rfglab.egg-info
