@@ -72,11 +72,11 @@ setuptools.setup(
                       "opencv-python-headless==4.6.0.66",  ## greater than this will not work on Big Sur 2024/04/17
                       "pandas==2.1.4",  # avoid an issue with string cells, which must be initialized (see https://stackoverflow.com/questions/77098113/solving-incompatible-dtype-warning-for-pandas-dataframe-when-setting-new-column)
                       "pyqt6==6.8.0",
-                      "scikit-image==0.24.0",  # something changes in 0.25.0 that makes the results of skimage.segmentation.watershed occassionally one pixel off. Updating to a version greater than 0.24 requires updating the fixtures for test_cbExpandNPropagateSeeds
+                      "scikit-image==0.24.0",  # something changes in 0.25.0 that makes the results of skimage.segmentation.watershed occasionally one pixel off. Updating to a version greater than 0.24 requires updating the fixtures for test_cbExpandNPropagateSeeds
                       "scikit-learn>=1.2.2",
                       "scipy>=1.10.1", "seaborn>=0.13.0", "setuptools>=67.8.0",
                       "shapely>=2.0.1",
-                      "tensorflow==2.15.0",  # 2.16 does not work with Python 3.12
+                      "tensorflow==2.20.0",
                       "tomlkit>=0.13.0",
                       "tqdm==4.67.1",
                      ],
