@@ -16,3 +16,20 @@ pipelines:
             - cd pyjamas.git
             - git push --mirror git@github.com:rfg-lab/pyjamas_github.git
             - git push --tags git@github.com:rfg-lab/pyjamas_github.git
+
+  tags:
+    "v*":
+      - step:
+          name: Push release tag to main repo
+          image: alpine/git:latest
+          clone:
+            enabled: true
+          script:
+            # Ensure tags are available in this clone
+            - git fetch --tags
+
+            # Add pyjamas repo as a remote
+            - git remote add pyjamas git@bitbucket.org:rfg_lab/pyjamas.git
+
+            # Push the tag we just created
+            - git push pyjamas $BITBUCKET_TAG
