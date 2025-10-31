@@ -25,11 +25,6 @@ pipelines:
           clone:
             enabled: true
           script:
-            # Ensure tags are available in this clone
-            - git fetch --tags
-
-            # Add pyjamas repo as a remote
-            - git remote add pyjamas git@bitbucket.org:rfg_lab/pyjamas.git
-
-            # Push the tag we just created
-            - git push pyjamas $BITBUCKET_TAG
+            # Check repository identity
+            - if [ "$BITBUCKET_REPO_SLUG" != "pyjamas" ]; then exit 0; fi
+            - git push --tags git@github.com:rfg-lab/pyjamas_github.git
