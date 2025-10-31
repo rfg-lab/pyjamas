@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyjamas-rfglab"
-version = "0.0.0"  # static placeholder; can be updated by CI from tag
+version = "attr: pyjamas.version.__version__"
 description = "PyJAMAS is Just A More Awesome SIESTA"
 readme = "README.md"
 requires-python = ">=3.10, <=3.13"
