@@ -12,7 +12,7 @@ version = "2025.10.11"
 description = "PyJAMAS is Just A More Awesome SIESTA"
 readme = "README.md"
 requires-python = ">=3.10, <=3.13"
-license = "GPL-3.0-or-later"
+license = { text = "GPL-3.0-or-later" }
 authors = [
     { name = "Rodrigo Fernandez-Gonzalez", email = "rodrigo.fernandez.gonzalez@utoronto.ca" }
 ]
