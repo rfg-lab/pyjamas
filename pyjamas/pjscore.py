@@ -53,6 +53,7 @@ import pyjamas.rimage.rimml.rimsvm as rimsvm
 import pyjamas.rimage.rimml.rimunet as rimunet
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rutils import RUtils, SizedStack
+from pyjamas.version import __version__
 
 
 class undo_modes(IntEnum):
@@ -155,7 +156,7 @@ class PyJAMAS(QtCore.QObject):
     undo_stack_size: int = 50
 
     # Read version.
-    __version__: str = '2025.10.9'
+    __version__: str = __version__
 
     def __init__(self):
         self.initData()  # Initialize object variables.

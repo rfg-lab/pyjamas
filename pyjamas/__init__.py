@@ -17,8 +17,9 @@
 """
 
 from pyjamas import pjscore, pjseventfilter, pjsthreads, rutils, dragdropmainwindow
+from .version import __version__
 
 name = "pyjamas"
 
 __all__ = [pjscore.PyJAMAS, pjseventfilter.PJSEventFilter, pjsthreads.ThreadSignals, pjsthreads.Thread, rutils.RUtils,
-           rutils.SizedStack, dragdropmainwindow.DragDropMainWindow]
+           rutils.SizedStack, dragdropmainwindow.DragDropMainWindow, __version__]
