@@ -263,7 +263,7 @@ class rimneuralnet(rimml):
             'scaler': self.scaler,
             'epochs': self.epochs,
             'mini_batch_size': self.mini_batch_size,
-            'learning_rate': kb.eval(self.classifier.optimizer.lr),
+            'learning_rate': kb.eval(self.classifier.optimizer.learning_rate),
             'classifier': self.classifier.get_weights(),
             'step_sz': self.step_sz,
             'erosion_width': self.erosion_width,
