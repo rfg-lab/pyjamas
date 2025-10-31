@@ -1,4 +1,4 @@
-![Logo](./docs/images/paperfigure_v6.png)
+![Logo](https://bitbucket.org/rfg_lab/pyjamas/raw/718b4a83641f0c9a2b35fa639e159e65177a88e1/docs/images/paperfigure_v6.png)
 [![GPLv3 License](https://img.shields.io/badge/License-GPL%20v3-yellow.svg)](https://opensource.org/licenses/GPL-3.0)
 
 # PyJAMAS
@@ -23,4 +23,4 @@ Bioinformatics*. 2021 Aug 13:btab589. doi: 10.1093/bioinformatics/btab589.
 We are grateful for the generous support from the following agencies and institutions, which contribute to the
 development and maintenance of [PyJAMAS](https://bitbucket.org/rfg_lab/pyjamas/src/master/):
 
-![Sponsors](./docs/images/sponsors.png)
+![Sponsors](https://bitbucket.org/rfg_lab/pyjamas/raw/718b4a83641f0c9a2b35fa639e159e65177a88e1/docs/images/sponsors.png)
