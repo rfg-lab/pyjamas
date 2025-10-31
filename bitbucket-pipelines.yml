@@ -11,10 +11,7 @@ pipelines:
             enabled: false
           script:
             # Check repository identity
-            - if [ "$BITBUCKET_REPO_SLUG" != "pyjamas" ]; then
-                #echo "Not in pyjamas repo. Skipping sync."
-                exit 0
-              fi
+            - if [ "$BITBUCKET_REPO_SLUG" != "pyjamas" ]; then exit 0; fi
             - git clone --bare git@bitbucket.org:rfg_lab/pyjamas.git
             - cd pyjamas.git
             - git push --mirror git@github.com:rfg-lab/pyjamas_github.git
