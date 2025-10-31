@@ -55,5 +55,5 @@ dependencies = [
 pyjamas = "pyjamas.pjscore:main"
 
 [tool.setuptools]
-packages = { find = { exclude = ["*tests*"] } }
+packages = { find = { exclude = ["docs*", "*tests*"] } }
 include-package-data = true
