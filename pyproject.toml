@@ -12,7 +12,7 @@ version = "0.0.0"  # static placeholder; can be updated by CI from tag
 description = "PyJAMAS is Just A More Awesome SIESTA"
 readme = "README.md"
 requires-python = ">=3.10, <=3.13"
-license = { file = "LICENSE" }
+license = "GPL-3.0-or-later"
 authors = [
     { name = "Rodrigo Fernandez-Gonzalez", email = "rodrigo.fernandez.gonzalez@utoronto.ca" }
 ]
