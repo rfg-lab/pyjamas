@@ -1,0 +1,63 @@
+[build-system]
+requires = [
+    "setuptools>=67.8.0",
+    "wheel",
+    "tomlkit>=0.13.0"
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyjamas-rfglab"
+description = "PyJAMAS is Just A More Awesome SIESTA"
+readme = "README.md"
+requires-python = ">=3.10, <=3.13"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Rodrigo Fernandez-Gonzalez", email = "rodrigo.fernandez.gonzalez@utoronto.ca" }
+]
+classifiers = [
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: OS Independent",
+]
+
+dependencies = [
+    "ipywidgets>=8.0.4",
+    "joblib>=1.2.0",
+    "lxml>=4.9.2",
+    "marimo == 0.14.17",
+    "matplotlib>=3.7.1",
+    "nbformat>=5.7.0",
+    "networkx>=2.8.4",
+    "numba==0.60.0",
+    "numpy==1.26.4",
+    "opencv-python-headless==4.6.0.66",
+    "pandas==2.1.4",
+    "pyqt6==6.8.0",
+    "scikit-image==0.24.0",
+    "scikit-learn>=1.2.2",
+    "scipy>=1.10.1",
+    "seaborn>=0.13.0",
+    "setuptools>=67.8.0",
+    "shapely>=2.0.1",
+    "tensorflow==2.20.0",
+    "tomlkit>=0.13.0",
+    "tqdm==4.67.1",
+]
+
+dynamic = ["version"]
+
+[project.scripts]
+pyjamas = "pyjamas.pjscore:main"
+
+[tool.setuptools]
+packages = { find = { exclude = ["*tests*"] } }
+include-package-data = true
+
+[tool.setuptools.dynamic]
+version = { attr = "pyjamas.pjscore.PyJAMAS.__version__" }
