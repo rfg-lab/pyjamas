@@ -11,8 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        #with:
-        #  fetch-depth: 0
+      # Generate pyjamas/version.py from pyproject.toml
+      - name: Write version.py
+        run: python .github/scripts/write_version.py
+
+      # Build the wheel.
       - uses: hynek/build-and-inspect-python-package@v2
 
   publish:
