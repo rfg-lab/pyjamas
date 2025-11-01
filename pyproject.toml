@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyjamas-rfglab"
-version = "2025.10.16"
+version = "2025.10.17"
 description = "PyJAMAS is Just A More Awesome SIESTA"
 readme = "README.md"
 requires-python = ">=3.10, <=3.13"
@@ -36,7 +36,7 @@ dependencies = [
     "nbformat>=5.7.0",
     "networkx>=2.8.4",
     "numba==0.62.1",
-    "numpy==2.3.4",
+    "numpy==2.2.6",
     "opencv-python-headless==4.12.0.88",
     "pandas==2.3.3",
     "pyqt6==6.8.0",
