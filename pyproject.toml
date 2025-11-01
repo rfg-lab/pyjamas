@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyjamas-rfglab"
-version = "2025.10.17"
+version = "2025.10.18"
 description = "PyJAMAS is Just A More Awesome SIESTA"
 readme = "README.md"
 requires-python = ">=3.10, <=3.13"
@@ -40,7 +40,7 @@ dependencies = [
     "opencv-python-headless==4.12.0.88",
     "pandas==2.3.3",
     "pyqt6==6.8.0",
-    "scikit-image==0.24.0",
+    "scikit-image>=0.24.0",
     "scikit-learn>=1.2.2",
     "scipy>=1.10.1",
     "seaborn>=0.13.0",
