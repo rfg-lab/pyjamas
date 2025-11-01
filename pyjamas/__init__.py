@@ -21,5 +21,23 @@ from .version import __version__
 
 name = "pyjamas"
 
-__all__ = ["pjscore.PyJAMAS", "pjseventfilter.PJSEventFilter", "pjsthreads.ThreadSignals", "pjsthreads.Thread", "rutils.RUtils",
-           "rutils.SizedStack", "dragdropmainwindow.DragDropMainWindow", "__version__"]
+# Re-export names at top-level namespace
+PyJAMAS = pjscore.PyJAMAS
+PJSEventFilter = pjseventfilter.PJSEventFilter
+ThreadSignals = pjsthreads.ThreadSignals
+Thread = pjsthreads.Thread
+RUtils = rutils.RUtils
+SizedStack = rutils.SizedStack
+DragDropMainWindow = dragdropmainwindow.DragDropMainWindow
+
+__all__ = [
+    "PyJAMAS",
+    "PJSEventFilter",
+    "ThreadSignals",
+    "Thread",
+    "RUtils",
+    "SizedStack",
+    "DragDropMainWindow",
+    "__version__",
+]
+
