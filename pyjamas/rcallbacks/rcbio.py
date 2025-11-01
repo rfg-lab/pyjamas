@@ -1209,7 +1209,7 @@ class RCBIO(RCallback):
             menu_keys = this_menu.keys()
             translated_keys = []
             for this_key in menu_keys:
-                this_key = re.sub('\s+', '_', this_key.strip())
+                this_key = re.sub(r'\s+', '_', this_key.strip())
                 this_key = re.sub('[^A-Za-z0-9_]+', '', this_key).lower()
                 if this_key.endswith('_'):
                     this_key = this_key[:-1]

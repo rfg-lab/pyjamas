@@ -740,7 +740,7 @@ class PyJAMAS(QtCore.QObject):
 
     def addMenuItem(self, themenu, thetext, thecallbackfunction):
         # Get a config name by replacing spaces with underscores and removing special characters
-        thename = re.sub('\s+', '_', thetext.strip())
+        thename = re.sub(r'\s+', '_', thetext.strip())
         thename = re.sub('[^A-Za-z0-9_]+', '', thename).lower()
         if thename.endswith('_'):
             thename = thename[:-1]
