@@ -2,7 +2,7 @@ import os
 import tomlkit
 
 # Path to the repo root
-repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 
 # Load pyproject.toml
 pyproject_file = os.path.join(repo_root, "pyproject.toml")
