@@ -13,7 +13,10 @@ jobs:
       - uses: actions/checkout@v5
       # Generate pyjamas/version.py from pyproject.toml
       - name: Write version.py
-        run: python .github/scripts/write_version.py
+        run: |
+          python -m pip install --upgrade pip
+          pip install tomlkit
+          python .github/scripts/write_version.py
 
       # Build the wheel.
       - uses: hynek/build-and-inspect-python-package@v2
