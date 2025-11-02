@@ -29,6 +29,7 @@ import pickle
 
 import numpy
 import os
+from PyQt6 import QtGui, QtWidgets
 import pytest
 import skimage
 
@@ -48,20 +49,15 @@ PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 def test_cbAdjustContrast(contrastlimits_fixture):
     PyJAMAS_FIXTURE.image.cbAdjustContrast(contrastlimits_fixture[0], contrastlimits_fixture[1])
 
-    theqimage = PyJAMAS_FIXTURE._imageItem.pixmap().toImage()
-    displayed_image = numpy.empty((PyJAMAS_FIXTURE.height, PyJAMAS_FIXTURE.width), dtype=numpy.uint8)
+    thearray = numpy.array(rimutils.stretch(PyJAMAS_FIXTURE.imagedata, contrastlimits_fixture[0],
+                                            contrastlimits_fixture[1]),
+                           dtype=numpy.uint8)
+    thecalculatedqimage = QtGui.QImage(bytes(thearray), PyJAMAS_FIXTURE.width, PyJAMAS_FIXTURE.height,
+                                       PyJAMAS_FIXTURE.width, QtGui.QImage.Format.Format_Grayscale8)
+    pixmap = QtGui.QPixmap.fromImage(thecalculatedqimage)
+    theimageitem = QtWidgets.QGraphicsPixmapItem(pixmap)
 
-    for row_index in range(PyJAMAS_FIXTURE.height):
-        for col_index in range(PyJAMAS_FIXTURE.width):
-            displayed_image[row_index, col_index] = theqimage.pixel(col_index, row_index)
-
-    assert numpy.array_equal(displayed_image,
-                             numpy.array(
-                                 rimutils.stretch(PyJAMAS_FIXTURE.imagedata,
-                                                  contrastlimits_fixture[0],
-                                                  contrastlimits_fixture[1]),
-                                 dtype=numpy.uint8))
-
+    assert PyJAMAS_FIXTURE._imageItem.pixmap().toImage() == theimageitem.pixmap().toImage()
 
 def test_cbPlay():
     assert PyJAMAS_FIXTURE.image.cbPlay()
@@ -279,8 +275,9 @@ def test_cbExpandSeeds(imagepath_fixture, propagateseeds0annotationspath_fixture
 @pytest.mark.usefixtures("propagateseeds0annotationspath_fixture")
 @pytest.mark.usefixtures("expandnpropagateseeds_parameters")
 @pytest.mark.usefixtures("expandnpropagateseedsannotationspath_fixture")
-def test_cbExpandNPropagateSeeds(imagepath_fixture, propagateseeds0annotationspath_fixture, expandnpropagateseeds_parameters,
-                       expandnpropagateseedsannotationspath_fixture):
+def test_cbExpandNPropagateSeeds(imagepath_fixture, propagateseeds0annotationspath_fixture,
+                                 expandnpropagateseeds_parameters,
+                                 expandnpropagateseedsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([propagateseeds0annotationspath_fixture])
     PyJAMAS_FIXTURE.image.cbExpandNPropagateSeeds(expandnpropagateseeds_parameters[0],
