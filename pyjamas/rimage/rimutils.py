@@ -177,18 +177,18 @@ class rimutils:
             skio.imsave(filename, im)
 
     @classmethod
-    def mip(cls, im: Optional[numpy.ndarray] = None) -> numpy.ndarray:
+    def mip(cls, im: Optional[numpy.ndarray] = None, axis: Optional[int] = 0) -> numpy.ndarray:
         if im.ndim < 3:
             return im
 
-        return numpy.max(im, axis=0)
+        return numpy.max(im, axis=axis)
 
     @classmethod
-    def sip(cls, im: Optional[numpy.ndarray] = None) -> numpy.ndarray:
+    def sip(cls, im: Optional[numpy.ndarray] = None, axis: Optional[int] = 0) -> numpy.ndarray:
         if im.ndim < 3:
             return im
 
-        return numpy.sum(im, axis=0)
+        return numpy.sum(im, axis=axis)
 
     @classmethod
     def find_seeds(cls, im: numpy.ndarray, window_size: int = FINDSEEDS_DEFAULT_WINSIZE,
