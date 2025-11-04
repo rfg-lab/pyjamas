@@ -5,7 +5,7 @@
 .. _ipywidgets: https://ipywidgets.readthedocs.io/en/latest/user_install.html
 .. _Jupyter: https://jupyter.org/
 .. _mamba: https://mamba.readthedocs.io/en/latest/installation.html
-.. _miniconda: https://docs.conda.io/en/latest/miniconda.html
+.. _conda: https://docs.conda.io/en/latest
 .. _Nodejs: https://nodejs.org/
 .. _pip: https://pip.pypa.io
 .. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
