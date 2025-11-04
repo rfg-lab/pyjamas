@@ -20,247 +20,138 @@
 Installation
 ============
 
-The `app <https://www.quantmorph.ca/software/pyjamas-python>`_
-==============================================================
+Follow the steps below to install PyJAMAS_.
 
-The easiest way to install PyJAMAS_ is using the app for MacOS-Silicon, MacOS-Intel, and Windows 11, which can be downloaded `here <https://www.quantmorph.ca/software/pyjamas-python>`_. **HOWEVER**, if you want to take advantage of machine learning models and GPU capabilities on MacOS or Windows machines, you should use the pypi_ installation as described below.
+#. Install Python_ 3.10-3.13.
 
-**Known problems**:
+#. We strongly recommend managing your PyJAMAS_ installation using uv_ (if you do not have uv_, download and install it).
 
-#. *Corrupt application / unidentified developer*
+#. Virtual environments allow isolation of Python_ packages, preventing interference and incompatibilities between different package dependencies and versions thereof. The easiest way to install PyJAMAS_ creating a self-contained installation that automatically (and transparently!!) opens and closes a virtual environment each time that you run PyJAMAS_ is with:
 
-In MacOS, depending on the security settings, running the app for the first time can cause an error message indicating that the application is broken or from an unidentified developer. Check `this site <https://support.apple.com/en-ca/guide/mac-help/mh40616/mac#:~:text=Control%2Dclick%20the%20app%20icon,you%20can%20any%20registered%20app.>`_ for ways to allow PyJAMAS_ to run. Alternatively, open a Terminal and type:
+   .. code-block:: bash
 
-.. code-block:: bash
+    $ uv tool install pyjamas-rfglab
 
- $ xattr -cr /Applications/pyjamas.app
+#. Alternatively, you can create a virtual environment with uv_ (but also with conda_, venv_, virtualenv_, etc.):
 
-substituting "/Applications/pyjamas.app" with the path where PyJAMAS_ was installed. The same trick can be applied to the dmg file before installation:
+   .. code-block:: bash
 
-.. code-block:: bash
+    $ uv venv envpyjamas --python 3.11
 
- $ xattr -cr pyjamas.dmg
+   substituting *3.11* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the path of the folder that will store the virtual environment. Note that the folder will be created if it did not exist.
 
+   Next, activate the environment. In MacOS or Linux, use:
 
-Using pypi_
-==========================
+   .. code-block:: bash
 
-Follow the steps below to install PyJAMAS_ from the pypi_ repository.
+     $ source envpyjamas/bin/activate
 
-**APPLE-SILICON**
+   and in Windows:
 
-#. Install Python_ 3.10-3.11.
+   .. code-block:: bash
+
+    $ envpyjamas\\Scripts\\activate
 
 #. Download and install PyJAMAS_:
 
    .. code-block:: bash
 
-    $ python -m pip install pyjamas-rfglab
-
-
-   Or if you are using uv_ (see below):
-
-   .. code-block:: bash
-
     $ uv pip install pyjamas-rfglab
 
-#. PyJAMAS_ supports the use of the GPU on the Silicon chips. You just need to install tensorflow-metal:
-
-   .. code-block:: bash
-
-    $ python -m pip install tensorflow-metal
-
-**Known problems**:
-
-#. PyJAMAS_ uses PyQt6_ to create a cross-platform user interface, but PyQt6_ does not play well with MacOS Catalina or earlier MacOS versions. If you are using an old MacOS and cannot upgrade, you can still use the last version of PyJAMAS_ written with PyQt5:
-
-   .. code-block:: bash
-
-    $ python -m pip install pyjamas-rfglab==2023.8.0
-
-**APPLE-INTEL**
-
-#. Install Python_ 3.10-3.11.
-
-#. Download and install PyJAMAS_ by opening a terminal and typing:
+   Or if you are using not using uv_ (see below):
 
    .. code-block:: bash
 
     $ python -m pip install pyjamas-rfglab
 
+==========
+Using GPUs
+==========
 
-   Or if you are using uv_ (see below):
+PyJAMAS_ supports the use of the GPU on Mac Silicon chips. You just need to install tensorflow-metal:
 
-   .. code-block:: bash
+.. code-block:: bash
 
-    $ uv pip install pyjamas-rfglab
+ $ python -m pip install tensorflow-metal
+
+PyJAMAS_ also supports CUDA-enabled GPUs in Windows. Please, check here (https://tensorflow.org/install/gpu) for instructions on how to configure your system. Briefly:
+
+a. Download and install the NVIDIA GPU drivers (https://www.nvidia.com/drivers).
+
+b. Download and install the CUDA Toolkit (https://developer.nvidia.com/cuda-toolkit-archive).
+
+c. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
+
+==============
+Known problems
+==============
+
+**GENERAL**
+
+- The analysis of image batches in PyJAMAS_ can generate interactive Jupyter_ notebooks. Interactivity in Jupyter_ notebooks relies on ipywidgets_, a package installed with PyJAMAS_. Please, check the ipywidgets_ documentation if you have issues with interactivity in notebooks (e.g. there are no interactive features). Most often the following steps are sufficient to fix any issues:
+
+  a. Download and install the Nodejs_ JavaScript runtime.
+
+  b. Open a new terminal and execute the following command for JupyterLab:
+
+  .. code-block:: bash
+
+   $ jupyter labextension install @jupyter-widgets/jupyterlab-manager
+
+  or this one for Jupyter Notebook:
+
+  .. code-block:: bash
+
+   $ jupyter nbextension enable --py widgetsnbextension
+
+  c. Reopen your Jupyter_ server.
+
+
+**MACOS**
+
+- PyJAMAS_ uses PyQt6_ to create a cross-platform user interface, but PyQt6_ does not play well with MacOS Catalina or earlier MacOS versions. If you are using an old MacOS and cannot upgrade, you can still use the last version of PyJAMAS_ written with PyQt5:
+
+.. code-block:: bash
+
+ $ python -m pip install pyjamas-rfglab==2023.8.0
+
 
 **WINDOWS**
 
-#. Install Python_ 3.10-3.11.
+- CUDA and cuDNN are picky with the version of each other that they talk to. If PyJAMAS_ displays an error that cusolver64_10.dll is not found:
 
-#. Download and install PyJAMAS_ by opening a terminal and typing:
+  a. Go to the folder C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\V11.2\\bin (replacing V11.2 by whichever version you installed).
 
-   .. code-block:: bash
+  b. Create a copy of the file cusolver64_11.dll.
 
-    $ python -m pip install pyjamas-rfglab
+  c. Rename the copy as cusolver64_10.dll.
 
+- Import skimage can cause the following error: "ImportError: DLL load failed while importing _rolling_ball_cy: The specified module could not be found.". To fix the error:
 
-   Or if you are using uv_ (see below):
+  a. The error is caused because the system is missing the Microsoft C and C++ runtime libraries. These libraries are required by many applications built by using Microsoft C and C++ tools.
 
-   .. code-block:: bash
+  b. Download and install the Microsoft C and C++ runtime libraries by running vcredist_x64.exe (https://docs.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
 
-    $ envpyjamas\Scripts\activate
-
-#. PyJAMAS_ supports the use of CUDA-enabled GPUs in Windows. Please, check here (https://tensorflow.org/install/gpu) for instructions on how to configure your system. Briefly:
-
-   a. Download and install the NVIDIA GPU drivers (https://www.nvidia.com/drivers).
-
-   b. Download and install the CUDA Toolkit (https://developer.nvidia.com/cuda-toolkit-archive).
-
-   c. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
-
-**Known problems**:
-
-#. CUDA and cuDNN are picky with the version of each other that they talk to. If PyJAMAS_ displays an error that cusolver64_10.dll is not found:
-
-   a. Go to the folder C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\V11.2\\bin (replacing V11.2 by whichever version you installed).
-
-   b. Create a copy of the file cusolver64_11.dll.
-
-   c. Rename the copy as cusolver64_10.dll.
-
-#. Import skimage can cause the following error: "ImportError: DLL load failed while importing _rolling_ball_cy: The specified module could not be found.". To fix the error:
-
-   a. The error is caused because the system is missing the Microsoft C and C++ runtime libraries. These libraries are required by many applications built by using Microsoft C and C++ tools.
-
-   b. Download and install the Microsoft C and C++ runtime libraries by running vcredist_x64.exe (https://docs.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
 
 **LINUX**
 
-#. Install Python_ 3.10-3.11.
+- In Linux systems, you will need permissions to install PyJAMAS_ globally. To restrict the PyJAMAS_ installation to the current user, install it with:
 
-#. Download and install PyJAMAS_ by opening a terminal and typing:
+.. code-block:: bash
 
-   .. code-block:: bash
+ $ python –m pip install --user --no-cache-dir -U pyjamas-rfglab
 
-    $ python -m pip install pyjamas-rfglab
-
-
-   Or if you are using uv_ (see below):
-
-   .. code-block:: bash
-
-    $ uv pip install pyjamas-rfglab
-
-**Known problems**:
-
-#. In Linux systems, you will need permissions to install PyJAMAS_ globally. To restrict the PyJAMAS_ installation to the current user, install it with:
-
-   .. code-block:: bash
-
-    $ python –m pip install --user --no-cache-dir -U pyjamas-rfglab
 
 **RUNNING PyJAMAS**
 
-#. To run PyJAMAS_, open a terminal and type:
-
-   .. code-block:: bash
-
-    $ pyjamas
-
-#. The code for PyJAMAS_ can be found in the PyJAMAS_ folder under the Python_ site packages (e.g. /usr/local/lib/python3.10/site-packages in MacOS). The location of the source code is important to extend PyJAMAS_ using `plugins <plugins.html>`_. Alternatively, you can download the PyJAMAS_ source code from: https://bitbucket.org/rfg_lab/pyjamas/src/master/.
-
-#. PyJAMAS_ can be run from the source code by opening a terminal, navigating to the folder that contains the code, and typing:
-
-   .. code-block:: bash
-
-    $ python -m pyjamas.pjscore
-
-**Known problems**:
-
-#. The analysis of image batches in PyJAMAS_ can generate interactive Jupyter_ notebooks. Interactivity in Jupyter_ notebooks relies on ipywidgets_, a package installed with PyJAMAS_. Please, check the ipywidgets_ documentation if you have issues with interactivity in notebooks (e.g. there are no interactive features). Most often the following steps are sufficient to fix any issues:
-
-   a. Download and install the Nodejs_ JavaScript runtime.
-
-   b. Open a new terminal and execute the following command for JupyterLab:
-
-   .. code-block:: bash
-
-    $ jupyter labextension install @jupyter-widgets/jupyterlab-manager
-
-   or this one for Jupyter Notebook:
-
-   .. code-block:: bash
-
-    $ jupyter nbextension enable --py widgetsnbextension
-
-   c. Reopen your Jupyter_ server.
-
-Using virtual environments
-==========================
-
-Virtual environments allow isolation of Python_ packages, preventing interference and incompatibilities between different package dependencies and versions thereof.
-
-PyJAMAS_ can be used inside a virtual environment. We strongly recommend the use of uv_ environments.
-
-*uv*
-****
-
-Download and install uv_. In a terminal, create a virtual environment with:
+To run PyJAMAS_, open a terminal and type:
 
 .. code-block:: bash
 
- $ uv venv envpyjamas --python 3.11
+ $ pyjamas
 
-substituting *3.11* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the path of the folder that will store the virtual environment. Note that the folder will be created if it did not exist.
-
-Next, activate the environment. In MacOS or Linux, use:
+PyJAMAS_ can be run from the source code (which can be downloaded at https://bitbucket.org/rfg_lab/pyjamas) by opening a terminal, navigating to the folder that contains the code, and typing:
 
 .. code-block:: bash
 
- $ source envpyjamas/.venv/bin/activate
-
-and in Windows:
-
-.. code-block:: bash
-
- $ envpyjamas\Scripts\activate
-
-Now you may proceed with the download and installation of PyJAMAS_:
-
-.. code-block:: bash
-
- $ uv pip install pyjamas-rfglab
-
-*conda*
-*******
-
-Download and install anaconda_, miniconda_ or mamba_. In a terminal or an anaconda_ power shell, create a virtual environment with:
-
-.. code-block:: bash
-
- $ conda create -n envpyjamas python=3.11
-
-substituting *3.11* with the version of the Python_ interpreter that you would like to use, and *envpyjamas* with the name of the virtual environment. If you use mamba_, use *mamba* instead of *conda*.
-
-anaconda_ stores virtual environments within the folder that contains the anaconda_ distribution. You can find the location of your virtual environment with:
-
-.. code-block:: bash
-
- $ conda info --envs
-
-
-Next, activate the environment with:
-
-.. code-block:: bash
-
- $ conda activate envpyjamas
-
-Now you may proceed with the download and installation of PyJAMAS_ as above, using *python* as the name of the Python_ interpreter.
-
-You can deactivate the virtual environment at any time with:
-
-.. code-block:: bash
-
- $ conda deactivate
+ $ python -m pyjamas.pjscore
