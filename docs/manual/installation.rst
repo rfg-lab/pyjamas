@@ -82,9 +82,25 @@ b. Download and install the CUDA Toolkit (https://developer.nvidia.com/cuda-tool
 
 c. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
 
-==============
+================
+Running PyJAMAS_
+================
+
+To run PyJAMAS_, open a terminal and type:
+
+.. code-block:: bash
+
+ $ pyjamas
+
+PyJAMAS_ can be run from the source code (which can be downloaded at https://bitbucket.org/rfg_lab/pyjamas) by opening a terminal, navigating to the folder that contains the code, and typing:
+
+.. code-block:: bash
+
+ $ python -m pyjamas.pjscore
+
+--------------
 Known problems
-==============
+--------------
 
 **GENERAL**
 
@@ -140,18 +156,3 @@ Known problems
 .. code-block:: bash
 
  $ python –m pip install --user --no-cache-dir -U pyjamas-rfglab
-
-
-**RUNNING PyJAMAS**
-
-To run PyJAMAS_, open a terminal and type:
-
-.. code-block:: bash
-
- $ pyjamas
-
-PyJAMAS_ can be run from the source code (which can be downloaded at https://bitbucket.org/rfg_lab/pyjamas) by opening a terminal, navigating to the folder that contains the code, and typing:
-
-.. code-block:: bash
-
- $ python -m pyjamas.pjscore
