@@ -26,6 +26,7 @@
 
 # without these two instructions, pytest seg-faults with "Garbage-collecting" as the error message when running test_cbBatchMeasure
 import gc
+
 gc.disable()
 
 import os
@@ -39,15 +40,55 @@ PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
 os.makedirs(pjsfixtures.TMP_DIR, exist_ok=True)
 PyJAMAS_FIXTURE.options.cbSetCWD(pjsfixtures.TMP_DIR)
 
+
 @pytest.mark.usefixtures("image_fixture")
 @pytest.mark.usefixtures("pjsannotationspath_fixture")
 def test_cbDeleteAllFiducials(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)  # loads a sample image
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])  # loads sample annotations
 
-    assert len(PyJAMAS_FIXTURE.fiducials[0]) > 0  # checking that fiducials are present in the first time point after loading annotation fixture
+    assert len(PyJAMAS_FIXTURE.fiducials[
+                   0]) > 0  # checking that fiducials are present in the first time point after loading annotation fixture
     assert len(PyJAMAS_FIXTURE.polylines[0]) > 0  # checking that polylines are present in the first time point
     assert PyJAMAS_FIXTURE.annotations.cbDeleteAllFiducials()  # checking that the function runs and returns True (success!!)
     assert len(PyJAMAS_FIXTURE.fiducials[0]) == 0  # checking that fiducials have been deleted in the first time point
     assert len(PyJAMAS_FIXTURE.fiducials[-1]) == 0  # and in the last
     assert len(PyJAMAS_FIXTURE.polylines[0]) > 0  # but polylines are still there
+
+
+def test_cbNoAnn():
+    assert PyJAMAS_FIXTURE.annotations.cbNoAnn()
+    assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.no_annotations
+
+
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
+def test_cbHideAnn(image_fixture, pjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)  # loads a sample image
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])  # loads sample annotations
+
+    assert PyJAMAS_FIXTURE.annotations.cbHideAnn()
+    assert not PyJAMAS_FIXTURE.show_annotations
+    PyJAMAS_FIXTURE.annotations.cbHideAnn()
+
+def test_cbFiducials():
+    assert PyJAMAS_FIXTURE.annotations.cbFiducials()
+    assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.fiducial_annotations
+
+def test_cbRectangles():
+    assert PyJAMAS_FIXTURE.annotations.cbRectangles()
+    assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.rectangle_annotations
+
+def test_cbPolylines():
+    assert PyJAMAS_FIXTURE.annotations.cbPolylines()
+    assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.polyline_annotations
+
+def test_cbLiveWire():
+    assert PyJAMAS_FIXTURE.annotations.cbLiveWire()
+    assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.livewire_annotations
+
+def test_cbInflateBalloon():
+    assert PyJAMAS_FIXTURE.annotations.cbInflateBalloon()
+    assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.inflate_balloon
+
+
