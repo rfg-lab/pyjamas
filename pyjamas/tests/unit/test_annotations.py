@@ -27,6 +27,8 @@
 # without these two instructions, pytest seg-faults with "Garbage-collecting" as the error message when running test_cbBatchMeasure
 import gc
 
+import numpy
+
 gc.disable()
 
 import os
@@ -34,6 +36,7 @@ import os
 import pytest
 
 from pyjamas.pjscore import PyJAMAS
+from pyjamas.rutils import RUtils
 import pyjamas.tests.unit.pjsfixtures as pjsfixtures
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
@@ -71,24 +74,48 @@ def test_cbHideAnn(image_fixture, pjsannotationspath_fixture):
     assert not PyJAMAS_FIXTURE.show_annotations
     PyJAMAS_FIXTURE.annotations.cbHideAnn()
 
+
 def test_cbFiducials():
     assert PyJAMAS_FIXTURE.annotations.cbFiducials()
     assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.fiducial_annotations
+
 
 def test_cbRectangles():
     assert PyJAMAS_FIXTURE.annotations.cbRectangles()
     assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.rectangle_annotations
 
+
 def test_cbPolylines():
     assert PyJAMAS_FIXTURE.annotations.cbPolylines()
     assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.polyline_annotations
 
+
 def test_cbLiveWire():
     assert PyJAMAS_FIXTURE.annotations.cbLiveWire()
     assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.livewire_annotations
+
 
 def test_cbInflateBalloon():
     assert PyJAMAS_FIXTURE.annotations.cbInflateBalloon()
     assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.inflate_balloon
 
 
+def test_cbCopyPolyline():
+    assert PyJAMAS_FIXTURE.annotations.cbCopyPolyline()
+    assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.copy_polyline
+
+
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
+def test_cbPastePolyline(image_fixture, pjsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)  # loads a sample image
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])  # loads sample annotations
+
+    PyJAMAS_FIXTURE._copied_poly_ = PyJAMAS_FIXTURE.polylines[0][0]
+    assert PyJAMAS_FIXTURE.annotations.cbPastePolyline(False)
+    assert PyJAMAS_FIXTURE.polylines[0][0] == PyJAMAS_FIXTURE.polylines[0][-1]
+
+    PyJAMAS_FIXTURE._copied_poly_ = PyJAMAS_FIXTURE.polylines[0][0]
+    assert PyJAMAS_FIXTURE.annotations.cbPastePolyline(True)
+    assert numpy.all((RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][0]) + PyJAMAS_FIXTURE.annotations.PIX_SHIFT) ==
+                     RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][-1]))
