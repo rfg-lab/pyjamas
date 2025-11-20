@@ -28,6 +28,8 @@
 import gc
 
 import numpy
+import PyQt6.QtCore as QtCore
+import PyQt6.QtGui as QtGui
 
 gc.disable()
 
@@ -38,6 +40,8 @@ import pytest
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.rutils import RUtils
 import pyjamas.tests.unit.pjsfixtures as pjsfixtures
+
+pytest_plugins = ('pytest-qt',)
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
 os.makedirs(pjsfixtures.TMP_DIR, exist_ok=True)
@@ -59,10 +63,36 @@ def test_cbDeleteAllFiducials(image_fixture, pjsannotationspath_fixture):
     assert len(PyJAMAS_FIXTURE.polylines[0]) > 0  # but polylines are still there
 
 
-def test_cbNoAnn():
+@pytest.mark.parametrize(["arow", "acol"], pjsfixtures.A_FEW_ROW_COL_COORDINATES)
+def test_cbNoAnn(qtbot, arow, acol):
+    PyJAMAS_FIXTURE.gView.viewport().setMouseTracking(True)
+    PyJAMAS_FIXTURE.gView.viewport().setAttribute(QtCore.Qt.WidgetAttribute.WA_Hover)
     assert PyJAMAS_FIXTURE.annotations.cbNoAnn()
     assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.no_annotations
 
+    viewport = PyJAMAS_FIXTURE.gView.viewport()
+
+    row = arow
+    col = acol
+
+    pos = QtCore.QPointF(col, row+16)  # this magic number here is to account for spacing introduced somewhere (menu bar)?
+
+    # Create a HoverMove event instead
+    mouse_event = QtGui.QMouseEvent(
+        QtCore.QEvent.Type.MouseMove,
+        pos,  # new position
+        QtCore.Qt.MouseButton.NoButton,
+        QtCore.Qt.MouseButton.NoButton,
+        QtCore.Qt.KeyboardModifier.NoModifier
+    )
+    QtCore.QCoreApplication.postEvent(viewport, mouse_event)
+
+    qtbot.wait(100)
+    QtCore.QCoreApplication.processEvents()
+
+    statusbar_text = PyJAMAS_FIXTURE.statusbar.currentMessage()
+
+    assert int(statusbar_text[statusbar_text.find(":")+1:]) == PyJAMAS_FIXTURE.imagedata[row, col]
 
 @pytest.mark.usefixtures("image_fixture")
 @pytest.mark.usefixtures("pjsannotationspath_fixture")
@@ -70,8 +100,19 @@ def test_cbHideAnn(image_fixture, pjsannotationspath_fixture):
     PyJAMAS_FIXTURE.io.cbLoadArray(image_fixture)  # loads a sample image
     PyJAMAS_FIXTURE.io.cbLoadAnnotations([pjsannotationspath_fixture])  # loads sample annotations
 
+    # assert annotations visible
+    assert PyJAMAS_FIXTURE.show_annotations
+    assert len(PyJAMAS_FIXTURE.gScene.items()) > 0
+
+    # assert annotations invisible
     assert PyJAMAS_FIXTURE.annotations.cbHideAnn()
     assert not PyJAMAS_FIXTURE.show_annotations
+
+    print(f"the remaining item is {PyJAMAS_FIXTURE.gScene.items()[0]}")
+
+    assert len(PyJAMAS_FIXTURE.gScene.items()) == 1  # the actual image is an QGraphicsItem
+
+
     PyJAMAS_FIXTURE.annotations.cbHideAnn()
 
 
@@ -119,3 +160,9 @@ def test_cbPastePolyline(image_fixture, pjsannotationspath_fixture):
     assert PyJAMAS_FIXTURE.annotations.cbPastePolyline(True)
     assert numpy.all((RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][0]) + PyJAMAS_FIXTURE.annotations.PIX_SHIFT) ==
                      RUtils.qpolygonf2ndarray(PyJAMAS_FIXTURE.polylines[0][-1]))
+
+@pytest.mark.usefixtures("image_fixture")
+@pytest.mark.usefixtures("pjsannotationspath_fixture")
+def test_cbMovePolyline(image_fixture, pjsannotationspath_fixture):
+    assert PyJAMAS_FIXTURE.annotations.cbMovePolyline()
+    assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.move_polyline
