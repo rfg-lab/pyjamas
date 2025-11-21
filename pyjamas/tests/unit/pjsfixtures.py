@@ -67,6 +67,7 @@ PUNCTA_THRESHOLD: int = 50
 PUNCTA_MAX_SIZE_MERGE: int = 20
 CONFIG_PATH: str = 'sample_config.toml'
 TRAINSET_DIR: str = 'train_nnet'
+A_FEW_ROW_COL_COORDINATES: List[Tuple[int, int]] = [(0, 0), (10, 20), (20, 10), (160, 344)]
 
 @pytest.fixture
 def image_fixture():
