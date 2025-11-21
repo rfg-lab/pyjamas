@@ -65,6 +65,8 @@ def test_cbDeleteAllFiducials(image_fixture, pjsannotationspath_fixture):
 
 @pytest.mark.parametrize(["arow", "acol"], pjsfixtures.A_FEW_ROW_COL_COORDINATES)
 def test_cbNoAnn(qtbot, arow, acol):
+    PyJAMAS_FIXTURE.io.cbLoadTimeSeries(PyJAMAS_FIXTURE.logo_path)
+
     PyJAMAS_FIXTURE.gView.viewport().setMouseTracking(True)
     PyJAMAS_FIXTURE.gView.viewport().setAttribute(QtCore.Qt.WidgetAttribute.WA_Hover)
     assert PyJAMAS_FIXTURE.annotations.cbNoAnn()
@@ -107,8 +109,6 @@ def test_cbHideAnn(image_fixture, pjsannotationspath_fixture):
     # assert annotations invisible
     assert PyJAMAS_FIXTURE.annotations.cbHideAnn()
     assert not PyJAMAS_FIXTURE.show_annotations
-
-    print(f"the remaining item is {PyJAMAS_FIXTURE.gScene.items()[0]}")
 
     assert len(PyJAMAS_FIXTURE.gScene.items()) == 1  # the actual image is an QGraphicsItem
 
