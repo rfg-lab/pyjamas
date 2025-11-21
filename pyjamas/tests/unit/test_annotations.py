@@ -112,14 +112,65 @@ def test_cbHideAnn(image_fixture, pjsannotationspath_fixture):
 
     assert len(PyJAMAS_FIXTURE.gScene.items()) == 1  # the actual image is an QGraphicsItem
 
-
     PyJAMAS_FIXTURE.annotations.cbHideAnn()
 
 
-def test_cbFiducials():
+@pytest.mark.parametrize(["arow", "acol"], pjsfixtures.A_FEW_ROW_COL_COORDINATES)
+def test_cbFiducials(qtbot, arow, acol):
     assert PyJAMAS_FIXTURE.annotations.cbFiducials()
     assert PyJAMAS_FIXTURE.annotation_mode == PyJAMAS.fiducial_annotations
 
+    len_fiducials = len(PyJAMAS_FIXTURE.fiducials[0])
+    len_graphicitems = len(PyJAMAS_FIXTURE.gScene.items())
+
+    viewport = PyJAMAS_FIXTURE.gView.viewport()
+
+    row = arow
+    col = acol
+
+    pos = QtCore.QPointF(col, row+16)  # this magic number here is to account for spacing introduced somewhere (menu bar)?
+
+    mouse_event = QtGui.QMouseEvent(
+        QtCore.QEvent.Type.MouseButtonPress,
+        pos,  # new position
+        QtCore.Qt.MouseButton.NoButton,  # not checked in pjseventfilter.
+        QtCore.Qt.MouseButton.LeftButton,  # checked in pjseventfilter.
+        QtCore.Qt.KeyboardModifier.NoModifier
+    )
+    QtCore.QCoreApplication.postEvent(viewport, mouse_event)
+
+    QtCore.QCoreApplication.processEvents()
+    qtbot.wait(100)
+
+    assert len(PyJAMAS_FIXTURE.fiducials[0]) == len_fiducials+1
+    assert len(PyJAMAS_FIXTURE.gScene.items()) == len_graphicitems+1
+
+    mouse_event = QtGui.QMouseEvent(
+        QtCore.QEvent.Type.MouseMove,
+        pos,  # new position
+        QtCore.Qt.MouseButton.NoButton,  # not checked in pjseventfilter.
+        QtCore.Qt.MouseButton.NoButton,  # checked in pjseventfilter.
+        QtCore.Qt.KeyboardModifier.NoModifier
+    )
+    QtCore.QCoreApplication.postEvent(viewport, mouse_event)
+
+    QtCore.QCoreApplication.processEvents()
+    qtbot.wait(100)
+
+    mouse_event = QtGui.QMouseEvent(
+        QtCore.QEvent.Type.MouseButtonPress,
+        pos,  # new position
+        QtCore.Qt.MouseButton.NoButton,  # not checked in pjseventfilter.
+        QtCore.Qt.MouseButton.RightButton,  # checked in pjseventfilter.
+        QtCore.Qt.KeyboardModifier.NoModifier
+    )
+    QtCore.QCoreApplication.postEvent(viewport, mouse_event)
+
+    QtCore.QCoreApplication.processEvents()
+    qtbot.wait(100)
+
+    assert len(PyJAMAS_FIXTURE.fiducials[0]) == len_fiducials
+    assert len(PyJAMAS_FIXTURE.gScene.items()) == len_graphicitems
 
 def test_cbRectangles():
     assert PyJAMAS_FIXTURE.annotations.cbRectangles()
