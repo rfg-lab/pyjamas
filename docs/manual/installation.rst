@@ -46,7 +46,7 @@ Follow the steps below to install PyJAMAS_.
 
      $ source envpyjamas/bin/activate
 
-   and in Windows:
+   and in Windows (please note that we **STRONGLY** recommend using the Windows Subsystem for Linux--WSL2--, and then you can follow the Linux instructions and be saved from a world of pain):
 
    .. code-block:: bash
 
