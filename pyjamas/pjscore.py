@@ -21,8 +21,10 @@ from functools import partial
 import os
 import re
 
+os.environ['KERAS_BACKEND'] = 'torch'
+
 # GPU initialization (Windows only).
-# Needs to be up here to load before tensorflow is imported through the pyjamas imports.
+# Needs to be up here to load before keras is imported through the pyjamas imports.
 if os.name == 'nt':
     try:
         os.add_dll_directory(os.environ['CUDA_PATH'] + "\\bin")

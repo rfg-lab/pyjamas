@@ -70,7 +70,7 @@ pygments_style = 'colorful'
 # Mock imports
 autodoc_mock_imports = ['cv2', 'ipywidgets', 'joblib', 'lxml', 'matplotlib', 'nbformat', 'networkx', 'numba', 'numpy',
                         'pandas', 'PyQt6', 'pyjamas-rfglab', 'scipy', 'seaborn', 'shapely', 'skimage', 'sklearn',
-                        'tensorflow', "tomlkit"]
+                        "tomlkit", "torch"]
 
 # -- Options for HTML output -------------------------------------------------
 

@@ -29,12 +29,12 @@ import skimage.morphology as sm
 import skimage.segmentation as ss
 import skimage.transform as st
 
-import tensorflow as tf
-import tensorflow.keras.backend as kb
-import tensorflow.keras.models as km
-import tensorflow.keras.optimizers as ko
-import tensorflow.keras.utils as ku
-import tensorflow.keras.callbacks as kc
+import keras
+import keras.backend as kb
+import keras.models as km
+import keras.optimizers as ko
+import keras.utils as ku
+import keras.callbacks as kc
 
 import pyjamas.pjscore
 from pyjamas.rimage.rimml.rimml import rimml
@@ -115,17 +115,17 @@ class rimneuralnet(rimml):
         part of the model's computational graph itself.
         Parameters
         ----------
-        target : tf.tensor
+        target : keras.tensor
             A tensor corresponding to the true labels of an image.
-        output : tf.tensor
+        output : keras.tensor
             Model output
         Returns
         -------
-        tf.tensor
+        keras.tensor
             A tensor holding the aggregated loss.
         """
-        return - tf.reduce_sum(target * output,
-                               len(output.get_shape()) - 1)
+        return - keras.ops.sum(target * output,
+                               len(output.shape) - 1)
 
     def fit(self):
         self._process_training_data()

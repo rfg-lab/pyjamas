@@ -12,48 +12,18 @@ with app.setup:
     from tqdm import tqdm
     import numpy as np
     import matplotlib.pyplot as plt
-    from skimage import draw
-    from skimage.io import imread, imshow, imread_collection, concatenate_images
+    from skimage.io import imread
     from skimage.transform import resize
     from skimage.morphology import label, binary_erosion, disk
     from skimage.segmentation import find_boundaries
-    from joblib import Parallel, delayed
-
-    import sys
     import random
     import warnings
-    import pandas as pd
-    from itertools import chain
-    import tensorflow as tf
-    import tensorflow.keras.backend as kb
-    import tensorflow.keras.utils as ku
-    import tensorflow.keras.callbacks as kc
-    from tensorflow.keras.metrics import MeanIoU
-    from tensorflow.keras.models import Model, load_model
-    from tensorflow.keras.layers import Input
-    from tensorflow.keras.layers import Dropout, Lambda
-    from tensorflow.keras.layers import Conv2D, Conv2DTranspose
-    from tensorflow.keras.layers import MaxPooling2D
-    from tensorflow.keras.layers import Lambda
-    from tensorflow.keras.layers import concatenate
-    from tensorflow.keras.layers import multiply
-    from tensorflow.keras.optimizers import Adam
-    from tensorflow.keras.preprocessing import image
-    from tensorflow.keras import backend as kb
-    from tensorflow.keras import layers as kl
-
-
-@app.cell
-def _(mo):
-    mo.md(r"""First, downgrade tensorflow to v2.15. Afterwards, you will have to restart the runtime before continuing with the notebook.""")
-    return
-
-
-@app.cell
-def _():
-    import subprocess
-    subprocess.run(["pip", "install", "tensorflow==2.15"])
-    return (subprocess,)
+    import keras
+    import keras.utils as ku
+    import keras.callbacks as kc
+    from keras.models import Model
+    from keras import backend as kb
+    from keras import layers as kl
 
 
 @app.cell
@@ -306,7 +276,7 @@ def _(img_channels, img_height, img_width, test_path, train_path):
     X_train, Y_train, W_train, scaler = process_training_data(train_path, img_height, img_width, img_channels)
     X_test, Y_test, W_test, _ = process_training_data(test_path, img_height, img_width, img_channels, scaler)
 
-    _epsilon = tf.convert_to_tensor(kb.epsilon(), np.float32)
+    _epsilon = keras.ops.convert_to_tensor(kb.epsilon(), np.float32)
     return W_train, X_test, X_train, Y_test, Y_train, scaler
 
 
@@ -324,17 +294,17 @@ def pixelwise_loss(target, output):
     part of the model's computational graph itself.
     Parameters
     ----------
-    target : tf.tensor
+    target : keras tensor
         A tensor corresponding to the true labels of an image.
-    output : tf.tensor
+    output : keras tensor
         Model output
     Returns
     -------
-    tf.tensor
+    keras tensor
         A tensor holding the aggregated loss.
     """
-    return - tf.reduce_sum(target * output,
-                           len(output.get_shape()) - 1)
+    return - keras.ops.sum(target * output,
+                           len(output.shape) - 1)
 
 
 @app.cell
@@ -346,10 +316,10 @@ def _(mo):
 @app.function
 def make_weighted_loss_unet(input_shape, n_classes):
     # two inputs, one for the image and one for the weight maps
-    ip = tf.keras.Input(shape=input_shape, name="image_input")
+    ip = keras.Input(shape=input_shape, name="image_input")
     # the shape of the weight maps has to be such that it can be element-wise
     # multiplied to the softmax output.
-    weight_ip = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
+    weight_ip = keras.Input(shape=input_shape[:2] + (n_classes,))
 
     # adding the layers
     conv1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(ip)
@@ -405,8 +375,8 @@ def make_weighted_loss_unet(input_shape, n_classes):
     # Add a few non trainable layers to mimic the computation of the crossentropy
     # loss, so that the actual loss function just has to peform the
     # aggregation.
-    c11 = kl.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
-    c11 = kl.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
+    c11 = kl.Lambda(lambda x: x / keras.ops.sum(x, len(x.shape) - 1, True))(c10)
+    c11 = kl.Lambda(lambda x: keras.ops.clip(x, _epsilon, 1. - _epsilon))(c11)
     c11 = kl.Lambda(lambda x: kb.log(x))(c11)
     weighted_sm = kl.multiply([c11, weight_ip])
 
@@ -476,7 +446,7 @@ def _(
     model = make_weighted_loss_unet((img_height, img_width, img_channels), 2)
     callbacks = build_callbacks(early_stopper, lr_scheduler, model_checkpoint, logging, validation_split)
 
-    adam = tf.keras.optimizers.Adam(learning_rate=learning_rate)
+    adam = keras.optimizers.Adam(learning_rate=learning_rate)
     model.compile(adam, loss=pixelwise_loss)
 
     history = model.fit([X_train, W_train], Y_train, batch_size=mini_batch_size, epochs=epochs, validation_split=validation_split, callbacks=callbacks)

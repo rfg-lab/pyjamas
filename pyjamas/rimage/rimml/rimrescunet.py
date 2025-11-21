@@ -22,16 +22,13 @@ from typing import Optional, Tuple
 import skimage.io as sio
 import skimage.morphology as sm
 import skimage.measure as sme
-import skimage.segmentation as ss
 import skimage.transform as st
 import scipy.ndimage as ndimage
 
-import tensorflow as tf
-import tensorflow.keras.backend as kb
-import tensorflow.keras.layers as kl
-import tensorflow.keras.models as km
-import tensorflow.keras.optimizers as ko
-import tensorflow.keras.utils as ku
+import keras
+import keras.backend as kb
+import keras.layers as kl
+import keras.models as km
 import numpy
 
 import pyjamas.pjscore
@@ -54,15 +51,15 @@ class ReSCUNet(rimneuralnet):
             self.step_sz = (self.step_sz, self.step_sz)
 
     def build_network(self, input_shape: Tuple, n_classes: int) -> km.Model:
-        _epsilon = tf.convert_to_tensor(kb.epsilon(), numpy.float32)
+        _epsilon = keras.ops.convert_to_tensor(kb.epsilon(), numpy.float32)
 
         # several input layers for data preprocessing steps
-        input_layer = tf.keras.Input(shape=input_shape, name="image_input")
+        input_layer = keras.Input(shape=input_shape, name="image_input")
 
         # the shape of the weight maps has to be such that it can be element-wise
         # multiplied to the softmax output.
-        weight_input_layer = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
-        mask_input_layer = tf.keras.Input(shape=input_shape, name="mask_input")
+        weight_input_layer = keras.Input(shape=input_shape[:2] + (n_classes,))
+        mask_input_layer = keras.Input(shape=input_shape, name="mask_input")
 
         # ensure that the concatenation level is between 0 to 4, inclusive
         if self.concatenation_level < 0 or self.concatenation_level > 4:
@@ -180,8 +177,8 @@ class ReSCUNet(rimneuralnet):
 
         # Add a few non-trainable layers to mimic the computation of the cross-entropy loss,
         # so that the actual loss function just has to perform the aggregation.
-        c11 = kl.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
-        c11 = kl.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
+        c11 = kl.Lambda(lambda x: x / keras.ops.sum(x, len(x.shape) - 1, True))(c10)
+        c11 = kl.Lambda(lambda x: keras.ops.clip(x, _epsilon, 1. - _epsilon))(c11)
         c11 = kl.Lambda(lambda x: kb.log(x))(c11)
         weighted_sm = kl.multiply([c11, weight_input_layer])
 

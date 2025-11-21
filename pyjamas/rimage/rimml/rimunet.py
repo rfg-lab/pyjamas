@@ -16,20 +16,13 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-import os
 from typing import Optional, Tuple
 
-import matplotlib.pyplot as plt
-import skimage.io as sio
 import skimage.morphology as sm
-import skimage.segmentation as ss
-import skimage.transform as st
-import tensorflow as tf
-import tensorflow.keras.backend as kb
-import tensorflow.keras.layers as kl
-import tensorflow.keras.models as km
-import tensorflow.keras.optimizers as ko
-import tensorflow.keras.utils as ku
+import keras
+import keras.backend as kb
+import keras.layers as kl
+import keras.models as km
 import numpy
 
 import pyjamas.pjscore
@@ -48,13 +41,13 @@ class UNet(rimneuralnet):
         super().__init__(parameters)
 
     def build_network(self, input_shape: Tuple, n_classes: int) -> km.Model:
-        _epsilon = tf.convert_to_tensor(kb.epsilon(), numpy.float32)
+        _epsilon = keras.ops.convert_to_tensor(kb.epsilon(), numpy.float32)
 
         # two inputs, one for the image and one for the weight maps
-        ip = tf.keras.Input(shape=input_shape, name="image_input")
+        ip = keras.Input(shape=input_shape, name="image_input")
         # the shape of the weight maps has to be such that it can be element-wise
         # multiplied to the softmax output.
-        weight_ip = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
+        weight_ip = keras.Input(shape=input_shape[:2] + (n_classes,))
 
         # adding the layers
         conv1 = kl.Conv2D(64, 3, activation='relu', padding='same', kernel_initializer='he_normal')(ip)
@@ -111,8 +104,8 @@ class UNet(rimneuralnet):
         # Add a few non trainable layers to mimic the computation of the crossentropy
         # loss, so that the actual loss function just has to perform the
         # aggregation.
-        c11 = kl.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
-        c11 = kl.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
+        c11 = kl.Lambda(lambda x: x / keras.ops.sum(x, len(x.shape) - 1, True))(c10)
+        c11 = kl.Lambda(lambda x: keras.ops.clip(x, _epsilon, 1. - _epsilon))(c11)
         c11 = kl.Lambda(lambda x: kb.log(x))(c11)
         weighted_sm = kl.multiply([c11, weight_ip])
 
