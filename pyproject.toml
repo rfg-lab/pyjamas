@@ -31,6 +31,7 @@ dependencies = [
     "ipywidgets>=8.0.4",
     "joblib>=1.2.0",
     "lxml>=4.9.2",
+    "keras>=3.12.0",
     "marimo == 0.14.17",
     "matplotlib>=3.7.1",
     "nbformat>=5.7.0",
