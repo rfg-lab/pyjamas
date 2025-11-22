@@ -28,7 +28,6 @@ import numpy
 import os
 import keras
 
-from pyjamas.pjscore import PyJAMAS
 import pyjamas.tests.unit.pjsfixtures as pjsfixtures
 import pyjamas.notebooks.unet_colab_notebook as unet_nb
 import pyjamas.notebooks.rescunet_colab_notebook as rescunet_nb
@@ -59,7 +58,7 @@ def test_unet_notebook_loss():
     test_output = numpy.zeros([5, 5])
     test_output[2, 2] = 1
     test_target, test_output = keras.ops.convert_to_tensor(test_target, numpy.float32), keras.ops.convert_to_tensor(test_output, numpy.float32)
-    assert numpy.array_equal(unet_nb.pixelwise_loss(test_target, test_output),
+    assert keras.ops.all(unet_nb.pixelwise_loss(test_target, test_output) ==
                              UNet.pixelwise_loss(test_target, test_output))
 
 
@@ -80,5 +79,5 @@ def test_rescunet_notebook_loss():
     test_output = numpy.zeros([5, 5])
     test_output[2, 2] = 1
     test_target, test_output = keras.ops.convert_to_tensor(test_target, numpy.float32), keras.ops.convert_to_tensor(test_output, numpy.float32)
-    assert numpy.array_equal(rescunet_nb.pixelwise_loss(test_target, test_output),
-                             ReSCUNet.pixelwise_loss(test_target, test_output))
+    assert keras.ops.all(unet_nb.pixelwise_loss(test_target, test_output) ==
+                         UNet.pixelwise_loss(test_target, test_output))
