@@ -106,7 +106,7 @@ class UNet(rimneuralnet):
         # aggregation.
         c11 = kl.Lambda(lambda x: x / keras.ops.sum(x, len(x.shape) - 1, True))(c10)
         c11 = kl.Lambda(lambda x: keras.ops.clip(x, _epsilon, 1. - _epsilon))(c11)
-        c11 = kl.Lambda(lambda x: kb.log(x))(c11)
+        c11 = kl.Lambda(lambda x: keras.ops.log(x))(c11)
         weighted_sm = kl.multiply([c11, weight_ip])
 
         return km.Model(inputs=[ip, weight_ip], outputs=[weighted_sm])

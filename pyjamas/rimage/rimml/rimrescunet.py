@@ -31,11 +31,9 @@ import keras.layers as kl
 import keras.models as km
 import numpy
 
-import pyjamas.pjscore
 from pyjamas.rimage.rimml.classifier_types import classifier_types
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
-from pyjamas.rutils import RUtils
 
 
 class ReSCUNet(rimneuralnet):
@@ -179,7 +177,7 @@ class ReSCUNet(rimneuralnet):
         # so that the actual loss function just has to perform the aggregation.
         c11 = kl.Lambda(lambda x: x / keras.ops.sum(x, len(x.shape) - 1, True))(c10)
         c11 = kl.Lambda(lambda x: keras.ops.clip(x, _epsilon, 1. - _epsilon))(c11)
-        c11 = kl.Lambda(lambda x: kb.log(x))(c11)
+        c11 = kl.Lambda(lambda x: keras.ops.log(x))(c11)
         weighted_sm = kl.multiply([c11, weight_input_layer])
 
         return km.Model(inputs=[input_layer, weight_input_layer, mask_input_layer], outputs=[weighted_sm])

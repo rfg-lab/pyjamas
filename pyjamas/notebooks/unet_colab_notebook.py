@@ -6,7 +6,6 @@ app = marimo.App(width="full")
 with app.setup:
     # Initialization code that runs before all other cells
     import os
-    from typing import Optional, Tuple
     import pickle
     import gzip
     from tqdm import tqdm
@@ -377,7 +376,7 @@ def make_weighted_loss_unet(input_shape, n_classes):
     # aggregation.
     c11 = kl.Lambda(lambda x: x / keras.ops.sum(x, len(x.shape) - 1, True))(c10)
     c11 = kl.Lambda(lambda x: keras.ops.clip(x, _epsilon, 1. - _epsilon))(c11)
-    c11 = kl.Lambda(lambda x: kb.log(x))(c11)
+    c11 = kl.Lambda(lambda x: keras.ops.log(x))(c11)
     weighted_sm = kl.multiply([c11, weight_ip])
 
     model = Model(inputs=[ip, weight_ip], outputs=[weighted_sm])
