@@ -231,7 +231,7 @@ class ReSCUNet(rimneuralnet):
         image_input = self.classifier.get_layer('image_input').input
         prev_mask_input = self.classifier.get_layer('mask_input').input
         softmax_output = self.classifier.get_layer('unet-activation').output
-        predictor = kb.function([image_input, prev_mask_input], [softmax_output])
+        predictor = keras.Model(inputs=[image_input, prev_mask_input], outputs=softmax_output)
 
         testLabel = numpy.zeros(testImage.shape, dtype=bool)
         testProb = numpy.zeros(testImage.shape, dtype=bool)
@@ -245,13 +245,13 @@ class ReSCUNet(rimneuralnet):
             if numpy.sum(prev_mask_subimage) == 0:  # empty prev mask in this subimage, skip area
                 continue
 
-            yhat = predictor([numpy.expand_dims(animage, axis=0), numpy.expand_dims(prev_mask_subimage, axis=0)])[0]
-            yhat = numpy.argmax(yhat[0], axis=-1)
+            yhat = predictor([numpy.expand_dims(animage, axis=0), numpy.expand_dims(prev_mask_subimage, axis=0)], training=False)
+            yhat_class = numpy.argmax(yhat[0], axis=-1)
             p = numpy.amax(yhat[0], axis=-1)
 
             testLabel[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] \
                 = numpy.logical_or(testLabel[(therow - half_height):(therow + half_height),
-                                   (thecol - half_width):(thecol + half_width)], yhat)
+                                   (thecol - half_width):(thecol + half_width)], yhat_class)
             testProb[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] = p
 
         # perform postprocessing to fill holes and take only the one object that best matches the previous mask

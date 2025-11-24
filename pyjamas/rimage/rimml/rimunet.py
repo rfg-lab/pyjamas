@@ -24,11 +24,10 @@ import keras.backend as kb
 import keras.layers as kl
 import keras.models as km
 import numpy
+import torch
 
-import pyjamas.pjscore
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
-from pyjamas.rutils import RUtils
 from pyjamas.rimage.rimml.classifier_types import classifier_types
 
 
@@ -101,7 +100,7 @@ class UNet(rimneuralnet):
         c10 = kl.Conv2D(n_classes, 1, activation='softmax', kernel_initializer='he_normal', name="unet-activation")(
             conv9)
 
-        # Add a few non trainable layers to mimic the computation of the crossentropy
+        # Add a few non-trainable layers to mimic the computation of the cross-entropy
         # loss, so that the actual loss function just has to perform the
         # aggregation.
         c11 = kl.Lambda(lambda x: x / keras.ops.sum(x, len(x.shape) - 1, True))(c10)
@@ -120,29 +119,38 @@ class UNet(rimneuralnet):
 
         testImage = image / self.scaler
 
-        image_input = self.classifier.get_layer('image_input').input
+        image_input = self.classifier.input[0]
         softmax_output = self.classifier.get_layer('unet-activation').output
-        predictor = kb.function([image_input], [softmax_output])
+        predictor = keras.Model(inputs=image_input, outputs=softmax_output)
 
-        testLabel = numpy.zeros(testImage.shape, dtype=bool)
-        testProb = numpy.zeros(testImage.shape, dtype=bool)
-        half_width = int(self.train_image_size[1] / 2)
-        half_height = int(self.train_image_size[0] / 2)
+        with torch.no_grad():  # no gradient tracking (faster inference).
+            # Keep these on GPU as PyTorch tensors for faster computation
+            device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
+            testLabel = torch.zeros(testImage.shape, dtype=torch.bool, device=device)
+            testProb = torch.zeros(testImage.shape, dtype=torch.float32, device=device)
 
-        for animage, therow, thecol in rimutils.generate_subimages(testImage, self.train_image_size[0:2],
-                                                                   self.step_sz, True):
-            yhat = predictor([numpy.expand_dims(animage, axis=0)])[0]
-            yhat = numpy.argmax(yhat[0], axis=-1)
-            p = numpy.amax(yhat[0], axis=-1)
+            half_width = int(self.train_image_size[1] / 2)
+            half_height = int(self.train_image_size[0] / 2)
 
-            testLabel[(therow - half_height):(therow + half_height),
-            (thecol - half_width):(thecol + half_width)] = numpy.logical_or(
-                testLabel[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)],
-                yhat)
-            testProb[(therow - half_height):(therow + half_height),
-            (thecol - half_width):(thecol + half_width)] = p  # This is not really correct: one should select the probability that makes the pixel get its final value (or an average of those).
+            for animage, therow, thecol in rimutils.generate_subimages(testImage, self.train_image_size[0:2],
+                                                                       self.step_sz, True):
+                yhat = predictor(numpy.expand_dims(animage, axis=0), training=False)
 
-        if self.erosion_width is not None and self.erosion_width != 0:
+                yhat_class = torch.argmax(yhat[0], dim=-1)
+                p = torch.amax(yhat[0], dim=-1)
+
+                testLabel[(therow - half_height):(therow + half_height),
+                (thecol - half_width):(thecol + half_width)] = torch.logical_or(
+                    testLabel[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)],
+                    yhat_class)
+                testProb[(therow - half_height):(therow + half_height),
+                (thecol - half_width):(thecol + half_width)] = p
+
+            # Only convert to NumPy and leave the GPU at the very end
+            testLabel = testLabel.cpu().numpy()
+            testProb = testProb.cpu().numpy()
+
+        if (self.erosion_width is not None) and (self.erosion_width != 0):
             self.object_array = numpy.asarray(rimutils.extract_contours(
                 sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.erosion_width)), connectivity=1),
                             sm.square(self.erosion_width))), dtype=object)

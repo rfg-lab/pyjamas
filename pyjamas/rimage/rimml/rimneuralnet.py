@@ -37,6 +37,7 @@ import keras.callbacks as kc
 
 import torch
 from torch.utils.data import DataLoader, TensorDataset
+from torch.utils.tensorboard import SummaryWriter
 
 import pyjamas.pjscore
 from pyjamas.rimage.rimml.rimml import rimml
@@ -151,6 +152,14 @@ class rimneuralnet(rimml):
         inputs = self._get_training_inputs()
         callbacks = self._build_callbacks()
 
+        logs = {}
+        writer = None
+
+        if self.logging['active']:
+            log_dir = os.path.join(self.save_folder, 'logs')
+            os.makedirs(log_dir, exist_ok=True)
+            writer = SummaryWriter(log_dir)
+
         # Convert to torch tensors
         X_train = torch.tensor(inputs[0], dtype=torch.float32).to(self.device)
         W_train = torch.tensor(inputs[1], dtype=torch.float32).to(self.device)
@@ -229,11 +238,17 @@ class rimneuralnet(rimml):
                 monitor_loss = avg_train_loss
                 print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.4f}")
 
-            # Create logs dict for callbacks
             logs = {
                 'loss': avg_train_loss,
                 'val_loss': avg_val_loss if self.validation_split > 0 else None
             }
+
+            # Log to TensorBoard (if active)
+            if writer:
+                writer.add_scalar('Loss/train', avg_train_loss, epoch)
+                if self.validation_split > 0:
+                    writer.add_scalar('Loss/validation', avg_val_loss, epoch)
+                writer.add_scalar('Learning_rate', optimizer.param_groups[0]['lr'], epoch)
 
             # Handle Early Stopping
             if self.early_stopper['active']:
@@ -276,7 +291,11 @@ class rimneuralnet(rimml):
             if hasattr(callback, 'on_train_end'):
                 callback.on_train_end(logs)
 
+        if writer:
+            writer.close()
+
         return True
+
     def _process_training_data(self) -> bool:
         """
         Loads and scales training data and calculates weight maps.
@@ -387,10 +406,7 @@ class rimneuralnet(rimml):
         if self.lr_scheduler['active']:
             callbacks.append(kc.ReduceLROnPlateau(monitor='val_loss' if self.validation_split > 0 else 'train_loss',
                                                   **self.lr_scheduler['kwargs']))
-        #if self.logging['active']:
-        #    log_dir = os.path.join(self.save_folder, 'logs')
-        #    os.makedirs(log_dir, exist_ok=True)
-        #    callbacks.append(kc.TensorBoard(log_dir, **self.logging['kwargs']))
+
         if self.model_checkpoint['active']:  # add saving last so that it occurs after all other callback operations
             callbacks.append(SaveCallback(self, monitor='val_loss' if self.validation_split > 0 else 'train_loss',
                                           **self.model_checkpoint['kwargs']))
