@@ -30,11 +30,13 @@ import skimage.segmentation as ss
 import skimage.transform as st
 
 import keras
-import keras.backend as kb
 import keras.models as km
 import keras.optimizers as ko
 import keras.utils as ku
 import keras.callbacks as kc
+
+import torch
+from torch.utils.data import DataLoader, TensorDataset
 
 import pyjamas.pjscore
 from pyjamas.rimage.rimml.rimml import rimml
@@ -103,6 +105,14 @@ class rimneuralnet(rimml):
         if type(classifier_representation) is list:
             self.classifier.set_weights(classifier_representation)
 
+        self.device = None
+        if torch.backends.mps.is_available():
+            self.device = torch.device("mps")
+        elif torch.backends.cudnn.is_available():
+            self.device = torch.device("cudnn")
+        else:
+            self.device = torch.device("cpu")
+
     @abstractmethod
     def build_network(self, input_shape: Tuple, n_classes: int) -> km.Model:
         pass
@@ -127,15 +137,146 @@ class rimneuralnet(rimml):
         return - keras.ops.sum(target * output,
                                len(output.shape) - 1)
 
-    def fit(self):
+    """def fit(self):
         self._process_training_data()
         inputs = self._get_training_inputs()
         callbacks = self._build_callbacks()
 
         self.classifier.fit(inputs, self.Y_train, batch_size=self.mini_batch_size, epochs=self.epochs,
                             validation_split=self.validation_split, callbacks=callbacks if callbacks else None)
-        return True
+        return True"""
 
+    def fit(self):
+        self._process_training_data()
+        inputs = self._get_training_inputs()
+        callbacks = self._build_callbacks()
+
+        # Convert to torch tensors
+        X_train = torch.tensor(inputs[0], dtype=torch.float32).to(self.device)
+        W_train = torch.tensor(inputs[1], dtype=torch.float32).to(self.device)
+        Y_train = torch.tensor(self.Y_train, dtype=torch.float32).to(self.device)
+
+        # Split validation data
+        n_samples = len(X_train)
+        val_size = int(n_samples * self.validation_split)
+        train_size = n_samples - val_size
+
+        # Split data
+        train_X, val_X = X_train[:train_size], X_train[train_size:]
+        train_W, val_W = W_train[:train_size], W_train[train_size:]
+        train_Y, val_Y = Y_train[:train_size], Y_train[train_size:]
+
+        # Create DataLoaders
+        train_dataset = TensorDataset(train_X, train_W, train_Y)
+        train_loader = DataLoader(train_dataset, batch_size=self.mini_batch_size, shuffle=True)
+
+        if self.validation_split > 0 and val_size > 0:
+            val_dataset = TensorDataset(val_X, val_W, val_Y)
+            val_loader = DataLoader(val_dataset, batch_size=self.mini_batch_size, shuffle=False)
+
+        # Setup optimizer (keep the same learning rate)
+        optimizer = torch.optim.Adam(self.classifier.parameters(), lr=self.learning_rate)
+
+        # Initialize callback state
+        best_loss = float('inf')
+        patience_counter = 0
+        lr_patience_counter = 0
+
+        avg_val_loss = 0.
+        avg_train_loss = 0.
+
+        # Training loop
+        for epoch in range(self.epochs):
+            # Training phase
+            self.classifier.train()
+            train_loss = 0.0
+            n_train_batches = 0
+
+            for batch_X, batch_W, batch_Y in train_loader:
+                optimizer.zero_grad()
+
+                # Forward pass - note your model expects [X, W] as inputs
+                outputs = self.classifier([batch_X, batch_W])
+
+                # Your custom loss (already includes the weight map in the output)
+                loss = -torch.sum(batch_Y * outputs, dim=-1).mean()
+
+                loss.backward()
+                optimizer.step()
+
+                train_loss += loss.item()
+                n_train_batches += 1
+
+            avg_train_loss = train_loss / n_train_batches
+
+            # Validation phase
+            if self.validation_split > 0 and val_size > 0:
+                self.classifier.eval()
+                val_loss = 0.0
+                n_val_batches = 0
+
+                with torch.no_grad():
+                    for batch_X, batch_W, batch_Y in val_loader:
+                        outputs = self.classifier([batch_X, batch_W])
+                        loss = -torch.sum(batch_Y * outputs, dim=-1).mean()
+                        val_loss += loss.item()
+                        n_val_batches += 1
+
+                avg_val_loss = val_loss / n_val_batches
+                monitor_loss = avg_val_loss
+                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.4f} - val_loss: {avg_val_loss:.4f}")
+            else:
+                monitor_loss = avg_train_loss
+                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.4f}")
+
+            # Create logs dict for callbacks
+            logs = {
+                'loss': avg_train_loss,
+                'val_loss': avg_val_loss if self.validation_split > 0 else None
+            }
+
+            # Handle Early Stopping
+            if self.early_stopper['active']:
+                if monitor_loss < best_loss:
+                    best_loss = monitor_loss
+                    patience_counter = 0
+                    # Save best weights
+                    if self.model_checkpoint['active'] and self.model_checkpoint['kwargs'].get('save_best_only', True):
+                        for callback in callbacks:
+                            if isinstance(callback, SaveCallback):
+                                callback.on_epoch_end(epoch, logs)
+                else:
+                    patience_counter += 1
+                    if patience_counter >= self.early_stopper['kwargs']['patience']:
+                        print(f"Early stopping triggered at epoch {epoch + 1}")
+                        break
+
+            # Handle Learning Rate Reduction
+            if self.lr_scheduler['active']:
+                if monitor_loss < best_loss:
+                    lr_patience_counter = 0
+                else:
+                    lr_patience_counter += 1
+                    if lr_patience_counter >= self.lr_scheduler['kwargs']['patience']:
+                        old_lr = optimizer.param_groups[0]['lr']
+                        new_lr = old_lr * 0.1  # Default factor for ReduceLROnPlateau
+                        optimizer.param_groups[0]['lr'] = new_lr
+                        print(f"Reducing learning rate to {new_lr}")
+                        lr_patience_counter = 0
+
+            # Call other callbacks (logging, model checkpoint)
+            for callback in callbacks:
+                if not isinstance(callback, SaveCallback) or not self.model_checkpoint['kwargs'].get('save_best_only',
+                                                                                                     True):
+                    if hasattr(callback, 'on_epoch_end'):
+                        callback.on_epoch_end(epoch, logs)
+
+        # Call on_train_end for callbacks
+        for callback in callbacks:
+            if hasattr(callback, 'on_train_end'):
+                callback.on_train_end(logs)
+
+        return True
     def _process_training_data(self) -> bool:
         """
         Loads and scales training data and calculates weight maps.
@@ -246,13 +387,17 @@ class rimneuralnet(rimml):
         if self.lr_scheduler['active']:
             callbacks.append(kc.ReduceLROnPlateau(monitor='val_loss' if self.validation_split > 0 else 'train_loss',
                                                   **self.lr_scheduler['kwargs']))
-        if self.logging['active']:
-            log_dir = os.path.join(self.save_folder, 'logs')
-            os.makedirs(log_dir, exist_ok=True)
-            callbacks.append(kc.TensorBoard(log_dir, **self.logging['kwargs']))
+        #if self.logging['active']:
+        #    log_dir = os.path.join(self.save_folder, 'logs')
+        #    os.makedirs(log_dir, exist_ok=True)
+        #    callbacks.append(kc.TensorBoard(log_dir, **self.logging['kwargs']))
         if self.model_checkpoint['active']:  # add saving last so that it occurs after all other callback operations
             callbacks.append(SaveCallback(self, monitor='val_loss' if self.validation_split > 0 else 'train_loss',
                                           **self.model_checkpoint['kwargs']))
+
+        # Set model reference for all callbacks
+        for callback in callbacks:
+            callback.set_model(self.classifier)
 
         return callbacks
 
@@ -263,7 +408,7 @@ class rimneuralnet(rimml):
             'scaler': self.scaler,
             'epochs': self.epochs,
             'mini_batch_size': self.mini_batch_size,
-            'learning_rate': kb.eval(self.classifier.optimizer.learning_rate),
+            'learning_rate': float(self.classifier.optimizer.learning_rate),
             'classifier': self.classifier.get_weights(),
             'step_sz': self.step_sz,
             'erosion_width': self.erosion_width,
