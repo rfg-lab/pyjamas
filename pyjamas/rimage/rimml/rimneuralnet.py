@@ -161,26 +161,25 @@ class rimneuralnet(rimml):
             writer = SummaryWriter(log_dir)
 
         # Convert to torch tensors
-        X_train = torch.tensor(inputs[0], dtype=torch.float32).to(self.device)
-        W_train = torch.tensor(inputs[1], dtype=torch.float32).to(self.device)
+        tensor_inputs = [torch.tensor(inp, dtype=torch.float32).to(self.device) for inp in inputs]
         Y_train = torch.tensor(self.Y_train, dtype=torch.float32).to(self.device)
 
         # Split validation data
-        n_samples = len(X_train)
+        n_samples = len(tensor_inputs[0])
         val_size = int(n_samples * self.validation_split)
         train_size = n_samples - val_size
 
         # Split data
-        train_X, val_X = X_train[:train_size], X_train[train_size:]
-        train_W, val_W = W_train[:train_size], W_train[train_size:]
+        train_inputs = [inp[:train_size] for inp in tensor_inputs]
+        val_inputs = [inp[train_size:] for inp in tensor_inputs]
         train_Y, val_Y = Y_train[:train_size], Y_train[train_size:]
 
         # Create DataLoaders
-        train_dataset = TensorDataset(train_X, train_W, train_Y)
+        train_dataset = TensorDataset(*train_inputs, train_Y)
         train_loader = DataLoader(train_dataset, batch_size=self.mini_batch_size, shuffle=True)
 
         if self.validation_split > 0 and val_size > 0:
-            val_dataset = TensorDataset(val_X, val_W, val_Y)
+            val_dataset = TensorDataset(*val_inputs, val_Y)
             val_loader = DataLoader(val_dataset, batch_size=self.mini_batch_size, shuffle=False)
 
         # Setup optimizer (keep the same learning rate)
@@ -201,11 +200,14 @@ class rimneuralnet(rimml):
             train_loss = 0.0
             n_train_batches = 0
 
-            for batch_X, batch_W, batch_Y in train_loader:
+            for batch_data in train_loader:
+                # Unpack: last element is Y, everything before is model inputs
+                *batch_inputs, batch_Y = batch_data
+
                 optimizer.zero_grad()
 
                 # Forward pass - note your model expects [X, W] as inputs
-                outputs = self.classifier([batch_X, batch_W])
+                outputs = self.classifier(batch_inputs)
 
                 # Your custom loss (already includes the weight map in the output)
                 loss = -torch.sum(batch_Y * outputs, dim=-1).mean()
@@ -225,8 +227,10 @@ class rimneuralnet(rimml):
                 n_val_batches = 0
 
                 with torch.no_grad():
-                    for batch_X, batch_W, batch_Y in val_loader:
-                        outputs = self.classifier([batch_X, batch_W])
+                    for batch_data in val_loader:
+                        *batch_inputs, batch_Y = batch_data
+
+                        outputs = self.classifier(batch_inputs)
                         loss = -torch.sum(batch_Y * outputs, dim=-1).mean()
                         val_loss += loss.item()
                         n_val_batches += 1
