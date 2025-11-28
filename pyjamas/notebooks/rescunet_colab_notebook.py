@@ -239,7 +239,7 @@ def process_training_data(folder: str, height: int, width: int, channels: int, s
     X_mask = np.zeros((len(ids), height, width, 1), dtype=bool)
     Y = np.zeros((len(ids), height, width, 1), dtype=bool)
     W = np.zeros((len(ids), height, width, 1), dtype=float)
-    print('Getting and resizing train images and masks ... ')
+    print('Resizing train images and masks and calculating weight maps ... ')
 
     for n, id_ in enumerate(ids):
         path = os.path.join(folder, id_)

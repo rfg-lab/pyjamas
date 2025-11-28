@@ -196,7 +196,6 @@ class ReSCUNet(rimneuralnet):
         self.X_train_mask = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
 
         for n, id_ in enumerate(train_ids):
-            print(f"Image number: {n}/{len(train_ids)}")
             path = os.path.join(self.positive_training_folder, id_)
 
             prev_mask_file = os.path.join(path, "prev_mask", os.listdir(os.path.join(path, "prev_mask"))[0])

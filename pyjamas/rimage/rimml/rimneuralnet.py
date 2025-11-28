@@ -311,7 +311,7 @@ class rimneuralnet(rimml):
         self.X_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.uint16)
         self.Y_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
         self.W_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=float)
-        print('Getting and resizing train images and masks ... ')
+        print('Resizing train images and masks and calculating weight maps ... ')
 
         for n, id_ in enumerate(train_ids):
             path = os.path.join(self.positive_training_folder, id_)
