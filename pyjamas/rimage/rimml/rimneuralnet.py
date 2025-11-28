@@ -107,10 +107,10 @@ class rimneuralnet(rimml):
             self.classifier.set_weights(classifier_representation)
 
         self.device = None
-        if torch.backends.mps.is_available():
+        if torch.mps.is_available():
             self.device = torch.device("mps")
-        elif torch.backends.cudnn.is_available():
-            self.device = torch.device("cudnn")
+        elif torch.cuda.is_available():
+            self.device = torch.device("cuda")
         else:
             self.device = torch.device("cpu")
 
@@ -344,8 +344,7 @@ class rimneuralnet(rimml):
         self.Y_train = ku.to_categorical(self.Y_train)
         return True
 
-    @staticmethod
-    def weight_map(binmasks: numpy.ndarray, w0: float = 10., sigma: float = 5., show: bool = False):
+    def weight_map(self, binmasks: numpy.ndarray, w0: float = 10., sigma: float = 5., show: bool = False):
         """Compute the weight map for a given mask, as described in Ronneberger et al.
         (https://arxiv.org/pdf/1505.04597.pdf)
         """
@@ -353,46 +352,79 @@ class rimneuralnet(rimml):
         labmasks = sm.label(binmasks)
         n_objs = numpy.amax(labmasks)
 
+        if n_objs == 0:
+            # No objects, return uniform weights
+            return numpy.ones_like(binmasks, dtype=numpy.float32)
+
         nrows, ncols = labmasks.shape[:2]
-        masks = numpy.zeros((n_objs, nrows, ncols))
-        distMap = numpy.zeros((nrows * ncols, n_objs))
-        X1, Y1 = numpy.meshgrid(numpy.arange(nrows), numpy.arange(ncols))
-        X1, Y1 = numpy.c_[X1.ravel(), Y1.ravel()].T
+
+        # Move to GPU
+        labmasks_gpu = torch.from_numpy(labmasks).to(self.device)
+        masks = torch.zeros((n_objs, nrows, ncols), device=self.device)
+        distMap = torch.zeros((nrows * ncols, n_objs), device=self.device)
+
+        # Create meshgrid on GPU
+        X1_gpu = torch.arange(nrows, device=self.device).repeat_interleave(ncols)
+        Y1_gpu = torch.arange(ncols, device=self.device).repeat(nrows)
+
         for i in range(n_objs):
-            mask = numpy.squeeze(labmasks == i + 1)
-            bounds = ss.find_boundaries(mask, mode='inner')
+            mask = torch.squeeze(labmasks_gpu == i + 1)
+
+            mask_cpu = mask.cpu().numpy()
+            bounds = ss.find_boundaries(mask_cpu, mode='inner')
             X2, Y2 = numpy.nonzero(bounds)
-            xSum = (X2.reshape(-1, 1) - X1.reshape(1, -1)) ** 2
-            ySum = (Y2.reshape(-1, 1) - Y1.reshape(1, -1)) ** 2
-            distMap[:, i] = numpy.sqrt(xSum + ySum).min(axis=0)
+
+            if len(X2) == 0:
+                # No boundary pixels, skip this object
+                mask[i] = mask
+                continue
+
+            # Move boundary coordinates to GPU
+            X2_gpu = torch.from_numpy(X2).to(self.device).float()
+            Y2_gpu = torch.from_numpy(Y2).to(self.device).float()
+
+            xSum = (X2_gpu.reshape(-1, 1) - X1_gpu.reshape(1, -1)) ** 2
+            ySum = (Y2_gpu.reshape(-1, 1) - Y1_gpu.reshape(1, -1)) ** 2
+            distMap[:, i] = torch.sqrt(xSum + ySum).min(dim=0)[0]
             masks[i] = mask
-        ix = numpy.arange(distMap.shape[0])
+
+        ix = torch.arange(distMap.shape[0], device=self.device)
         if distMap.shape[1] == 1:
             d1 = distMap.ravel()
-            border_loss_map = w0 * numpy.exp((-1 * (d1) ** 2) / (2 * (sigma ** 2)))
+            border_loss_map = w0 * torch.exp((-1 * (d1) ** 2) / (2 * (sigma ** 2)))
         else:
             if distMap.shape[1] == 2:
-                d1_ix, d2_ix = numpy.argpartition(distMap, 1, axis=1)[:, :2].T
+                # Get indices of 2 smallest distances
+                _, indices = torch.topk(distMap, k=2, dim=1, largest=False)
+                d1_ix, d2_ix = indices[:, 0], indices[:, 1]
             else:
-                d1_ix, d2_ix = numpy.argpartition(distMap, 2, axis=1)[:, :2].T
+                _, indices = torch.topk(distMap, k=2, dim=1, largest=False)
+                d1_ix, d2_ix = indices[:, 0], indices[:, 1]
+
             d1 = distMap[ix, d1_ix]
             d2 = distMap[ix, d2_ix]
-            border_loss_map = w0 * numpy.exp((-1 * (d1 + d2) ** 2) / (2 * (sigma ** 2)))
-        xBLoss = numpy.zeros((nrows, ncols))
-        xBLoss[X1, Y1] = border_loss_map
+            border_loss_map = w0 * torch.exp((-1 * (d1 + d2) ** 2) / (2 * (sigma ** 2)))
+        xBLoss = torch.zeros((nrows, ncols), device=self.device)
+        xBLoss[X1_gpu, Y1_gpu] = border_loss_map
         # class weight map
-        loss = numpy.zeros((nrows, ncols))
-        w_1 = 1 - masks.sum() / loss.size
+        loss = torch.zeros((nrows, ncols), device=self.device)
+        masks_sum = masks.sum()
+        w_1 = 1 - masks_sum / loss.numel()
         w_0 = 1 - w_1
-        loss[masks.sum(0) == 1] = w_1
-        loss[masks.sum(0) == 0] = w_0
+
+        mask_sum_dim0 = masks.sum(dim=0)
+        loss[mask_sum_dim0 == 1] = w_1
+        loss[mask_sum_dim0 == 0] = w_0
+
         ZZ = xBLoss + loss
+
+        ZZ_cpu = ZZ.cpu().numpy()
         # ZZ = resize(ZZ, outsize, preserve_range=True)
         if show:
-            plt.imshow(ZZ)
+            plt.imshow(ZZ_cpu)
             plt.colorbar()
             plt.axis('off')
-        return ZZ
+        return ZZ_cpu
 
     def _get_training_inputs(self):
         return [self.X_train, self.W_train]
