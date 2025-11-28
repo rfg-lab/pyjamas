@@ -229,8 +229,8 @@ class ReSCUNet(rimneuralnet):
         testImage = image / self.scaler
 
         # CONVERT TO TORCH ---------------------------------------
-        image_input = self.classifier.get_layer('image_input').input
-        prev_mask_input = self.classifier.get_layer('mask_input').input
+        image_input = self.classifier.input[0]
+        prev_mask_input = self.classifier.input[2]
         softmax_output = self.classifier.get_layer('unet-activation').output
         predictor = keras.Model(inputs=[image_input, prev_mask_input], outputs=softmax_output)
         # END CONVERT TO TORCH ------------------------------------
