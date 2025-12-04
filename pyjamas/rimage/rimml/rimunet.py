@@ -34,7 +34,6 @@ from pyjamas.rimage.rimml.classifier_types import classifier_types
 class UNet(rimneuralnet):
 
     CLASSIFIER_TYPE: str = classifier_types.UNET.value
-    VALIDATION_SPLIT: float = 0.1
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
@@ -124,8 +123,12 @@ class UNet(rimneuralnet):
         predictor = keras.Model(inputs=image_input, outputs=softmax_output)
 
         with torch.no_grad():  # no gradient tracking (faster inference).
-            # Keep these on GPU as PyTorch tensors for faster computation
-            device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
+            device = 'cpu'
+            if torch.mps.is_available():
+                device = torch.device("mps")
+            elif torch.cuda.is_available():
+                device = torch.device("cuda")
+
             testLabel = torch.zeros(testImage.shape, dtype=torch.bool, device=device)
             testProb = torch.zeros(testImage.shape, dtype=torch.float32, device=device)
 

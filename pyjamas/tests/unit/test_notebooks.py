@@ -26,6 +26,7 @@
 
 import numpy
 import os
+os.environ['KERAS_BACKEND'] = 'torch'
 import keras
 
 import pyjamas.tests.unit.pjsfixtures as pjsfixtures

@@ -18,12 +18,10 @@
 
 from datetime import datetime
 import os
-import re
 import subprocess
 from typing import Optional
 
 import nbformat as nbf
-from nbformat.notebooknode import NotebookNode
 import numpy
 from PyQt6 import QtWidgets
 
@@ -141,7 +139,7 @@ class RCBClassifiers(RCallback):
                 self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
                                    stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
             else:
-                self._generate_neuralnet_notebook(parameters)
+                self._generate_neuralnet_notebook(parameters, classifier_types.UNET.value)
 
             return True
 
@@ -221,33 +219,33 @@ class RCBClassifiers(RCallback):
         filepath = os.path.join(path, filename)
         fname = RUtils.set_extension(filepath+RCBClassifiers.COLAB_NOTEBOOK_APPENDIX, PyJAMAS.notebook_extension)
 
-        if architecture == classifier_types.RESCUNET.value:
-            template_fname = os.path.join(self.pjs.folder, "notebooks", "rescunet_colab_notebook.py")
-            parameters["model_file_name"] = filename + "_rescunet.cfr"
-        else:
-            template_fname = os.path.join(self.pjs.folder, "notebooks", "unet_colab_notebook.py")
-            parameters["model_file_name"] = filename + "_unet.cfr"
+        if architecture == classifier_types.UNET.value:
+            template_fname = os.path.join(self.pjs.folder, "notebooks", "unet.ipynb")
+        elif architecture == classifier_types.RESCUNET.value:
+            template_fname = os.path.join(self.pjs.folder, "notebooks", "rescunet.ipynb")
 
         with open(template_fname, 'r') as f:
-            template = f.read()
+            template = nbf.read(f, as_version=4)
 
-        # The following code works but requires that the template notebooks use the same parameter names as the gui
-        # and DO NOT set parameters used by the gui that are not intended to be set by the gui (e.g. generate_notebook)
-        for key, val in parameters.items():
-            try:
-                key_index = template.index(key + " = ")
-                nl_index = template[key_index:].index("\n")
-                if type(val) is str:
-                    val = f'"{val}"'
-                template = template.replace(template[key_index: key_index + nl_index], f"{key} = {str(val)}", 1)
-            except ValueError:  # not all gui parameters are used in the notebook
-                continue
+        for acell in template.cells:
+            if acell.cell_type == 'code':
+                acell.source = acell.source.replace('{{positive_training_folder}}', f"'{parameters.get('positive_training_folder')}'")
+                acell.source = acell.source.replace('{{save_folder}}', f"'{parameters.get('save_folder')}'")
+                acell.source = acell.source.replace('{{train_image_size}}', str(parameters.get('train_image_size')))
+                acell.source = acell.source.replace('{{step_sz}}', str(parameters.get('step_sz')))
+                acell.source = acell.source.replace('{{learning_rate}}', str(parameters.get('learning_rate')))
+                acell.source = acell.source.replace('{{mini_batch_size}}', str(parameters.get('mini_batch_size')))
+                acell.source = acell.source.replace('{{epochs}}', str(parameters.get('epochs')))
+                acell.source = acell.source.replace('{{validation_split}}', str(parameters.get('validation_split')))
+                acell.source = acell.source.replace('{{erosion_width}}', str(parameters.get('erosion_width')))
+                acell.source = acell.source.replace('{{early_stopper}}', str(parameters.get('early_stopper')))
+                acell.source = acell.source.replace('{{lr_scheduler}}', str(parameters.get('lr_scheduler')))
+                acell.source = acell.source.replace('{{model_checkpoint}}', str(parameters.get('model_checkpoint')))
+                acell.source = acell.source.replace('{{logging}}', str(parameters.get('logging')))
+                acell.source = acell.source.replace('{{concatenation_level}}', str(parameters.get('concatenation_level')))
 
-        temp_fname = RUtils.set_extension(fname, ".py")  # temp marimo notebook file
-        with open(temp_fname, 'w') as f:
-            f.write(template)
-        subprocess.call(["marimo", "export", "ipynb", temp_fname, "-o", fname])
-        # os.remove(temp_fname)
+        with open(fname, 'w') as f:
+            nbf.write(template, f)
 
         return True
 

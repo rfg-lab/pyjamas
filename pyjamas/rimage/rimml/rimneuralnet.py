@@ -51,12 +51,18 @@ class rimneuralnet(rimml):
     LEARNING_RATE: float = 0.001
     STEP_SIZE: Tuple[int, int] = (rimml.TRAIN_IMAGE_SIZE[0]//8, rimml.TRAIN_IMAGE_SIZE[1]//8)
     EROSION_WIDTH: int = 0
+    PATIENCE: int = 5
+    SAVE_BEST_ONLY_FLAG: bool = True
+    SAVE_CHECKPOINTS_FLAG: bool = True
+    EARLY_STOPPER_FLAG: bool = True
+    LR_SCHEDULER_FLAG: bool = True
+    LOG_FLAG: bool = True
 
     VALIDATION_SPLIT: float = 0.1
-    EARLY_STOPPER: dict = {'active': True, 'kwargs': {'patience': 5}}
-    LR_SCHEDULER: dict = {'active': True, 'kwargs': {'patience': 5}}  # ReduceLROnPlateau callback
-    MODEL_CHECKPOINT: dict = {'active': True, 'kwargs': {'save_best_only': True}}
-    LOGGING: dict = {'active': True, 'kwargs': {}}
+    EARLY_STOPPER: dict = {'active': EARLY_STOPPER_FLAG, 'kwargs': {'patience': PATIENCE}}
+    LR_SCHEDULER: dict = {'active': LR_SCHEDULER_FLAG, 'kwargs': {'patience': PATIENCE}}  # ReduceLROnPlateau callback
+    MODEL_CHECKPOINT: dict = {'active': SAVE_CHECKPOINTS_FLAG, 'kwargs': {'save_best_only': SAVE_BEST_ONLY_FLAG}}
+    LOGGING: dict = {'active': LOG_FLAG, 'kwargs': {}}
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
@@ -81,7 +87,7 @@ class rimneuralnet(rimml):
 
         self.output_classes: int = parameters.get('output_classes', rimneuralnet.OUTPUT_CLASSES)
         self.learning_rate: float = parameters.get('learning_rate', rimneuralnet.LEARNING_RATE)
-        self.input_size: Tuple[int, int, int] = parameters.get('train_image_size', rimneuralnet.TRAIN_IMAGE_SIZE)
+        self.input_size: Tuple[int, int] = parameters.get('train_image_size', rimneuralnet.TRAIN_IMAGE_SIZE)
         self.epochs: int = parameters.get('epochs', rimneuralnet.EPOCHS)
         self.mini_batch_size: int = parameters.get('mini_batch_size', rimneuralnet.BATCH_SIZE)
         self.erosion_width: int = parameters.get('erosion_width', rimneuralnet.EROSION_WIDTH)
