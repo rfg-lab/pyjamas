@@ -22,23 +22,19 @@ from typing import Optional, Tuple
 import skimage.io as sio
 import skimage.morphology as sm
 import skimage.measure as sme
-import skimage.segmentation as ss
 import skimage.transform as st
 import scipy.ndimage as ndimage
 
-import tensorflow as tf
-import tensorflow.keras.backend as kb
-import tensorflow.keras.layers as kl
-import tensorflow.keras.models as km
-import tensorflow.keras.optimizers as ko
-import tensorflow.keras.utils as ku
+import keras
+import keras.backend as kb
+import keras.layers as kl
+import keras.models as km
 import numpy
+import torch
 
-import pyjamas.pjscore
 from pyjamas.rimage.rimml.classifier_types import classifier_types
 from pyjamas.rimage.rimutils import rimutils
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
-from pyjamas.rutils import RUtils
 
 
 class ReSCUNet(rimneuralnet):
@@ -54,15 +50,15 @@ class ReSCUNet(rimneuralnet):
             self.step_sz = (self.step_sz, self.step_sz)
 
     def build_network(self, input_shape: Tuple, n_classes: int) -> km.Model:
-        _epsilon = tf.convert_to_tensor(kb.epsilon(), numpy.float32)
+        _epsilon = keras.ops.convert_to_tensor(kb.epsilon(), numpy.float32)
 
         # several input layers for data preprocessing steps
-        input_layer = tf.keras.Input(shape=input_shape, name="image_input")
+        input_layer = keras.Input(shape=input_shape, name="image_input")
 
         # the shape of the weight maps has to be such that it can be element-wise
         # multiplied to the softmax output.
-        weight_input_layer = tf.keras.Input(shape=input_shape[:2] + (n_classes,))
-        mask_input_layer = tf.keras.Input(shape=input_shape, name="mask_input")
+        weight_input_layer = keras.Input(shape=input_shape[:2] + (n_classes,))
+        mask_input_layer = keras.Input(shape=input_shape, name="mask_input")
 
         # ensure that the concatenation level is between 0 to 4, inclusive
         if self.concatenation_level < 0 or self.concatenation_level > 4:
@@ -180,9 +176,9 @@ class ReSCUNet(rimneuralnet):
 
         # Add a few non-trainable layers to mimic the computation of the cross-entropy loss,
         # so that the actual loss function just has to perform the aggregation.
-        c11 = kl.Lambda(lambda x: x / tf.reduce_sum(x, len(x.get_shape()) - 1, True))(c10)
-        c11 = kl.Lambda(lambda x: tf.clip_by_value(x, _epsilon, 1. - _epsilon))(c11)
-        c11 = kl.Lambda(lambda x: kb.log(x))(c11)
+        c11 = kl.Lambda(lambda x: x / keras.ops.sum(x, len(x.shape) - 1, True))(c10)
+        c11 = kl.Lambda(lambda x: keras.ops.clip(x, _epsilon, 1. - _epsilon))(c11)
+        c11 = kl.Lambda(lambda x: keras.ops.log(x))(c11)
         weighted_sm = kl.multiply([c11, weight_input_layer])
 
         return km.Model(inputs=[input_layer, weight_input_layer, mask_input_layer], outputs=[weighted_sm])
@@ -200,7 +196,6 @@ class ReSCUNet(rimneuralnet):
         self.X_train_mask = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
 
         for n, id_ in enumerate(train_ids):
-            print(f"Image number: {n}/{len(train_ids)}")
             path = os.path.join(self.positive_training_folder, id_)
 
             prev_mask_file = os.path.join(path, "prev_mask", os.listdir(os.path.join(path, "prev_mask"))[0])
@@ -233,48 +228,62 @@ class ReSCUNet(rimneuralnet):
 
         testImage = image / self.scaler
 
-        image_input = self.classifier.get_layer('image_input').input
-        prev_mask_input = self.classifier.get_layer('mask_input').input
+        # CONVERT TO TORCH ---------------------------------------
+        image_input = self.classifier.input[0]
+        prev_mask_input = self.classifier.input[2]
         softmax_output = self.classifier.get_layer('unet-activation').output
-        predictor = kb.function([image_input, prev_mask_input], [softmax_output])
+        predictor = keras.Model(inputs=[image_input, prev_mask_input], outputs=softmax_output)
+        # END CONVERT TO TORCH ------------------------------------
 
-        testLabel = numpy.zeros(testImage.shape, dtype=bool)
-        testProb = numpy.zeros(testImage.shape, dtype=bool)
-        half_width = int(self.train_image_size[1] / 2)
-        half_height = int(self.train_image_size[0] / 2)
-        for animage, therow, thecol in rimutils.generate_subimages(testImage, self.train_image_size[0:2],
-                                                                   self.step_sz, True):
-            prev_mask_subimage = prev_mask[(therow - half_height):(therow + half_height),
-                                           (thecol - half_width):(thecol + half_width)]
+        with torch.no_grad():  # no gradient tracking (faster inference).
+            # Keep these on GPU as PyTorch tensors for faster computation
+            device = 'cpu'
+            if torch.mps.is_available():
+                device = torch.device("mps")
+            elif torch.cuda.is_available():
+                device = torch.device("cuda")
 
-            if numpy.sum(prev_mask_subimage) == 0:  # empty prev mask in this subimage, skip area
-                continue
+            testLabel = torch.zeros(testImage.shape, dtype=torch.bool, device=device)
+            testProb = torch.zeros(testImage.shape, dtype=torch.float32, device=device)
+            half_width = int(self.train_image_size[1] / 2)
+            half_height = int(self.train_image_size[0] / 2)
+            for animage, therow, thecol in rimutils.generate_subimages(testImage, self.train_image_size[0:2],
+                                                                       self.step_sz, True):
+                prev_mask_subimage = prev_mask[(therow - half_height):(therow + half_height),
+                                               (thecol - half_width):(thecol + half_width)]
 
-            yhat = predictor([numpy.expand_dims(animage, axis=0), numpy.expand_dims(prev_mask_subimage, axis=0)])[0]
-            yhat = numpy.argmax(yhat[0], axis=-1)
-            p = numpy.amax(yhat[0], axis=-1)
+                if numpy.sum(prev_mask_subimage) == 0:  # empty prev mask in this subimage, skip area
+                    continue
 
-            testLabel[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] \
-                = numpy.logical_or(testLabel[(therow - half_height):(therow + half_height),
-                                   (thecol - half_width):(thecol + half_width)], yhat)
-            testProb[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] = p
+                yhat = predictor([numpy.expand_dims(animage, axis=0), numpy.expand_dims(prev_mask_subimage, axis=0)], training=False)
+                yhat_class = torch.argmax(yhat[0], axis=-1)
+                p = torch.amax(yhat[0], axis=-1)
 
-        # perform postprocessing to fill holes and take only the one object that best matches the previous mask
-        testLabel = ndimage.binary_fill_holes(testLabel)
-        labelled_mask = sme.label(testLabel)
-        region_ids = numpy.unique(labelled_mask[labelled_mask > 0])
-        if len(region_ids) > 1:
-            best_IOU = None
-            best_id = None
-            for this_id in region_ids:
-                this_region = labelled_mask == this_id
-                intersection = numpy.sum(numpy.logical_and(this_region, prev_mask))
-                union = numpy.sum(numpy.logical_or(this_region, prev_mask))
-                this_IOU = intersection / union
-                if best_id is None or this_IOU > best_IOU:
-                    best_IOU = this_IOU
-                    best_id = this_id
-            testLabel = labelled_mask == best_id
+                testLabel[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] \
+                    = torch.logical_or(testLabel[(therow - half_height):(therow + half_height),
+                                       (thecol - half_width):(thecol + half_width)], yhat_class)
+                testProb[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] = p
+
+            # Only convert to NumPy and leave the GPU at the very end
+            testLabel = testLabel.cpu().numpy()
+            testProb = testProb.cpu().numpy()
+
+            # perform postprocessing to fill holes and take only the one object that best matches the previous mask
+            testLabel = ndimage.binary_fill_holes(testLabel)
+            labelled_mask = sme.label(testLabel)
+            region_ids = numpy.unique(labelled_mask[labelled_mask > 0])
+            if len(region_ids) > 1:
+                best_IOU = None
+                best_id = None
+                for this_id in region_ids:
+                    this_region = labelled_mask == this_id
+                    intersection = numpy.sum(numpy.logical_and(this_region, prev_mask))
+                    union = numpy.sum(numpy.logical_or(this_region, prev_mask))
+                    this_IOU = intersection / union
+                    if best_id is None or this_IOU > best_IOU:
+                        best_IOU = this_IOU
+                        best_id = this_id
+                testLabel = labelled_mask == best_id
 
         if self.erosion_width is not None and self.erosion_width != 0:
             self.object_array = numpy.asarray(rimutils.extract_contours(
