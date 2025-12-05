@@ -18,7 +18,6 @@
 
 from datetime import datetime
 import os
-import subprocess
 from typing import Optional
 
 import nbformat as nbf
