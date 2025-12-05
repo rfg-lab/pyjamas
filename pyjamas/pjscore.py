@@ -23,18 +23,6 @@ import re
 
 os.environ['KERAS_BACKEND'] = 'torch'
 
-# GPU initialization (Windows only).
-# Needs to be up here to load before keras is imported through the pyjamas imports.
-if os.name == 'nt':
-    try:
-        os.add_dll_directory(os.environ['CUDA_PATH'] + "\\bin")
-        os.environ['TF_XLA_FLAGS'] = '--tf_xla_enable_xla_devices'
-    except:
-        print("CUDA not found, no GPU will be used.")
-    else:
-        print(f"CUDA found at {os.environ['CUDA_PATH']}" + "\\bin" + ", GPU initialized.")
-os.environ["CRYPTOGRAPHY_OPENSSL_NO_LEGACY"] = "1"  # gets around compatibility issues with openssl when executing the app.
-
 import sys
 from typing import List, Tuple, Optional
 from enum import IntEnum
