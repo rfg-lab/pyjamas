@@ -29,12 +29,15 @@ import skimage.morphology as sm
 import skimage.segmentation as ss
 import skimage.transform as st
 
-import tensorflow as tf
-import tensorflow.keras.backend as kb
-import tensorflow.keras.models as km
-import tensorflow.keras.optimizers as ko
-import tensorflow.keras.utils as ku
-import tensorflow.keras.callbacks as kc
+import keras
+import keras.models as km
+import keras.optimizers as ko
+import keras.utils as ku
+import keras.callbacks as kc
+
+import torch
+from torch.utils.data import DataLoader, TensorDataset
+from torch.utils.tensorboard import SummaryWriter
 
 import pyjamas.pjscore
 from pyjamas.rimage.rimml.rimml import rimml
@@ -45,15 +48,21 @@ class rimneuralnet(rimml):
     OUTPUT_CLASSES: int = 2
     BATCH_SIZE: int = 1
     EPOCHS: int = 100
-    LEARNING_RATE: float = 0.01
+    LEARNING_RATE: float = 0.001
     STEP_SIZE: Tuple[int, int] = (rimml.TRAIN_IMAGE_SIZE[0]//8, rimml.TRAIN_IMAGE_SIZE[1]//8)
     EROSION_WIDTH: int = 0
+    PATIENCE: int = 5
+    SAVE_BEST_ONLY_FLAG: bool = True
+    SAVE_CHECKPOINTS_FLAG: bool = True
+    EARLY_STOPPER_FLAG: bool = True
+    LR_SCHEDULER_FLAG: bool = True
+    LOG_FLAG: bool = True
 
     VALIDATION_SPLIT: float = 0.1
-    EARLY_STOPPER: dict = {'active': True, 'kwargs': {'patience': 5}}
-    LR_SCHEDULER: dict = {'active': True, 'kwargs': {'patience': 5}}  # ReduceLROnPlateau callback
-    MODEL_CHECKPOINT: dict = {'active': True, 'kwargs': {'save_best_only': True}}
-    LOGGING: dict = {'active': True, 'kwargs': {}}
+    EARLY_STOPPER: dict = {'active': EARLY_STOPPER_FLAG, 'kwargs': {'patience': PATIENCE}}
+    LR_SCHEDULER: dict = {'active': LR_SCHEDULER_FLAG, 'kwargs': {'patience': PATIENCE}}  # ReduceLROnPlateau callback
+    MODEL_CHECKPOINT: dict = {'active': SAVE_CHECKPOINTS_FLAG, 'kwargs': {'save_best_only': SAVE_BEST_ONLY_FLAG}}
+    LOGGING: dict = {'active': LOG_FLAG, 'kwargs': {}}
 
     def __init__(self, parameters: Optional[dict] = None):
         super().__init__(parameters)
@@ -78,7 +87,7 @@ class rimneuralnet(rimml):
 
         self.output_classes: int = parameters.get('output_classes', rimneuralnet.OUTPUT_CLASSES)
         self.learning_rate: float = parameters.get('learning_rate', rimneuralnet.LEARNING_RATE)
-        self.input_size: Tuple[int, int, int] = parameters.get('train_image_size', rimneuralnet.TRAIN_IMAGE_SIZE)
+        self.input_size: Tuple[int, int] = parameters.get('train_image_size', rimneuralnet.TRAIN_IMAGE_SIZE)
         self.epochs: int = parameters.get('epochs', rimneuralnet.EPOCHS)
         self.mini_batch_size: int = parameters.get('mini_batch_size', rimneuralnet.BATCH_SIZE)
         self.erosion_width: int = parameters.get('erosion_width', rimneuralnet.EROSION_WIDTH)
@@ -103,6 +112,14 @@ class rimneuralnet(rimml):
         if type(classifier_representation) is list:
             self.classifier.set_weights(classifier_representation)
 
+        self.device = None
+        if torch.mps.is_available():
+            self.device = torch.device("mps")
+        elif torch.cuda.is_available():
+            self.device = torch.device("cuda")
+        else:
+            self.device = torch.device("cpu")
+
     @abstractmethod
     def build_network(self, input_shape: Tuple, n_classes: int) -> km.Model:
         pass
@@ -115,25 +132,178 @@ class rimneuralnet(rimml):
         part of the model's computational graph itself.
         Parameters
         ----------
-        target : tf.tensor
+        target : keras.tensor
             A tensor corresponding to the true labels of an image.
-        output : tf.tensor
+        output : keras.tensor
             Model output
         Returns
         -------
-        tf.tensor
+        keras.tensor
             A tensor holding the aggregated loss.
         """
-        return - tf.reduce_sum(target * output,
-                               len(output.get_shape()) - 1)
+        return - keras.ops.sum(target * output,
+                               len(output.shape) - 1)
 
-    def fit(self):
+    """def fit(self):
         self._process_training_data()
         inputs = self._get_training_inputs()
         callbacks = self._build_callbacks()
 
         self.classifier.fit(inputs, self.Y_train, batch_size=self.mini_batch_size, epochs=self.epochs,
                             validation_split=self.validation_split, callbacks=callbacks if callbacks else None)
+        return True"""
+
+    def fit(self):
+        self._process_training_data()
+        inputs = self._get_training_inputs()
+        callbacks = self._build_callbacks()
+
+        logs = {}
+        writer = None
+
+        if self.logging['active']:
+            log_dir = os.path.join(self.save_folder, 'logs')
+            os.makedirs(log_dir, exist_ok=True)
+            writer = SummaryWriter(log_dir)
+
+        # Convert to torch tensors
+        tensor_inputs = [torch.tensor(inp, dtype=torch.float32).to(self.device) for inp in inputs]
+        Y_train = torch.tensor(self.Y_train, dtype=torch.float32).to(self.device)
+
+        # Split validation data
+        n_samples = len(tensor_inputs[0])
+        val_size = int(n_samples * self.validation_split)
+        train_size = n_samples - val_size
+
+        # Split data
+        train_inputs = [inp[:train_size] for inp in tensor_inputs]
+        val_inputs = [inp[train_size:] for inp in tensor_inputs]
+        train_Y, val_Y = Y_train[:train_size], Y_train[train_size:]
+
+        # Create DataLoaders
+        train_dataset = TensorDataset(*train_inputs, train_Y)
+        train_loader = DataLoader(train_dataset, batch_size=self.mini_batch_size, shuffle=True)
+
+        if self.validation_split > 0 and val_size > 0:
+            val_dataset = TensorDataset(*val_inputs, val_Y)
+            val_loader = DataLoader(val_dataset, batch_size=self.mini_batch_size, shuffle=False)
+
+        # Setup optimizer (keep the same learning rate)
+        optimizer = torch.optim.Adam(self.classifier.parameters(), lr=self.learning_rate)
+
+        # Initialize callback state
+        best_loss = float('inf')
+        patience_counter = 0
+        lr_patience_counter = 0
+
+        avg_val_loss = 0.
+        avg_train_loss = 0.
+
+        # Training loop
+        for epoch in range(self.epochs):
+            # Training phase
+            self.classifier.train()
+            train_loss = 0.0
+            n_train_batches = 0
+
+            for batch_data in train_loader:
+                # Unpack: last element is Y, everything before is model inputs
+                *batch_inputs, batch_Y = batch_data
+
+                optimizer.zero_grad()
+
+                # Forward pass - note your model expects [X, W] as inputs
+                outputs = self.classifier(batch_inputs)
+
+                # Your custom loss (already includes the weight map in the output)
+                loss = -torch.sum(batch_Y * outputs, dim=-1).mean()
+
+                loss.backward()
+                optimizer.step()
+
+                train_loss += loss.item()
+                n_train_batches += 1
+
+            avg_train_loss = train_loss / n_train_batches
+
+            # Validation phase
+            if self.validation_split > 0 and val_size > 0:
+                self.classifier.eval()
+                val_loss = 0.0
+                n_val_batches = 0
+
+                with torch.no_grad():
+                    for batch_data in val_loader:
+                        *batch_inputs, batch_Y = batch_data
+
+                        outputs = self.classifier(batch_inputs)
+                        loss = -torch.sum(batch_Y * outputs, dim=-1).mean()
+                        val_loss += loss.item()
+                        n_val_batches += 1
+
+                avg_val_loss = val_loss / n_val_batches
+                monitor_loss = avg_val_loss
+                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.4f} - val_loss: {avg_val_loss:.4f}")
+            else:
+                monitor_loss = avg_train_loss
+                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.4f}")
+
+            logs = {
+                'loss': avg_train_loss,
+                'val_loss': avg_val_loss if self.validation_split > 0 else None
+            }
+
+            # Log to TensorBoard (if active)
+            if writer:
+                writer.add_scalar('Loss/train', avg_train_loss, epoch)
+                if self.validation_split > 0:
+                    writer.add_scalar('Loss/validation', avg_val_loss, epoch)
+                writer.add_scalar('Learning_rate', optimizer.param_groups[0]['lr'], epoch)
+
+            # Handle Early Stopping
+            if self.early_stopper['active']:
+                if monitor_loss < best_loss:
+                    best_loss = monitor_loss
+                    patience_counter = 0
+                    # Save best weights
+                    if self.model_checkpoint['active'] and self.model_checkpoint['kwargs'].get('save_best_only', True):
+                        for callback in callbacks:
+                            if isinstance(callback, SaveCallback):
+                                callback.on_epoch_end(epoch, logs)
+                else:
+                    patience_counter += 1
+                    if patience_counter >= self.early_stopper['kwargs']['patience']:
+                        print(f"Early stopping triggered at epoch {epoch + 1}")
+                        break
+
+            # Handle Learning Rate Reduction
+            if self.lr_scheduler['active']:
+                if monitor_loss < best_loss:
+                    lr_patience_counter = 0
+                else:
+                    lr_patience_counter += 1
+                    if lr_patience_counter >= self.lr_scheduler['kwargs']['patience']:
+                        old_lr = optimizer.param_groups[0]['lr']
+                        new_lr = old_lr * 0.1  # Default factor for ReduceLROnPlateau
+                        optimizer.param_groups[0]['lr'] = new_lr
+                        print(f"Reducing learning rate to {new_lr}")
+                        lr_patience_counter = 0
+
+            # Call other callbacks (logging, model checkpoint)
+            for callback in callbacks:
+                if not isinstance(callback, SaveCallback) or not self.model_checkpoint['kwargs'].get('save_best_only',
+                                                                                                     True):
+                    if hasattr(callback, 'on_epoch_end'):
+                        callback.on_epoch_end(epoch, logs)
+
+        # Call on_train_end for callbacks
+        for callback in callbacks:
+            if hasattr(callback, 'on_train_end'):
+                callback.on_train_end(logs)
+
+        if writer:
+            writer.close()
+
         return True
 
     def _process_training_data(self) -> bool:
@@ -147,7 +317,7 @@ class rimneuralnet(rimml):
         self.X_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=numpy.uint16)
         self.Y_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
         self.W_train = numpy.zeros((len(train_ids), self.train_image_size[0], self.train_image_size[1], 1), dtype=float)
-        print('Getting and resizing train images and masks ... ')
+        print('Resizing train images and masks and calculating weight maps ... ')
 
         for n, id_ in enumerate(train_ids):
             path = os.path.join(self.positive_training_folder, id_)
@@ -180,8 +350,7 @@ class rimneuralnet(rimml):
         self.Y_train = ku.to_categorical(self.Y_train)
         return True
 
-    @staticmethod
-    def weight_map(binmasks: numpy.ndarray, w0: float = 10., sigma: float = 5., show: bool = False):
+    def weight_map(self, binmasks: numpy.ndarray, w0: float = 10., sigma: float = 5., show: bool = False):
         """Compute the weight map for a given mask, as described in Ronneberger et al.
         (https://arxiv.org/pdf/1505.04597.pdf)
         """
@@ -189,46 +358,79 @@ class rimneuralnet(rimml):
         labmasks = sm.label(binmasks)
         n_objs = numpy.amax(labmasks)
 
+        if n_objs == 0:
+            # No objects, return uniform weights
+            return numpy.ones_like(binmasks, dtype=numpy.float32)
+
         nrows, ncols = labmasks.shape[:2]
-        masks = numpy.zeros((n_objs, nrows, ncols))
-        distMap = numpy.zeros((nrows * ncols, n_objs))
-        X1, Y1 = numpy.meshgrid(numpy.arange(nrows), numpy.arange(ncols))
-        X1, Y1 = numpy.c_[X1.ravel(), Y1.ravel()].T
+
+        # Move to GPU
+        labmasks_gpu = torch.from_numpy(labmasks).to(self.device)
+        masks = torch.zeros((n_objs, nrows, ncols), device=self.device)
+        distMap = torch.zeros((nrows * ncols, n_objs), device=self.device)
+
+        # Create meshgrid on GPU
+        X1_gpu = torch.arange(nrows, device=self.device).repeat_interleave(ncols)
+        Y1_gpu = torch.arange(ncols, device=self.device).repeat(nrows)
+
         for i in range(n_objs):
-            mask = numpy.squeeze(labmasks == i + 1)
-            bounds = ss.find_boundaries(mask, mode='inner')
+            mask = torch.squeeze(labmasks_gpu == i + 1)
+
+            mask_cpu = mask.cpu().numpy()
+            bounds = ss.find_boundaries(mask_cpu, mode='inner')
             X2, Y2 = numpy.nonzero(bounds)
-            xSum = (X2.reshape(-1, 1) - X1.reshape(1, -1)) ** 2
-            ySum = (Y2.reshape(-1, 1) - Y1.reshape(1, -1)) ** 2
-            distMap[:, i] = numpy.sqrt(xSum + ySum).min(axis=0)
+
+            if len(X2) == 0:
+                # No boundary pixels, skip this object
+                mask[i] = mask
+                continue
+
+            # Move boundary coordinates to GPU
+            X2_gpu = torch.from_numpy(X2).to(self.device).float()
+            Y2_gpu = torch.from_numpy(Y2).to(self.device).float()
+
+            xSum = (X2_gpu.reshape(-1, 1) - X1_gpu.reshape(1, -1)) ** 2
+            ySum = (Y2_gpu.reshape(-1, 1) - Y1_gpu.reshape(1, -1)) ** 2
+            distMap[:, i] = torch.sqrt(xSum + ySum).min(dim=0)[0]
             masks[i] = mask
-        ix = numpy.arange(distMap.shape[0])
+
+        ix = torch.arange(distMap.shape[0], device=self.device)
         if distMap.shape[1] == 1:
             d1 = distMap.ravel()
-            border_loss_map = w0 * numpy.exp((-1 * (d1) ** 2) / (2 * (sigma ** 2)))
+            border_loss_map = w0 * torch.exp((-1 * (d1) ** 2) / (2 * (sigma ** 2)))
         else:
             if distMap.shape[1] == 2:
-                d1_ix, d2_ix = numpy.argpartition(distMap, 1, axis=1)[:, :2].T
+                # Get indices of 2 smallest distances
+                _, indices = torch.topk(distMap, k=2, dim=1, largest=False)
+                d1_ix, d2_ix = indices[:, 0], indices[:, 1]
             else:
-                d1_ix, d2_ix = numpy.argpartition(distMap, 2, axis=1)[:, :2].T
+                _, indices = torch.topk(distMap, k=2, dim=1, largest=False)
+                d1_ix, d2_ix = indices[:, 0], indices[:, 1]
+
             d1 = distMap[ix, d1_ix]
             d2 = distMap[ix, d2_ix]
-            border_loss_map = w0 * numpy.exp((-1 * (d1 + d2) ** 2) / (2 * (sigma ** 2)))
-        xBLoss = numpy.zeros((nrows, ncols))
-        xBLoss[X1, Y1] = border_loss_map
+            border_loss_map = w0 * torch.exp((-1 * (d1 + d2) ** 2) / (2 * (sigma ** 2)))
+        xBLoss = torch.zeros((nrows, ncols), device=self.device)
+        xBLoss[X1_gpu, Y1_gpu] = border_loss_map
         # class weight map
-        loss = numpy.zeros((nrows, ncols))
-        w_1 = 1 - masks.sum() / loss.size
+        loss = torch.zeros((nrows, ncols), device=self.device)
+        masks_sum = masks.sum()
+        w_1 = 1 - masks_sum / loss.numel()
         w_0 = 1 - w_1
-        loss[masks.sum(0) == 1] = w_1
-        loss[masks.sum(0) == 0] = w_0
+
+        mask_sum_dim0 = masks.sum(dim=0)
+        loss[mask_sum_dim0 == 1] = w_1
+        loss[mask_sum_dim0 == 0] = w_0
+
         ZZ = xBLoss + loss
+
+        ZZ_cpu = ZZ.cpu().numpy()
         # ZZ = resize(ZZ, outsize, preserve_range=True)
         if show:
-            plt.imshow(ZZ)
+            plt.imshow(ZZ_cpu)
             plt.colorbar()
             plt.axis('off')
-        return ZZ
+        return ZZ_cpu
 
     def _get_training_inputs(self):
         return [self.X_train, self.W_train]
@@ -246,13 +448,14 @@ class rimneuralnet(rimml):
         if self.lr_scheduler['active']:
             callbacks.append(kc.ReduceLROnPlateau(monitor='val_loss' if self.validation_split > 0 else 'train_loss',
                                                   **self.lr_scheduler['kwargs']))
-        if self.logging['active']:
-            log_dir = os.path.join(self.save_folder, 'logs')
-            os.makedirs(log_dir, exist_ok=True)
-            callbacks.append(kc.TensorBoard(log_dir, **self.logging['kwargs']))
+
         if self.model_checkpoint['active']:  # add saving last so that it occurs after all other callback operations
             callbacks.append(SaveCallback(self, monitor='val_loss' if self.validation_split > 0 else 'train_loss',
                                           **self.model_checkpoint['kwargs']))
+
+        # Set model reference for all callbacks
+        for callback in callbacks:
+            callback.set_model(self.classifier)
 
         return callbacks
 
@@ -263,7 +466,7 @@ class rimneuralnet(rimml):
             'scaler': self.scaler,
             'epochs': self.epochs,
             'mini_batch_size': self.mini_batch_size,
-            'learning_rate': kb.eval(self.classifier.optimizer.learning_rate),
+            'learning_rate': float(self.classifier.optimizer.learning_rate),
             'classifier': self.classifier.get_weights(),
             'step_sz': self.step_sz,
             'erosion_width': self.erosion_width,

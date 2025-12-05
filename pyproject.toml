@@ -31,10 +31,11 @@ dependencies = [
     "ipywidgets>=8.0.4",
     "joblib>=1.2.0",
     "lxml>=4.9.2",
-    "marimo == 0.14.17",
+    "keras>=3.12.0",
     "matplotlib>=3.7.1",
     "nbformat>=5.7.0",
     "networkx>=2.8.4",
+    "nbformat==5.10.4",
     "numba==0.62.1",
     "numpy==2.2.6",
     "opencv-python-headless==4.12.0.88",
@@ -46,8 +47,9 @@ dependencies = [
     "seaborn>=0.13.0",
     "setuptools>=67.8.0",
     "shapely>=2.0.1",
-    "tensorflow==2.20.0",
+    "tensorboard>=2.20.0",
     "tomlkit>=0.13.0",
+    "torch==2.9.1",
     "tqdm==4.67.1",
 ]
 
