@@ -49,7 +49,8 @@ dependencies = [
     "shapely>=2.0.1",
     "tensorboard>=2.20.0",
     "tomlkit>=0.13.0",
-    "torch==2.9.1",
+    "torch==2.9.1; os_name == 'posix'",
+    "torch==2.8.0; os_name == 'nt'",  # torch==2.9.1 clashes with pyqt6 on Windows systems
     "tqdm==4.67.1",
 ]
 
