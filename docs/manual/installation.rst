@@ -12,9 +12,11 @@
 .. _PyQt6: https://www.riverbankcomputing.com/software/pyqt/
 .. _pypi: https://pypi.org
 .. _Python: https://www.python.org/downloads/
+.. _pytorch: https://pytorch.org/
 .. _uv: https://github.com/astral-sh/uv
 .. _venv: https://docs.python.org/3/library/venv.html
 .. _virtualenv: https://virtualenv.pypa.io/
+.. _WSL: https://learn.microsoft.com/en-us/windows/wsl/install
 
 ============
 Installation
@@ -46,11 +48,13 @@ Follow the steps below to install PyJAMAS_.
 
      $ source envpyjamas/bin/activate
 
-   and in Windows (please note that we **STRONGLY** recommend using the Windows Subsystem for Linux--WSL2--, and then you can follow the Linux instructions and be saved from a world of pain):
+   and in Windows:
 
    .. code-block:: bash
 
     $ envpyjamas\\Scripts\\activate
+
+   Please note that for Windows-based systems we **STRONGLY** recommend using the Windows Subsystem for Linux (WSL_), and then you can follow the Linux instructions and spare yourself a world of pain.
 
 #. Download and install PyJAMAS_:
 
@@ -68,19 +72,7 @@ Follow the steps below to install PyJAMAS_.
 Using GPUs
 ==========
 
-PyJAMAS_ supports the use of the GPU on Mac Silicon chips. You just need to install tensorflow-metal:
-
-.. code-block:: bash
-
- $ python -m pip install tensorflow-metal
-
-PyJAMAS_ also supports CUDA-enabled GPUs in Windows. Please, check here (https://tensorflow.org/install/gpu) for instructions on how to configure your system. Briefly:
-
-a. Download and install the NVIDIA GPU drivers (https://www.nvidia.com/drivers).
-
-b. Download and install the CUDA Toolkit (https://developer.nvidia.com/cuda-toolkit-archive).
-
-c. Download and install the cuDNN SDK (https://developer.nvidia.com/cudnn and https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html).
+PyJAMAS_ supports the use of the GPU on Mac Silicon chips, as well as CUDA-enabled GPUs on PCs using the WSL_ or Linux.
 
 ================
 Running PyJAMAS_
@@ -122,7 +114,6 @@ Known problems
 
   c. Reopen your Jupyter_ server.
 
-
 **MACOS**
 
 - PyJAMAS_ uses PyQt6_ to create a cross-platform user interface, but PyQt6_ does not play well with MacOS Catalina or earlier MacOS versions. If you are using an old MacOS and cannot upgrade, you can still use the last version of PyJAMAS_ written with PyQt5:
@@ -134,17 +125,9 @@ Known problems
 
 **WINDOWS**
 
-- CUDA and cuDNN are picky with the version of each other that they talk to. If PyJAMAS_ displays an error that cusolver64_10.dll is not found:
+- If you are not using the WSL_, certain imports can cause problems. For example, import skimage can cause the following error: "ImportError: DLL load failed while importing _rolling_ball_cy: The specified module could not be found.". To fix this error:
 
-  a. Go to the folder C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\V11.2\\bin (replacing V11.2 by whichever version you installed).
-
-  b. Create a copy of the file cusolver64_11.dll.
-
-  c. Rename the copy as cusolver64_10.dll.
-
-- Import skimage can cause the following error: "ImportError: DLL load failed while importing _rolling_ball_cy: The specified module could not be found.". To fix the error:
-
-  a. The error is caused because the system is missing the Microsoft C and C++ runtime libraries. These libraries are required by many applications built by using Microsoft C and C++ tools.
+  a. The error happen because the system is missing the Microsoft C and C++ runtime libraries. These libraries are required by many applications built by using Microsoft C and C++ tools.
 
   b. Download and install the Microsoft C and C++ runtime libraries by running vcredist_x64.exe (https://docs.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
 

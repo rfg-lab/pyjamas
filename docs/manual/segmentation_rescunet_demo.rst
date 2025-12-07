@@ -37,13 +37,13 @@ Training a ReSCU-Net
 
     a. **training image folder**: path to the training dataset that you prepared.
     b. **network input size**: size of input images. In this case width and height should both be 192.
-    c. **Subimage size (testing)**: this will change the tiling step size during inference (testing) if your network is trained on patches that are smaller than your test image size. Since our network is the same size as our images, we don't need to worry about this.
-    d. **learning rate**: 0.001 works well for this dataset, but other datasets may require higher or lower values.
-    e. **batch size**: this depends on the memory capability of your machine. We'll set it to 4 here but bigger tends to be better until you run out of memory.
-    f. **epochs**: in this demo we'll do 20 epochs.
-    g. **concatenation level**: the number of encoder blocks that the previous mask and input image will be processed separately. 1 usually does the trick.
-    h. **erosion width**: during inference this will attempt to separate connected objects by eroding the masks. Since ReSCU-Nets predict each object separately they won't connect the objects accidentally, so we can leave this at 0.
-    i. **generate training notebook**: we want to train locally, so we'll uncheck this box.
+    c. **generate training notebook**: we want to train locally, so we'll uncheck this box.
+    d. **step size (testing)**: this will change the tiling step size during inference (testing) if your network is trained on patches that are smaller than your test image size. Since our network is the same size as our images, we don't need to worry about this.
+    e. **learning rate**: 0.001 works well for this dataset, but other datasets may require higher or lower values.
+    f. **batch size**: this depends on the memory capability of your machine. We'll set it to 4 here but bigger tends to be better until you run out of memory.
+    g. **epochs**: in this demo we'll do 20 epochs.
+    h. **concatenation level**: the number of encoder blocks that the previous mask and input image will be processed separately. 1 usually does the trick.
+    i. **erosion width**: during inference this will attempt to separate connected objects by eroding the masks. Since ReSCU-Nets predict each object separately they won't connect the objects accidentally, so we can leave this at 0.
 
 #. Select **OK**. The network will begin training. If you launched PyJAMAS_ from the command line you can open the terminal to see progress updates. **Note**: Networks are randomly initialized so even with the same parameters some networks may perform better than others. Try training and applying a few networks to see if one performs best.
 
