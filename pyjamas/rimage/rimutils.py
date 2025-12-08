@@ -210,7 +210,7 @@ class rimutils:
         else:
             # Detect seeds by globally thresholding distance transform and calculating centroids of connected end. -------
             max_dist_im = distance_im >= min_distance_edge
-            max_dist_im = skimorph.label(skimorph.dilation(max_dist_im, skimorph.square(5)))
+            max_dist_im = skimorph.label(skimorph.dilation(max_dist_im, skimorph.footprint_rectangle((5, 5))))
 
         properties_msr = skimsr.regionprops(max_dist_im)
 
@@ -256,7 +256,7 @@ class rimutils:
         # Extract the local maxima from the distance transform.
         # cls.write_stack(f"/Users/rodrigo/Documents/WORK/SHUTDOWN/Delete/{str(binary_dilation_radius)}.tif", distance_im)
         max_dist_im = distance_im >= min_distance_edge
-        max_dist_im = skimorph.label(skimorph.dilation(max_dist_im, skimorph.square(5)))
+        max_dist_im = skimorph.label(skimorph.dilation(max_dist_im, skimorph.footprint_rectangle((5, 5))))
         properties_msr = skimsr.regionprops(max_dist_im)
 
         coords_maxima = numpy.asarray(
@@ -273,7 +273,7 @@ class rimutils:
         """if output_intermediate:
             #fig, ax = rimutils.figdisplay((thresholded_im.astype(int), distance_im), image_titles=('threshold', 'distance'))
             fig, ax = rimutils.figdisplay(((thresholded_im.astype(int), distance_im), (im, im)), image_titles=(('threshold', 'distance'), ('gray', 'seeds')))
-            ax[1, 1].imshow(dilation(maxima_im, skimorph.square(5)), cmap='jet', alpha=.5)
+            ax[1, 1].imshow(dilation(maxima_im, skimorph.footprint_rectangle((5, 5))), cmap='jet', alpha=.5)
             plt.show()"""
         return coords_maxima, numpy.stack((thresholded_im, distance_im, seed_im))
 
