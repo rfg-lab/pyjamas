@@ -381,38 +381,40 @@ class RPolyline(rannotation.RAnnotation):
         '''
         binary_image = numpy.zeros(imshape, dtype=bool)
 
-        x = numpy.asarray([])
-        y = numpy.asarray([])
+         # appending to a Python list is O(1), to a numpy array is O(n), as a new array is created with each append.
+        x_segments = []
+        y_segments = []
 
         # Find the coordinates of the points under the polyline.
         for ii in range(len(self.points) - 1):
             thex, they = self.bresenham_wide_line2d(self.points[ii], self.points[ii + 1], brushsz)
 
             # Avoid repeating the start points by not including the first point of each segments.
-            x = numpy.append(x, thex)
-            y = numpy.append(y, they)
+            x_segments.append(thex)
+            y_segments.append(they)
+
+        # Concatenate once (much faster than repeated append)
+        x = numpy.concatenate(x_segments) if x_segments else numpy.array([])
+        y = numpy.concatenate(y_segments) if y_segments else numpy.array([])
 
         # Get rid of any pixels not on the image.
-        ind_good = numpy.nonzero((x >= 0) & (x < imshape[1]) & (y >= 0) & (y < imshape[0]))
+        ind_good = (x >= 0) & (x < imshape[1]) & (y >= 0) & (y < imshape[0])
         x = x[ind_good]
         y = y[ind_good]
 
         # Those points form an edge mask (we remove repeated points) after inverting coordinates
         # to go from (x, y) to (row, col).
-        themask_perimeter = numpy.unique((y, x), axis=1)
+        themask_perimeter = numpy.unique(numpy.vstack([y.astype(int), x.astype(int)]), axis=1)
 
         # Set all the pixels under the polyline to True in the mask.
-        perimeter_pixel_indices = [(int(x), int(y)) for x, y in
-                                   zip(themask_perimeter[0], themask_perimeter[1])]
-        perimeter_pixel_indices = numpy.asarray(perimeter_pixel_indices)
-        binary_image[perimeter_pixel_indices[:, 0], perimeter_pixel_indices[:, 1]] = True
+        binary_image[themask_perimeter[0], themask_perimeter[1]] = True
 
         # The internal mask is the difference between a solid fill of the polyline and the polyline.
         binary_image2 = sciim.binary_fill_holes(binary_image) ^ binary_image
         themask_inside = binary_image2.nonzero()
 
-        inside_pixel_indices = [(int(x), int(y)) for x, y in zip(themask_inside[0], themask_inside[1])]
-        inside_pixel_indices = numpy.asarray(inside_pixel_indices)
+        perimeter_pixel_indices = themask_perimeter.T
+        inside_pixel_indices = numpy.column_stack(themask_inside)
 
         return perimeter_pixel_indices, inside_pixel_indices
 
