@@ -344,7 +344,7 @@ class rimneuralnet(rimml):
         wmap = numpy.zeros((self.X_train.shape[0], self.train_image_size[0], self.train_image_size[1], 2),
                            dtype=numpy.float32)
         wmap[..., 0] = self.W_train.squeeze()
-        wmap[..., 1] = self.W_train.squeeze()
+        wmap[..., 1] = wmap[..., 0]
         self.W_train = wmap
 
         self.Y_train = ku.to_categorical(self.Y_train)
