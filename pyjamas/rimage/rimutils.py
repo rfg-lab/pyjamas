@@ -1154,7 +1154,7 @@ class rimutils:
         return cls.extract_contours(labels, border_objects)
 
     @classmethod
-    def extract_contours(cls, labeled_image: Optional[numpy.ndarray] = None, border_objects: bool = False, extract_spots: bool = False) -> list:
+    def extract_contours(cls, labeled_image: Optional[numpy.ndarray] = None, border_objects: bool = False, extract_spots: bool = False, fully_connected: Optional[str] = 'low') -> list:
         """
 
         :param labeled_image:
@@ -1167,7 +1167,7 @@ class rimutils:
         for aLabel in thelabels:
             bin_mask = numpy.asarray(labeled_image == aLabel,
                                      dtype=int)  # skimage.segmentation.find_boundaries can also be used for this.
-            aContour = skimsr.find_contours(bin_mask, 0)
+            aContour = skimsr.find_contours(bin_mask, 0, fully_connected)
 
             if (not extract_spots and len(aContour) == 1) or (extract_spots and len(aContour) > 0):  # this used to be len(aContour) == 1; but was replaced for better contour extraction in the spot detection algorithm; however, in watershed segmentation, if find_contours returns more than one contour, the seed has spilled over and filled the background, and find_contours is returning boundaries inside, not outside, the object.
 
