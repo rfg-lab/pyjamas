@@ -81,8 +81,8 @@ class QuickieNet(ReSCUNet):
                     continue
 
                 yhat = predictor([numpy.expand_dims(animage, axis=0), numpy.expand_dims(prev_mask_subimage, axis=0)], training=False)
-                yhat_class = torch.argmax(yhat[0], axis=-1)
-                p = torch.amax(yhat[0], axis=-1)
+                yhat_class = torch.argmax(yhat[0], dim=-1)
+                p = torch.amax(yhat[0], dim=-1)
 
                 testLabel[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] \
                     = torch.logical_or(testLabel[(therow - half_height):(therow + half_height),

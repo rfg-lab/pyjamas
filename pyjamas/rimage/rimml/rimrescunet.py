@@ -199,15 +199,14 @@ class ReSCUNet(rimneuralnet):
             path = os.path.join(self.positive_training_folder, id_)
 
             prev_mask_file = os.path.join(path, "prev_mask", os.listdir(os.path.join(path, "prev_mask"))[0])
-            prev_mask = numpy.zeros((self.train_image_size[0], self.train_image_size[1], 1), dtype=bool)
-            prev_mask_ = sio.imread(prev_mask_file)
-            prev_mask_ = numpy.expand_dims(st.resize(prev_mask_, (self.train_image_size[0], self.train_image_size[1]), order=0,
+            prev_mask = sio.imread(prev_mask_file)
+            prev_mask = numpy.expand_dims(st.resize(prev_mask, (self.train_image_size[0], self.train_image_size[1]), order=0,
                                                      mode='constant', preserve_range=True), axis=-1)
 
-            max_value = numpy.max(numpy.max(prev_mask_))
-            prev_mask_ = numpy.round(numpy.divide(prev_mask_, numpy.full(prev_mask_.shape, max_value)))
-            prev_mask_ = numpy.multiply(prev_mask_, numpy.full(prev_mask_.shape, max_value))
-            prev_mask = numpy.maximum(prev_mask, prev_mask_)
+            max_value = numpy.max(numpy.max(prev_mask))
+            prev_mask = numpy.round(numpy.divide(prev_mask, numpy.full(prev_mask.shape, max_value)))
+            prev_mask = numpy.multiply(prev_mask, numpy.full(prev_mask.shape, max_value))
+            prev_mask = prev_mask.clip(0)
             self.X_train_mask[n] = prev_mask
 
         return True
@@ -256,8 +255,8 @@ class ReSCUNet(rimneuralnet):
                     continue
 
                 yhat = predictor([numpy.expand_dims(animage, axis=0), numpy.expand_dims(prev_mask_subimage, axis=0)], training=False)
-                yhat_class = torch.argmax(yhat[0], axis=-1)
-                p = torch.amax(yhat[0], axis=-1)
+                yhat_class = torch.argmax(yhat[0], dim=-1)
+                p = torch.amax(yhat[0], dim=-1)
 
                 testLabel[(therow - half_height):(therow + half_height), (thecol - half_width):(thecol + half_width)] \
                     = torch.logical_or(testLabel[(therow - half_height):(therow + half_height),
