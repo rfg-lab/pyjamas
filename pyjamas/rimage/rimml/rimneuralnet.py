@@ -243,10 +243,10 @@ class rimneuralnet(rimml):
 
                 avg_val_loss = val_loss / n_val_batches
                 monitor_loss = avg_val_loss
-                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.4f} - val_loss: {avg_val_loss:.4f}")
+                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.8f} - val_loss: {avg_val_loss:.8f}")
             else:
                 monitor_loss = avg_train_loss
-                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.4f}")
+                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.8f}")
 
             logs = {
                 'loss': avg_train_loss,
