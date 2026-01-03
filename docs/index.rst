@@ -37,6 +37,7 @@ use of PyJAMAS_ in Python programs and scripts.
    manual/segmentation_unet
    manual/segmentation_rescunet
    manual/segmentation_rescunet_demo
+   manual/segmentation_quickienet
    manual/measuring
    manual/config_files
    manual/key_bindings

@@ -298,7 +298,7 @@ class ReSCUNet(rimneuralnet):
 
     def save(self, filename: str) -> bool:
         self.save_dict.update({
-            'classifier_type': ReSCUNet.CLASSIFIER_TYPE,
+            'classifier_type': self.CLASSIFIER_TYPE,
             'concatenation_level': self.concatenation_level,
         })
         return super().save(filename)

@@ -166,6 +166,6 @@ class UNet(rimneuralnet):
 
     def save(self, filename: str) -> bool:
         self.save_dict.update({
-            'classifier_type': UNet.CLASSIFIER_TYPE
+            'classifier_type': self.CLASSIFIER_TYPE
         })
         return super().save(filename)

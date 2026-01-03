@@ -459,6 +459,7 @@ class PyJAMAS(QtCore.QObject):
         #                 self.classifiers.cbCreateCNN)
         self.addMenuItem(self.menuClassifiers, 'Create and train UNet ...', self.classifiers.cbCreateUNet)
         self.addMenuItem(self.menuClassifiers, 'Create and train ReSCUNet ...', self.classifiers.cbCreateReSCUNet)
+        self.addMenuItem(self.menuClassifiers, 'Create and train QuickieNet ...', self.classifiers.cbCreateQuickieNet)
 
         # -- Decision Trees
 

@@ -49,6 +49,8 @@ from pyjamas.dialogs.classifiertype import ClassifierTypeDialog
 from pyjamas.dialogs.timepoints import TimePointsDialog
 from pyjamas.rimage.rimml.batchrecurrentneuralnet import BatchRecurrentNeuralNet
 from pyjamas.rimage.rimml.rimrescunet import ReSCUNet
+from pyjamas.rimage.rimml.batchquickienet import BatchQuickieNet
+from pyjamas.rimage.rimml.rimquickienet import QuickieNet
 
 
 class RCBIO(RCallback):
@@ -817,9 +819,9 @@ class RCBIO(RCallback):
                     self.pjs.batch_classifier = BatchClassifier(self.pjs.n_frames, lr(theparameters))
                 elif classifier_type == classifier_types.UNET.value and type(theclassifier) == list:
                     self.pjs.batch_classifier = BatchNeuralNet(self.pjs.n_frames, UNet(theparameters))
-                elif classifier_type == classifier_types.RESCUNET.value and type(theclassifier) == list:
+                elif classifier_type in [classifier_types.RESCUNET.value, classifier_types.QUICKIENET.value] and type(theclassifier) == list:
                     concatenation_level = theparameters.get('concatenation_level', None)
-                    if concatenation_level is None:  # compatibility with older classifiers without concatenation_level
+                    if concatenation_level is None:  # compatibility with older ReSCU-Nets without concatenation_level
                         build_success = False  # Iterate over possible values to find proper construction
                         concatenation_level = 0
                         while not build_success and concatenation_level <= 4:
@@ -831,8 +833,10 @@ class RCBIO(RCallback):
                                 concatenation_level += 1
                         if not build_success:
                             raise TypeError("Wrong classifier type.")
-                    else:
+                    elif classifier_type == classifier_types.RESCUNET.value:
                         self.pjs.batch_classifier = BatchRecurrentNeuralNet(self.pjs.n_frames, ReSCUNet(theparameters))
+                    else: #if classifier_type == classifier_types.QUICKIENET.value:
+                        self.pjs.batch_classifier = BatchQuickieNet(self.pjs.n_frames, QuickieNet(theparameters))
                 else:
                     raise TypeError("Wrong classifier type.")
                 loading = False  # Passed through if/else's without error so the classifier was loaded, exit the loop
