@@ -94,7 +94,7 @@ class QuickieNet(ReSCUNet):
             testProb = testProb.cpu().numpy()
 
         testLabel = ndimage.binary_fill_holes(testLabel)
-        labelled_mask = sme.label(testLabel,connectivity=2)
+        labelled_mask = sme.label(testLabel, connectivity=2)
         region_ids = numpy.unique(labelled_mask[labelled_mask > 0])
 
         if len(region_ids) > 1:
@@ -108,13 +108,20 @@ class QuickieNet(ReSCUNet):
                 testLabel_singleobject = numpy.zeros(testLabel.shape, dtype=numpy.bool)
                 testLabel_singleobject[labelled_mask==best_id] = True
 
+                thecontour = []
+
                 if self.erosion_width is not None and self.erosion_width != 0:
-                    self.object_array[index] = numpy.squeeze(numpy.asarray(rimutils.extract_contours(
+                    thecontour = rimutils.extract_contours(
                         sm.dilation(sm.label(sm.binary_erosion(testLabel_singleobject, sm.footprint_rectangle((self.erosion_width, self.erosion_width))), connectivity=2),
-                                    sm.footprint_rectangle((self.erosion_width, self.erosion_width))), fully_connected='high'), dtype=object))
+                                    sm.footprint_rectangle((self.erosion_width, self.erosion_width))), fully_connected='high')
                 else:
-                    self.object_array[index] = numpy.squeeze(numpy.asarray(rimutils.extract_contours(testLabel_singleobject, fully_connected='high'),
-                                              dtype=object))
+                    thecontour = rimutils.extract_contours(testLabel_singleobject, fully_connected='high')
+
+                if len(thecontour) == 1:  # switch this to > 0 to allow returning more than one contour.
+                    self.object_array[index] = numpy.squeeze(numpy.asarray(thecontour, dtype=object))
+                else:
+                    print(f"Error extracting a contour for polyline id {this_id}. Try re-prompting or smoothing the contour?")
+                    return numpy.empty(0), numpy.empty(0)
         self.prob_array = testProb
 
         return self.object_array, self.prob_array
