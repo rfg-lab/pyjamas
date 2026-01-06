@@ -243,10 +243,10 @@ class rimneuralnet(rimml):
 
                 avg_val_loss = val_loss / n_val_batches
                 monitor_loss = avg_val_loss
-                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.4f} - val_loss: {avg_val_loss:.4f}")
+                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.8f} - val_loss: {avg_val_loss:.8f}")
             else:
                 monitor_loss = avg_train_loss
-                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.4f}")
+                print(f"Epoch {epoch + 1}/{self.epochs} - loss: {avg_train_loss:.8f}")
 
             logs = {
                 'loss': avg_train_loss,
@@ -344,7 +344,7 @@ class rimneuralnet(rimml):
         wmap = numpy.zeros((self.X_train.shape[0], self.train_image_size[0], self.train_image_size[1], 2),
                            dtype=numpy.float32)
         wmap[..., 0] = self.W_train.squeeze()
-        wmap[..., 1] = self.W_train.squeeze()
+        wmap[..., 1] = wmap[..., 0]
         self.W_train = wmap
 
         self.Y_train = ku.to_categorical(self.Y_train)

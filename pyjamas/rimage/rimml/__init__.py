@@ -16,13 +16,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from pyjamas.rimage.rimml import rimml, rimneuralnet, rimclassifier, rimlr, rimsvm, rimunet, featurecalculator, \
-    featurecalculator_sog, featurecalculator_rowofpixels, featurecalculator_rawimage, batchml, batchclassifier, \
-    batchneuralnet
+from pyjamas.rimage.rimml import rimml, rimneuralnet, rimclassifier, rimlr, rimsvm, rimunet, rimrescunet, \
+    rimquickienet, featurecalculator, featurecalculator_sog, featurecalculator_rowofpixels, featurecalculator_rawimage, \
+    batchml, batchclassifier, batchneuralnet, batchrecurrentneuralnet, batchquickienet
 
 __all__ = [rimml.rimml, rimneuralnet.rimneuralnet, rimclassifier.rimclassifier, rimlr.lr, rimsvm.svm,
            rimunet.UNet,
            featurecalculator.FeatureCalculator, featurecalculator_sog.FeatureCalculatorSOG,
            featurecalculator_rowofpixels.FeatureCalculatorROP,
            featurecalculator_rawimage.FeatureCalculatorRawImage, batchml.BatchML, batchclassifier.BatchClassifier,
-           batchneuralnet.BatchNeuralNet]
+           batchneuralnet.BatchNeuralNet, batchrecurrentneuralnet.BatchRecurrentNeuralNet, \
+           batchquickienet.BatchQuickieNet]

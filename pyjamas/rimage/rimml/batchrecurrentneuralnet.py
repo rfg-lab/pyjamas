@@ -25,7 +25,6 @@ from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rimage.rimml.batchml import BatchML
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
 from pyjamas.rimage.rimutils import rimutils
-from pyjamas.rutils import RUtils
 
 
 class BatchRecurrentNeuralNet(BatchML):
@@ -63,7 +62,7 @@ class BatchRecurrentNeuralNet(BatchML):
                 theimage = slices.copy()
 
             if annotations is not None:
-                print(f"Slice index {index}, slice number {i}")
+                print(f"Slice index {index}, slice number {i}, rescue")
                 if index == 0:  # No previous mask to input
                     thepolygons = []
                     theids = []

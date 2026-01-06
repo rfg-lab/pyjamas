@@ -10,6 +10,8 @@
 
 .. _TensorBoard: https://www.tensorflow.org/tensorboard
 
+.. _plugin: https://bitbucket.org/raymond_hawkins_utor/pyjamas_plugins/src/main/
+
 ================================================
 Object segmentation using ReSCU-Nets
 ================================================
@@ -24,7 +26,7 @@ The training dataset consists of a set of images of the objects to be detected (
 Creating training sets
 ======================
 
-#. Outline the objects to be detected by the classifier. This can be done using any of the tools (rectangles, polylines, LiveWires) available in PyJAMAS_, in the entire image or in subregions thereof. When outlining objects, ensure that each object is drawn in the same order on each frame so that the object ids are unchanged throughout timepoints. (Object ids can be shown by toggling *Display fiducial and polyline ids* in the **Options** menu).
+#. Outline the objects to be detected by the classifier. This can be done using any of the tools (rectangles, polylines, LiveWires) available in PyJAMAS_, in the entire image or in subregions thereof. When outlining objects, ensure that each object is drawn in the same order on each frame so that the object ids are unchanged throughout timepoints. (Object ids can be shown by toggling *Display fiducial and polyline ids* in the **Options** menu, and you can edit polyline ids with this PyJAMAS_ plugin_).
 
 #. Using your segmentations create a training dataset in a parent folder where each subfolder corresponds to a specific object at a specific timepoint. Each subfolder should have folders for the image at the current timepoint, object mask for the current timepoint, and object mask for the previous timepoint. If there are multiple objects segmented throughout the video, this can be done by exporting each object into its own annotation file using **I/O** > *Export individual fiducial-polyline annotations*, followed by saving the annotations as masks for each slice using **I/O** > *Export current ROIs as binary image*. The files should then be rearranged into the appropriate folder structure, as shown below.
 

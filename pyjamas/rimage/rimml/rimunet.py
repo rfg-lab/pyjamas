@@ -155,10 +155,10 @@ class UNet(rimneuralnet):
 
         if (self.erosion_width is not None) and (self.erosion_width != 0):
             self.object_array = numpy.asarray(rimutils.extract_contours(
-                sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.square(self.erosion_width)), connectivity=1),
-                            sm.square(self.erosion_width))), dtype=object)
+                sm.dilation(sm.label(sm.binary_erosion(testLabel, sm.footprint_rectangle((self.erosion_width, self.erosion_width))), connectivity=2),
+                            sm.footprint_rectangle((self.erosion_width, self.erosion_width)))), dtype=object)
         else:
-            self.object_array = numpy.asarray(rimutils.extract_contours(sm.label(testLabel, connectivity=1)),
+            self.object_array = numpy.asarray(rimutils.extract_contours(sm.label(testLabel, connectivity=2)),
                                               dtype=object)
         self.prob_array = testProb
 
@@ -166,6 +166,6 @@ class UNet(rimneuralnet):
 
     def save(self, filename: str) -> bool:
         self.save_dict.update({
-            'classifier_type': UNet.CLASSIFIER_TYPE
+            'classifier_type': self.CLASSIFIER_TYPE
         })
         return super().save(filename)

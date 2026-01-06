@@ -33,6 +33,7 @@ import pyjamas.rimage.rimml.rimlr as rimlr
 import pyjamas.rimage.rimml.rimsvm as rimsvm
 import pyjamas.rimage.rimml.rimunet as rimunet
 import pyjamas.rimage.rimml.rimrescunet as rimrescunet
+import pyjamas.rimage.rimml.rimquickienet as rimquickienet
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
 from pyjamas.rutils import RUtils
 from pyjamas.rimage.rimml.classifier_types import classifier_types
@@ -207,6 +208,69 @@ class RCBClassifiers(RCallback):
         else:
             return False
 
+    def cbCreateQuickieNet(self, parameters: Optional[dict] = None, wait_for_thread: bool = False) -> bool:  # Handle IO errors.
+        """
+        Create a convolutional neural network with ReSCUNet architecture but training on entire images, not individual objects.
+        Much faster (and probably more inaccurate) than ReSCUNet.
+
+        :param parameters: dictionary containing the parameters to create a ReSCUNet; a dialog opens if this parameter is set to None; keys are:
+
+            ``positive_training_folder``:
+                path to the folder containing positive training images, formatted as a string
+            ``train_image_size``:
+                the number of rows and columns in the network input (train images will be scaled to this size) formatted as a tuple of two integers, both of the integers must be divisible by 16.
+            ``step_sz``:
+                number of pixel rows and columns to divide test images into, each subimage will be scaled to the network input size and processed, formatted as a tuple of two integers
+            ``epochs``:
+                maximum number of iterations over the training data, as an int
+            ``learning_rate``:
+                step size when updating the weights, as a float
+            ``mini_batch_size``:
+                size of mini batches, as an int
+            ``erosion_width``:
+                width of the erosion kernel to apply to the labeled image produced by the UNet, to separate touching objects, as an int
+            ``concatenation_depth``:
+                number of encoder blocks before previous segmentation mask and current image frame input streams are combined in the network
+            ``generate_notebook``:
+                whether a Jupyter notebook to create and train the UNet (e.g. in Google Colab) should be generated, as a bool (if True, the UNet will NOT be created)
+            ``notebook_path``:
+                where to store the Jupyter notebook if it must be created
+            ``save_folder``:
+                where to store resized images and weight maps, if empty the resized images and weight maps will not be saved
+            ``resize_images_flag``:
+                whether or not to resize images, resized images and weight_maps will be loaded from positive_training_folder if False
+        :param wait_for_thread: True if PyJAMAS must wait for the thread running this operation to complete, False otherwise.
+        :return: True if the classifier was successfully created, False otherwise.
+        """
+        continue_flag = True
+
+        if parameters is None or parameters is False:
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.rescuneuralnet.ReSCUNetDialog()
+            ui.setupUi(dialog)
+
+            dialog.exec()
+            dialog.show()
+
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
+            parameters = ui.parameters()
+
+            dialog.close()
+
+        if continue_flag:
+            self.pjs.batch_classifier.image_classifier = rimquickienet.QuickieNet(parameters)
+
+            if not parameters.get('generate_notebook'):
+                self.launch_thread(self.pjs.batch_classifier.fit, {'stop': True}, finished_fn=self.finished_fn,
+                                   stop_fn=self.stop_fn, wait_for_thread=wait_for_thread)
+            else:
+                self._generate_neuralnet_notebook(parameters, classifier_types.QUICKIENET.value)
+
+            return True
+
+        else:
+            return False
+
     def _generate_neuralnet_notebook(self, parameters: dict, architecture: classifier_types = classifier_types.UNET.value) -> bool:
         # Follow scheme of path generation from measure notebook from rcbbatchprocess._save_notebook
         path = parameters.get('notebook_path')
@@ -222,6 +286,8 @@ class RCBClassifiers(RCallback):
             template_fname = os.path.join(self.pjs.folder, "notebooks", "unet.ipynb")
         elif architecture == classifier_types.RESCUNET.value:
             template_fname = os.path.join(self.pjs.folder, "notebooks", "rescunet.ipynb")
+        elif architecture == classifier_types.QUICKIENET.value:
+            template_fname = os.path.join(self.pjs.folder, "notebooks", "quickienet.ipynb")
 
         with open(template_fname, 'r') as f:
             template = nbf.read(f, as_version=4)
@@ -349,7 +415,7 @@ class RCBClassifiers(RCallback):
         if stop_signal is not None:
             stop_signal.emit("Applying classifier ...")
 
-        if type(self.pjs.batch_classifier.image_classifier) is rimrescunet.ReSCUNet:
+        if type(self.pjs.batch_classifier.image_classifier) in [rimrescunet.ReSCUNet, rimquickienet.QuickieNet]:
             self.pjs.batch_classifier.predict(self.pjs.slices, theslices, progress_signal, self.pjs.polylines,
                                               self.pjs.polyline_ids)
         else:
@@ -359,13 +425,13 @@ class RCBClassifiers(RCallback):
         for index in theslices:
             if type(self.pjs.batch_classifier.image_classifier) in [rimlr.lr, rimsvm.svm]:
                 self.add_classifier_boxes(self.pjs.batch_classifier.box_arrays[index], index, False)
-            elif type(self.pjs.batch_classifier.image_classifier) is rimrescunet.ReSCUNet:
+            elif type(self.pjs.batch_classifier.image_classifier) in [rimrescunet.ReSCUNet, rimquickienet.QuickieNet]:
                 self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index],
                                              self.pjs.batch_classifier.object_ids[index], index, False)
             elif type(self.pjs.batch_classifier.image_classifier) is rimunet.UNet:
                 self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index], slice_index=index,
                                              paint=False)
-            elif type(self.pjs.batch_classifier.image_classifier) is rimrescunet.ReSCUNet:
+            elif type(self.pjs.batch_classifier.image_classifier) in [rimrescunet.ReSCUNet, rimquickienet.QuickieNet]:
                 self.add_neuralnet_polylines(self.pjs.batch_classifier.object_arrays[index],
                                              self.pjs.batch_classifier.object_ids[index], index, False)
             else:
@@ -376,7 +442,7 @@ class RCBClassifiers(RCallback):
 
     def add_neuralnet_polylines(self, polylines: Optional[numpy.ndarray] = None, ids: Optional[numpy.ndarray] = None,
                                 slice_index: Optional[int] = None, paint: bool = True) -> bool:
-        if polylines is None or polylines is False or polylines.size == 0:
+        if polylines is None or polylines is False or not hasattr(polylines, "size") or polylines.size == 0:
             return False
 
         if slice_index is None or slice_index is False:

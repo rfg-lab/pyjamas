@@ -8,3 +8,4 @@ class classifier_types(Enum):
     LOGISTIC_REGRESSION: str = "Logistic regression"
     UNET: str = "U-Net"
     RESCUNET: str = "ReSCU-Net"
+    QUICKIENET: str = "QuickieNet"
