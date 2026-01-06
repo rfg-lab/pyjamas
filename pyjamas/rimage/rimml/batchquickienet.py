@@ -66,7 +66,7 @@ class BatchQuickieNet(BatchRecurrentNeuralNet):
                 this_mask = rimutils.mask_from_polylines(imsize=theimage.shape, polylines=thepolygons, brushsz=0, labeled=True)
 
                 this_object_array, this_prob_array = self.image_classifier.predict(theimage, this_mask)
-                if len(this_object_array) > 0 and len(this_object_array) == len(theids):  # RODRIGO: the second condition ensure the same number of objects in each frame. We should be able to remove that.
+                if len(this_object_array) > 0 and len(this_object_array) == len(theids):  # the second condition ensure the same number of objects in each frame. We should be able to remove that.
                     self.object_arrays[index] = this_object_array
                     self.prob_arrays[index] = this_prob_array
                     self.object_ids[index] = theids
