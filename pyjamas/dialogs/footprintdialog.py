@@ -27,7 +27,7 @@ class FootprintDialog(object):
         super().__init__()
 
     def setupUi(self, Dialog, footprint: str = None):
-        footprint_identities = ["diamond", "disk", "footprint_rectangle", "star"]
+        footprint_identities = ["diamond", "disk", "square", "star"]
         if footprint not in footprint_identities:
             self.footprint = "disk"
         else:
