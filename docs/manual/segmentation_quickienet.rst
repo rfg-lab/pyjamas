@@ -10,7 +10,9 @@
 
 .. _TensorBoard: https://www.tensorflow.org/tensorboard
 
-.. _plugin: https://bitbucket.org/raymond_hawkins_utor/pyjamas_plugins/src/main/
+.. _ids_plugin: https://bitbucket.org/raymond_hawkins_utor/pyjamas_plugins/src/main/
+
+.. _training_plugin: https://bitbucket.org/rfg_lab/trainingdata_preprocess/src/main/
 
 ================================================
 Object segmentation using QuickieNets
@@ -18,26 +20,28 @@ Object segmentation using QuickieNets
 
 A QuickieNet is a ReSCU-Net_ that rather than attempting to individually segment and track each one of the objects in an image, segments and tracks all the existing objects simultaneously. "Existing" is determined by the presence of the object in the user-provided prompt that annotates "all" the objects of interest on the previous image in the sequence.
 
-To segment an object in an image, the ReSCU-Net_ uses the image data, as well as the segmentation mask of that object from the previous timepoint.
+To segment objects in an image, QuickieNets use the image data, as well as the segmentation mask of the objects from the previous timepoint.
 
 The training dataset consists of a set of images of the objects to be detected (cells, nuclei, etc.), corresponding binary image masks labelling the objects in the input images, and binary image masks labelling the same objects in the previous timepoint. During training, a loss function measures how far the network prediction is from the target segmentation. The loss function is weighed with a map that has greater values at pixels in the proximity of the edges of structures. Increasing the weight of edge pixels penalizes segmentation errors at boundaries, ensuring that the network can correctly find object boundaries.
 
 Because a QuickieNet does not learn "individual" objects, it is significantly faster than the corresponding ReSCU-Net_, and requires less pre-processing of the training images. But speed comes with some tradeoffs:
 
 - QuickieNets assume that the same number of objects is present in all images.
-- QuickieNets require at least some overlap between each object and its image in the next image in the sequence.
+- QuickieNets require at least some overlap between corresponding objects in consecutive images in the sequence.
 - QuickieNets *may be* somewhat less accurate than ReSCU-Nets.
 
 Creating training sets
 ======================
 
-#. Outline the objects to be detected by the classifier. This can be done using any of the tools (rectangles, polylines, LiveWires) available in PyJAMAS_, in the entire image or in subregions thereof. When outlining objects, ensure that each object is drawn in the same order on each frame so that the object ids are unchanged throughout timepoints. (Object ids can be shown by toggling *Display fiducial and polyline ids* in the **Options** menu, and you can edit polyline ids with this PyJAMAS_ plugin_).
+#. Outline the objects to be detected by the classifier. This can be done using any of the tools (rectangles, polylines, LiveWires) available in PyJAMAS_, in the entire image or in subregions thereof. When outlining objects, ensure that each object is drawn in the same order on each frame so that the object ids are unchanged throughout timepoints. (Object ids can be shown by toggling *Display fiducial and polyline ids* in the **Options** menu, and you can edit polyline ids with this PyJAMAS_ ids_plugin_).
 
 #. Using your segmentations create a training dataset in a parent folder where each subfolder corresponds to a specific object at a specific timepoint. Each subfolder should have folders for the image at the current timepoint, object mask for the current timepoint, and object mask for the previous timepoint.
 
         .. image:: ../images/quickienet_file_structure.png
             :width: 75%
             :align: center
+
+This PyJAMAS_ training_plugin_ automatically generates a training dataset from a set of movies and PyJAMAS_ annotation files (.pjs).
 
 
 Training a QuickieNet
@@ -115,10 +119,6 @@ Using a QuickieNet
 
 6. If the network performs poorly on some slices, you can correct the erroneous segmentation for the first incorrect slice, then reapply the network for the following slices.
 
-        .. image:: ../images/rescunet_prediction_whole_video.gif
-            :width: 75%
-            :align: center
-
 **Option 2: segment videos frame-by-frame** (works well if you have many objects, or objects that are difficult for the network to segment)
 
 4. Select *Apply classifier to current slice ...* from the **Image**, **Classifiers** menu (or use the Shift+A shortcut).
@@ -126,7 +126,3 @@ Using a QuickieNet
 5. Correct any erroneous segmentations produced by the network.
 
 6. Advance to the next slice and repeat.
-
-        .. image:: ../images/rescunet_prediction_framebyframe.gif
-            :width: 75%
-            :align: center
