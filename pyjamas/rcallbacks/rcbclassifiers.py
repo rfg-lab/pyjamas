@@ -394,10 +394,16 @@ class RCBClassifiers(RCallback):
             continue_flag = True
 
         if continue_flag:
+
             if firstSlice <= lastSlice:
                 theslicenumbers = numpy.arange(firstSlice - 1, lastSlice, dtype=int)
             else:
-                theslicenumbers = numpy.arange(lastSlice - 1, firstSlice, dtype=int)
+                increasing_order: bool = False if type(self.pjs.batch_classifier.image_classifier) == rimquickienet.QuickieNet else True
+
+                if increasing_order:
+                    theslicenumbers = numpy.arange(lastSlice - 1, firstSlice, dtype=int)
+                else:
+                    theslicenumbers = numpy.arange(firstSlice - 1, lastSlice - 2, -1, dtype=int)
 
             self.launch_thread(self.apply_classifier, {'theslices': theslicenumbers, 'progress': True, 'stop': True},
                                finished_fn=self.finished_fn,  progress_fn=self.progress_fn, stop_fn=self.stop_fn,
