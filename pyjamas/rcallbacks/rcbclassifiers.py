@@ -563,7 +563,7 @@ class RCBClassifiers(RCallback):
         :return: True if option is succesfully set, False otherwise.
         """
         ok_flag = True
-        print(type(self.pjs.batch_classifier.image_classifier))
+        #print(type(self.pjs.batch_classifier.image_classifier))
         if not issubclass(type(self.pjs.batch_classifier.image_classifier), rimneuralnet):
             print("Classifier must be a neural network.")
             return False
