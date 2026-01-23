@@ -107,13 +107,17 @@ Using a QuickieNet
 
 #. To detect structures in an image using a QuickieNet, open the image and make sure to train a network or load a trained network.
 
-#. Outline the objects in the first timepoint that you wish to segment.
+#. Outline the objects in the first slice that you wish to segment.
 
-#. Move to the next image frame.
+#. Move to the next or previous slice (**QuickieNets can work forward or backwards!**).
+
+        .. image:: ../images/quickienet_demo_testing.gif
+            :width: 75%
+            :align: center
 
 **Option 1: segment entire videos at once** (works well if you have few objects on each frame, or a network with very high accuracy)
 
-4. Select *Apply classifier ...* from the **Image**, **Classifiers** menu, and choose the slices to apply the network to.
+4. Select *Apply classifier ...* from the **Image**, **Classifiers** menu, and choose the slices to apply the network to. If you want to apply the QuickieNet *backwards*, select first the frame with the greatest index.
 
 5. PyJAMAS_ will add a polyline annotation around each of the objects detected by the classifier.
 
@@ -125,4 +129,4 @@ Using a QuickieNet
 
 5. Correct any erroneous segmentations produced by the network.
 
-6. Advance to the next slice and repeat.
+6. Advance to the next slice (or go back to the previous slice) and repeat.

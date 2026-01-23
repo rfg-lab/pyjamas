@@ -60,13 +60,13 @@ Applying the ReSCU-Net
 
 #. Open a test image from the downloaded data, we'll choose *wound_margin_20181120_e1.tif* from the *wound_margin_test* folder.
 
-#. Use LiveWire or another annotation method to draw the outline of the wound on the first timepoint.
+#. Use LiveWire or another annotation method to draw the outline of the wound on the first slice.
 
-#. Move to the next frame then select *Apply classifier to current slice ...* from the **Image > Classifiers** menu. This will apply the ReSCU-Net you trained using the current frame and previous segmentation as inputs.
+#. Move to the next slice then select *Apply classifier to current slice ...* from the **Image > Classifiers** menu. This will apply the ReSCU-Net you trained using the current slice and previous segmentation as inputs.
 
 #. Correct errors if needed using another annotation method.
 
-#. Repeat to segment the frames in the sequence. Or, if your network works reliably well, apply to many slices at once using *Apply classifier ...* from the **Image > Classifiers** menu.
+#. Repeat to segment consecutive slices in the sequence. Or, if your network works reliably, apply to many slices at once using *Apply classifier ...* from the **Image > Classifiers** menu.
 
         .. image:: ../images/rescunet_demo_testing.gif
             :width: 75%
