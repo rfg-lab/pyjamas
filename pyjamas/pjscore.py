@@ -693,7 +693,6 @@ class PyJAMAS(QtCore.QObject):
         self.fiducials = [[] for _ in range(self.n_frames)]
         self.polylines = [[] for _ in range(self.n_frames)]
         self.polyline_ids = [[] for _ in range(self.n_frames)]
-        self.vectors = [[] for _ in range(self.n_frames)]
         self.slicetracker = None
 
         # Make sure to continue to store the classifier in memory.

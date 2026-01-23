@@ -38,7 +38,7 @@ Training a ReSCU-Net
     a. **training image folder**: path to the training dataset that you prepared.
     b. **network input size**: size of input images. In this case width and height should both be 192.
     c. **generate training notebook**: we want to train locally, so we'll uncheck this box.
-    d. **step size (testing)**: this will change the tiling step size during inference (testing) if your network is trained on patches that are smaller than your test image size. Since our network is the same size as our images, we don't need to worry about this.
+    d. **step size (testing)**: this will change the tiling step size during inference (testing) if your network is trained on patches that are smaller than your test image size. Since our network is the same size as our images, we don't need to worry about this. **NOTE**: this value can be changed after training, using the **Image > Classifiers > Change neural net step size ...** option.
     e. **learning rate**: 0.001 works well for this dataset, but other datasets may require higher or lower values.
     f. **batch size**: this depends on the memory capability of your machine. We'll set it to 4 here but bigger tends to be better until you run out of memory.
     g. **epochs**: in this demo we'll do 20 epochs.
@@ -60,13 +60,13 @@ Applying the ReSCU-Net
 
 #. Open a test image from the downloaded data, we'll choose *wound_margin_20181120_e1.tif* from the *wound_margin_test* folder.
 
-#. Use LiveWire or another annotation method to draw the outline of the wound on the first timepoint.
+#. Use LiveWire or another annotation method to draw the outline of the wound on the first slice.
 
-#. Move to the next frame then select *Apply classifier to current slice ...* from the **Image > Classifiers** menu. This will apply the ReSCU-Net you trained using the current frame and previous segmentation as inputs.
+#. Move to the next slice then select *Apply classifier to current slice ...* from the **Image > Classifiers** menu. This will apply the ReSCU-Net you trained using the current slice and previous segmentation as inputs.
 
 #. Correct errors if needed using another annotation method.
 
-#. Repeat to segment the frames in the sequence. Or, if your network works reliably well, apply to many slices at once using *Apply classifier ...* from the **Image > Classifiers** menu.
+#. Repeat to segment consecutive slices in the sequence. Or, if your network works reliably, apply to many slices at once using *Apply classifier ...* from the **Image > Classifiers** menu.
 
         .. image:: ../images/rescunet_demo_testing.gif
             :width: 75%

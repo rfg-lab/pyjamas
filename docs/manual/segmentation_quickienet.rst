@@ -10,7 +10,9 @@
 
 .. _TensorBoard: https://www.tensorflow.org/tensorboard
 
-.. _plugin: https://bitbucket.org/raymond_hawkins_utor/pyjamas_plugins/src/main/
+.. _ids_plugin: https://bitbucket.org/raymond_hawkins_utor/pyjamas_plugins/src/main/
+
+.. _training_plugin: https://bitbucket.org/rfg_lab/trainingdata_preprocess/src/main/
 
 ================================================
 Object segmentation using QuickieNets
@@ -18,26 +20,28 @@ Object segmentation using QuickieNets
 
 A QuickieNet is a ReSCU-Net_ that rather than attempting to individually segment and track each one of the objects in an image, segments and tracks all the existing objects simultaneously. "Existing" is determined by the presence of the object in the user-provided prompt that annotates "all" the objects of interest on the previous image in the sequence.
 
-To segment an object in an image, the ReSCU-Net_ uses the image data, as well as the segmentation mask of that object from the previous timepoint.
+To segment objects in an image, QuickieNets use the image data, as well as the segmentation mask of the objects from the previous timepoint.
 
 The training dataset consists of a set of images of the objects to be detected (cells, nuclei, etc.), corresponding binary image masks labelling the objects in the input images, and binary image masks labelling the same objects in the previous timepoint. During training, a loss function measures how far the network prediction is from the target segmentation. The loss function is weighed with a map that has greater values at pixels in the proximity of the edges of structures. Increasing the weight of edge pixels penalizes segmentation errors at boundaries, ensuring that the network can correctly find object boundaries.
 
 Because a QuickieNet does not learn "individual" objects, it is significantly faster than the corresponding ReSCU-Net_, and requires less pre-processing of the training images. But speed comes with some tradeoffs:
 
 - QuickieNets assume that the same number of objects is present in all images.
-- QuickieNets require at least some overlap between each object and its image in the next image in the sequence.
+- QuickieNets require at least some overlap between corresponding objects in consecutive images in the sequence.
 - QuickieNets *may be* somewhat less accurate than ReSCU-Nets.
 
 Creating training sets
 ======================
 
-#. Outline the objects to be detected by the classifier. This can be done using any of the tools (rectangles, polylines, LiveWires) available in PyJAMAS_, in the entire image or in subregions thereof. When outlining objects, ensure that each object is drawn in the same order on each frame so that the object ids are unchanged throughout timepoints. (Object ids can be shown by toggling *Display fiducial and polyline ids* in the **Options** menu, and you can edit polyline ids with this PyJAMAS_ plugin_).
+#. Outline the objects to be detected by the classifier. This can be done using any of the tools (rectangles, polylines, LiveWires) available in PyJAMAS_, in the entire image or in subregions thereof. When outlining objects, ensure that each object is drawn in the same order on each frame so that the object ids are unchanged throughout timepoints. (Object ids can be shown by toggling *Display fiducial and polyline ids* in the **Options** menu, and you can edit polyline ids with this PyJAMAS_ ids_plugin_).
 
 #. Using your segmentations create a training dataset in a parent folder where each subfolder corresponds to a specific object at a specific timepoint. Each subfolder should have folders for the image at the current timepoint, object mask for the current timepoint, and object mask for the previous timepoint.
 
         .. image:: ../images/quickienet_file_structure.png
             :width: 75%
             :align: center
+
+This PyJAMAS_ training_plugin_ automatically generates a training dataset from a set of movies and PyJAMAS_ annotation files (.pjs).
 
 
 Training a QuickieNet
@@ -55,7 +59,7 @@ Training a QuickieNet
 
    d. **network input size**: the width and height of the images that will be fed into the network. Because of the architecture of the network, the selected dimensions must be divisible by 16 (but not necessarily equal to each other). Smaller input images generate networks that train faster. However, smaller networks are worse at resolving boundaries between touching structures. Training images will be rescaled to this size. If the network image size is much smaller than the training images, it is recommended to generate training images that are cropped to the network input size so that resolution is not lost during down sampling. 32x32, 64x64, 128x128 or 192x192 are typical values.
 
-   e. **step size (testing)**: when applying the network to new images that are larger than the network input size, the image will be tiled into subimages. Subimages will be taken every **step size** pixels across the image. Increasing the step size accelerates image classification but can reduce accuracy. This value can be changed later in the **Image > Classifiers** menu. (A recommended value is the network input size divided by 2, which leads to 50% overlap between subimages).
+   e. **step size (testing)**: when applying the network to new images that are larger than the network input size, the image will be tiled into subimages. Subimages will be taken every **step size** pixels across the image. Increasing the step size accelerates image classification but can reduce accuracy. **NOTE**: this value can be changed after training, using the **Image > Classifiers > Change neural net step size ...** option. A recommended value is the network input size divided by 2, which leads to 50% overlap between subimages.
 
    f. **learning rate**: scale factor that affects the magnitude of weight updates when minimizing the cost function of the network during training. Larger values lead to faster training, with the possibility of missing cost function minima. Smaller values are more likely to converge to the minimum of the cost function, but take longer to get there.
 
@@ -103,21 +107,21 @@ Using a QuickieNet
 
 #. To detect structures in an image using a QuickieNet, open the image and make sure to train a network or load a trained network.
 
-#. Outline the objects in the first timepoint that you wish to segment.
+#. Outline the objects in the first slice that you wish to segment.
 
-#. Move to the next image frame.
+#. Move to the next or previous slice (**QuickieNets can work forward or backwards!**).
+
+        .. image:: ../images/quickienet_demo_testing.gif
+            :width: 75%
+            :align: center
 
 **Option 1: segment entire videos at once** (works well if you have few objects on each frame, or a network with very high accuracy)
 
-4. Select *Apply classifier ...* from the **Image**, **Classifiers** menu, and choose the slices to apply the network to.
+4. Select *Apply classifier ...* from the **Image**, **Classifiers** menu, and choose the slices to apply the network to. If you want to apply the QuickieNet *backwards*, select first the frame with the greatest index.
 
 5. PyJAMAS_ will add a polyline annotation around each of the objects detected by the classifier.
 
 6. If the network performs poorly on some slices, you can correct the erroneous segmentation for the first incorrect slice, then reapply the network for the following slices.
-
-        .. image:: ../images/rescunet_prediction_whole_video.gif
-            :width: 75%
-            :align: center
 
 **Option 2: segment videos frame-by-frame** (works well if you have many objects, or objects that are difficult for the network to segment)
 
@@ -125,8 +129,4 @@ Using a QuickieNet
 
 5. Correct any erroneous segmentations produced by the network.
 
-6. Advance to the next slice and repeat.
-
-        .. image:: ../images/rescunet_prediction_framebyframe.gif
-            :width: 75%
-            :align: center
+6. Advance to the next slice (or go back to the previous slice) and repeat.
