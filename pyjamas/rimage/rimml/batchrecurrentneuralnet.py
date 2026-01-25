@@ -54,6 +54,16 @@ class BatchRecurrentNeuralNet(BatchML):
         indices = numpy.atleast_1d(indices)
         num_slices = len(indices)
 
+        # Decide whether to go forward or backwards.
+        apply_backwards: bool = False
+        if num_slices > 1 and indices[1]<indices[0]:
+            apply_backwards = True
+        elif num_slices == 1:
+            if indices[0] > 0 and len(annotations[indices[0]-1]) > 0:
+                apply_backwards = False
+            elif indices[0] < self.n_frames -1 and len(annotations[indices[0]+1]) > 0:
+                apply_backwards = True
+
         # For every slice ...
         for i, index in enumerate(indices):
             if slices.ndim > 2:
@@ -63,16 +73,20 @@ class BatchRecurrentNeuralNet(BatchML):
 
             if annotations is not None:
                 print(f"Slice index {index}, slice number {i}, rescue")
-                if index == 0:  # No previous mask to input
+                if (index == 0 and not apply_backwards) or (index == self.n_frames-1 and apply_backwards):  # No previous mask to input
                     thepolygons = []
                     theids = []
                 elif i == 0:  # Use polyline annotation made by user
-                    thepolygons = annotations[index - 1]
-                    theids = ids[index - 1]
+                    prev_slice: int = index + 1 if apply_backwards else index - 1  # Use polyline annotation made by user
+                    thepolygons = annotations[prev_slice]
+                    theids = ids[prev_slice]
                 else:  # Use the previous classifier output
                     thepolygons = []
                     theids = []
-                    for apoly, thisid in zip(self.object_arrays[index - 1], self.object_ids[index - 1]):
+
+                    prev_slice: int = index + 1 if apply_backwards else index - 1
+
+                    for apoly, thisid in zip(self.object_arrays[prev_slice], self.object_ids[prev_slice]):
                         thispolygon = QtGui.QPolygonF()
                         for thepoint in apoly:
                             thispolygon.append(QtCore.QPointF(thepoint[0], thepoint[1]))
