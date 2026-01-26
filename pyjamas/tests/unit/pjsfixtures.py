@@ -50,6 +50,7 @@ FINDSEEDS_ANNOTATIONSPATH: str = 'fiducials_sigma2_window16_closings2_mindist3.p
 PROPAGATESEEDS_ANNOTATIONSPATH: str = 'propagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
 PROPAGATESEEDS0_ANNOTATIONSPATH: str = 'propagatedfiducials0_sigma2_window16_closings2_mindist3.pjs'
 EXPANDSEEDS_ANNOTATIONSPATH: str = 'expandedfiducials_sigma2_window16_closings2_mindist3.pjs'
+CENTROIDSEEDS_ANNOTATIONSPATH: str = 'centroidfiducials_sigma2_window16_closings2_mindist3.pjs'
 EXPANDNPROPAGATESEEDS_ANNOTATIONSPATH: str = 'expandedpropagatedfiducials_sigma2_window16_closings2_mindist3.pjs'
 PUNCTA_ANNOTATIONSPATH: str = 'puncta_meanfilt25_th50_merge20.pjs'
 PROJECT_CONCAT_DIR: str = 'projcat'
@@ -243,6 +244,10 @@ def propagateseedsannotationspath_fixture():
 @pytest.fixture
 def expandseedsannotationspath_fixture():
     return os.path.join(FIXTURE_DIR, EXPANDSEEDS_ANNOTATIONSPATH)
+
+@pytest.fixture
+def centroidseedsannotationspath_fixture():
+    return os.path.join(FIXTURE_DIR, CENTROIDSEEDS_ANNOTATIONSPATH)
 
 
 @pytest.fixture

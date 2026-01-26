@@ -291,6 +291,18 @@ def test_cbExpandNPropagateSeeds(imagepath_fixture, propagateseeds0annotationspa
 
     assert polylines == PyJAMAS_FIXTURE.polylines
 
+@pytest.mark.usefixtures("imagepath_fixture")
+@pytest.mark.usefixtures("centroidseedsannotationspath_fixture")
+def test_cbCentroidSeeds(imagepath_fixture, centroidseedsannotationspath_fixture):
+    PyJAMAS_FIXTURE.io.cbLoadTimeSeries(imagepath_fixture)
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([centroidseedsannotationspath_fixture])
+    PyJAMAS_FIXTURE.annotations.cbDeleteSliceFiducials()
+    PyJAMAS_FIXTURE.image.cbCentroidSeeds(PyJAMAS_FIXTURE.curslice+1, PyJAMAS_FIXTURE.curslice+1, wait_for_thread=True)
+
+    fiducials = PyJAMAS_FIXTURE.fiducials.copy()
+    PyJAMAS_FIXTURE.io.cbLoadAnnotations([centroidseedsannotationspath_fixture])
+
+    assert fiducials == PyJAMAS_FIXTURE.fiducials
 
 @pytest.mark.usefixtures("punctapath_fixture")
 @pytest.mark.usefixtures("punctaannotationspath_fixture")
