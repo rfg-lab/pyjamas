@@ -232,7 +232,7 @@ class PyJAMAS(QtCore.QObject):
 
         # Time slider and default image
         self.timeSlider.valueChanged.connect(self.image.cbTimeSlider)
-        self.io.cbLoadTimeSeries(PyJAMAS.logo_path)
+        self.io.cbLoadTimeSeries(PyJAMAS.logo_path)  # sets self.filename property.
         self.cwd = self.config["options"].get("cwd", PyJAMAS.cwd)  # so cwd is not overwritten when default image is loaded
         if self.cwd == "":  # Default config loaded
             self.cwd = os.getcwd()
@@ -1305,6 +1305,35 @@ class PyJAMAS(QtCore.QObject):
                 self.active_element.data(0).setDefaultTextColor(pen.color())
 
         return self.active_element
+
+    # A simple context manager that allows you to change the basic state of a PyJAMAS instance and restore it.
+    # Could save more features, but this is enough for processing other images in a PyJAMAS session.
+    def __enter__(self):
+        self.backup_fiducials = self.fiducials.copy()
+        self.backup_polylines = self.polylines.copy()
+        self.backup_polyline_ids = self.polyline_ids.copy()
+
+        self.backup_slices = self.slices.copy()
+        self.backup_filename = self.filename
+        self.backup_batch_classifier = self.batch_classifier
+
+        self.backup_curslice: int = self.curslice
+        self.backup_min_pix_percentile = self.min_pix_percentile
+        self.backup_max_pix_percentile = self.max_pix_percentile
+
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.io.cbLoadArray(self.backup_slices)
+        self.fiducials = self.backup_fiducials
+        self.polylines = self.backup_polylines
+        self.polyline_ids = self.backup_polyline_ids
+        self.filename = self.backup_filename
+        self.batch_classifier = self.backup_batch_classifier
+        self.min_pix_percentile = self.backup_min_pix_percentile
+        self.max_pix_percentile = self.backup_max_pix_percentile
+
+        self.image.cbGoTo(self.backup_curslice)
 
 
 def main():
