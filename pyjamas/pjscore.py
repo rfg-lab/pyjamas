@@ -419,6 +419,9 @@ class PyJAMAS(QtCore.QObject):
         # Crop action.
         self.addMenuItem(self.menuImage, 'Crop', partial(self.image.cbCrop, polyline=None))
 
+        # Substack action.
+        self.addMenuItem(self.menuImage, 'Substack', self.image.cbSubstack)
+
         # Kymograph.
         self.addMenuItem(self.menuImage, 'Kymograph', partial(self.image.cbKymograph, polyline=None))
 

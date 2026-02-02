@@ -538,6 +538,86 @@ class RCBImage(RCallback):
 
         return True
 
+    def cbSubstack(self, first_slice: int = 0, last_slice: int = -1, new_window: bool = False) -> bool:
+        """
+        Create a substack.
+
+        :param first_slice: first slice to include in the substack (indexing from 1).
+        :param last_slice: last slice (inclusive!!) to include in the substack (indexing from 1).
+        :param new_window: set to False.
+        :return: True if the substrack is created, False otherwise.
+
+        """
+
+        if (first_slice is None or first_slice < 1 or first_slice > self.pjs.n_frames or
+                last_slice is None or last_slice < 1 or last_slice > self.pjs.n_frames):
+            dialog = QtWidgets.QDialog()
+            ui = dialogs.timepoints.TimePointsDialog()
+
+            first_slice = self.pjs.curslice + 1
+            last_slice = 1 if self.pjs.n_frames == 1 else self.pjs.slices.shape[0]
+            ui.setupUi(dialog, firstslice=first_slice, lastslice=last_slice)
+            dialog.exec()
+            dialog.show()
+            # If the dialog was closed by pressing OK, then run the measurements.
+            continue_flag = dialog.result() == QtWidgets.QDialog.DialogCode.Accepted
+            theparameters_tuple = ui.parameters()
+            first_slice, last_slice = theparameters_tuple[0], theparameters_tuple[1]
+            dialog.close()
+
+        else:
+            continue_flag = True
+
+        if continue_flag:
+            if last_slice == -1:
+                last_slice = self.pjs.n_frames
+
+            if last_slice < first_slice:
+                first_slice, last_slice = last_slice, first_slice
+
+            self.make_substack(first_slice-1, last_slice, new_window=new_window)
+
+        return True
+
+    def make_substack(self, first_slice: int = 0, last_slice: int = -1, new_window: bool = False):
+        """ From first_slice to last_slice-1, indexing from 0."""
+        # Get cropped image
+        substack_image = self.pjs.slices[first_slice:last_slice]
+        new_fiducials, new_polylines, new_polyline_ids = (
+            self.pjs.fiducials[first_slice:last_slice].copy(),
+            self.pjs.polylines[first_slice:last_slice].copy(),
+            self.pjs.polyline_ids[first_slice:last_slice].copy(),)
+
+        # Open in current window or new window?
+        if not new_window:
+            self.pjs.undo_stack.push(
+                {'changetype': undo_modes.IMAGE, 'frame': self.pjs.slices,
+                 'index': self.pjs.curslice,
+                 'details': self.pjs.copy_annotations()})
+
+            # Substack.
+            self.pjs.io.cbLoadArray(substack_image)
+
+            # apply substack fiducials/polylines
+            self.pjs.fiducials = new_fiducials
+            self.pjs.polylines = new_polylines
+            self.pjs.polyline_ids = new_polyline_ids
+
+            self.pjs.repaint()
+
+        else:
+            # Create new pyjamas and load substack.
+            new_pjs: PyJAMAS = PyJAMAS()
+            new_pjs.io.cbLoadArray(substack_image)
+            # substack annotations
+            new_pjs.fiducials = new_fiducials
+            new_pjs.polylines = new_polylines
+            new_pjs.polyline_ids = new_polyline_ids
+
+            new_pjs.repaint()
+
+        return True
+
     def cbKymograph(self, polyline: Optional[numpy.ndarray] = None, margin_size: int = 0, new_window: bool = False) -> bool:
         """
         Kymograph of an image region.
