@@ -31,8 +31,6 @@ import skimage.morphology as skm
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
 
-from pyjamas.external import pascal_voc_io
-import pyjamas.rimage.rimcore as rimcore
 from pyjamas.pjscore import PyJAMAS
 from pyjamas.pjscore import undo_modes
 from pyjamas.rcallbacks.rcallback import RCallback
