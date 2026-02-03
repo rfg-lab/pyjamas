@@ -17,6 +17,12 @@ Processing the open image
             :width: 75%
             :align: center
 
+#. To make a substack, select *Substack* from the **Image** menu and indicate the first and last slices to include.
+
+        .. image:: ../images/substack.gif
+            :width: 75%
+            :align: center
+
 #. To rescale an image, select *Rescale image ...* from the **Image** menu, and select the scaling factor for the rows (Y-axis) and columns (X-axis).
 
         .. image:: ../images/rescale.gif

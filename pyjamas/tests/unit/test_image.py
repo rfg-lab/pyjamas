@@ -148,16 +148,41 @@ def test_cbRegisterImage(registrationannotationspath_fixture, registeredpath_fix
     assert numpy.array_equal(theimage, skimage.io.imread(registeredpath_fixture))
 
 
-def test_cbCropImage():
+def test_cbCrop():
     theimage = PyJAMAS_FIXTURE.slices.copy()
 
-    # crop around the entire image.
     PyJAMAS_FIXTURE.image.cbCrop(numpy.asarray(
         [[0, 0], [PyJAMAS_FIXTURE.width, 0], [PyJAMAS_FIXTURE.width, PyJAMAS_FIXTURE.height],
          [0, PyJAMAS_FIXTURE.height], [0, 0]]))
 
     assert numpy.array_equal(theimage, PyJAMAS_FIXTURE.slices)
 
+
+def test_cbSubstack():
+    theimage = PyJAMAS_FIXTURE.slices.copy()
+    fiducials = PyJAMAS_FIXTURE.fiducials.copy()
+    polylines = PyJAMAS_FIXTURE.polylines.copy()
+    polyline_ids = PyJAMAS_FIXTURE.polyline_ids.copy()
+    n_frames = PyJAMAS_FIXTURE.n_frames
+
+    PyJAMAS_FIXTURE.image.cbSubstack(first_slice=2, last_slice=PyJAMAS_FIXTURE.n_frames-1)
+
+    assert PyJAMAS_FIXTURE.n_frames == n_frames - 2
+    assert numpy.array_equal(PyJAMAS_FIXTURE.slices, theimage[1:-1])
+    assert numpy.array_equal(PyJAMAS_FIXTURE.polylines, polylines[1:-1])
+    assert numpy.array_equal(PyJAMAS_FIXTURE.polyline_ids, polyline_ids[1:-1])
+
+    PyJAMAS_FIXTURE.options.cbUndo()
+
+    assert PyJAMAS_FIXTURE.n_frames == n_frames
+    assert numpy.array_equal(PyJAMAS_FIXTURE.slices, theimage)
+    assert numpy.array_equal(PyJAMAS_FIXTURE.polylines, polylines)
+    assert numpy.array_equal(PyJAMAS_FIXTURE.polyline_ids, polyline_ids)
+
+    # crop around the entire image.
+    PyJAMAS_FIXTURE.image.cbCrop(numpy.asarray(
+        [[0, 0], [PyJAMAS_FIXTURE.width, 0], [PyJAMAS_FIXTURE.width, PyJAMAS_FIXTURE.height],
+         [0, PyJAMAS_FIXTURE.height], [0, 0]]))
 
 @pytest.mark.usefixtures("logoannotationspath_fixture")
 @pytest.mark.usefixtures("kymographpath_fixture")
