@@ -21,7 +21,6 @@ from typing import List, Optional, Tuple
 import matplotlib.pyplot as plt
 
 plt.ioff()  # to keep figure windows from popping up unless show is invoked. Alternatively, use the 'Agg' backend (instead of 'QtAgg') above.
-from networkx.algorithms.shortest_paths.weighted import dijkstra_path
 import numpy
 
 import pyjamas.rimage.rimutils as rimutils
