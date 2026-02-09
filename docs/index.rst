@@ -45,6 +45,7 @@ use of PyJAMAS_ in Python programs and scripts.
    manual/sampleplugin
    manual/samplepluginpackage
    manual/heterogeneityplugin
+   manual/contextmanager
    manual/api
    manual/citing
    manual/sponsors
