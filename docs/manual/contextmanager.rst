@@ -25,5 +25,5 @@ This code block illustrates how to use PyJAMAS_ as a context manager that loops 
         apjs.image.cbGaussianImage(sigma=2.0)  # apply Gaussian filter.
         apjs.io.cbSaveTimeSeries(an_image_path + "_gaussian")  # save the image.
 
- # here, apjs will be restored to its state prior to the with block, and thus, this assertion should be True
+ # here, apjs will be restored to its state prior to the with block, and thus, this assertion should be True.
  assert apjs.slices == old_image
