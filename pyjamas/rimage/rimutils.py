@@ -18,6 +18,7 @@
 
 from enum import Enum, auto
 from itertools import tee
+import math
 import numbers
 import os
 from typing import List, Optional, Tuple
@@ -26,9 +27,7 @@ import cv2
 import matplotlib.axes as mplaxes
 import matplotlib.figure as mplfig
 import matplotlib.pyplot as plt
-from networkx import DiGraph
-from networkx.algorithms.shortest_paths import astar_path, dijkstra_path
-from networkx.generators.classic import empty_graph
+import rustworkx as rx
 import numpy
 from PyQt6 import QtGui, QtWidgets
 import scipy.interpolate as scinterp
@@ -45,7 +44,6 @@ import skimage.util as skiutil
 import warnings
 
 import pyjamas.rannotations.rpolyline as pjsannpol
-from pyjamas.rimage.csgraph import csgraph_from_dense
 import pyjamas.rimage.rimcore as rimcore
 from pyjamas.rutils import RUtils
 
@@ -340,37 +338,6 @@ class rimutils:
 
         return fig, ax
 
-    @classmethod
-    def makeGraph(cls, im: Optional[numpy.ndarray] = None):
-        rows = numpy.arange(im.shape[0])
-        cols = numpy.arange(im.shape[1])
-        therows, thecols = numpy.meshgrid(rows, cols)
-
-        therows = numpy.reshape(therows, therows.size)
-        thecols = numpy.reshape(thecols, thecols.size)
-
-        all_pixels = numpy.array([(arow, acol) for arow, acol in zip(therows, thecols)])
-
-        # Declaration of the matrix that contains pairs of neighbouring nodes and the cost associated with that edge.
-        # This is the fastest way to create a matrix full of infinity values.
-        weight_matrix = numpy.empty((all_pixels.shape[0], all_pixels.shape[0])) + numpy.inf
-
-        # Now build the matrix.
-        # For each pixel.
-        for i, coords in enumerate(all_pixels):
-            isrc = rimutils.sub2ind(im.shape, numpy.array([coords[0]]), numpy.array([coords[1]]))
-
-            # Calculate the neighbours and find their pixel ids and coordinates.
-            theneighbours = rimutils._N8_(coords[0], coords[1], im.shape)
-            theneighbours_ind = rimutils.sub2ind(im.shape, theneighbours[:, 0],
-                                                 theneighbours[:, 1])  # Convert all vertices once and use dictionary?
-
-            weight_matrix[isrc, theneighbours_ind] = im[theneighbours[:, 0], theneighbours[:, 1]]
-
-        # And use the matrix to build the graph.
-        graph_sparse = csgraph_from_dense(weight_matrix)
-
-        return graph_sparse, weight_matrix
 
     @classmethod
     def pairwise_noncyclic(cls, iterable):
@@ -379,48 +346,57 @@ class rimutils:
         next(b, None)
         return zip(a, b)
 
+
     @classmethod
-    def makeGraphX(cls, im: numpy.ndarray) -> DiGraph:
+    def makeGraph(cls, im: numpy.ndarray) -> rx.PyDiGraph:
         """Returns the two-dimensional grid graph corresponding to image im.
 
-        The graph is non periodic and directed.
+        The graph is non-periodic and directed.
 
         The grid graph has each node connected to its eight nearest neighbors.
 
         Parameters
         ----------
-        im: a numpy ndarray representing to convert into a graph.
+        im: a numpy ndarray representing an image to convert into a graph.
 
         Returns
         -------
-        NetworkX graph
+        rustworkx graph
             The directed grid graph of the specified dimensions.
 
         """
-
-        G = empty_graph(0, DiGraph())
+        G = rx.PyDiGraph()
         rows = range(im.shape[0])
         cols = range(im.shape[1])
         cols_minus1 = range(im.shape[1] - 1)
-        G.add_nodes_from((i, j) for i in rows for j in cols)
-        G.add_weighted_edges_from(((i, j), (pi, j), im[pi, j])
-                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols)
-        G.add_weighted_edges_from(((pi, j), (i, j), im[i, j])
-                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols)
-        G.add_weighted_edges_from(((i, j), (i, pj), im[i, pj])
-                                  for i in rows for pj, j in cls.pairwise_noncyclic(cols))
-        G.add_weighted_edges_from(((i, pj), (i, j), im[i, j])
-                                  for i in rows for pj, j in cls.pairwise_noncyclic(cols))
-        G.add_weighted_edges_from(((i, j), (pi, j + 1), im[pi, j + 1])
-                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols_minus1)
-        G.add_weighted_edges_from(((pi, j + 1), (i, j), im[i, j])
-                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols_minus1)
-        G.add_weighted_edges_from(((i, j + 1), (pi, j), im[pi, j])
-                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols_minus1)
-        G.add_weighted_edges_from(((pi, j), (i, j + 1), im[i, j + 1])
-                                  for pi, i in cls.pairwise_noncyclic(rows) for j in cols_minus1)
+
+        G.add_nodes_from((i, j) for i in rows for j in cols)  # one node per pixel.
+
+        node_map = {coords: index for index, coords in enumerate(G.nodes())}
+
+        G.extend_from_weighted_edge_list(
+            (node_map[(i, j)], node_map[(pi, j)], im[pi, j]) for pi, i in cls.pairwise_noncyclic(rows) for j in cols)
+        G.extend_from_weighted_edge_list(
+            (node_map[(pi, j)], node_map[(i, j)], im[i, j]) for pi, i in cls.pairwise_noncyclic(rows) for j in cols)
+        G.extend_from_weighted_edge_list(
+            (node_map[(i, j)], node_map[(i, pj)], im[i, pj]) for i in rows for pj, j in cls.pairwise_noncyclic(cols))
+        G.extend_from_weighted_edge_list(
+            (node_map[(i, pj)], node_map[(i, j)], im[i, j]) for i in rows for pj, j in cls.pairwise_noncyclic(cols))
+        G.extend_from_weighted_edge_list(
+            (node_map[(i, j)], node_map[(pi, j + 1)], im[pi, j + 1]) for pi, i in cls.pairwise_noncyclic(rows) for j in
+            cols_minus1)
+        G.extend_from_weighted_edge_list(
+            (node_map[(pi, j + 1)], node_map[(i, j)], im[i, j]) for pi, i in cls.pairwise_noncyclic(rows) for j in
+            cols_minus1)
+        G.extend_from_weighted_edge_list(
+            (node_map[(i, j + 1)], node_map[(pi, j)], im[pi, j]) for pi, i in cls.pairwise_noncyclic(rows) for j in
+            cols_minus1)
+        G.extend_from_weighted_edge_list(
+            (node_map[(pi, j)], node_map[(i, j + 1)], im[i, j + 1]) for pi, i in cls.pairwise_noncyclic(rows) for j in
+            cols_minus1)
 
         return G
+
 
     @classmethod
     def astar_heuristic_euclidean(cls, a, b):
@@ -429,12 +405,15 @@ class rimutils:
         return ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
 
     @classmethod
-    def path_astar(cls, agraph, src, dst):
-        return astar_path(agraph, tuple(src), tuple(dst), heuristic=cls.astar_heuristic_euclidean)
+    def path_astar(cls, agraph, src_node, dst_node):
+        dst_coords = agraph[dst_node]
+        return rx.astar_shortest_path(agraph, src_node, goal_fn=lambda node: node == dst_coords, edge_cost_fn=int, estimate_cost_fn=lambda node: math.dist(node, dst_coords))
 
     @classmethod
-    def path_dijkstra(cls, agraph, src, dst):
-        return dijkstra_path(agraph, tuple(src), tuple(dst))
+    def path_dijkstra(cls, agraph, src_node, dst_node):
+        dst_coords = agraph[dst_node]
+        return rx.astar_shortest_path(agraph, src_node, goal_fn=lambda node: node == dst_coords, edge_cost_fn=int,
+                                      estimate_cost_fn=lambda node: 0)
 
     # 4 neighbours (removing pixels outside the image).
     @classmethod

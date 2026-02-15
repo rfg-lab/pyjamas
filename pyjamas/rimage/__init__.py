@@ -16,6 +16,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-from . import rimcore, rimutils, csgraph
+from . import rimcore, rimutils
 
-__all__ = [rimcore.rimage, rimutils.rimutils, csgraph.csgraph_from_dense]
+__all__ = [rimcore.rimage, rimutils.rimutils]
