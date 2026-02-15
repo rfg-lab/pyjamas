@@ -21,7 +21,6 @@ from typing import List, Optional, Tuple
 import matplotlib.pyplot as plt
 
 plt.ioff()  # to keep figure windows from popping up unless show is invoked. Alternatively, use the 'Agg' backend (instead of 'QtAgg') above.
-from networkx.algorithms.shortest_paths.weighted import dijkstra_path
 import numpy
 
 import pyjamas.rimage.rimutils as rimutils
@@ -75,11 +74,15 @@ class rimage:
         # Doing im = numpy.max(im) - im produces the same result, but reallocates the memory.
 
         # Create graph.
-        G = rimutils.rimutils.makeGraphX(rimutils.rimutils.gaussian_smoothing(im, smooth_factor))
+        G = rimutils.rimutils.makeGraph(rimutils.rimutils.gaussian_smoothing(im, smooth_factor))
 
         # Find shortest path.
         shortest_path_fn = self.livewire_shortest_path_fns.get(shortest_path_fn_name)
-        path = shortest_path_fn(G, tuple(src), tuple(dst))
+        src_node_idx = src[0] * im.shape[1] + src[1]
+        dst_node_idx = dst[0] * im.shape[1] + dst[1]
+
+        path_nodes = shortest_path_fn(G, src_node_idx, dst_node_idx)
+        path = [G[node] for node in path_nodes]
 
         # Generate coordinates.
         if xy:
