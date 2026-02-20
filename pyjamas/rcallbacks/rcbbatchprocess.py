@@ -851,7 +851,13 @@ class RCBBatchProcess(RCallback):
                     all_data.iloc[
                         min_ind + index_list, all_data.columns.get_loc('closure rate constant - area (1/min)')] = numpy.nan
             else:
-                self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - area (1/min)'))
+                print(f"WARNING: not enough data to fit an exponential to the area data for {annotations_file}.")
+                #all_data.iloc[
+                #    min_ind + index_list, all_data.columns.get_loc('closure rate constant - area (1/min)')] = numpy.nan
+                try:
+                    self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - area (1/min)'))
+                except ValueError:
+                    pass
 
             mean_area_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'])[0:the_time_zero])
             mean_area_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['area_1'][-the_time_zero:]))
@@ -885,7 +891,13 @@ class RCBBatchProcess(RCallback):
                     all_data.iloc[min_ind + index_list, all_data.columns.get_loc(
                         'closure rate constant - perimeter (1/min)')] = numpy.nan
             else:
-                self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - perimeter (1/min)'))
+                print(f"WARNING: not enough data to fit an exponential to the perimeter data for {annotations_file}.")
+                #all_data.iloc[min_ind + index_list, all_data.columns.get_loc(
+                #    'closure rate constant - perimeter (1/min)')] = numpy.nan
+                try:
+                    self.box_plot_measurements.pop(self.box_plot_measurements.index('closure rate constant - perimeter (1/min)'))
+                except ValueError:
+                    pass
 
             mean_perimeter_beg: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'])[0:the_time_zero])
             mean_perimeter_end: float = numpy.nanmean(numpy.asarray(msr_df.loc['perimeter_1'][-the_time_zero:]))
