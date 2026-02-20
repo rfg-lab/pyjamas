@@ -448,7 +448,8 @@ class RCBClassifiers(RCallback):
 
     def add_neuralnet_polylines(self, polylines: Optional[numpy.ndarray] = None, ids: Optional[numpy.ndarray] = None,
                                 slice_index: Optional[int] = None, paint: bool = True) -> bool:
-        if polylines is None or polylines is False or not hasattr(polylines, "size") or polylines.size == 0:
+        if polylines is None or polylines is False or polylines[0] is None:
+            print('No objects detected ...')
             return False
 
         if slice_index is None or slice_index is False:
