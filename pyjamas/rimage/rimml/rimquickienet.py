@@ -97,7 +97,7 @@ class QuickieNet(ReSCUNet):
         labelled_mask = sme.label(testLabel, connectivity=2)
         region_ids = numpy.unique(labelled_mask[labelled_mask > 0])
 
-        if len(region_ids) > 1:
+        if len(region_ids) > 0:
             self.object_array = numpy.empty(prev_ids.shape, dtype=object)
 
             for index, this_id in enumerate(prev_ids):

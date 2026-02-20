@@ -871,7 +871,7 @@ class PyJAMAS(QtCore.QObject):
 
         try:
             index = self.polylines[self.curslice].index(theClickedPolygon)
-        except LookupError:
+        except (LookupError, ValueError) as e:
             return -1
         else:
             self._poly_ = self.polylines[self.curslice][index]

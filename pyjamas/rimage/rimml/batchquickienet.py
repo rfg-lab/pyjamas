@@ -73,17 +73,17 @@ class BatchQuickieNet(BatchRecurrentNeuralNet):
                         thepolygons.append(thispolygon)
                         theids.append(thisid)
 
-                self.object_ids[index] = []
-                self.object_arrays[index] = []
-                self.prob_arrays[index] = []
+                self.object_ids[index] = numpy.empty(len(theids), dtype=object)
+                self.object_arrays[index] = numpy.empty(len(theids), dtype=object)
+                self.prob_arrays[index] = numpy.empty(len(theids), dtype=object)
 
                 this_mask = rimutils.mask_from_polylines(imsize=theimage.shape, polylines=thepolygons, brushsz=0, labeled=True)
 
                 this_object_array, this_prob_array = self.image_classifier.predict(theimage, this_mask)
-                if len(this_object_array) > 0 and len(this_object_array) == len(theids):  # the second condition ensures the same number of objects in each frame. We should be able to remove that.
-                    self.object_arrays[index] = this_object_array
-                    self.prob_arrays[index] = this_prob_array
-                    self.object_ids[index] = theids
+                if this_object_array.size > 0 and this_object_array.size == len(theids):  # the second condition ensures the same number of objects in each frame. We should be able to remove that.
+                    self.object_arrays[index] = numpy.asarray(this_object_array)
+                    self.prob_arrays[index] = numpy.asarray(this_prob_array)
+                    self.object_ids[index] = numpy.asarray(theids)
                 else:
                     print(f"The number of objects in slice {index} is {len(this_object_array)}, which is different from the number of objects in the previous slice ({len(theids)}).")
                     break
