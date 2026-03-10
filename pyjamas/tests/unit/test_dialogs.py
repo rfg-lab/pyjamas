@@ -31,7 +31,8 @@ gc.disable()
 from PyQt6 import QtWidgets
 
 from pyjamas.pjscore import PyJAMAS
-import pyjamas.dialogs.adjustcontrast as adjustcontrast
+from pyjamas.rutils import RUtils
+import pyjamas.dialogs as pjs_dialogs
 
 PyJAMAS_FIXTURE: PyJAMAS = PyJAMAS()
 
@@ -40,7 +41,7 @@ def test_dialogAdjustContrast():
 
     with PyJAMAS_FIXTURE as pjs:
         dialog_widget = QtWidgets.QDialog()
-        thedialog = adjustcontrast.AdjustContrastDialog(PyJAMAS_FIXTURE)
+        thedialog = pjs_dialogs.adjustcontrast.AdjustContrastDialog(PyJAMAS_FIXTURE)
         thedialog.setupUi(dialog_widget, 10, 90)
         thedialog.accept()
 
@@ -56,3 +57,13 @@ def test_dialogAdjustContrast():
 
     assert PyJAMAS_FIXTURE.min_pix_percentile == curr_pix_percentiles[0]
     assert PyJAMAS_FIXTURE.max_pix_percentile == curr_pix_percentiles[1]
+
+def test_dialogBatchAnalysis():
+    with PyJAMAS_FIXTURE as pjs:
+        dialog_widget = QtWidgets.QDialog()
+        thedialog = pjs_dialogs.batchanalysis.BatchMeasureDialog()
+        thedialog.setupUi(dialog_widget)
+        dialog_widget.accept()
+
+        parameters = thedialog.parameters()
+        assert RUtils.compare_dicts(parameters, pjs.batch._default_batchmeasure_parameters())
