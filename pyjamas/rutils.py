@@ -41,6 +41,7 @@ class RUtils:
     def qpolygonfs2coordinatelists(cls, theqpolygonfs: List[List[QtQui.QPolygonF]]) -> List[List[int]]
     def list2qpolygonf(cls, alist: list) -> QtGui.QPolygonF
     def qpolygonf2ndarray(cls, aqpolygonf: QtGui.QPolygonF) -> numpy.ndarray
+    def isnumeric(cls, obj: object) -> bool
     def isperipheralpoint(cls, point_array: numpy.ndarray, index: int, concave_hull: bool = False,
                           alpha: float = -1.) -> bool
     def circumcircle(cls, points: numpy.ndarray, simplex: numpy.ndarray) -> ((numpy.float, numpy.float), numpy.float)
@@ -54,6 +55,7 @@ class RUtils:
     def func_exp_3params(cls, x: numpy.ndarray, coeffs: Tuple[float, float, float]) -> numpy.ndarray
     def residuals(cls, coeffs, model, y, t)
     def extract_file_paths(cls, folder_name: str, extensions: List[str]) -> List[str]
+    def compare_dicts(cls, dic1: dict, dic2: dict, tolerance: Optional[float]==0.) -> bool
     """
 
     DEFAULT_PICKLE_PROTOCOL: int = 3
@@ -682,6 +684,23 @@ class RUtils:
         sns.despine()
         return (ax1, ax2)
 
+    @classmethod
+    def isnumeric(cls, obj: object) -> bool:
+        return isinstance(obj, (int, float, complex)) and not isinstance(obj, bool)
+
+    @classmethod
+    def compare_dicts(cls, d1: dict, d2: dict, tolerance: Optional[float] = 0.01) -> bool:
+        if d1.keys() != d2.keys():
+            return False
+
+        # Extract values, ensuring they are in the same order
+        keys = sorted(d1.keys())  # Sorting ensures order is the same for both
+        num_vals1 = numpy.array([d1[k] for k in keys if cls.isnumeric(d1[k])])
+        other_vals1 = [d1[k] for k in keys if not cls.isnumeric(d1[k])]
+        num_vals2 = numpy.array([d2[k] for k in keys if cls.isnumeric(d2[k])])
+        other_vals2 = [d2[k] for k in keys if not cls.isnumeric(d2[k])]
+
+        return numpy.allclose(num_vals1, num_vals2, rtol=0.0, atol=tolerance) and other_vals1 == other_vals2
 
 class SizedStack(object):
 
