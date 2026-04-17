@@ -22,16 +22,21 @@ from itertools import chain
 import os.path
 import pickle
 import re
+import subprocess
 from typing import Iterable, List, Optional, Tuple
 
 import matplotlib
 import numpy
+import pandas as pd
+import plotly.graph_objects as go
+import plotly.express as px
 from PyQt6 import QtGui, QtWidgets, QtCore
 from scipy.spatial import ConvexHull, Delaunay
 from scipy.spatial.distance import cdist
 import seaborn as sns
 
 import shapely.geometry
+from sympy.combinatorics.homomorphisms import group_isomorphism
 
 
 class RUtils:
@@ -56,6 +61,11 @@ class RUtils:
     def residuals(cls, coeffs, model, y, t)
     def extract_file_paths(cls, folder_name: str, extensions: List[str]) -> List[str]
     def compare_dicts(cls, dic1: dict, dic2: dict, tolerance: Optional[float]==0.) -> bool
+    def generate_marimo_notebook(cls, template_path: str, output_path: str, replacements: dict) -> bool
+    def plotly_lineplot_withbands(cls, df: pd.DataFrame, hex_palette = px.colors.qualitative.D3, group_feature: str = 'experimental group', x_feature: str = 'time (min)', y_feature: str = 'mean', err_feature = 'sem', alpha: float = 0.2) -> go.Figure
+    def plotly_boxplot(cls, df: pd.DataFrame, hex_palette = px.colors.qualitative.D3, x_feature: str = 'experimental group', y_feature: str = None, plot_style: str = 'box') -> go.Figure
+    def plotly_format_figure(cls, afigure, x_range: tuple = (None, None), y_range: tuple = (None, None), y_label: str = '')
+    def export_marimo_to_ipynb(cls, input_path, output_path)
     """
 
     DEFAULT_PICKLE_PROTOCOL: int = 3
@@ -701,6 +711,177 @@ class RUtils:
         other_vals2 = [d2[k] for k in keys if not cls.isnumeric(d2[k])]
 
         return numpy.allclose(num_vals1, num_vals2, rtol=0.0, atol=tolerance) and other_vals1 == other_vals2
+
+    @classmethod
+    def generate_marimo_notebook(cls, template_path: str, output_path: str, replacements: dict):
+        with open(template_path, 'r') as f:
+            template = f.read()
+
+            for key, value in replacements.items():
+                placeholder = f"{{{{{key}}}}}"  # {{KEY}}
+                template = template.replace(placeholder, value)
+
+            with open(output_path, 'w') as f:
+                f.write(template)
+
+        return True
+
+    @classmethod
+    def plotly_lineplot_witherrors(cls, df: pd.DataFrame, hex_palette = px.colors.qualitative.D3, group_feature: str = 'experimental group', x_feature: str = 'time (min)', y_feature: str = 'mean', err_feature: str = 'sem', err_style: str = 'band', alpha: float = 0.2) -> go.Figure:
+        afigure = go.Figure()
+
+        # Add error bands for each group
+        for index, group in enumerate(df[group_feature].unique()):
+            group_data = df[df[group_feature] == group]
+            color = hex_palette[index]
+
+            # Convert hex to rgba for transparency
+            if color.startswith('#'):
+                r = int(color[1:3], 16)
+                g = int(color[3:5], 16)
+                b = int(color[5:7], 16)
+                rgba_color = f'rgba({r}, {g}, {b}, {alpha})'
+            else:
+                rgba_color = color
+
+            if err_style == 'band':
+                # Add shaded error band
+                afigure.add_trace(go.Scatter(
+                    x=list(group_data[x_feature]) + list(group_data[x_feature][::-1]),
+                    y=list(group_data[y_feature] + group_data[err_feature]) + list((group_data[y_feature] - group_data[err_feature])[::-1]),
+                    fill='toself',
+                    fillcolor=rgba_color,
+                    line=dict(color='rgba(255,255,255,0)'),
+                    showlegend=False,
+                    hoverinfo='skip',
+                    name=group
+                ))
+            elif err_style == 'bars':
+                afigure.add_trace(go.Scatter(
+                    x=list(group_data[x_feature]),
+                    y=list(group_data[y_feature]),
+                    error_y=dict(
+                        type='data',  # value of error bar given in data coordinates
+                        array=group_data[err_feature],
+                        color=rgba_color,
+                        visible=True),
+                    showlegend=False,
+                    hoverinfo='skip',
+                    name=group
+                ))
+
+        # Add lines for each group (so that they are on top of the error bands).
+        for index, group in enumerate(df[group_feature].unique()):
+            group_data = df[df[group_feature] == group]
+            color = hex_palette[index]
+
+            # Add the line on top
+            afigure.add_trace(go.Scatter(
+                x=group_data[x_feature],
+                y=group_data[y_feature],
+                name=group,
+                mode='lines',
+                line=dict(color=color, width=3),
+                customdata=group_data[[err_feature]],
+                hovertemplate=f'<b>%{{fullData.name}}</b><br>{x_feature}: %{{x}}<br>{y_feature}: %{{y:.3f}}<br>sem: %{{customdata[0]:.3f}}<extra></extra>'
+            ))
+
+        return afigure
+
+    @classmethod
+    def plotly_boxplot(cls, df: pd.DataFrame, hex_palette = px.colors.qualitative.D3, x_feature: str = 'experimental group', y_feature: str = None, plot_style: str = 'box') -> go.Figure:
+        afigure = px.box(
+            df,
+            x=x_feature,
+            y=y_feature,
+            color=x_feature,
+            template="simple_white",
+            color_discrete_sequence=hex_palette,
+        ) if plot_style == 'box' else px.violin(
+            df,
+            x=x_feature,
+            y=y_feature,
+            color=x_feature,
+            template="simple_white",
+            color_discrete_sequence=hex_palette,
+            box=True,
+        )
+
+        afigure.update_traces(
+            marker=dict(
+                line=dict(width=1.5, color='black')  # black outline for outliers
+            ),
+            line=dict(color='black'),  # black outline for box itself
+            fillcolor=None,  # this forces it to use the main color at full opacity
+            opacity=1.0,  # full opacity
+        )
+
+        # Update each trace to use bright fill colors
+        for i, atrace in enumerate(afigure.data):
+            atrace.fillcolor = hex_palette[i]  # Use palette color for fill
+            atrace.line.color = 'black'  # Black box outline
+            atrace.line.width = 1.5
+            atrace.marker.color = hex_palette[i]  # Outlier points
+            atrace.marker.line.color = 'black'  # Black outline on outliers
+            atrace.marker.line.width = 1
+
+        # Add strip plot points
+        for _group in df[x_feature].unique():
+            _group_data = df[df[x_feature] == _group]
+            afigure.add_trace(go.Scatter(
+                x=[_group] * len(_group_data),
+                y=_group_data[y_feature],
+                mode='markers',
+                marker=dict(color='black', size=6, opacity=0.75),
+                showlegend=False,
+                customdata=_group_data[['file name']],  # add column(s) you want
+                hovertemplate='<b>group:</b> %{x}<br>' +
+                              '<b>' + y_feature + ':</b> %{y}<br>' +
+                              '<b>file name:</b> %{customdata[0]}<extra></extra>'
+            ))
+
+        return afigure
+
+    @classmethod
+    def plotly_format_figure(cls, afigure, x_range: tuple = (None, None), y_range: tuple = (None, None), y_label: str = ''):
+        afigure.update_layout(
+            template='plotly_white',  # clean white background
+            font=dict(
+                family='Arial, sans-serif',
+                size=24,
+                color='#333',
+            ),
+            legend=dict(
+                title='',
+                borderwidth=0,  # Remove border (instead of frameon=False)
+                x=1.02,
+                y=1,
+                font=dict(size=18)
+            ),
+            xaxis=dict(
+                title='time (min)',
+                showline=True,
+                linewidth=2,
+                linecolor='black',
+                mirror=False,
+                range=x_range,
+                showgrid=False,
+                zeroline=False
+            ),
+            yaxis=dict(
+                title=y_label,
+                showline=True,
+                linewidth=2,
+                linecolor='black',
+                mirror=False,
+                range=y_range,
+                showgrid=False,
+                zeroline=False
+            ),
+            plot_bgcolor='white',
+            margin=dict(l=100, r=100, t=60, b=100)
+        )
+
 
 class SizedStack(object):
 
