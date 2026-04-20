@@ -22,10 +22,8 @@ def _():
     import numpy
     import pandas as pd
     import plotly.express as px
-    import plotly.graph_objects as go
     import sys
     sys.path.extend(['{{PJS_PATH}}'])
-    from pyjamas.pjscore import PyJAMAS
     from pyjamas.rutils import RUtils
 
     return RUtils, mo, numpy, pd, px
