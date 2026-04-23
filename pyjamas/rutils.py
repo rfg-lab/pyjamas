@@ -61,7 +61,6 @@ class RUtils:
     def residuals(cls, coeffs, model, y, t)
     def extract_file_paths(cls, folder_name: str, extensions: List[str]) -> List[str]
     def compare_dicts(cls, dic1: dict, dic2: dict, tolerance: Optional[float]==0.) -> bool
-    def generate_marimo_notebook(cls, template_path: str, output_path: str, replacements: dict) -> bool
     def plotly_lineplot_withbands(cls, df: pd.DataFrame, hex_palette = px.colors.qualitative.D3, group_feature: str = 'experimental group', x_feature: str = 'time (min)', y_feature: str = 'mean', err_feature = 'sem', alpha: float = 0.2) -> go.Figure
     def plotly_boxplot(cls, df: pd.DataFrame, hex_palette = px.colors.qualitative.D3, x_feature: str = 'experimental group', y_feature: str = None, plot_style: str = 'box') -> go.Figure
     def plotly_format_figure(cls, afigure, x_range: tuple = (None, None), y_range: tuple = (None, None), y_label: str = '')
@@ -713,20 +712,6 @@ class RUtils:
         return numpy.allclose(num_vals1, num_vals2, rtol=0.0, atol=tolerance) and other_vals1 == other_vals2
 
     @classmethod
-    def generate_marimo_notebook(cls, template_path: str, output_path: str, replacements: dict):
-        with open(template_path, 'r') as f:
-            template = f.read()
-
-            for key, value in replacements.items():
-                placeholder = f"{{{{{key}}}}}"  # {{KEY}}
-                template = template.replace(placeholder, value)
-
-            with open(output_path, 'w') as f:
-                f.write(template)
-
-        return True
-
-    @classmethod
     def plotly_lineplot_witherrors(cls, df: pd.DataFrame, hex_palette = px.colors.qualitative.D3, group_feature: str = 'experimental group', x_feature: str = 'time (min)', y_feature: str = 'mean', err_feature: str = 'sem', err_style: str = 'band', alpha: float = 0.2) -> go.Figure:
         afigure = go.Figure()
 
@@ -834,7 +819,7 @@ class RUtils:
                 mode='markers',
                 marker=dict(color='black', size=6, opacity=0.75),
                 showlegend=False,
-                customdata=_group_data[['file name']],  # add column(s) you want
+                customdata=_group_data[['file name']], _group_data[['ex']]  # add column(s) you want
                 hovertemplate='<b>group:</b> %{x}<br>' +
                               '<b>' + y_feature + ':</b> %{y}<br>' +
                               '<b>file name:</b> %{customdata[0]}<extra></extra>'
