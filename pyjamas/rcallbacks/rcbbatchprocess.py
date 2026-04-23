@@ -1084,14 +1084,14 @@ class RCBBatchProcess(RCallback):
         with open(template_path, 'r') as f:
             template = f.read()
 
-        marimo_parameters = {}
-        marimo_parameters['DATE_TIME'] = output_path[output_path.rfind(os.sep) + 1:]
-        marimo_parameters['TIME_PLOTS'] = f"{self.measurement_list}"
-        marimo_parameters['BOX_PLOTS'] = f"{self.box_plot_measurements}"
-        marimo_parameters['GROUP_LABELS'] = f"{self.group_labels}"
-        marimo_parameters['PLOT_STYLE'] = f"{self.plot_style_value}"
-        marimo_parameters['ERR_STYLE'] = f"{self.err_style_value}"
-        marimo_parameters['PJS_PATH'] = f"{PyJAMAS.folder.rstrip('/pyjamas')}"
+        notebook_parameters = {}
+        notebook_parameters['DATE_TIME'] = output_path[output_path.rfind(os.sep) + 1:]
+        notebook_parameters['TIME_PLOTS'] = f"{self.measurement_list}"
+        notebook_parameters['BOX_PLOTS'] = f"{self.box_plot_measurements}"
+        notebook_parameters['GROUP_LABELS'] = f"{self.group_labels}"
+        notebook_parameters['PLOT_STYLE'] = f"{self.plot_style_value}"
+        notebook_parameters['ERR_STYLE'] = f"{self.err_style_value}"
+        notebook_parameters['PJS_PATH'] = f"{PyJAMAS.folder.rstrip('/pyjamas')}"
 
         run_analysis_str: str = f"# import sys\n" \
                                 f"# sys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\n" \
@@ -1101,13 +1101,13 @@ class RCBBatchProcess(RCallback):
                                 f"# a.batch.cbMeasureBatch(parameters)"
 
         if extension == PyJAMAS.marimo_extension:
-            marimo_parameters['RUN_ANALYSIS_CODE'] = run_analysis_str
+            notebook_parameters['RUN_ANALYSIS_CODE'] = run_analysis_str
         elif extension == PyJAMAS.notebook_extension:  # jupyter
-            marimo_parameters['RUN_ANALYSIS_CODE'] = json.dumps(run_analysis_str)[1:-1]
-        marimo_parameters['CSV_FILE_PATH'] = RUtils.set_extension(output_path + parameters.get('analysis_filename_appendix', RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM), parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM))
+            notebook_parameters['RUN_ANALYSIS_CODE'] = json.dumps(run_analysis_str)[1:-1]
+        notebook_parameters['CSV_FILE_PATH'] = RUtils.set_extension(output_path + parameters.get('analysis_filename_appendix', RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM), parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM))
 
 
-        for key, value in marimo_parameters.items():
+        for key, value in notebook_parameters.items():
             placeholder = f"{{{{{key}}}}}"  # {{KEY}}
             template = template.replace(placeholder, value)
 
