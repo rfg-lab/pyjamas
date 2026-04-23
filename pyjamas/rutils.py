@@ -819,10 +819,11 @@ class RUtils:
                 mode='markers',
                 marker=dict(color='black', size=6, opacity=0.75),
                 showlegend=False,
-                customdata=_group_data[['file name']], _group_data[['ex']]  # add column(s) you want
+                customdata=_group_data[['file name', 'experiment index']],  # add column(s) you want
                 hovertemplate='<b>group:</b> %{x}<br>' +
                               '<b>' + y_feature + ':</b> %{y}<br>' +
-                              '<b>file name:</b> %{customdata[0]}<extra></extra>'
+                              '<b>file name:</b> %{customdata[0]}<br>' +
+                              '<b>index:</b> %{customdata[1]}<br><extra></extra>'
             ))
 
         return afigure
