@@ -1088,7 +1088,6 @@ class RCBBatchProcess(RCallback):
         notebook_parameters['DATE_TIME'] = output_path[output_path.rfind(os.sep) + 1:]
         notebook_parameters['TIME_PLOTS'] = f"{self.measurement_list}"
         notebook_parameters['BOX_PLOTS'] = f"{self.box_plot_measurements}"
-        notebook_parameters['GROUP_LABELS'] = f"{self.group_labels}"
         notebook_parameters['PLOT_STYLE'] = f"{self.plot_style_value}"
         notebook_parameters['ERR_STYLE'] = f"{self.err_style_value}"
         notebook_parameters['PJS_PATH'] = f"{PyJAMAS.folder.rstrip('/pyjamas')}"
