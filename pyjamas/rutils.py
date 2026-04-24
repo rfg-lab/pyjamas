@@ -22,10 +22,8 @@ from itertools import chain
 import os.path
 import pickle
 import re
-import subprocess
 from typing import Iterable, List, Optional, Tuple
 
-import matplotlib
 import numpy
 import pandas as pd
 import plotly.graph_objects as go
@@ -33,10 +31,8 @@ import plotly.express as px
 from PyQt6 import QtGui, QtWidgets, QtCore
 from scipy.spatial import ConvexHull, Delaunay
 from scipy.spatial.distance import cdist
-import seaborn as sns
 
 import shapely.geometry
-from sympy.combinatorics.homomorphisms import group_isomorphism
 
 
 class RUtils:
