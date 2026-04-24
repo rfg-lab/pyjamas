@@ -22,7 +22,6 @@ from itertools import chain
 import json
 import os
 from typing import List, Optional, Tuple
-import warnings
 
 import matplotlib.pyplot as plt
 import numpy
