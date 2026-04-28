@@ -118,7 +118,7 @@ def _(all_data, metric):
 def _(ERR_STYLE, RUtils, a_color_scale, alpha, metric, mo, thedata_time):
     fig_means_band = RUtils.plotly_lineplot_witherrors(thedata_time, hex_palette=a_color_scale, alpha=alpha, err_style=ERR_STYLE)
 
-    RUtils.plotly_format_figure(fig_means_band, y_range=(0, None), y_label=metric.value)
+    RUtils.plotly_format_figure(fig_means_band, y_range=(0, None), x_label='time (min)', y_label=metric.value)
 
     mo.vstack([metric, fig_means_band])
     return (fig_means_band,)
@@ -149,7 +149,7 @@ def _(RUtils, all_data, fig_means_band, group_labels, metric, mo, px):
 
     # Customize if needed
     fig_individuals.update_traces(line=dict(width=3))
-    RUtils.plotly_format_figure(fig_individuals, y_label=metric.value)
+    RUtils.plotly_format_figure(fig_individuals, x_label='time (min)', y_label=metric.value)
 
     group_figs = []
     for _an_index, _a_group in enumerate(group_labels):
@@ -164,7 +164,7 @@ def _(RUtils, all_data, fig_means_band, group_labels, metric, mo, px):
         ))
 
         group_figs[-1].update_traces(line=dict(width=3))
-        RUtils.plotly_format_figure(group_figs[-1], y_range=(0, None), y_label=metric.value)
+        RUtils.plotly_format_figure(group_figs[-1], y_range=(0, None), x_label='time (min)', y_label=metric.value)
 
 
     mo.vstack([metric, mo.hstack([fig_means_band, fig_individuals]), mo.hstack(group_figs)])

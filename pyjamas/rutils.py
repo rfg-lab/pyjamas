@@ -715,22 +715,57 @@ class RUtils:
 
     @classmethod
     def plotly_boxplot(cls, df: pd.DataFrame, hex_palette = px.colors.qualitative.D3, x_feature: str = 'experimental group', y_feature: str = None, plot_style: str = 'box') -> go.Figure:
-        afigure = px.box(
-            df,
-            x=x_feature,
-            y=y_feature,
-            color=x_feature,
-            template="simple_white",
-            color_discrete_sequence=hex_palette,
-        ) if plot_style == 'box' else px.violin(
-            df,
-            x=x_feature,
-            y=y_feature,
-            color=x_feature,
-            template="simple_white",
-            color_discrete_sequence=hex_palette,
-            box=True,
-        )
+        afigure: go.Figure = None
+
+        match plot_style:
+            case 'box':
+                afigure = px.box(
+                    df,
+                    x=x_feature,
+                    y=y_feature,
+                    color=x_feature,
+                    template="simple_white",
+                    color_discrete_sequence=hex_palette,
+                )
+
+            case 'violin':
+                afigure = px.violin(
+                    df,
+                    x=x_feature,
+                    y=y_feature,
+                    color=x_feature,
+                    template="simple_white",
+                    color_discrete_sequence=hex_palette,
+                    box=True,
+                )
+
+            case 'clean':
+                afigure = go.Figure()
+
+                for gx, group in enumerate(df[x_feature].unique()):
+                    vals = df[df[x_feature] == group]
+                    mean_val = numpy.mean(vals)
+                    sd_val = numpy.std(vals, ddof=1)
+
+                    # Mean bar (thick horizontal line via error bar with zero-width cap trick)
+                    afigure.add_trace(go.Scatter(
+                        x=[gx],
+                        y=[mean_val],
+                        mode="markers",
+                        marker=dict(symbol="line-ew", size=30, color=hex_palette[gx],
+                                    line=dict(color='black', width=4)),
+                        error_y=dict(
+                            type="constant",
+                            value=sd_val,
+                            visible=True,
+                            color='black',  # colors[group],
+                            thickness=2,
+                            width=8,  # cap width
+                        ),
+                        showlegend=False,
+                        name=group,
+                    ))
+
 
         afigure.update_traces(
             marker=dict(
@@ -769,7 +804,7 @@ class RUtils:
         return afigure
 
     @classmethod
-    def plotly_format_figure(cls, afigure, x_range: tuple = (None, None), y_range: tuple = (None, None), y_label: str = ''):
+    def plotly_format_figure(cls, afigure, x_range: tuple = (None, None), y_range: tuple = (None, None), x_label: str = '', y_label: str = ''):
         afigure.update_layout(
             template='plotly_white',  # clean white background
             font=dict(
@@ -785,7 +820,7 @@ class RUtils:
                 font=dict(size=18)
             ),
             xaxis=dict(
-                title='time (min)',
+                title=x_label,
                 showline=True,
                 linewidth=2,
                 linecolor='black',
