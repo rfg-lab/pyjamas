@@ -91,7 +91,7 @@ class RCBBatchProcess(RCallback):
     INDEX_TIME_ZERO_BM: int = 4
     GROUP_LABELS_BM: List[str] = ['group 1', 'group 2']
     ERR_STYLE_VALUE_BM: str = 'band'
-    PLOT_STYLE_VALUE_BM: str = 'box'
+    PLOT_STYLE_VALUE_BM: str = 'strip'
     BRUSH_SZ_BM: int = 3
 
     COMPILE_DATA_FLAG_BM: bool = True  # Read all data and compile into DataFrames.

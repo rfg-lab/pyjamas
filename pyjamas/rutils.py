@@ -652,12 +652,35 @@ class RUtils:
         return numpy.allclose(num_vals1, num_vals2, rtol=0.0, atol=tolerance) and other_vals1 == other_vals2
 
     @classmethod
-    def plotly_lineplot_witherrors(cls, df: pd.DataFrame, hex_palette = px.colors.qualitative.D3, group_feature: str = 'experimental group', x_feature: str = 'time (min)', y_feature: str = 'mean', err_feature: str = 'sem', err_style: str = 'band', alpha: float = 0.2) -> go.Figure:
+    def plotly_lineplot_witherrors(cls, df: pd.DataFrame, group_feature: str = 'experimental group', x_feature: str = 'time (min)', y_feature: str = None, summary_feature: str = 'mean', err_feature: str = 'sem', err_style: str = 'band', hex_palette = px.colors.qualitative.D3, alpha: float = 0.2) -> go.Figure:
+        """
+        Generates a line plot using plotly. Data are grouped based on a data frame column and an error is calculated
+        and displayed.
+
+        :param df: pandas DataFrame containing the data to be plotted.
+        :param group_feature: string containing the name of the data frame column to be used to group the data
+        (e.g. a group name, 'water', 'control', 'treated').
+        :param x_feature: string containing the name of the data frame column to be plotted on the X axis
+        (e.g. 'time')
+        :param y_feature: string containing the name of the data frame column to be plotted on the Y axis
+        (e.g. a certain measurement, 'area', 'perimeter', etc.).
+        :param summary_feature: string containing the feature to plot to summarize each group.
+        One of 'mean', 'median', 'min', 'max', ... for a full list, check potential inputs for the pandas .agg() method.
+        :param err_feature: string containing the feature to plot as the error within each group.
+        One of 'std', 'sem', ... for a full list, check potential inputs for the pandas .agg() method.
+        :param err_style: one of 'band' or 'bars'.
+        :param hex_palette: color palette to use to display each of the groups.
+        :param alpha: float (0.0-1.0) indicating the transparency level for error bands/bars.
+        :return: plotly figure
+        """
+
         afigure = go.Figure()
 
+        thedata = df.groupby([x_feature, group_feature])[y_feature].agg([summary_feature, err_feature]).reset_index()
+
         # Add error bands for each group
-        for index, group in enumerate(df[group_feature].unique()):
-            group_data = df[df[group_feature] == group]
+        for index, group in enumerate(thedata[group_feature].unique()):
+            group_data = thedata[thedata[group_feature] == group]
             color = hex_palette[index]
 
             # Convert hex to rgba for transparency
@@ -673,7 +696,7 @@ class RUtils:
                 # Add shaded error band
                 afigure.add_trace(go.Scatter(
                     x=list(group_data[x_feature]) + list(group_data[x_feature][::-1]),
-                    y=list(group_data[y_feature] + group_data[err_feature]) + list((group_data[y_feature] - group_data[err_feature])[::-1]),
+                    y=list(group_data[summary_feature] + group_data[err_feature]) + list((group_data[summary_feature] - group_data[err_feature])[::-1]),
                     fill='toself',
                     fillcolor=rgba_color,
                     line=dict(color='rgba(255,255,255,0)'),
@@ -684,7 +707,7 @@ class RUtils:
             elif err_style == 'bars':
                 afigure.add_trace(go.Scatter(
                     x=list(group_data[x_feature]),
-                    y=list(group_data[y_feature]),
+                    y=list(group_data[summary_feature]),
                     error_y=dict(
                         type='data',  # value of error bar given in data coordinates
                         array=group_data[err_feature],
@@ -696,64 +719,115 @@ class RUtils:
                 ))
 
         # Add lines for each group (so that they are on top of the error bands).
-        for index, group in enumerate(df[group_feature].unique()):
-            group_data = df[df[group_feature] == group]
+        for index, group in enumerate(thedata[group_feature].unique()):
+            group_data = thedata[thedata[group_feature] == group]
             color = hex_palette[index]
 
             # Add the line on top
             afigure.add_trace(go.Scatter(
                 x=group_data[x_feature],
-                y=group_data[y_feature],
+                y=group_data[summary_feature],
                 name=group,
                 mode='lines',
                 line=dict(color=color, width=3),
                 customdata=group_data[[err_feature]],
-                hovertemplate=f'<b>%{{fullData.name}}</b><br>{x_feature}: %{{x}}<br>{y_feature}: %{{y:.3f}}<br>sem: %{{customdata[0]:.3f}}<extra></extra>'
+                hovertemplate=f'<b>%{{fullData.name}}</b><br>{x_feature}: %{{x}}<br>{summary_feature}: %{{y:.3f}}<br>sem: %{{customdata[0]:.3f}}<extra></extra>'
             ))
+
+        afigure._plot_type = 'line'  # custom property to distinguish between line and box plots.
 
         return afigure
 
     @classmethod
-    def plotly_boxplot(cls, df: pd.DataFrame, hex_palette = px.colors.qualitative.D3, x_feature: str = 'experimental group', y_feature: str = None, plot_style: str = 'box') -> go.Figure:
-        afigure: go.Figure = None
+    def plotly_boxplot(cls, df: pd.DataFrame, x_feature: str = 'experimental group',
+                       y_feature: str = None, hex_palette=px.colors.qualitative.D3,
+                       jitter_range: tuple[float, float] = (-.1, .1),
+                       plot_style: str = 'box') -> go.Figure:
+        """
+        Generates a box/scatter plot using plotly. Boxes, violins or mean+/-error represent summary statistics,
+        and a scatter plot displays individual observations.
 
-        match plot_style:
-            case 'box':
-                afigure = px.box(
-                    df,
-                    x=x_feature,
-                    y=y_feature,
-                    color=x_feature,
-                    template="simple_white",
-                    color_discrete_sequence=hex_palette,
-                )
+        :param df: pandas DataFrame containing the data to be plotted.
+        :param x_feature: string containing the name of the data frame column to be plotted on the X axis
+        (e.g. a group name, 'water', 'control', 'treated').
+        :param y_feature: string containing the name of the data frame column to be plotted on the Y axis
+        (e.g. a certain measurement, 'area', 'perimeter', etc.).
+        :param hex_palette: color palette to use to display each of the groups.
+        :param jitter_range: tuple containing two floats indicating how far from the centre can dots
+        representing individual observations deviate (negative values indicate deviations to the left, positive values
+        to the right)
+        :param plot_style: one of 'box', 'violin' or 'strip'.
+        :return: plotly figure
+        """
 
-            case 'violin':
-                afigure = px.violin(
-                    df,
-                    x=x_feature,
-                    y=y_feature,
-                    color=x_feature,
-                    template="simple_white",
-                    color_discrete_sequence=hex_palette,
-                    box=True,
-                )
+        thedata = df.groupby([x_feature, 'experiment index'], as_index=False, sort=False).first()
 
-            case 'clean':
-                afigure = go.Figure()
+        afigure: go.Figure = go.Figure()
+        groups = thedata[x_feature].unique()
 
-                for gx, group in enumerate(df[x_feature].unique()):
-                    vals = df[df[x_feature] == group]
+        for ind, _group in enumerate(groups):
+            _group_data = thedata[thedata[x_feature] == _group]
+
+            match plot_style:
+                case 'box':
+                    afigure.add_trace(go.Box(
+                        x=[ind] * len(_group_data),
+                        y=_group_data[y_feature],
+                        name=_group,
+                        marker=dict(
+                            color=hex_palette[ind],
+                            line=dict(
+                                color='black',
+                                width=1.5
+                            )
+                        ),
+                        line=dict(
+                            color='black',
+                            width=1.5
+                        ),
+                        fillcolor=hex_palette[ind],
+                        boxpoints=False,  # we add points manually below
+                        showlegend=False,
+                    ))
+
+                case 'violin':
+                    afigure.add_trace(go.Violin(
+                        x=[ind] * len(_group_data),
+                        y=_group_data[y_feature],
+                        name=_group,
+                        marker=dict(
+                            color=hex_palette[ind],
+                            line=dict(
+                                color='black',
+                                width=1.5
+                            )
+                        ),
+                        line=dict(
+                            color='black',
+                            width=1.5
+                        ),
+                        fillcolor=hex_palette[ind],
+                        box_visible=True,
+                        points=False,  # we add points manually below
+                        showlegend=False,
+                    ))
+
+                case 'strip':
+                    vals = _group_data[y_feature]
                     mean_val = numpy.mean(vals)
                     sd_val = numpy.std(vals, ddof=1)
 
-                    # Mean bar (thick horizontal line via error bar with zero-width cap trick)
+                    # Mean bar
                     afigure.add_trace(go.Scatter(
-                        x=[gx],
+                        x=[ind],
                         y=[mean_val],
                         mode="markers",
-                        marker=dict(symbol="line-ew", size=30, color=hex_palette[gx],
-                                    line=dict(color='black', width=4)),
+                        marker=dict(symbol="line-ew",
+                                    size=30,
+                                    line=dict(color='black',
+                                              width=4,
+                                              )
+                                    ),
                         error_y=dict(
                             type="constant",
                             value=sd_val,
@@ -763,36 +837,24 @@ class RUtils:
                             width=8,  # cap width
                         ),
                         showlegend=False,
-                        name=group,
+                        name=_group,
                     ))
 
-
-        afigure.update_traces(
-            marker=dict(
-                line=dict(width=1.5, color='black')  # black outline for outliers
-            ),
-            line=dict(color='black'),  # black outline for box itself
-            fillcolor=None,  # this forces it to use the main color at full opacity
-            opacity=1.0,  # full opacity
-        )
-
-        # Update each trace to use bright fill colors
-        for i, atrace in enumerate(afigure.data):
-            atrace.fillcolor = hex_palette[i]  # Use palette color for fill
-            atrace.line.color = 'black'  # Black box outline
-            atrace.line.width = 1.5
-            atrace.marker.color = hex_palette[i]  # Outlier points
-            atrace.marker.line.color = 'black'  # Black outline on outliers
-            atrace.marker.line.width = 1
+                case _:
+                    return afigure
 
         # Add strip plot points
-        for _group in df[x_feature].unique():
-            _group_data = df[df[x_feature] == _group]
+        for ind, _group in enumerate(groups):
+            _group_data = thedata[thedata[x_feature] == _group]
+            x_jitter = numpy.random.uniform(jitter_range[0], jitter_range[1], len(_group_data))
+
+            point_color = 'black' if plot_style in {'box', 'violin'} else hex_palette[ind]  # using set {} instead of list [] for optimal speed.
+
             afigure.add_trace(go.Scatter(
-                x=[_group] * len(_group_data),
+                x=[ind] * len(_group_data) + x_jitter,
                 y=_group_data[y_feature],
                 mode='markers',
-                marker=dict(color='black', size=6, opacity=0.75),
+                marker=dict(color=point_color, size=6, opacity=0.75),
                 showlegend=False,
                 customdata=_group_data[['file name', 'experiment index']],  # add column(s) you want
                 hovertemplate='<b>group:</b> %{x}<br>' +
@@ -801,10 +863,40 @@ class RUtils:
                               '<b>index:</b> %{customdata[1]}<br><extra></extra>'
             ))
 
+        afigure.update_layout(
+            template="simple_white",
+            width=500,
+            xaxis=dict(
+                tickvals=list(range(len(groups))),
+                ticktext=list(groups),
+            ),
+        )
+
+        afigure._plot_type = 'box'  # custom property to distinguish between line and box plots.
+
         return afigure
 
     @classmethod
     def plotly_format_figure(cls, afigure, x_range: tuple = (None, None), y_range: tuple = (None, None), x_label: str = '', y_label: str = ''):
+        """
+        Format a plotly figure for display on notebooks.
+
+        :param afigure: plotly figure to be formatted. See plotly_lineplot_witherrors and plotly_boxplot for functions
+        to generate plotly figures.
+        :param x_range: tuple containing two floats that determine the range of the X axis. Defaults to
+        (None, None) for autoscaling.
+        :param y_range: tuple containing two floats that determine the range of the Y axis. Defaults to
+        (None, None) for autoscaling.
+        :param x_label: string containing the X axis label.
+        :param y_label: string containing the Y axis label.
+        :return: N/A.
+        """
+
+
+        if hasattr(afigure, "_plot_type") and afigure._plot_type == 'box':
+            n_groups: int = len(afigure.data) / 2
+            x_range = (-.5, n_groups - .5)
+
         afigure.update_layout(
             template='plotly_white',  # clean white background
             font=dict(
@@ -827,6 +919,7 @@ class RUtils:
                 mirror=False,
                 range=x_range,
                 showgrid=False,
+                ticks="inside",
                 zeroline=False
             ),
             yaxis=dict(
@@ -837,6 +930,7 @@ class RUtils:
                 mirror=False,
                 range=y_range,
                 showgrid=False,
+                ticks="inside",
                 zeroline=False
             ),
             plot_bgcolor='white',

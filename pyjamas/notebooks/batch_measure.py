@@ -109,14 +109,8 @@ def _(TIME_PLOTS, mo):
 
 
 @app.cell
-def _(all_data, metric):
-    thedata_time = all_data.groupby(['time (min)', 'experimental group'])[metric.value].agg(['mean', 'sem']).reset_index()
-    return (thedata_time,)
-
-
-@app.cell
-def _(ERR_STYLE, RUtils, a_color_scale, alpha, metric, mo, thedata_time):
-    fig_means_band = RUtils.plotly_lineplot_witherrors(thedata_time, hex_palette=a_color_scale, alpha=alpha, err_style=ERR_STYLE)
+def _(ERR_STYLE, RUtils, a_color_scale, alpha, metric, mo, all_data):
+    fig_means_band = RUtils.plotly_lineplot_witherrors(all_data, x_feature='time (min)', y_feature=metric.value, err_feature='sem', hex_palette=a_color_scale, alpha=alpha, err_style=ERR_STYLE)
 
     RUtils.plotly_format_figure(fig_means_band, y_range=(0, None), x_label='time (min)', y_label=metric.value)
 
@@ -183,12 +177,6 @@ def _(mo):
 
 
 @app.cell
-def _(all_data):
-    thedata_boxes = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()
-    return (thedata_boxes,)
-
-
-@app.cell
 def _(BOX_PLOTS, mo):
     box_metrics = mo.ui.dropdown(
         options=BOX_PLOTS,
@@ -198,8 +186,8 @@ def _(BOX_PLOTS, mo):
 
 
 @app.cell
-def _(PLOT_STYLE, RUtils, a_color_scale, box_metrics, mo, thedata_boxes):
-    fig_box_plotly = RUtils.plotly_boxplot(thedata_boxes, hex_palette=a_color_scale, y_feature=box_metrics.value, plot_style=PLOT_STYLE)
+def _(PLOT_STYLE, RUtils, a_color_scale, box_metrics, mo, all_data):
+    fig_box_plotly = RUtils.plotly_boxplot(all_data, hex_palette=a_color_scale, y_feature=box_metrics.value, plot_style=PLOT_STYLE)
 
     RUtils.plotly_format_figure(fig_box_plotly, y_range=(None, None), y_label=box_metrics.value)
 
