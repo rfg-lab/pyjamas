@@ -44,12 +44,11 @@ class BatchMeasureDialog(object):
     xy_res: float = None  # Spatial resolution in microns.
     index_time_zero: int = None  # Number of time points before treatment (e.g. number of images before wounding).
     max_index_time_zero = 30
-    plot_flag: bool = None  # Generate and display plots.
     group_labels: List[str] = None
     err_styles: List[str] = ['band', 'bars']
     err_style_value: str = None
     plot_style_value: str = None
-    plot_styles: List[str] = ['box', 'violin']
+    plot_styles: List[str] = ['strip', 'box', 'violin']
     brush_sz: int = None
     max_brush_sz: int = 15
     compile_data_flag: bool = None  # Read all data and compile into DataFrames.
@@ -79,7 +78,6 @@ class BatchMeasureDialog(object):
             BatchMeasureDialog.t_res = parameters.get('t_res')  # Time resolution in seconds.
             BatchMeasureDialog.xy_res = parameters.get('xy_res')  # Spatial resolution in microns.
             BatchMeasureDialog.index_time_zero = parameters.get('index_time_zero')  # Number of time points before treatment (e.g. number of images before wounding).
-            BatchMeasureDialog.plot_flag = parameters.get('plot_flag')  # Generate and display plots.
             BatchMeasureDialog.group_labels = parameters.get('names')
             BatchMeasureDialog.err_style_value = parameters.get('err_style_value')
             BatchMeasureDialog.plot_style_value = parameters.get('plot_style_value')
@@ -203,9 +201,6 @@ class BatchMeasureDialog(object):
         self.label_16 = QtWidgets.QLabel(self.groupBox_2)
         self.label_16.setGeometry(QtCore.QRect(30, 52, 141, 31))
         self.label_16.setObjectName("label_16")
-        self.cbPlotResults = QtWidgets.QCheckBox(self.groupBox_2)
-        self.cbPlotResults.setGeometry(QtCore.QRect(10, 324, 181, 20))
-        self.cbPlotResults.setObjectName("cbPlotResults")
         self.label_17 = QtWidgets.QLabel(self.groupBox_2)
         self.label_17.setGeometry(QtCore.QRect(280, 52, 121, 31))
         self.label_17.setObjectName("label_17")
@@ -257,7 +252,6 @@ class BatchMeasureDialog(object):
         self.leTimeResolution.raise_()
         self.leXYResolution.raise_()
         self.label_16.raise_()
-        self.cbPlotResults.raise_()
         self.label_17.raise_()
         self.cbBrushSz.raise_()
         self.cbErrorStyle.raise_()
@@ -370,7 +364,6 @@ class BatchMeasureDialog(object):
         self.label_14.setText(_translate("Dialog", "intensity normalization"))
         self.label_15.setText(_translate("Dialog", "time resolution (seconds)"))
         self.label_16.setText(_translate("Dialog", "xy resolution (microns)"))
-        self.cbPlotResults.setText(_translate("Dialog", "plot results"))
         self.label_17.setText(_translate("Dialog", "brush size (pixels)"))
         self.label_18.setText(_translate("Dialog", "error style"))
         self.label_40.setText(_translate("Dialog", "images before \ntreatment"))
@@ -410,7 +403,6 @@ class BatchMeasureDialog(object):
             self.cbNormalization.setCurrentIndex(int(BatchMeasureDialog.normalize_intensity_flag))
             self.leTimeResolution.setText(str(BatchMeasureDialog.t_res))
             self.leXYResolution.setText(str(round(BatchMeasureDialog.xy_res*1000)/1000.))
-            self.cbPlotResults.setChecked(BatchMeasureDialog.plot_flag)
             self.cbBrushSz.setCurrentIndex(BatchMeasureDialog.brush_sz-1)
             self.cbErrorStyle.setCurrentIndex(BatchMeasureDialog.err_styles.index(BatchMeasureDialog.err_style_value))
             self.cbIndexZero.setCurrentIndex(BatchMeasureDialog.index_time_zero)
@@ -431,7 +423,6 @@ class BatchMeasureDialog(object):
         BatchMeasureDialog.t_res: float = float(self.leTimeResolution.text())  # Time resolution in seconds.
         BatchMeasureDialog.xy_res: float = float(self.leXYResolution.text())  # Spatial resolution in microns.
         BatchMeasureDialog.index_time_zero: int = self.cbIndexZero.currentIndex() # Number of time points before treatment (e.g. number of images before wounding).
-        BatchMeasureDialog.plot_flag: bool = self.cbPlotResults.isChecked()  # Generate and display plots.
         BatchMeasureDialog.group_labels: List[str] = [this_name.text() for this_name in self.dir_namelines]
         BatchMeasureDialog.err_style_value: str = self.cbErrorStyle.currentText()
         BatchMeasureDialog.plot_style_value: str = self.cbPlotStyle.currentText()
@@ -451,7 +442,6 @@ class BatchMeasureDialog(object):
             't_res': BatchMeasureDialog.t_res,
             'xy_res': BatchMeasureDialog.xy_res,
             'index_time_zero': BatchMeasureDialog.index_time_zero,
-            'plot_flag': BatchMeasureDialog.plot_flag,
             'names': BatchMeasureDialog.group_labels,
             'err_style_value': BatchMeasureDialog.err_style_value,
             'plot_style_value': BatchMeasureDialog.plot_style_value,

@@ -113,6 +113,7 @@ class PyJAMAS(QtCore.QObject):
     plugin_extension: str = '.py'
     config_extension: str = '.toml'
     notebook_extension: str = '.ipynb'
+    marimo_extension: str = '.py'
     classifier_extension: str = '.cfr'
     backgroundimage_extension: str = '.bg'
 

@@ -19,19 +19,16 @@
 from datetime import datetime
 from enum import IntEnum
 from itertools import chain
+import json
 import os
 from typing import List, Optional, Tuple
-import warnings
 
 import matplotlib.pyplot as plt
-import nbformat as nbf
-from nbformat.notebooknode import NotebookNode
 import numpy
 import pandas as pd
 pd.options.mode.copy_on_write = True  # avoid "setting with copy" warnings: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
 # import pylustrator
 from PyQt6 import QtWidgets
-import seaborn as sns
 from scipy.optimize import leastsq
 from scipy import stats
 import skimage.io as sio
@@ -92,10 +89,9 @@ class RCBBatchProcess(RCallback):
     # INDEX_TIME_ZERO_BM: Number of time points before treatment (e.g. number of images before wounding) if time zero is the time AFTER TREATMENT.
     # INDEX_TIME_ZERO_BM: Number of time points before treatment - 1 if time zero is the time BEFORE applying the treatment.
     INDEX_TIME_ZERO_BM: int = 4
-    PLOT_FLAG_BM: bool = False  # Generate and display plots.
     GROUP_LABELS_BM: List[str] = ['group 1', 'group 2']
     ERR_STYLE_VALUE_BM: str = 'band'
-    PLOT_STYLE_VALUE_BM: str = 'box'
+    PLOT_STYLE_VALUE_BM: str = 'strip'
     BRUSH_SZ_BM: int = 3
 
     COMPILE_DATA_FLAG_BM: bool = True  # Read all data and compile into DataFrames.
@@ -498,8 +494,6 @@ class RCBBatchProcess(RCallback):
                 path to the folder where overall quantification results, notebook, and plots will be saved, formatted as a string
             ``script_filename_appendix``:
                 appendix to be added to the name of a file containing a Jupyter notebook that can be used to reproduce the analysis results and plots, formatted as a string
-            ``plot_flag``:
-                determines if plots are generated (slower) or not, set to True or False
 
         :return: True if the measurements complete, False otherwise.
         """
@@ -590,12 +584,10 @@ class RCBBatchProcess(RCallback):
         if self.compile_data_flag:
             all_data = self._combine_measured_data()
 
-            if self.plot_flag:
-                self._plot_data(all_data)
-
             if self.save_results:
                 data_path: str = self._save_data(all_data, parameters)
-                self._save_notebook(parameters, data_path)
+                self._generate_notebook(os.path.join(self.pjs.folder, "notebooks", "batch_measure.ipynb"), data_path, parameters)
+                self._generate_notebook(os.path.join(self.pjs.folder, "notebooks", "batch_measure.py"), data_path, parameters)
 
         self.pjs.statusbar.showMessage(f"Analysis results stored in {parameters.get('results_folder')}.")
 
@@ -617,7 +609,6 @@ class RCBBatchProcess(RCallback):
             't_res': RCBBatchProcess.T_RES_BM,
             'xy_res': RCBBatchProcess.XY_RES_BM,
             'index_time_zero': RCBBatchProcess.INDEX_TIME_ZERO_BM,
-            'plot_flag': RCBBatchProcess.PLOT_FLAG_BM,
             'names': RCBBatchProcess.GROUP_LABELS_BM,
             'err_style_value': RCBBatchProcess.ERR_STYLE_VALUE_BM,
             'plot_style_value': RCBBatchProcess.PLOT_STYLE_VALUE_BM,
@@ -666,7 +657,6 @@ class RCBBatchProcess(RCallback):
         self.index_time_zero: int = parameters.get('index_time_zero',
                                                    RCBBatchProcess.INDEX_TIME_ZERO_BM)  # Number of time points before treatment (e.g. number of images before wounding).
 
-        self.plot_flag: bool = parameters.get('plot_flag', RCBBatchProcess.PLOT_FLAG_BM)  # Generate and display plots.
         self.group_labels: List[str] = parameters.get('names', RCBBatchProcess.GROUP_LABELS_BM)
 
         self.err_style_value: str = parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)
@@ -879,11 +869,6 @@ class RCBBatchProcess(RCallback):
                 x, flag = leastsq(RUtils.residuals, (perimeters[max_perimeter_ind], 1.0),
                                   args=(RUtils.func_exp_2params, perimeters[max_perimeter_ind:], times[max_perimeter_ind:]))
 
-                # Verify fits.
-                # plt.figure()
-                # ax = sns.lineplot(x=times, y=areas)
-                # ax = sns.lineplot(x=times[max_area_ind:], y=RUtils.func_exp_2params(times[max_area_ind:], x), marker="o")
-                # r, p = numpy.corrcoef(areas[max_area_ind:], RUtils.func_exp_2params(times[max_area_ind:], x))
                 if flag == 1:
                     all_data.iloc[min_ind+index_list, all_data.columns.get_loc('closure rate constant - perimeter (1/min)')] = 1./x[1]
                 else:
@@ -1053,119 +1038,6 @@ class RCBBatchProcess(RCallback):
 
         return all_data
 
-    def _plot_data(self, all_data: pd.DataFrame) -> bool:
-        # We are going to plot A LOT. So we silence the warning that too many plots were opened.
-        warnings.filterwarnings("ignore", message="More than 20 figures have been opened.")
-
-        self._setup_plots()
-
-        # Mean plots comparing two groups.
-        n_groups: int = len(numpy.unique(all_data['experimental group']))
-        a_palette = sns.color_palette('bright',
-                                      n_groups)  # The "bright" colour palette will cycle for more than 10 colours.
-
-        # todo: outward pointing ticks, axes units.
-        for a_measurement in self.measurement_list:
-            plt.figure()
-            ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experimental group', data=all_data,
-                              errorbar=self.errorbar,
-                              err_style=self.err_style_value, lw=self.line_width, palette=a_palette)
-            handles, _ = ax.get_legend_handles_labels()
-            ax.legend(handles=handles, labels=self.group_labels, frameon=False)
-
-            if not numpy.isinf(ax.dataLim.ymax):
-                ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
-                             ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
-
-            sns.despine()
-            plt.show()
-
-        # Plot individual curves for each of the folders.
-        # All in the same plot.
-        for a_measurement in self.measurement_list:
-            plt.figure()
-            ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experimental group', data=all_data, estimator=None,
-                              units='experiment index', lw=self.line_width, legend='full', palette=a_palette)
-            if not numpy.isinf(ax.dataLim.ymax):
-                ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
-                             ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
-            handles, labels = ax.get_legend_handles_labels()
-            ax.legend(handles=handles[0:], labels=labels[0:], frameon=False)
-
-            sns.despine()
-            plt.show()
-
-            # Each group independently, color-coding based on experiment index within the group.
-            for a_group in self.group_labels:
-                thedata = all_data[all_data['experimental group'] == a_group]
-
-                if numpy.array(thedata).size == 0:
-                    continue
-
-                n_exp: int = len(numpy.unique(thedata['experiment index']).astype(int))
-
-                plt.figure()
-                ax = sns.lineplot(x='time (min)', y=a_measurement, hue='experiment index', data=thedata,
-                                  estimator=None, units='experiment index', legend=False, lw=self.line_width,
-                                  palette=sns.color_palette("husl",
-                                                            n_exp))  # draw evenly-spaced colors in a circular color space
-                if not numpy.isinf(ax.dataLim.ymax):
-                    ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
-                                 ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
-                ax.legend([str(x) for x in range(n_exp)], frameon=False, title=a_group)
-                sns.despine()
-                plt.show()
-
-        # Box plots for metrics that summarize experiments with a number each (eg. area rate constant).
-        # The rate constant is the same for all the time points of a given image, so we only take the first
-        # value per image.
-        # sort=False is important to preserve the order of the experimental groups, so that labels in the
-        # plots below are correct.
-        thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()
-
-        for a_measurement in self.box_plot_measurements:
-            plt.figure()
-
-            if self.plot_style_value == 'box':
-                # whis is the proportion of the IQR past the low and high quartiles to extend the plot whiskers.
-                # Points outside this range will be identified as outliers (and error bars will ignore them).
-                ax = sns.boxplot(x='experimental group', y=a_measurement, data=thedata, hue='experimental group',
-                                 dodge=False,
-                                 whis=100000, palette=a_palette)
-            elif self.plot_style_value == 'violin':
-                ax = sns.violinplot(x='experimental group', y=a_measurement, data=thedata, hue='experimental group',
-                                    dodge=False)
-
-            handles, _ = ax.get_legend_handles_labels()
-            ax.legend(handles=handles, frameon=False)
-
-            ax = sns.stripplot(x='experimental group', y=a_measurement, data=thedata, color='k', alpha=0.75, size=6,
-                               dodge=False,
-                               jitter=0.05)
-            if not numpy.isinf(ax.dataLim.ymax):
-                ax.set_ylim([min(ax.dataLim.ymin - abs(.05 * ax.dataLim.ymin), 0),
-                             ax.dataLim.ymax + abs(.05 * ax.dataLim.ymax)])
-
-            sns.despine()
-            plt.show()
-
-        return True
-
-    def _setup_plots(self) -> bool:
-        sns.set()
-        sns.set_style("white")
-
-        plt.rcParams['font.size'] = 14
-        plt.rcParams['font.weight'] = 'bold'
-        plt.rcParams['xtick.labelsize'] = 16
-        plt.rcParams['ytick.labelsize'] = 16
-        plt.rcParams['axes.labelsize'] = 18
-        plt.rcParams['axes.labelweight'] = 'bold'
-        plt.rcParams['legend.fontsize'] = 14
-        plt.rcParams['figure.figsize'] = [8, 6]
-        # plt.xkcd()  ## xkcd plotting style :)
-
-        return True
 
     def _save_data(self, all_data: pd.DataFrame, parameters: dict) -> str:
         # Returns the path where the data were saved.
@@ -1201,305 +1073,47 @@ class RCBBatchProcess(RCallback):
 
         return filepath
 
-    def _save_notebook(self, parameters: dict, data_path: str) -> bool:
-        nb: NotebookNode = self._save_widget_notebook_setup(data_path, parameters)
-        nb.cells.extend(self._save_widget_notebook_meanplots(parameters).cells)
-        nb.cells.extend(self._save_widget_notebook_singleplots().cells)
-        nb.cells.extend(self._save_widget_notebook_boxplots().cells)
 
-        nb['metadata'].update({'language_info': {'name': 'python'}})
+    def _generate_notebook(self, template_path: str, output_path: str, parameters: dict) -> bool:
 
-        fname = RUtils.set_extension(data_path, PyJAMAS.notebook_extension)
+        template: str = ''
 
-        with open(fname, 'w', encoding="utf-8") as f:
-            nbf.write(nb, f)
+        _, extension = os.path.splitext(template_path)
+
+        with open(template_path, 'r') as f:
+            template = f.read()
+
+        notebook_parameters = {}
+        notebook_parameters['DATE_TIME'] = output_path[output_path.rfind(os.sep) + 1:]
+        notebook_parameters['TIME_PLOTS'] = f"{self.measurement_list}"
+        notebook_parameters['BOX_PLOTS'] = f"{self.box_plot_measurements}"
+        notebook_parameters['PLOT_STYLE'] = f"{self.plot_style_value}"
+        notebook_parameters['ERR_STYLE'] = f"{self.err_style_value}"
+        notebook_parameters['PJS_PATH'] = f"{PyJAMAS.folder.rstrip('/pyjamas')}"
+
+        run_analysis_str: str = f"# import sys\n" \
+                                f"# sys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\n" \
+                                f"# from pyjamas.pjscore import PyJAMAS\n\n" \
+                                f"# a = PyJAMAS()\n\n" \
+                                f"# parameters = {str(parameters)}\n\n" \
+                                f"# a.batch.cbMeasureBatch(parameters)"
+
+        if extension == PyJAMAS.marimo_extension:
+            notebook_parameters['RUN_ANALYSIS_CODE'] = run_analysis_str
+        elif extension == PyJAMAS.notebook_extension:  # jupyter
+            notebook_parameters['RUN_ANALYSIS_CODE'] = json.dumps(run_analysis_str)[1:-1]
+        notebook_parameters['CSV_FILE_PATH'] = RUtils.set_extension(output_path + parameters.get('analysis_filename_appendix', RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM), parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM))
+
+
+        for key, value in notebook_parameters.items():
+            placeholder = f"{{{{{key}}}}}"  # {{KEY}}
+            template = template.replace(placeholder, value)
+
+        fname = RUtils.set_extension(output_path, extension)
+
+        with open(fname, 'w') as f:
+            f.write(template)
 
         return True
 
-    def _save_notebook_setup(self, data_path: str, parameters: dict) -> NotebookNode:
-        nb: NotebookNode = nbf.v4.new_notebook()
-        nb['cells'] = []
 
-        text = f"""# PyJAMAS notebook {data_path[data_path.rfind(os.sep) + 1:]}"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        text = """We start by importing the packages necessary to run and plot the analysis:"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"import matplotlib\n" \
-               f"import matplotlib.pyplot as plt\n" \
-               f"%matplotlib inline\n" \
-               f"import numpy\n" \
-               f"import pandas as pd\n" \
-               f"import seaborn as sns"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        text = """Run the analysis (uncomment the code in this cell; otherwise see below to load analysis results from disk):"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"# import sys\n" \
-               f"# sys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\n" \
-               f"# from pyjamas.pjscore import PyJAMAS\n\n" \
-               f"# a = PyJAMAS()\n\n" \
-               f"# parameters = {str(parameters)}\n\n" \
-               f"# a.batch.cbMeasureBatch(parameters)"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        text = """Or load analysis results from disk:"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"all_data = pd.read_csv('{RUtils.set_extension(data_path + parameters.get('analysis_filename_appendix', RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM), parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM))}')"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        text = """Plot results: first, set up plots."""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"sns.set()\n" \
-               f"sns.set_style(\"white\")\n" \
-               f"plt.rcParams['font.size'] = 14\n" \
-               f"plt.rcParams['font.weight'] = 'bold'\n" \
-               f"plt.rcParams['xtick.labelsize'] = 16\n" \
-               f"plt.rcParams['ytick.labelsize'] = 16\n" \
-               f"plt.rcParams['axes.labelsize'] = 18\n" \
-               f"plt.rcParams['axes.labelweight'] = 'bold'\n" \
-               f"plt.rcParams['legend.fontsize'] = 14\n" \
-               f"plt.rcParams['figure.figsize'] = [8, 6]\n" \
-               f"# plt.xkcd()  # xkcd plotting style :)\n\n" \
-               f"n_groups: int = len(numpy.unique(all_data['experimental group']))\n" \
-               f"a_palette = sns.color_palette('bright', n_groups)"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        return nb
-
-    def _save_widget_notebook_setup(self, data_path: str, parameters: dict) -> NotebookNode:
-        nb: NotebookNode = nbf.v4.new_notebook()
-        nb['cells'] = []
-
-        text = f"""# PyJAMAS notebook {data_path[data_path.rfind(os.sep) + 1:]}"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        text = """We start by importing the packages necessary to run and plot the analysis. We also create lists that define what we will be plotting."""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"import ipywidgets as widgets\n" \
-               f"import matplotlib\n" \
-               f"import matplotlib.pyplot as plt\n" \
-               f"%matplotlib inline\n" \
-               f"import numpy\n" \
-               f"import pandas as pd\n" \
-               f"import seaborn as sns"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        code = f"TIME_PLOTS = {self.measurement_list}\n" \
-               f"BOX_PLOTS = {self.box_plot_measurements}"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        text = """Run the analysis (uncomment the code in this cell; otherwise see below to load analysis results from disk):"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"# import sys\n" \
-               f"# sys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\n" \
-               f"# from pyjamas.pjscore import PyJAMAS\n\n" \
-               f"# a = PyJAMAS()\n\n" \
-               f"# parameters = {str(parameters)}\n\n" \
-               f"# a.batch.cbMeasureBatch(parameters)"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        text = """Or load analysis results from disk:"""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"all_data = pd.read_csv('{RUtils.set_extension(data_path + parameters.get('analysis_filename_appendix', RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM), parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM))}')"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        text = """Plot results: first, set up plots."""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"sns.set()\n" \
-               f"sns.set_style(\"white\")\n" \
-               f"plt.rcParams['font.size'] = 14\n" \
-               f"plt.rcParams['font.weight'] = 'bold'\n" \
-               f"plt.rcParams['xtick.labelsize'] = 16\n" \
-               f"plt.rcParams['ytick.labelsize'] = 16\n" \
-               f"plt.rcParams['axes.labelsize'] = 18\n" \
-               f"plt.rcParams['axes.labelweight'] = 'bold'\n" \
-               f"plt.rcParams['legend.fontsize'] = 14\n" \
-               f"plt.rcParams['figure.figsize'] = [8, 6]\n" \
-               f"# plt.xkcd()  # xkcd plotting style :)\n\n" \
-               f"n_groups: int = len(numpy.unique(all_data['experimental group']))\n" \
-               f"a_palette = sns.color_palette('bright', n_groups)"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        return nb
-
-    def _save_notebook_meanplots(self, parameters: dict) -> NotebookNode:
-        nb: NotebookNode = nbf.v4.new_notebook()
-        nb['cells'] = []
-
-        text = f"""## Means plots comparing two groups.\n""" \
-               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        for a_measurement in self.measurement_list:
-            text = f"""{a_measurement} *vs*. time (min):"""
-            nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-            code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, errorbar='{parameters.get('errorbar', RCBBatchProcess.ERRORBAR_BM)}', err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=a_palette)\n" \
-                   f"handles, _ = ax.get_legend_handles_labels()\n" \
-                   f"ax.legend(handles=handles, labels={parameters.get('names')}, frameon=False)\n" \
-                   f"sns.despine()\n" \
-                   f"plt.show()"
-            nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        return nb
-
-    def _save_widget_notebook_meanplots(self, parameters: dict) -> NotebookNode:
-        nb: NotebookNode = nbf.v4.new_notebook()
-        nb['cells'] = []
-
-        text = f"""## Means plots comparing two groups.\n""" \
-               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"@widgets.interact(metric=TIME_PLOTS)\n" \
-               f"def mean_time_plots(metric):\n" \
-               f"    ax = sns.lineplot(x='time (min)', y=metric, hue='experimental group', data=all_data, errorbar='{parameters.get('errorbar', RCBBatchProcess.ERRORBAR_BM)}', err_style='{parameters.get('err_style_value', RCBBatchProcess.ERR_STYLE_VALUE_BM)}', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=a_palette)\n" \
-               f"    handles, _ = ax.get_legend_handles_labels()\n" \
-               f"    ax.legend(handles=handles, labels={parameters.get('names')}, frameon=False)\n" \
-               f"    sns.despine()\n" \
-               f"    plt.show()\n"\
-               f"    return"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        return nb
-
-    def _save_notebook_singleplots(self) -> NotebookNode:
-        nb: NotebookNode = nbf.v4.new_notebook()
-        nb['cells'] = []
-
-        text = f"""## Plot individual curves for each of the experiments.\n""" \
-               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        for a_measurement in self.measurement_list:
-            text = f"""{a_measurement} *vs*. time (min):"""
-            nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-            code = f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experimental group', data=all_data, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend='full', palette=a_palette)\n" \
-                   f"handles, labels = ax.get_legend_handles_labels()\n" \
-                   f"ax.legend(handles=handles, labels=labels, frameon=False)\n" \
-                   f"sns.despine()\n" \
-                   f"plt.show()"
-            nb['cells'].append(nbf.v4.new_code_cell(code))
-
-            for a_group in self.group_labels:
-                text = f"""{a_measurement} *vs*. time (min) for group '{a_group}':\n""" \
-                       f"""(color-code indicates experiment index within the group)"""
-                nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-                code = f"thedata = all_data[all_data['experimental group'] == '{a_group}']\n" \
-                       f"n_exp: int = len(numpy.unique(thedata['experiment index']).astype(int))\n" \
-                       f"ax = sns.lineplot(x='time (min)', y='{a_measurement}', hue='experiment index', data=thedata, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
-                       f"ax.legend([str(x) for x in range(n_exp)], frameon=False, title='{a_group}')\n" \
-                       f"sns.despine()\n" \
-                       f"plt.show()"
-                nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        return nb
-
-    def _save_widget_notebook_singleplots(self) -> NotebookNode:
-        nb: NotebookNode = nbf.v4.new_notebook()
-        nb['cells'] = []
-
-        text = f"""## Plot individual curves for each of the experiments.\n""" \
-               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        code = f"@widgets.interact(metric=TIME_PLOTS)\n" \
-               f"def individual_time_plots(metric):\n" \
-               f"    ax = sns.lineplot(x='time (min)', y=metric, hue='experimental group', data=all_data, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, legend='full', palette=a_palette)\n" \
-               f"    handles, labels = ax.get_legend_handles_labels()\n" \
-               f"    ax.legend(handles=handles[0:], labels=labels[0:], frameon=False)\n" \
-               f"    sns.despine()\n" \
-               f"    plt.show()\n" \
-               f"    \n" \
-               f"    for a_group in {self.group_labels}:\n" \
-               f"        plt.figure()\n" \
-               f"        thedata = all_data[all_data['experimental group'] == a_group]\n" \
-               f"        n_exp: int = len(numpy.unique(thedata['experiment index']).astype(int))\n" \
-               f"        ax = sns.lineplot(x='time (min)', y=metric, hue='experiment index', data=thedata, estimator=None, units='experiment index', lw={RCBBatchProcess.LINE_WIDTH_BM}, palette=sns.color_palette('husl', n_exp))\n" \
-               f"        ax.legend([str(x) for x in range(n_exp)], frameon=False, title=a_group)\n" \
-               f"        sns.despine()\n" \
-               f"        plt.show()\n" \
-               f"    \n" \
-               f"    return"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        return nb
-
-    def _save_notebook_boxplots(self) -> NotebookNode:
-        nb: NotebookNode = nbf.v4.new_notebook()
-        nb['cells'] = []
-
-        text = f"""## Box plots for summary metrics.\n""" \
-               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ..."""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        # The rate constant is the same for all the time points of a given image, so we only take the first
-        # value per image.
-        # sort=False is important to preserve the order of the experimental groups, so that labels in the
-        # plots below are correct.
-        code = f"thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        for a_measurement in self.box_plot_measurements:
-            text = f"""{a_measurement}:"""
-            nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-            if self.plot_style_value == 'box':
-                # whis is the proportion of the IQR past the low and high quartiles to extend the plot whiskers.
-                # Points outside this range will be identified as outliers (and error bars will ignore them).
-                code = f"ax = sns.boxplot(x='experimental group', y='{a_measurement}', data=thedata, hue='experimental group', dodge=False, whis=100000, palette=a_palette)\n"
-            elif self.plot_style_value == 'violin':
-                code = f"ax = sns.violinplot(x='experimental group', y='{a_measurement}', data=thedata, hue='experimental group', dodge=False)\n"
-
-            code += f"handles, _ = ax.get_legend_handles_labels()\n" \
-                    f"ax.legend(handles=handles, frameon=False)\n" \
-                    f"ax = sns.stripplot(x='experimental group', y='{a_measurement}', data=thedata, color='k', alpha=0.75, size=6, dodge=False, jitter=0.05)\n" \
-                    f"sns.despine()\n" \
-                    f"plt.show()"
-            nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        return nb
-
-    def _save_widget_notebook_boxplots(self) -> NotebookNode:
-        nb: NotebookNode = nbf.v4.new_notebook()
-        nb['cells'] = []
-
-        text = f"""## Box plots for summary metrics.\n""" \
-               f"""You may use *plt.savefig("file_name.ext")* after the code that creates a figure to save the figure. *ext* can be png, svg, etc ...\n""" \
-               f"""Also note that, if you want to look at the *initial* value of any time features, you can replace *BOX_PLOTS* with *TIME_PLOTS* below."""
-        nb['cells'].append(nbf.v4.new_markdown_cell(text))
-
-        # The rate constant is the same for all the time points of a given image, so we only take the first
-        # value per image.
-        # sort=False is important to preserve the order of the experimental groups, so that labels in the
-        # plots below are correct.
-        code = f"thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False).first()"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        code = f"@widgets.interact(metric=BOX_PLOTS)\n" \
-               f"def box_plots(metric):\n"
-        if self.plot_style_value == 'box':
-            code += f"    ax = sns.boxplot(x='experimental group', y=metric, data=thedata, hue='experimental group', dodge=False, whis=100000, palette=a_palette)\n"
-        elif self.plot_style_value == 'violin':
-            code += f"    ax = sns.violinplot(x='experimental group', y=metric, data=thedata, hue='experimental group', dodge=False)\n"
-
-        code += f"    handles, _ = ax.get_legend_handles_labels()\n" \
-                f"    ax.legend(handles=handles, frameon=False)\n" \
-                f"    ax = sns.stripplot(x='experimental group', y=metric, data=thedata, color='k', alpha=0.75, size=6, dodge=False, jitter=0.05)\n" \
-                f"    sns.despine()\n" \
-                f"    plt.show()\n" \
-                f"    return"
-        nb['cells'].append(nbf.v4.new_code_cell(code))
-
-        return nb
