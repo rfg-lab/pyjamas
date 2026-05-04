@@ -485,7 +485,7 @@ class RCBBatchProcess(RCallback):
             ``err_style_value``:
                 determines how error is displayed in plots averaging multiple data sets, set to either ‘band’ or ‘bar’
             ``plot_style_value``:
-                determines how distributions are displayed, set to either ‘box’ or ‘violin’
+                determines how distributions are displayed, set to 'strip, ‘box’ or ‘violin’
             ``analyze_flag``:
                 determines whether annotations are measured, or if previously stored measurement values are used for plotting (faster), set to True or False
             ``save_results``:
