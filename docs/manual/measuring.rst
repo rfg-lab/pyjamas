@@ -80,8 +80,9 @@ The analysis of image batches in PyJAMAS_ generates interactive Jupyter_ and mar
 
 Additionally, you may want to consider using the plot functions in PyJAMAS_.
 
-.. autoclass:: pyjamas.rutils.RUtils
-   :members: plotly_lineplot_witherrors, plotly_boxplot, plotly_format_figure
+.. automethod:: pyjamas.rutils.RUtils.plotly_lineplot_witherrors
+.. automethod:: pyjamas.rutils.RUtils.plotly_boxplot
+.. automethod:: pyjamas.rutils.RUtils.plotly_format_figure
 
 Interactivity in Jupyter_ notebooks relies in part on ipywidgets_, a package installed with PyJAMAS_. Please, check the ipywidgets_ documentation if you have issues with interactivity in Jupyter_ notebooks (e.g. there are no interactive features). Most often the following steps are sufficient to fix any issues:
 
