@@ -68,7 +68,7 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 pygments_style = 'colorful'
 
 # Mock imports
-autodoc_mock_imports = ['cv2', 'ipywidgets', 'keras', 'joblib', 'lxml', 'matplotlib', 'rustworkx', 'numba',
+autodoc_mock_imports = ['cv2', 'ipywidgets', 'keras', 'joblib', 'lxml', 'matplotlib', 'rustworkx', 'nbformat', 'numba',
                         'numpy', 'pandas', 'plotly', 'PyQt6', 'pyjamas-rfglab', 'scipy', 'shapely', 'skimage',
                         'sklearn', "tensorboard", "tomlkit", "torch"]
 
