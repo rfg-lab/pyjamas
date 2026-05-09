@@ -748,18 +748,23 @@ class RUtils:
         and a scatter plot displays individual observations.
 
         :param df: pandas DataFrame containing the data to be plotted.
+        :type df: DataFrame
         :param x_feature: string containing the name of the data frame column to be plotted on the X axis
-        (e.g. a group name, 'water', 'control', 'treated').
+            (e.g. a group name, 'water', 'control', 'treated').
+        :type x_feature: str
         :param y_feature: string containing the name of the data frame column to be plotted on the Y axis
-        (e.g. a certain measurement, 'area', 'perimeter', etc.).
+            (e.g. a certain measurement, 'area', 'perimeter', etc.).
+        :type y_feature: str
         :param hex_palette: color palette to use to display each of the groups.
         :param jitter_range: tuple containing two floats indicating how far from the centre can dots
-        representing individual observations deviate (negative values indicate deviations to the left, positive values
-        to the right)
+            representing individual observations deviate (negative values indicate deviations to the left,
+            positive values to the right).
+        :type jitter_range: tuple[float, float]
         :param plot_style: one of 'box', 'violin' or 'strip'.
+        :type plot_style: str
         :return: plotly figure
+        :rtype: Figure
         """
-
         thedata = df.groupby([x_feature, 'experiment index'], as_index=False, sort=False).first()
 
         afigure: go.Figure = go.Figure()
