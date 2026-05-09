@@ -659,15 +659,14 @@ class RUtils:
 
         :param df: pandas DataFrame containing the data to be plotted.
         :param group_feature: string containing the name of the data frame column to be used to group the data
-        (e.g. a group name, 'water', 'control', 'treated').
-        :param x_feature: string containing the name of the data frame column to be plotted on the X axis
-        (e.g. 'time')
+            (e.g. a group name, 'water', 'control', 'treated').
+        :param x_feature: string containing the name of the data frame column to be plotted on the X axis (e.g. 'time')
         :param y_feature: string containing the name of the data frame column to be plotted on the Y axis
-        (e.g. a certain measurement, 'area', 'perimeter', etc.).
-        :param summary_feature: string containing the feature to plot to summarize each group.
-        One of 'mean', 'median', 'min', 'max', ... for a full list, check potential inputs for the pandas .agg() method.
-        :param err_feature: string containing the feature to plot as the error within each group.
-        One of 'std', 'sem', ... for a full list, check potential inputs for the pandas .agg() method.
+            (e.g. a certain measurement, 'area', 'perimeter', etc.).
+        :param summary_feature: string containing the feature to plot to summarize each group. One of 'mean', 'median',
+            'min', 'max', ... for a full list, check potential inputs for the pandas .agg() method.
+        :param err_feature: string containing the feature to plot as the error within each group. One of 'std', 'sem',
+            ... for a full list, check potential inputs for the pandas .agg() method.
         :param err_style: one of 'band' or 'bars'.
         :param hex_palette: color palette to use to display each of the groups.
         :param alpha: float (0.0-1.0) indicating the transparency level for error bands/bars.
@@ -748,22 +747,16 @@ class RUtils:
         and a scatter plot displays individual observations.
 
         :param df: pandas DataFrame containing the data to be plotted.
-        :type df: DataFrame
         :param x_feature: string containing the name of the data frame column to be plotted on the X axis
             (e.g. a group name, 'water', 'control', 'treated').
-        :type x_feature: str
         :param y_feature: string containing the name of the data frame column to be plotted on the Y axis
             (e.g. a certain measurement, 'area', 'perimeter', etc.).
-        :type y_feature: str
         :param hex_palette: color palette to use to display each of the groups.
         :param jitter_range: tuple containing two floats indicating how far from the centre can dots
             representing individual observations deviate (negative values indicate deviations to the left,
             positive values to the right).
-        :type jitter_range: tuple[float, float]
         :param plot_style: one of 'box', 'violin' or 'strip'.
-        :type plot_style: str
         :return: plotly figure
-        :rtype: Figure
         """
         thedata = df.groupby([x_feature, 'experiment index'], as_index=False, sort=False).first()
 
@@ -887,11 +880,11 @@ class RUtils:
         Format a plotly figure for display on notebooks.
 
         :param afigure: plotly figure to be formatted. See plotly_lineplot_witherrors and plotly_boxplot for functions
-        to generate plotly figures.
+            to generate plotly figures.
         :param x_range: tuple containing two floats that determine the range of the X axis. Defaults to
-        (None, None) for autoscaling.
+            (None, None) for autoscaling.
         :param y_range: tuple containing two floats that determine the range of the Y axis. Defaults to
-        (None, None) for autoscaling.
+            (None, None) for autoscaling.
         :param x_label: string containing the X axis label.
         :param y_label: string containing the Y axis label.
         :return: N/A.
