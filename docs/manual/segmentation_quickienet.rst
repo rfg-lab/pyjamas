@@ -103,7 +103,7 @@ Training a QuickieNet in Colab
 
 
 Using a QuickieNet
-=================
+==================
 
 #. To detect structures in an image using a QuickieNet, open the image and make sure to train a network or load a trained network.
 
