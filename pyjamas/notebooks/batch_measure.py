@@ -93,7 +93,7 @@ def _(mo):
     ## Means plots comparing two groups.
     You may use *fig_name.write_image("filename.ext")* after the code that creates figure *fig_name* to save the figure. *ext* can be png, svg, etc ...
 
-    For documentation on how to edit figure properties, take a look at https://plotly.com/python/reference/
+    For documentation on how to edit figure properties, take a look at the documentation for the [PyJAMAS plotting API](https://pyjamas.readthedocs.io/manual/measuring.html#measurement-output-interactive-notebooks) or at the [plotly API](https://plotly.com/python/reference/).
     """)
     return
 
@@ -124,7 +124,7 @@ def _(mo):
     ## Plot individual curves for each of the experiments.
     You may use *fig_name.write_image("filename.ext")* after the code that creates figure *fig_name* to save the figure. *ext* can be png, svg, etc ...
 
-    For documentation on how to edit figure properties, take a look at https://plotly.com/python/reference/
+    For documentation on how to edit figure properties, take a look at the documentation for the [PyJAMAS plotting API](https://pyjamas.readthedocs.io/manual/measuring.html#measurement-output-interactive-notebooks) or at the [plotly API](https://plotly.com/python/reference/).
     """)
     return
 
@@ -171,7 +171,7 @@ def _(mo):
     ## Box plots for summary metrics.
     You may use *fig_name.write_image("filename.ext")* after the code that creates figure *fig_name* to save the figure. *ext* can be png, svg, etc ... Also note that, if you want to look at the *initial* value of any time features, you can replace *BOX_PLOTS* with *TIME_PLOTS* below.
 
-    For documentation on how to edit figure properties, take a look at https://plotly.com/python/reference/
+    For documentation on how to edit figure properties, take a look at the documentation for the [PyJAMAS plotting API](https://pyjamas.readthedocs.io/manual/measuring.html#measurement-output-interactive-notebooks) or at the [plotly API](https://plotly.com/python/reference/).
     """)
     return
 
