@@ -100,11 +100,16 @@ class PJSEventFilter(QtCore.QObject):
                 self.pjs.orthogonal_views.reloadViews()
 
             elif self.pjs.annotation_mode == PyJAMAS.fiducial_annotations and event.type() == QtCore.QEvent.Type.MouseButtonPress:
+                modifierPressed = QtWidgets.QApplication.keyboardModifiers()
+
                 if event.buttons() == QtCore.Qt.MouseButton.LeftButton:
                     self.pjs.addFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
 
                 elif event.buttons() == QtCore.Qt.MouseButton.RightButton:
-                    self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
+                    if (modifierPressed & QtCore.Qt.KeyboardModifier.ControlModifier) != QtCore.Qt.KeyboardModifier.ControlModifier:
+                        self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, delete_all_z=True, pushundo=True)
+                    else:
+                        self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
 
             elif self.pjs.annotation_mode == PyJAMAS.rectangle_annotations:
                 if type(self.pjs._poly_) == list:
