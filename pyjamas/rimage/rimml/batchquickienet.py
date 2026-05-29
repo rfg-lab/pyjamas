@@ -93,4 +93,7 @@ class BatchQuickieNet(BatchRecurrentNeuralNet):
 
             if progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
+                
+            # If memory is leaking, import keras above and uncomment next line to release keras memory
+            # keras.backend.clear_session() # clears old models
         return True
