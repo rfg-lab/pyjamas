@@ -290,9 +290,6 @@ class ReSCUNet(rimneuralnet):
             self.object_array = numpy.asarray(rimutils.extract_contours(sm.label(testLabel, connectivity=1)),
                                               dtype=object)
         self.prob_array = testProb
-        
-        # If memory is leaking uncomment to release keras memory
-        # keras.backend.clear_session() # clears old models
 
         return self.object_array.copy(), self.prob_array.copy()
 
