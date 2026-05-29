@@ -124,4 +124,7 @@ class QuickieNet(ReSCUNet):
                     return numpy.empty(0), numpy.empty(0)
         self.prob_array = testProb
 
+        # If memory is leaking uncomment to release keras memory
+        # keras.backend.clear_session() # clears old models
+        
         return self.object_array, self.prob_array
