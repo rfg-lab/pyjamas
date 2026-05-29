@@ -123,5 +123,5 @@ class QuickieNet(ReSCUNet):
                     print(f"Error extracting a contour for polyline id {this_id}. Try re-prompting or smoothing the contour?")
                     return numpy.empty(0), numpy.empty(0)
         self.prob_array = testProb
-        
+
         return self.object_array, self.prob_array
