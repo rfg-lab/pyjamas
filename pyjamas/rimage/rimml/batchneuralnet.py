@@ -23,7 +23,7 @@ import numpy
 from pyjamas.pjsthreads import ThreadSignals
 from pyjamas.rimage.rimml.batchml import BatchML
 from pyjamas.rimage.rimml.rimneuralnet import rimneuralnet
-
+import keras
 
 class BatchNeuralNet(BatchML):
     def __init__(self, n_frames: int, classifier: Optional[rimneuralnet] = None):
@@ -61,6 +61,7 @@ class BatchNeuralNet(BatchML):
 
             if progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
+            keras.backend.clear_session() # clears old models, takes about 0.1s - 0.5s to run 
 
         return True
 
