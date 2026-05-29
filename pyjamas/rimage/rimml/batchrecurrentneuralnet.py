@@ -111,15 +111,14 @@ class BatchRecurrentNeuralNet(BatchML):
                         self.prob_arrays[index].append(this_prob_array)
                         self.object_ids[index].append(this_id)
                 self.object_arrays[index] = numpy.asarray(self.object_arrays[index], dtype=object)
-
+                # If memory is leaking, import keras above and uncomment next line to release keras memory
+                # keras.backend.clear_session() # clears old models
             else:
                 return False
 
             if progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
 
-        # If memory is leaking uncomment to release keras memory, and import keras above 
-        # keras.backend.clear_session() # clears old models
         return True
 
     def reset_objects(self, n_frames: int) -> bool:
