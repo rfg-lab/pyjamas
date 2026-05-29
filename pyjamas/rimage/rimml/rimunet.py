@@ -162,8 +162,6 @@ class UNet(rimneuralnet):
                                               dtype=object)
         self.prob_array = testProb
         
-        keras.backend.clear_session() # clears old models, takes about 0.1s - 0.5s to run 
-
         return self.object_array.copy(), self.prob_array.copy()
 
     def save(self, filename: str) -> bool:
