@@ -117,6 +117,9 @@ class BatchRecurrentNeuralNet(BatchML):
 
             if progress_signal is not None:
                 progress_signal.emit(int((100 * (i + 1)) / num_slices))
+
+        # If memory is leaking uncomment to release keras memory, and import keras above 
+        # keras.backend.clear_session() # clears old models
         return True
 
     def reset_objects(self, n_frames: int) -> bool:
