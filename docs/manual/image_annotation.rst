@@ -8,7 +8,7 @@ Image annotation
 
 #. PyJAMAS_ provides four tools to manually annotate images for subsequent quantification:
 
-   a. **Fiducials.** Fiducials are small, magenta circles, stored as the x- and y-coordinates of their centre. Fiducials can be added by selecting *Fiducials* from the **Annotations** menu. Any subsequent clicks on the left mouse button will add a fiducial. To remove a fiducial, right click on it.
+   a. **Fiducials.** Fiducials are small, magenta circles, stored as the x- and y-coordinates of their centre. Fiducials can be added by selecting *Fiducials* from the **Annotations** menu. Any subsequent clicks on the left mouse button will add a fiducial. To remove a fiducial, right click on it. **If you press Control while deleting a fiducial, the fiducial with that id will be deleted in all the slices.**
 
         .. image:: ../images/fiducials.gif
             :width: 75%

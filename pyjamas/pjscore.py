@@ -878,7 +878,7 @@ class PyJAMAS(QtCore.QObject):
             self._poly_ = self.polylines[self.curslice][index]
             return index
 
-    def removeFiducial(self, x, y, z, pushundo=False):
+    def removeFiducial(self, x, y, z, delete_all_z=False, pushundo=False):
         # Grab items within a small square around the click point.
         """theItems = self.gScene.items(
             QtCore.QRectF(x - PyJAMAS.fiducial_radius / 4, y - PyJAMAS.fiducial_radius / 4, PyJAMAS.fiducial_radius / 2,
@@ -899,8 +899,9 @@ class PyJAMAS(QtCore.QObject):
             deleteCoords = [int(pos.x() + PyJAMAS.fiducial_radius / 2), int(pos.y() + PyJAMAS.fiducial_radius / 2)]
 
             if deleteCoords in self.fiducials[z]:
+                ind = self.fiducials[z].index(deleteCoords)
+
                 if pushundo:
-                    ind = self.fiducials[z].index(deleteCoords)
                     self.undo_stack.push(
                         {'changetype': undo_modes.FIDUCIAL_DELETED, 'frame': z, 'index': ind, 'details': deleteCoords})
 
@@ -912,6 +913,14 @@ class PyJAMAS(QtCore.QObject):
                 if self.display_fiducial_ids:
                     self.repaint()
 
+                if delete_all_z:
+                    for aZ in range(self.n_frames):
+                        if aZ != z and len(self.fiducials[aZ])>ind:
+                            thecoords = self.fiducials[aZ].pop(ind)
+                            if pushundo:
+                                self.undo_stack.push(
+                                    {'changetype': undo_modes.FIDUCIAL_DELETED, 'frame': aZ, 'index': ind,
+                                     'details': thecoords})
         return True
 
     def removeFiducialsPolyline(self, polyline: QtGui.QPolygonF = None, inside_flag: bool = True):
