@@ -1080,15 +1080,20 @@ class RCBBatchProcess(RCallback):
 
         _, extension = os.path.splitext(template_path)
 
+        measurement_list = parameters.get('measurement_list', self.measurement_list)
+        box_plot_measurements = parameters.get('box_plot_measurements', self.box_plot_measurements)
+        plot_style_value = parameters.get('plot_style_value', self.plot_style_value)
+        err_style_value = parameters.get('err_style_value', self.err_style_value)
+
         with open(template_path, 'r') as f:
             template = f.read()
 
         notebook_parameters = {}
         notebook_parameters['DATE_TIME'] = output_path[output_path.rfind(os.sep) + 1:]
-        notebook_parameters['TIME_PLOTS'] = f"{self.measurement_list}"
-        notebook_parameters['BOX_PLOTS'] = f"{self.box_plot_measurements}"
-        notebook_parameters['PLOT_STYLE'] = f"{self.plot_style_value}"
-        notebook_parameters['ERR_STYLE'] = f"{self.err_style_value}"
+        notebook_parameters['TIME_PLOTS'] = f"{measurement_list}"
+        notebook_parameters['BOX_PLOTS'] = f"{box_plot_measurements}"
+        notebook_parameters['PLOT_STYLE'] = f"{plot_style_value}"
+        notebook_parameters['ERR_STYLE'] = f"{err_style_value}"
         notebook_parameters['PJS_PATH'] = f"{PyJAMAS.folder.rstrip('/pyjamas')}"
 
         run_analysis_str: str = f"# import sys\n" \
