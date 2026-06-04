@@ -692,10 +692,11 @@ class RUtils:
                 rgba_color = color
 
             if err_style == 'band':
+                group_data_clean = group_data.dropna(subset=[summary_feature, err_feature])  # make sure we do not plot nans, which mangle up errorbands.
                 # Add shaded error band
                 afigure.add_trace(go.Scatter(
-                    x=list(group_data[x_feature]) + list(group_data[x_feature][::-1]),
-                    y=list(group_data[summary_feature] + group_data[err_feature]) + list((group_data[summary_feature] - group_data[err_feature])[::-1]),
+                    x=list(group_data_clean[x_feature]) + list(group_data_clean[x_feature][::-1]),
+                    y=list(group_data_clean[summary_feature] + group_data_clean[err_feature]) + list((group_data_clean[summary_feature] - group_data_clean[err_feature])[::-1]),
                     fill='toself',
                     fillcolor=rgba_color,
                     line=dict(color='rgba(255,255,255,0)'),
