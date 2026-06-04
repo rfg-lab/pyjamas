@@ -106,7 +106,7 @@ class PJSEventFilter(QtCore.QObject):
                     self.pjs.addFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
 
                 elif event.buttons() == QtCore.Qt.MouseButton.RightButton:
-                    if (modifierPressed & QtCore.Qt.KeyboardModifier.ControlModifier) != QtCore.Qt.KeyboardModifier.ControlModifier:
+                    if (modifierPressed & QtCore.Qt.KeyboardModifier.MetaModifier) == QtCore.Qt.KeyboardModifier.MetaModifier:
                         self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, delete_all_z=True, pushundo=True)
                     else:
                         self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
