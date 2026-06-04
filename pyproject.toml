@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyjamas-rfglab"
-version = "2026.5.4"
+version = "2026.6.0"
 description = "PyJAMAS is Just A More Awesome SIESTA"
 readme = "README.md"
 requires-python = ">=3.10, <=3.13"
