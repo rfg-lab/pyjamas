@@ -107,9 +107,9 @@ class PJSEventFilter(QtCore.QObject):
 
                 elif event.buttons() == QtCore.Qt.MouseButton.RightButton:
                     if (modifierPressed & QtCore.Qt.KeyboardModifier.ControlModifier) != QtCore.Qt.KeyboardModifier.ControlModifier:
-                        self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
-                    else:
                         self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, delete_all_z=True, pushundo=True)
+                    else:
+                        self.pjs.removeFiducial(self.x, self.y, self.pjs.curslice, pushundo=True)
 
             elif self.pjs.annotation_mode == PyJAMAS.rectangle_annotations:
                 if type(self.pjs._poly_) == list:
