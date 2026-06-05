@@ -80,7 +80,7 @@ def _(mo):
 
 @app.cell
 def _(all_data, numpy, px):
-    group_labels = numpy.unique(all_data['experimental group'])
+    group_labels = all_data['experimental group'].unique()
     n_groups: int = len(group_labels)
     a_color_scale = px.colors.qualitative.D3[:n_groups]
     alpha = 0.6
