@@ -1024,7 +1024,7 @@ class RCBIO(RCallback):
                 allpolylines[i].extend([apolylinearray[0].tolist() for apolylinearray in curpolylines[i]])
                 allpolyline_ids[i].extend((numpy.asarray(curpolyline_ids[i]) + maxid).tolist())
 
-            themaxid = max([max(slice_ids) for slice_ids in curpolyline_ids if slice_ids])
+            themaxid = max([0] + [max(slice_ids) for slice_ids in curpolyline_ids if slice_ids])
             maxid = max(maxid, themaxid)
 
         if image_file == '':  # Create a blank image.
