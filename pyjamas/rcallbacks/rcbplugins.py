@@ -31,6 +31,8 @@ from pyjamas.dialogs.dropdowndialog import DropDownDialog
 
 
 class RCBPlugins(RCallback):
+    DATA_FOLDER_PATH: str = 'resources'
+
     def cbLoadPlugins(self) -> True:
         """
         Load plugins into the plugins menu. Searches for plugins under pjs.plugin_path.
@@ -76,6 +78,9 @@ class RCBPlugins(RCallback):
         if path != dest_folder:
             os.makedirs(dest_folder, exist_ok=True)
             shutil.copyfile(plugin_path, os.path.join(dest_folder, name))
+
+            if os.path.exists(os.path.join(path, self.DATA_FOLDER_PATH)) and os.path.isdir(os.path.join(path, self.DATA_FOLDER_PATH)):
+                shutil.copytree(os.path.join(path, self.DATA_FOLDER_PATH), os.path.join(dest_folder, self.DATA_FOLDER_PATH))
 
         sys.path.append(dest_folder)
 
