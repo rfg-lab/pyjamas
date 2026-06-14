@@ -48,7 +48,7 @@ class RCBPlugins(RCallback):
         Install plugin: Copy plugin to the plugins folder (pjs.plugin_path) and load it into the plugins menu.
 
         :param filename: path and file name of the plugin to be installed; a dialog opens if the file name is empty or None.
-        :return: True if the plugin was installed, False if the install was cancelled.
+        :return: True if the plugin was installed, False if the installation was cancelled.
         """
 
         # Get file name.
