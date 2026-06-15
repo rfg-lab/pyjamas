@@ -19,6 +19,7 @@
 from abc import ABC, abstractmethod
 from functools import partial
 import inspect
+import os
 
 from pyjamas.rcallbacks.rcallback import RCallback
 
@@ -53,3 +54,18 @@ class PJSPluginABC(ABC, RCallback):
                                          partial(self.run, *[None for _ in run_arguments]))
 
         return True
+
+    def get_resource_folder(self) -> str:
+        """
+        Returns the path to the plugin's resource folder. This is useful for storing/accessing any resources that the
+        plugin may need, such as images, data files, etc ...
+
+        :return: path to the plugin's resource folder.
+        """
+
+        try:
+            plugin_folder = self.pjs.plugin_path_list[[ind for ind, x in enumerate(self.pjs.plugin_list) if x.name() == self.name()][-1]]
+        except IndexError:
+            return None
+        else:
+            return os.path.join(plugin_folder, self.pjs.plugins.DATA_FOLDER_PATH)

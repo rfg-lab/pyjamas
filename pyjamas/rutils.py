@@ -675,7 +675,11 @@ class RUtils:
 
         afigure = go.Figure()
 
-        thedata = df.groupby([x_feature, group_feature])[y_feature].agg([summary_feature, err_feature]).reset_index()
+        thedata = (
+            df.groupby([x_feature, group_feature], sort=False)[y_feature]
+                .agg([summary_feature, err_feature])
+                .reset_index()
+        )
 
         # Add error bands for each group
         for index, group in enumerate(thedata[group_feature].unique()):
