@@ -23,14 +23,13 @@ def _(mo):
 @app.cell
 def _():
     import marimo as mo
-    import numpy
     import pandas as pd
     import plotly.express as px
     import sys
     sys.path.extend(['{{PJS_PATH}}'])
     from pyjamas.rutils import RUtils
 
-    return RUtils, mo, numpy, pd, px
+    return RUtils, mo, pd, px
 
 
 @app.cell
@@ -79,7 +78,7 @@ def _(mo):
 
 
 @app.cell
-def _(all_data, numpy, px):
+def _(all_data, px):
     group_labels = all_data['experimental group'].unique()
     n_groups: int = len(group_labels)
     a_color_scale = px.colors.qualitative.D3[:n_groups]
