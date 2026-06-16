@@ -1405,12 +1405,12 @@ class rimutils:
     def gaussian_smoothing(cls, image_array: numpy.ndarray, a_sigma: float = 0.0) -> numpy.ndarray:
         if image_array is None or image_array is False or a_sigma is None or a_sigma is False or a_sigma < 0.0:
             return numpy.empty((0))
-        elif a_sigma == 0.0:
+        elif a_sigma > 0.0:
+            return numpy.asarray(
+                [skif.gaussian(a_slice, sigma=a_sigma, preserve_range=True) for a_slice in image_array],
+                dtype=numpy.uint16)
+        else:
             return image_array
-
-        return numpy.asarray(
-            [skif.gaussian(a_slice, sigma=a_sigma, preserve_range=True) for a_slice in image_array],
-            dtype=numpy.uint16)
 
     @classmethod
     def rescale(cls, image_array: numpy.ndarray, scale_factor: Tuple[float, float] = (1.0, 1.0)) -> numpy.ndarray:
