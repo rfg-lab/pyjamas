@@ -900,6 +900,17 @@ class RUtils:
             n_groups: int = len(afigure.data) / 2
             x_range = (-.5, n_groups - .5)
 
+        # Automated x-limit detection for line plots.
+        if (not hasattr(afigure, '_plot_type') or (hasattr(afigure, '_plot_type') and afigure._plot_type == 'line')) and (x_range[0] is None or x_range[1] is None):
+            all_x_values = []
+            for trace in afigure.data:
+                if trace.x is not None:
+                    all_x_values.extend([x for x, y in zip(trace.x, trace.y) if pd.notna(x) and pd.notna(y)])
+            if all_x_values:
+                x_min = min(all_x_values) if x_range[0] is None else x_range[0]
+                x_max = max(all_x_values) if x_range[1] is None else x_range[1]
+                x_range = (x_min, x_max)
+
         afigure.update_layout(
             template='plotly_white',  # clean white background
             font=dict(
