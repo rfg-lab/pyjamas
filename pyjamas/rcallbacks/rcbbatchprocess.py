@@ -126,6 +126,14 @@ class RCBBatchProcess(RCallback):
     ERRORBAR_BM = 'se'  # 'sd' for standard deviation, 'se' for standard error
     LINE_WIDTH_BM: int = 3
 
+    def __init__(self, pjs: PyJAMAS):
+        super().__init__(pjs)
+        self.measurement_list = self.MEASUREMENT_LIST_BM
+        self.box_plot_measurements = self.BOX_PLOT_MEASUREMENTS_BM
+        self.plot_style_value = self.PLOT_STYLE_VALUE_BM
+        self.err_style_value = self.ERR_STYLE_VALUE_BM
+        self.x_feature_value = self.X_FEATURE_VALUE_BM
+
     def cbBatchProjectConcat(self, input_folder_name: Optional[str] = None, slice_str: Optional[str] = None,
                              output_file_name: Optional[str] = None,
                              projection_type: projection_types = projection_types.MAX,

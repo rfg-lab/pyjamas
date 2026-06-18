@@ -27,7 +27,7 @@ from pyjamas.pjsthreads import Thread
 
 
 class RCallback:
-    def __init__(self, ui: pjscore.PyJAMAS):
+    def __init__(self, ui: pjscore.PyJAMAS) -> None:
         """
 
         :type ui: pyjamas.PyJAMAS
