@@ -937,7 +937,7 @@ class RUtils:
                 zeroline=False
             ),
             yaxis=dict(
-                title=y_label,
+                title=cls.wrap_label(y_label),
                 showline=True,
                 linewidth=2,
                 linecolor='black',
@@ -947,9 +947,24 @@ class RUtils:
                 ticks="inside",
                 zeroline=False
             ),
+            autosize=False,
             plot_bgcolor='white',
-            margin=dict(l=100, r=100, t=60, b=100)
+            #margin=dict(l=100, r=100, t=60, b=100)
         )
+
+    @classmethod
+    def wrap_label(cls, label, chars_per_line=20):
+        words = label.split()
+        lines = []
+        current_line = []
+        for word in words:
+            if sum(len(w) for w in current_line) + len(word) > chars_per_line:
+                lines.append(' '.join(current_line))
+                current_line = [word]
+            else:
+                current_line.append(word)
+        lines.append(' '.join(current_line))
+        return '<br>'.join(lines)
 
 
 class SizedStack(object):

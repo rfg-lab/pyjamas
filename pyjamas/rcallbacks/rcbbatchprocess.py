@@ -26,6 +26,7 @@ from typing import List, Optional, Tuple
 import matplotlib.pyplot as plt
 import numpy
 import pandas as pd
+
 pd.options.mode.copy_on_write = True  # avoid "setting with copy" warnings: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
 # import pylustrator
 from PyQt6 import QtWidgets
@@ -91,7 +92,6 @@ class RCBBatchProcess(RCallback):
     INDEX_TIME_ZERO_BM: int = 4
     GROUP_LABELS_BM: List[str] = ['group 1', 'group 2']
     ERR_STYLE_VALUE_BM: str = 'band'
-    X_FEATURE_VALUE_BM: str = 'time (min)'
     PLOT_STYLE_VALUE_BM: str = 'strip'
     BRUSH_SZ_BM: int = 3
 
@@ -119,20 +119,24 @@ class RCBBatchProcess(RCallback):
                                'heterogeneity interior (% change)',
                                'heterogeneity perimeter (% change)'
                                ]
+    DISTANCE_MEASUREMENTS_ABS = []
+    DISTANCE_MEASUREMENTS_PCTG = []
+    DISTANCE_MEASUREMENTS_PCT_CHANGE = []
     MEASUREMENT_LIST_BM = MEASUREMENTS_ABS + MEASUREMENTS_PCTG
-    BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant - area (1/min)', 'closure rate constant - perimeter (1/min)'] + MEASUREMENTS_PCT_CHANGE
-    COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'file name',
-                                 X_FEATURE_VALUE_BM, ] + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
+    DISTANCE_MEASUREMENTS_BM = DISTANCE_MEASUREMENTS_ABS + DISTANCE_MEASUREMENTS_PCTG
+    BOX_PLOT_MEASUREMENTS_BM = ['closure rate constant - area (1/min)', 'closure rate constant - perimeter (1/min)'] + MEASUREMENTS_PCT_CHANGE + DISTANCE_MEASUREMENTS_PCT_CHANGE
+    X_FEATURE_LIST_BM = ['time (min)', 'distance (\u03BCm)']
+    COLUMN_LIST_BM: List[str] = ['experimental group', 'experiment index', 'file name', ] + X_FEATURE_LIST_BM + MEASUREMENT_LIST_BM + BOX_PLOT_MEASUREMENTS_BM
     ERRORBAR_BM = 'se'  # 'sd' for standard deviation, 'se' for standard error
     LINE_WIDTH_BM: int = 3
 
     def __init__(self, pjs: PyJAMAS):
         super().__init__(pjs)
         self.measurement_list = self.MEASUREMENT_LIST_BM
+        self.distance_measurements = self.DISTANCE_MEASUREMENTS_BM
         self.box_plot_measurements = self.BOX_PLOT_MEASUREMENTS_BM
         self.plot_style_value = self.PLOT_STYLE_VALUE_BM
         self.err_style_value = self.ERR_STYLE_VALUE_BM
-        self.x_feature_value = self.X_FEATURE_VALUE_BM
 
     def cbBatchProjectConcat(self, input_folder_name: Optional[str] = None, slice_str: Optional[str] = None,
                              output_file_name: Optional[str] = None,
@@ -493,8 +497,6 @@ class RCBBatchProcess(RCallback):
                 extension of the csv file used to save analysis results, formatted as a string
             ``err_style_value``:
                 determines how error is displayed in plots averaging multiple data sets, set to either ‘band’ or ‘bar’
-            ``x_feature_value``:
-                determines the column that will be plotted on the x-axis, defaults to 'time (min)'
             ``plot_style_value``:
                 determines how distributions are displayed, set to 'strip, ‘box’ or ‘violin’
             ``analyze_flag``:
@@ -622,7 +624,6 @@ class RCBBatchProcess(RCallback):
             'index_time_zero': RCBBatchProcess.INDEX_TIME_ZERO_BM,
             'names': RCBBatchProcess.GROUP_LABELS_BM,
             'err_style_value': RCBBatchProcess.ERR_STYLE_VALUE_BM,
-            'x_feature_value': RCBBatchProcess.X_FEATURE_VALUE_BM,
             'plot_style_value': RCBBatchProcess.PLOT_STYLE_VALUE_BM,
             'brush_sz': RCBBatchProcess.BRUSH_SZ_BM,
         }
@@ -680,9 +681,9 @@ class RCBBatchProcess(RCallback):
         self.t = (numpy.arange(0, self.ntp) - self.index_time_zero) * self.t_res / 60.  # Time in minutes.
         self.time_shifts = RCBBatchProcess.TIME_SHIFTS_BM
         self.measurement_list = RCBBatchProcess.MEASUREMENT_LIST_BM
+        self.distance_measurements = RCBBatchProcess.DISTANCE_MEASUREMENTS_BM
         self.box_plot_measurements = RCBBatchProcess.BOX_PLOT_MEASUREMENTS_BM
         self.column_list: List[str] = RCBBatchProcess.COLUMN_LIST_BM
-        self.x_feature_value: str = parameters.get('x_feature_value', RCBBatchProcess.X_FEATURE_VALUE_BM)
         self.errorbar: str = parameters.get('errorbar', RCBBatchProcess.ERRORBAR_BM)
         self.line_width: int = RCBBatchProcess.LINE_WIDTH_BM
 
@@ -797,6 +798,8 @@ class RCBBatchProcess(RCallback):
             numpy.nan * numpy.zeros((n_files_to_analyze * self.ntp, len(self.column_list))),
             columns=self.column_list)
 
+        all_data = all_data.astype({'experimental group': 'string', 'file name': 'string'})
+
         min_ind: int = 0
         max_ind: int = 0
 
@@ -825,7 +828,7 @@ class RCBBatchProcess(RCallback):
             all_data.iloc[min_ind:max_ind, all_data.columns.get_loc('experimental group')] = self.group_labels[dirs_group]  # this triggers a copy of a slice warning: all_data['experimental group'].iloc[min_ind:max_ind] = self.group_labels[dirs_group]
             all_data.iloc[min_ind:max_ind, all_data.columns.get_loc('experiment index')] = self.dirs[dirs_group].index(annotations_file)
 
-            all_data.iloc[min_ind+index_list, all_data.columns.get_loc(self.x_feature_value)] = self.t[0:index_list.size]
+            all_data.iloc[min_ind+index_list, all_data.columns.get_loc('time (min)')] = self.t[0:index_list.size]
             all_data.iloc[min_ind:max_ind, all_data.columns.get_loc('file name')] = full_analysis_file_name
 
             # REMEMBER: index_list is an ndarray with the relative indexes to use.
@@ -833,7 +836,7 @@ class RCBBatchProcess(RCallback):
                     self.xy_res ** 2)
 
             areas = all_data['area (\u03BCm\u00B2)'].values[min_ind+index_list]
-            times = all_data[self.x_feature_value].values[min_ind+index_list]
+            times = all_data['time (min)'].values[min_ind+index_list]
             max_area_ind = numpy.argmax(areas)
 
             # Fits exponential from maximum (if there are at least 3 time points).
@@ -992,7 +995,7 @@ class RCBBatchProcess(RCallback):
         thedata = all_data.groupby(['experimental group', 'experiment index'], as_index=False, sort=False)
 
         for a_name, a_group in thedata:
-            the_group = a_group[a_group[self.x_feature_value].notna()]
+            the_group = a_group[a_group['time (min)'].notna()]
 
             values_interior = the_group['normalized pixel values interior'].values
             mean_interior_beg: float = numpy.nanmean(values_interior[0:the_time_zero])
@@ -1003,21 +1006,19 @@ class RCBBatchProcess(RCallback):
             mean_perimeter_end: float = numpy.nanmean(values_perimeter[-the_time_zero:])
 
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
-                all_data[self.x_feature_value].notna()), 'normalized pixel values interior (% change)'] = 100. * (
+                all_data['time (min)'].notna()), 'normalized pixel values interior (% change)'] = 100. * (
                     mean_interior_end - mean_interior_beg) / mean_interior_beg
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
-                all_data[self.x_feature_value].notna()), 'normalized pixel values perimeter (% change)'] = 100. * (
+                all_data['time (min)'].notna()), 'normalized pixel values perimeter (% change)'] = 100. * (
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
             values_image = the_group['image mean'].values
             mean_image_beg: float = numpy.nanmean(values_image[0:the_time_zero])
 
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
-                all_data[
-                    self.x_feature_value].notna()), 'scaled normalized pixel values interior'] = mean_image_beg * values_interior
+                all_data['time (min)'].notna()), 'scaled normalized pixel values interior'] = mean_image_beg * values_interior
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
-                all_data[
-                    self.x_feature_value].notna()), 'scaled normalized pixel values perimeter'] = mean_image_beg * values_perimeter
+                all_data['time (min)'].notna()), 'scaled normalized pixel values perimeter'] = mean_image_beg * values_perimeter
 
             values_interior = the_group['total normalized pixel values interior'].values
             mean_interior_beg = numpy.nanmean(values_interior[0:the_time_zero])
@@ -1028,10 +1029,10 @@ class RCBBatchProcess(RCallback):
             mean_perimeter_end = numpy.nanmean(values_perimeter[-the_time_zero:])
 
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
-                all_data[self.x_feature_value].notna()), 'total normalized pixel values interior (% change)'] = 100. * (
+                all_data['time (min)'].notna()), 'total normalized pixel values interior (% change)'] = 100. * (
                     mean_interior_end - mean_interior_beg) / mean_interior_beg
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
-                all_data[self.x_feature_value].notna()), 'total normalized pixel values perimeter (% change)'] = 100. * (
+                all_data['time (min)'].notna()), 'total normalized pixel values perimeter (% change)'] = 100. * (
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
             values_interior = the_group['heterogeneity interior'].values
@@ -1043,10 +1044,10 @@ class RCBBatchProcess(RCallback):
             mean_perimeter_end = numpy.nanmean(values_perimeter[-the_time_zero:])
 
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
-                all_data[self.x_feature_value].notna()), 'heterogeneity interior (% change)'] = 100. * (
+                all_data['time (min)'].notna()), 'heterogeneity interior (% change)'] = 100. * (
                     mean_interior_end - mean_interior_beg) / mean_interior_beg
             all_data.loc[(all_data['experimental group'] == a_name[0]) & (all_data['experiment index'] == a_name[1]) & (
-                all_data[self.x_feature_value].notna()), 'heterogeneity perimeter (% change)'] = 100. * (
+                all_data['time (min)'].notna()), 'heterogeneity perimeter (% change)'] = 100. * (
                     mean_perimeter_end - mean_perimeter_beg) / mean_perimeter_beg
 
         return all_data
@@ -1093,22 +1094,18 @@ class RCBBatchProcess(RCallback):
 
         _, extension = os.path.splitext(template_path)
 
-        measurement_list = parameters.get('measurement_list', self.measurement_list)
-        box_plot_measurements = parameters.get('box_plot_measurements', self.box_plot_measurements)
+        metric_catalog = parameters.get('metric_catalog', self._build_metric_catalog())
         plot_style_value = parameters.get('plot_style_value', self.plot_style_value)
         err_style_value = parameters.get('err_style_value', self.err_style_value)
-        x_feature_value = parameters.get('x_feature_value', self.x_feature_value)
 
         with open(template_path, 'r') as f:
             template = f.read()
 
         notebook_parameters = {}
         notebook_parameters['DATE_TIME'] = output_path[output_path.rfind(os.sep) + 1:]
-        notebook_parameters['TIME_PLOTS'] = f"{measurement_list}"
-        notebook_parameters['BOX_PLOTS'] = f"{box_plot_measurements}"
+        notebook_parameters['METRICS'] = repr(metric_catalog)
         notebook_parameters['PLOT_STYLE'] = f"{plot_style_value}"
         notebook_parameters['ERR_STYLE'] = f"{err_style_value}"
-        notebook_parameters['X_FEATURE'] = f"{x_feature_value}"
         notebook_parameters['PJS_PATH'] = f"{PyJAMAS.folder.rstrip('/pyjamas')}"
 
         run_analysis_str: str = f"# import sys\n" \
@@ -1137,3 +1134,34 @@ class RCBBatchProcess(RCallback):
         return True
 
 
+    def _build_metric_catalog(self) -> List[dict]:
+        metric_catalog: List[dict] = []
+
+        x_feature_time = [x for x in self.X_FEATURE_LIST_BM if x.startswith('time')][0]
+        x_feature_distance = [x for x in self.X_FEATURE_LIST_BM if x.startswith('distance')][0]
+
+        for metric_name in self.measurement_list:
+            metric_catalog.append({
+                'y_feature': metric_name,
+                'x_feature': x_feature_time,
+                'kind': 'time',
+                'err_feature': 'sem',
+            })
+
+        for metric_name in self.distance_measurements:
+            metric_catalog.append({
+                'y_feature': metric_name,
+                'x_feature': x_feature_distance,
+                'kind': 'distance',
+                'err_feature': 'sem',
+            })
+
+        for metric_name in self.box_plot_measurements:
+            metric_catalog.append({
+                'y_feature': metric_name,
+                'x_feature': None,
+                'kind': 'box',
+                'err_feature': None,
+            })
+
+        return metric_catalog
