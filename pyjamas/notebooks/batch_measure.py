@@ -107,10 +107,7 @@ def _(METRICS, mo):
 @app.cell
 def _(METRICS, kind, mo):
     metric_options = [m['y_feature'] for m in METRICS if m['kind'] == kind.value]
-    metric = mo.ui.dropdown(
-        options=metric_options,
-        value=metric_options[0] if metric_options else None,
-        label="metric",
+    metric = mo.ui.dropdown(options=metric_options, value=metric_options[0] if metric_options else None, label="metric",
     )
     return (metric,)
 
@@ -143,7 +140,6 @@ def _(ERR_STYLE, plot_mode, mo):
 
 @app.cell
 def _(
-        ERR_STYLE,
         METRICS,
         RUtils,
         a_color_scale,
