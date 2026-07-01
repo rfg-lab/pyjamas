@@ -129,6 +129,19 @@ def _(PLOT_STYLE, kind, mo):
 
 
 @app.cell
+def _(ERR_STYLE, plot_mode, mo):
+    if plot_mode.value == "mean":
+        err_options = ["band", "bars"]
+        default_err = ERR_STYLE if ERR_STYLE in err_options else None
+    else:
+        err_options = []
+        default_err = None
+
+    err_style = mo.ui.dropdown(options=err_options, value=default_err, label="error style")
+    return (err_style,)
+
+
+@app.cell
 def _(
         ERR_STYLE,
         METRICS,
@@ -136,6 +149,7 @@ def _(
         a_color_scale,
         all_data,
         alpha,
+        err_style,
         group_labels,
         kind,
         metric,
@@ -165,7 +179,7 @@ def _(
                 y_feature=y_feature,
                 err_feature='sem',
                 hex_palette=a_color_scale,
-                err_style=ERR_STYLE,
+                err_style=err_style.value,
                 alpha=alpha,
             )
             RUtils.plotly_format_figure(fig, y_range=(0, None), x_label=x_feature, y_label=y_feature)
@@ -213,8 +227,8 @@ def _(
 
 
 @app.cell
-def _(fig, group_figs, kind, metric, mo, plot_mode):
-    controls = mo.hstack([kind, metric, plot_mode], justify="start", gap=1)
+def _(err_style, fig, group_figs, kind, metric, mo, plot_mode):
+    controls = mo.hstack([kind, metric, plot_mode, err_style], justify="start", gap=1)
 
     if plot_mode.value == "individual":
         individual_panel = mo.vstack(group_figs)
