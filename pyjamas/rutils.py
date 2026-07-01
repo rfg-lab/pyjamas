@@ -952,6 +952,9 @@ class RUtils:
             #margin=dict(l=100, r=100, t=60, b=100)
         )
 
+        # Automatically expand and contract to the available container width.
+        afigure.update_layout(autosize=True, width=None)
+
     @classmethod
     def wrap_label(cls, label, chars_per_line=20):
         words = label.split()
