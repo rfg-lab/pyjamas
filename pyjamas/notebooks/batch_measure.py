@@ -238,7 +238,7 @@ def _(err_style, fig, group_figs, kind, metric, mo, plot_mode):
 
 @app.cell
 def _(mo):
-    mo.md("""Use `fig.write_image("filename.svg")` in a new cell to save the current main figure.""")
+    mo.md(r"""Use `fig.write_image("filename.svg")` in a new cell to save the current main figure.""")
     return
 
 
