@@ -97,6 +97,20 @@ def _(all_data, px):
     return a_color_scale, alpha, group_labels
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(
+        r"""
+        ## Plots
+        
+        You may use *fig.write_image("filename.ext")* after the code that creates figure *fig* to save the figure. *ext* can be png, svg, etc ... 
+        
+        For information on how to edit figure properties, take a look at the documentation for the [PyJAMAS plotting API](https://pyjamas.readthedocs.io/manual/measuring.html#measurement-output-interactive-notebooks) or at the [plotly API](https://plotly.com/python/reference/).
+        """
+    )
+    return
+
+
 @app.cell
 def _(METRICS, mo):
     kinds = sorted({m['kind'] for m in METRICS}, reverse=True)
@@ -233,21 +247,6 @@ def _(err_style, fig, group_figs, kind, metric, mo, plot_mode):
         fig_panel = fig
 
     mo.vstack([controls, fig_panel])
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        Use `fig.write_image("filename.svg")` in a new cell to save the current main figure.
-        """
-    )
-    return
-
-
-@app.cell
-def _():
     return
 
 

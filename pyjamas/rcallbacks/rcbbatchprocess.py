@@ -132,6 +132,7 @@ class RCBBatchProcess(RCallback):
 
     def __init__(self, pjs: PyJAMAS):
         super().__init__(pjs)
+        self.x_feature_list = self.X_FEATURE_LIST_BM
         self.measurement_list = self.MEASUREMENT_LIST_BM
         self.distance_measurements = self.DISTANCE_MEASUREMENTS_BM
         self.box_plot_measurements = self.BOX_PLOT_MEASUREMENTS_BM
@@ -680,6 +681,7 @@ class RCBBatchProcess(RCallback):
         self.ntp: int = RCBBatchProcess.NTP_BM
         self.t = (numpy.arange(0, self.ntp) - self.index_time_zero) * self.t_res / 60.  # Time in minutes.
         self.time_shifts = RCBBatchProcess.TIME_SHIFTS_BM
+        self.x_feature_list = RCBBatchProcess.X_FEATURE_LIST_BM
         self.measurement_list = RCBBatchProcess.MEASUREMENT_LIST_BM
         self.distance_measurements = RCBBatchProcess.DISTANCE_MEASUREMENTS_BM
         self.box_plot_measurements = RCBBatchProcess.BOX_PLOT_MEASUREMENTS_BM
@@ -1094,7 +1096,12 @@ class RCBBatchProcess(RCallback):
 
         _, extension = os.path.splitext(template_path)
 
-        metric_catalog = parameters.get('metric_catalog', self._build_metric_catalog())
+        metric_catalog = parameters.get('metric_catalog', self._build_metric_catalog({
+            'x_features': parameters.get('x_features', self.x_feature_list),
+            'time_measurements': parameters.get('time_measurements', self.measurement_list),
+            'distance_measurements': parameters.get('distance_measurements', self.distance_measurements),
+            'box_plot_measurements': parameters.get('box_plot_measurements', self.box_plot_measurements),
+        }))
         plot_style_value = parameters.get('plot_style_value', self.plot_style_value)
         err_style_value = parameters.get('err_style_value', self.err_style_value)
 
@@ -1134,13 +1141,18 @@ class RCBBatchProcess(RCallback):
         return True
 
 
-    def _build_metric_catalog(self) -> List[dict]:
+    def _build_metric_catalog(self, parameters: dict) -> List[dict]:
         metric_catalog: List[dict] = []
 
-        x_feature_time = [x for x in self.X_FEATURE_LIST_BM if x.startswith('time')][0]
-        x_feature_distance = [x for x in self.X_FEATURE_LIST_BM if x.startswith('distance')][0]
+        x_features = parameters.get('x_features', self.x_feature_list)
+        time_measurements = parameters.get('time_measurements', self.measurement_list)
+        distance_measurements = parameters.get('distance_measurements', self.distance_measurements)
+        box_plot_measurements = parameters.get('box_plot_measurements', self.box_plot_measurements)
 
-        for metric_name in self.measurement_list:
+        x_feature_time = [x for x in x_features if x.startswith('time')][0]
+        x_feature_distance = [x for x in x_features if x.startswith('distance')][0]
+
+        for metric_name in time_measurements:
             metric_catalog.append({
                 'y_feature': metric_name,
                 'x_feature': x_feature_time,
@@ -1148,7 +1160,7 @@ class RCBBatchProcess(RCallback):
                 'err_feature': 'sem',
             })
 
-        for metric_name in self.distance_measurements:
+        for metric_name in distance_measurements:
             metric_catalog.append({
                 'y_feature': metric_name,
                 'x_feature': x_feature_distance,
@@ -1156,7 +1168,7 @@ class RCBBatchProcess(RCallback):
                 'err_feature': 'sem',
             })
 
-        for metric_name in self.box_plot_measurements:
+        for metric_name in box_plot_measurements:
             metric_catalog.append({
                 'y_feature': metric_name,
                 'x_feature': None,
