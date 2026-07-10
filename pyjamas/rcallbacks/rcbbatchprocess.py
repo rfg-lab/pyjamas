@@ -1149,8 +1149,8 @@ class RCBBatchProcess(RCallback):
         distance_measurements = parameters.get('distance_measurements', self.distance_measurements)
         box_plot_measurements = parameters.get('box_plot_measurements', self.box_plot_measurements)
 
-        x_feature_time = [x for x in x_features if x.startswith('time')][0]
-        x_feature_distance = [x for x in x_features if x.startswith('distance')][0]
+        x_feature_time = [x for x in x_features if x.startswith('time')][0] if time_measurements and time_measurements != [] else None
+        x_feature_distance = [x for x in x_features if x.startswith('distance')][0] if distance_measurements and distance_measurements != [] else None
 
         for metric_name in time_measurements:
             metric_catalog.append({
@@ -1176,4 +1176,16 @@ class RCBBatchProcess(RCallback):
                 'err_feature': None,
             })
 
+        return metric_catalog
+
+    def _add_metric(self, metric_catalog: List[dict], new_metric: dict) -> List[dict]:
+        if new_metric not in metric_catalog:
+            metric_catalog.append(new_metric)
+        return metric_catalog
+
+    def _remove_metric(self, metric_catalog: List[dict], y_feature: str = None ) -> List[dict]:
+        if metric_catalog and y_feature:
+            for ametr in metric_catalog:
+                if ametr['y_feature'] == y_feature:
+                    metric_catalog.remove(ametr)
         return metric_catalog

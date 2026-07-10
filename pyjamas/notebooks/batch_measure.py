@@ -180,6 +180,8 @@ def _(
     else:
         x_feature = themetric.get('x_feature', kind.value)
         y_feature = themetric.get('y_feature', metric.value)
+        layout_kwargs = themetric.get('layout_kwargs', {})
+        trace_kwargs = themetric.get('trace_kwargs', {})
         mode = plot_mode.value
 
         if mode == 'mean':
@@ -192,7 +194,7 @@ def _(
                 err_style=err_style.value,
                 alpha=alpha,
             )
-            RUtils.plotly_format_figure(fig, y_range=(0, None), x_label=x_feature, y_label=y_feature)
+            RUtils.plotly_format_figure(fig, y_range=(0, None), x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
             group_figs = []
 
         elif mode == 'individual':
@@ -201,12 +203,13 @@ def _(
                 x=x_feature,
                 y=y_feature,
                 color='experimental group',
+                line_group = 'file name',
                 hover_data=['file name'],
                 labels={'experimental group': 'group'},
                 template='simple_white',
             )
             fig.update_traces(line=dict(width=3))
-            RUtils.plotly_format_figure(fig, x_label=x_feature, y_label=y_feature)
+            RUtils.plotly_format_figure(fig, x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
 
             group_figs = []
             for grp in group_labels:
@@ -220,7 +223,7 @@ def _(
                     template='simple_white',
                 )
                 gfig.update_traces(line=dict(width=3))
-                RUtils.plotly_format_figure(gfig, y_range=(0, None), x_label=x_feature, y_label=y_feature)
+                RUtils.plotly_format_figure(gfig, y_range=(0, None), x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
                 group_figs.append(gfig)
 
         else:
@@ -230,7 +233,7 @@ def _(
                 y_feature=y_feature,
                 plot_style=plot_mode.value,
             )
-            RUtils.plotly_format_figure(fig, y_label=y_feature)
+            RUtils.plotly_format_figure(fig, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
             group_figs = []
 
     return fig, group_figs
