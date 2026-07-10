@@ -880,7 +880,7 @@ class RUtils:
         return afigure
 
     @classmethod
-    def plotly_format_figure(cls, afigure, x_range: tuple = (None, None), y_range: tuple = (None, None), x_label: str = '', y_label: str = ''):
+    def plotly_format_figure(cls, afigure, x_range: tuple = (None, None), y_range: tuple = (None, None), x_label: str = '', y_label: str = '', layout_kwargs: dict | None = None, trace_kwargs: dict | None = None):
         """
         Format a plotly figure for display on notebooks.
 
@@ -892,9 +892,15 @@ class RUtils:
             (None, None) for autoscaling.
         :param x_label: string containing the X axis label.
         :param y_label: string containing the Y axis label.
+        :param layout_kwargs: optional dict of keyword args passed to figure.update_layout(), overriding
+            the default style. Note: top-level keys replace defaults entirely (no deep merge).
+        :param trace_kwargs: optional dict of keyword args passed to figure.update_traces().
+
         :return: N/A.
         """
 
+        layout_kwargs = layout_kwargs or {}
+        trace_kwargs = trace_kwargs or {}
 
         if hasattr(afigure, "_plot_type") and afigure._plot_type == 'box':
             n_groups: int = len(afigure.data) / 2
@@ -911,7 +917,7 @@ class RUtils:
                 x_max = max(all_x_values) if x_range[1] is None else x_range[1]
                 x_range = (x_min, x_max)
 
-        afigure.update_layout(
+        default_layout = dict(
             template='plotly_white',  # clean white background
             font=dict(
                 family='Arial, sans-serif',
@@ -923,7 +929,7 @@ class RUtils:
                 borderwidth=0,  # Remove border (instead of frameon=False)
                 x=1.02,
                 y=1,
-                font=dict(size=18)
+                font=dict(size=18),
             ),
             xaxis=dict(
                 title=x_label,
@@ -934,10 +940,10 @@ class RUtils:
                 range=x_range,
                 showgrid=False,
                 ticks="inside",
-                zeroline=False
+                zeroline=False,
             ),
             yaxis=dict(
-                title=y_label,
+                title=cls.wrap_label(y_label),
                 showline=True,
                 linewidth=2,
                 linecolor='black',
@@ -945,11 +951,31 @@ class RUtils:
                 range=y_range,
                 showgrid=False,
                 ticks="inside",
-                zeroline=False
+                zeroline=False,
             ),
+            autosize=True,  # automatically expand and contract to the available container width.
             plot_bgcolor='white',
-            margin=dict(l=100, r=100, t=60, b=100)
+            width=None,
+            # margin=dict(l=100, r=100, t=60, b=100)
         )
+
+        afigure.update_layout(**default_layout)
+        afigure.update_layout(**layout_kwargs)
+        afigure.update_traces(**trace_kwargs)
+
+    @classmethod
+    def wrap_label(cls, label, chars_per_line=20):
+        words = label.split()
+        lines = []
+        current_line = []
+        for word in words:
+            if sum(len(w) for w in current_line) + len(word) > chars_per_line:
+                lines.append(' '.join(current_line))
+                current_line = [word]
+            else:
+                current_line.append(word)
+        lines.append(' '.join(current_line))
+        return '<br>'.join(lines)
 
 
 class SizedStack(object):

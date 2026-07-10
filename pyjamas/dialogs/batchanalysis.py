@@ -209,14 +209,6 @@ class BatchMeasureDialog(object):
         self.cbBrushSz.setObjectName("cbBrushSz")
         for i in range(BatchMeasureDialog.max_brush_sz):
             self.cbBrushSz.addItem(str(i+1))
-        self.cbErrorStyle = QtWidgets.QComboBox(self.groupBox_2)
-        self.cbErrorStyle.setGeometry(QtCore.QRect(120, 212, 104, 26))
-        self.cbErrorStyle.setObjectName("cbErrorStyle")
-        for a_style in BatchMeasureDialog.err_styles:
-            self.cbErrorStyle.addItem(a_style)
-        self.label_18 = QtWidgets.QLabel(self.groupBox_2)
-        self.label_18.setGeometry(QtCore.QRect(55, 207, 71, 31))
-        self.label_18.setObjectName("label_18")
         self.label_40 = QtWidgets.QLabel(self.groupBox_2)
         self.label_40.setGeometry(QtCore.QRect(280, 23, 171, 31))
         self.label_40.setObjectName("label_40")
@@ -225,14 +217,6 @@ class BatchMeasureDialog(object):
         self.cbIndexZero.setObjectName("cbIndexZero")
         for i in range(self.max_index_time_zero+1):
             self.cbIndexZero.addItem(str(i))
-        self.cbPlotStyle = QtWidgets.QComboBox(self.groupBox_2)
-        self.cbPlotStyle.setGeometry(QtCore.QRect(315, 212, 104, 26))
-        self.cbPlotStyle.setObjectName("cbPlotStyle")
-        for a_style in BatchMeasureDialog.plot_styles:
-            self.cbPlotStyle.addItem(a_style)
-        self.label_41 = QtWidgets.QLabel(self.groupBox_2)
-        self.label_41.setGeometry(QtCore.QRect(250, 207, 71, 31))
-        self.label_41.setObjectName("label_41")
         self.label_13.raise_()
         self.cbRunAnalysis.raise_()
         self.cbAnalyzeIntensities.raise_()
@@ -254,12 +238,8 @@ class BatchMeasureDialog(object):
         self.label_16.raise_()
         self.label_17.raise_()
         self.cbBrushSz.raise_()
-        self.cbErrorStyle.raise_()
-        self.label_18.raise_()
         self.label_40.raise_()
         self.cbIndexZero.raise_()
-        self.cbPlotStyle.raise_()
-        self.label_41.raise_()
         self.groupBox_3 = QtWidgets.QGroupBox(Dialog)
         self.groupBox_3.setGeometry(QtCore.QRect(560, 130, 120, 351))
         self.groupBox_3.setObjectName("groupBox_3")
@@ -365,9 +345,7 @@ class BatchMeasureDialog(object):
         self.label_15.setText(_translate("Dialog", "time resolution (seconds)"))
         self.label_16.setText(_translate("Dialog", "xy resolution (microns)"))
         self.label_17.setText(_translate("Dialog", "brush size (pixels)"))
-        self.label_18.setText(_translate("Dialog", "error style"))
         self.label_40.setText(_translate("Dialog", "images before \ntreatment"))
-        self.label_41.setText(_translate("Dialog", "plot style"))
         self.groupBox_3.setTitle(_translate("Dialog", "Sample folder"))
         self.label_19.setText(_translate("Dialog", "control"))
         self.label_20.setText(_translate("Dialog", "|-n1"))
@@ -404,9 +382,7 @@ class BatchMeasureDialog(object):
             self.leTimeResolution.setText(str(BatchMeasureDialog.t_res))
             self.leXYResolution.setText(str(round(BatchMeasureDialog.xy_res*1000)/1000.))
             self.cbBrushSz.setCurrentIndex(BatchMeasureDialog.brush_sz-1)
-            self.cbErrorStyle.setCurrentIndex(BatchMeasureDialog.err_styles.index(BatchMeasureDialog.err_style_value))
             self.cbIndexZero.setCurrentIndex(BatchMeasureDialog.index_time_zero)
-            self.cbPlotStyle.setCurrentIndex(BatchMeasureDialog.plot_styles.index(BatchMeasureDialog.plot_style_value))
 
     def parameters(self) -> dict:
 
@@ -424,8 +400,6 @@ class BatchMeasureDialog(object):
         BatchMeasureDialog.xy_res: float = float(self.leXYResolution.text())  # Spatial resolution in microns.
         BatchMeasureDialog.index_time_zero: int = self.cbIndexZero.currentIndex() # Number of time points before treatment (e.g. number of images before wounding).
         BatchMeasureDialog.group_labels: List[str] = [this_name.text() for this_name in self.dir_namelines]
-        BatchMeasureDialog.err_style_value: str = self.cbErrorStyle.currentText()
-        BatchMeasureDialog.plot_style_value: str = self.cbPlotStyle.currentText()
         BatchMeasureDialog.brush_sz: int = int(self.cbBrushSz.currentText())
 
         return {
