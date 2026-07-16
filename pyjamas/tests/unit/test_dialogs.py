@@ -67,3 +67,35 @@ def test_dialogBatchAnalysis():
 
         parameters = thedialog.parameters()
         assert RUtils.compare_dicts(parameters, pjs.batch._default_batchmeasure_parameters())
+
+def test_dialogReSCUNetDialog():
+    with PyJAMAS_FIXTURE as pjs:
+        dialog_widget = QtWidgets.QDialog()
+        thedialog = pjs_dialogs.rescuneuralnet.ReSCUNetDialog()
+        thedialog.setupUi(dialog_widget)
+        dialog_widget.accept()
+        assert thedialog.parameters()
+
+def test_dialogNeuralNetDialog():
+    with PyJAMAS_FIXTURE as pjs:
+        dialog_widget = QtWidgets.QDialog()
+        thedialog = pjs_dialogs.neuralnet.NeuralNetDialog()
+        thedialog.setupUi(dialog_widget)
+        dialog_widget.accept()
+        assert thedialog.parameters()
+
+def test_dialogSVMDialog():
+    with PyJAMAS_FIXTURE as pjs:
+        dialog_widget = QtWidgets.QDialog()
+        thedialog = pjs_dialogs.svm.SVMDialog()
+        thedialog.setupUi(dialog_widget)
+        dialog_widget.accept()
+        assert thedialog.parameters()
+
+def test_dialogLRDialog():
+    with PyJAMAS_FIXTURE as pjs:
+        dialog_widget = QtWidgets.QDialog()
+        thedialog = pjs_dialogs.logregression.LRDialog()
+        thedialog.setupUi(dialog_widget)
+        dialog_widget.accept()
+        assert thedialog.parameters()
