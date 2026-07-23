@@ -25,6 +25,8 @@ class ExpandSeedsDialog(object):
     firstSlice = -1
     lastSlice = -1
     gaussianSigma = -1.
+    FIRST_SLICE: int = 1
+    LAST_SLICE: int = 1
 
     def __init__(self):
         super().__init__()
@@ -32,12 +34,24 @@ class ExpandSeedsDialog(object):
     def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None):
         import pyjamas.rcallbacks as rcallbacks
 
-        if ExpandSeedsDialog.firstSlice < 0:
-            ExpandSeedsDialog.firstSlice = firstslice or 0
-        if ExpandSeedsDialog.lastSlice < 0:
-            ExpandSeedsDialog.lastSlice = lastslice or 1
-        if ExpandSeedsDialog.gaussianSigma < 0:
-            ExpandSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
+        if firstslice is None:
+            if ExpandSeedsDialog.firstSlice < 0:
+                ExpandSeedsDialog.firstSlice = ExpandSeedsDialog.FIRST_SLICE
+            firstslice = ExpandSeedsDialog.firstSlice
+        else:
+            ExpandSeedsDialog.firstSlice = firstslice
+
+        if lastslice is None:
+            if ExpandSeedsDialog.lastSlice < 0:
+                ExpandSeedsDialog.lastSlice = ExpandSeedsDialog.LAST_SLICE
+            lastslice = ExpandSeedsDialog.LAST_SLICE
+        else:
+            ExpandSeedsDialog.lastSlice = lastslice
+
+        if gaussian_sigma is None:
+            if ExpandSeedsDialog.gaussianSigma < 0:
+                ExpandSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
+            gaussian_sigma = ExpandSeedsDialog.gaussianSigma
         else:
             ExpandSeedsDialog.gaussianSigma = gaussian_sigma
 

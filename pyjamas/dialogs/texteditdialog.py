@@ -17,6 +17,8 @@
 """
 
 from PyQt6 import QtCore, QtWidgets
+
+
 class TextEditDialog(object):
     def __init__(self, text: str = '', title: str = ''):
         super().__init__()

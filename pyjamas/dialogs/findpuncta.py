@@ -30,6 +30,10 @@ class FindPunctaDialog(object):
     difference_threshold: float = -1.
     max_size_merge: int = -1
 
+    FIRST_SLICE: int = 1
+    LAST_SLICE: int = 1
+
+
     def __init__(self, pjs: PyJAMAS):
         super().__init__()
 
@@ -37,24 +41,38 @@ class FindPunctaDialog(object):
 
     def setupUi(self, Dialog, first_slice: int = None, last_slice: int = None, mean_filter_width: int = None,
                 difference_threshold: float = None, max_size_merge: int = None):
-        if FindPunctaDialog.first_slice < 0:
-            FindPunctaDialog.first_slice = first_slice or 0
+        if first_slice is None:
+            if FindPunctaDialog.first_slice < 0:
+                FindPunctaDialog.first_slice = FindPunctaDialog.FIRST_SLICE
+            first_slice = FindPunctaDialog.first_slice
+        else:
+            FindPunctaDialog.first_slice = first_slice
 
-        if FindPunctaDialog.last_slice < 0:
-            FindPunctaDialog.last_slice = last_slice or 1
+        if last_slice is None:
+            if FindPunctaDialog.last_slice < 0:
+                FindPunctaDialog.last_slice = FindPunctaDialog.LAST_SLICE
+            last_slice = FindPunctaDialog.last_slice
+        else:
+            FindPunctaDialog.last_slice = last_slice
 
-        if FindPunctaDialog.mean_filter_width < 1:
-            FindPunctaDialog.mean_filter_width = rimutils.WATER_HPFILTER_WIDTH
+        if mean_filter_width is None:
+            if FindPunctaDialog.mean_filter_width < 1:
+                FindPunctaDialog.mean_filter_width = rimutils.WATER_HPFILTER_WIDTH
+            mean_filter_width = FindPunctaDialog.mean_filter_width
         else:
             FindPunctaDialog.mean_filter_width = mean_filter_width
 
-        if FindPunctaDialog.difference_threshold < 0:
-            FindPunctaDialog.difference_threshold = rimutils.WATER_POSTHPFILTER_THRESHOLD
+        if difference_threshold is None:
+            if FindPunctaDialog.difference_threshold < 0:
+                FindPunctaDialog.difference_threshold = rimutils.WATER_POSTHPFILTER_THRESHOLD
+            difference_threshold = FindPunctaDialog.difference_threshold
         else:
             FindPunctaDialog.difference_threshold = difference_threshold
 
-        if FindPunctaDialog.max_size_merge < 1:
-            FindPunctaDialog.max_size_merge = rimutils.WATER_MAX_SIZE_MERGE
+        if max_size_merge is None:
+            if FindPunctaDialog.max_size_merge < 1:
+                FindPunctaDialog.max_size_merge = rimutils.WATER_MAX_SIZE_MERGE
+            max_size_merge = FindPunctaDialog.max_size_merge
         else:
             FindPunctaDialog.max_size_merge = max_size_merge
 

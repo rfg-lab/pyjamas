@@ -38,6 +38,7 @@ class NonMaxDialog(object):
 
     def setupUi(self, Dialog, max_num_objects_arg: Optional[int] = None, prob_threshold_arg: Optional[float] = None,
                 iou_threshold_arg: Optional[float] = None):
+
         if max_num_objects_arg and max_num_objects_arg > 0:
             NonMaxDialog.max_num_objects = max_num_objects_arg
 
@@ -166,7 +167,7 @@ class NonMaxDialog(object):
     def update_curslice(self) -> bool:
         curslice = self.pjs.curslice
 
-        if self.pjs.batch_classifier.box_arrays[curslice] == []:
+        if self.pjs.batch_classifier.box_arrays[curslice].size <= 0:
             return False
 
         parameters = self.parameters()

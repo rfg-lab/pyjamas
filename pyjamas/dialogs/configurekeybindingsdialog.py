@@ -1,8 +1,5 @@
-from functools import partial
-from typing import Optional
 from PyQt6 import QtCore, QtWidgets, QtGui
 from functools import partial
-import time
 
 
 class ConfigureKeyBindingsDialog(QtWidgets.QWidget):

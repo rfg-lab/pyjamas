@@ -31,10 +31,20 @@ class TimePointsDialog(object):
         super().__init__()
 
     def setupUi(self, Dialog, firstslice: Optional[int] = None, lastslice: Optional[int] = None):
-        if firstslice < 1:
-            firstslice = max(TimePointsDialog.firstSlice, 1)
-        if lastslice < 1:
-            lastslice = max(TimePointsDialog.lastSlice, 1)
+        if firstslice is None:
+            if TimePointsDialog.firstSlice < 1:
+                TimePointsDialog.firstSlice = 1
+            firstslice = TimePointsDialog.firstSlice
+        else:
+            TimePointsDialog.firstSlice = firstslice
+
+        if lastslice is None:
+            if TimePointsDialog.lastSlice < 1:
+                TimePointsDialog.lastSlice = 1
+            lastslice = TimePointsDialog.lastSlice
+        else:
+            TimePointsDialog.lastSlice = lastslice
+
         Dialog.setObjectName("Dialog")
         Dialog.resize(210, 178)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Preferred)

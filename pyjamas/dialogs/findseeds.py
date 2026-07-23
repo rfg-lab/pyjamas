@@ -20,7 +20,7 @@ from matplotlib.figure import Figure
 import numpy
 from PyQt6 import QtCore, QtWidgets
 import skimage.filters
-from skimage.morphology import dilation, square
+from skimage.morphology import dilation, footprint_rectangle
 
 from pyjamas.rcallbacks.rcbimage import RCBImage
 from pyjamas.dialogs.expandseeds import ExpandSeedsDialog
@@ -39,11 +39,13 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
     MIN_DT: float = -1.0
     MAX_DT: float = 5000.0
     STEP_DT: float = 0.1
+    FIRST_SLICE: int = 1
+    LAST_SLICE: int = 1
 
     binary_dilation_number: int = 0
     min_distance_transform: float = -1.0
 
-    preview: bool = True
+    preview: bool = RCBImage.DEFAULT_PREVIEW
 
     def __init__(self, pjs: PyJAMAS):
         super().__init__()
@@ -56,32 +58,52 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
                 mindist=None, preview_flag=None):
         import pyjamas.rcallbacks as rcallbacks
 
-        if FindSeedsDialog.firstSlice < 0:
-            FindSeedsDialog.firstSlice = firstslice or 0
-        if FindSeedsDialog.lastSlice < 0:
-            FindSeedsDialog.lastSlice = lastslice or 1
-        if FindSeedsDialog.gaussianSigma < 0:
-            FindSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
+        if firstslice is None:
+            if FindSeedsDialog.firstSlice < 0:
+                FindSeedsDialog.firstSlice = FindSeedsDialog.FIRST_SLICE
+            firstslice = FindSeedsDialog.firstSlice
+        else:
+            FindSeedsDialog.firstSlice = firstslice
+
+        if lastslice is None:
+            if FindSeedsDialog.lastSlice < 0:
+                FindSeedsDialog.lastSlice = FindSeedsDialog.LAST_SLICE
+            lastslice = FindSeedsDialog.lastSlice
+        else:
+            FindSeedsDialog.LAST_SLICE = lastslice
+
+        if gaussian_sigma is None:
+            if FindSeedsDialog.gaussianSigma < 0:
+                FindSeedsDialog.gaussianSigma = RCBImage.DEFAULT_SMOOTHING_SIGMA
+            gaussian_sigma = FindSeedsDialog.gaussianSigma
         else:
             FindSeedsDialog.gaussianSigma = gaussian_sigma
 
-        if FindSeedsDialog.window_size < 0:
-            FindSeedsDialog.window_size = rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ
+        if winsz is None:
+            if FindSeedsDialog.window_size < 1:
+                FindSeedsDialog.window_size = RCBImage.DEFAULT_WINDOW_SZ
+            winsz = FindSeedsDialog.window_size
         else:
             FindSeedsDialog.window_size = winsz
 
-        if FindSeedsDialog.binary_dilation_number == 0:
-            FindSeedsDialog.binary_dilation_number = rcallbacks.rcbimage.RCBImage.DEFAULT_BINARY_DILATIONS
+        if bindilation is None:
+            if FindSeedsDialog.binary_dilation_number < 1:
+                FindSeedsDialog.binary_dilation_number = RCBImage.DEFAULT_BINARY_DILATIONS
+            bindilation = FindSeedsDialog.binary_dilation_number
         else:
             FindSeedsDialog.binary_dilation_number = bindilation
 
-        if FindSeedsDialog.min_distance_transform < 0:
-            FindSeedsDialog.min_distance_transform = rcallbacks.rcbimage.RCBImage.DEFAULT_MINIMUM_DISTANCE_TRANSFORM
+        if mindist is None:
+            if FindSeedsDialog.min_distance_transform < 0:
+                FindSeedsDialog.min_distance_transform = RCBImage.DEFAULT_MINIMUM_DISTANCE_TRANSFORM
+            mindist = FindSeedsDialog.min_distance_transform
         else:
             FindSeedsDialog.min_distance_transform = mindist
 
-        if FindSeedsDialog.preview is None:
-            FindSeedsDialog.preview = rcallbacks.rcbimage.RCBImage.DEFAULT_PREVIEW
+        if preview_flag is None:
+            if FindSeedsDialog.preview is None:
+                FindSeedsDialog.preview = rcallbacks.rcbimage.RCBImage.DEFAULT_PREVIEW
+            preview_flag = FindSeedsDialog.preview
         else:
             FindSeedsDialog.preview = preview_flag
 
@@ -242,7 +264,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
             ax[1].imshow(theimages[1].astype(int), cmap='gray')
             ax[2].imshow(theimages[2], cmap='gray')
             ax[3].imshow(self.image, cmap='gray')
-            ax[3].imshow(dilation(theimages[3], square(10)), cmap='jet', alpha=.5)
+            ax[3].imshow(dilation(theimages[3], footprint_rectangle((10, 10))), cmap='jet', alpha=.5)
 
             self.preview_window.update_figure()
         return True
@@ -253,7 +275,7 @@ class FindSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
         figure, ax = rimutils.figdisplay(
             ((theimages[0], theimages[1].astype(int)), (theimages[2], self.image)),
             image_titles=(('smooth', 'threshold'), ('distance', 'seeds')), display=False)
-        ax[1, 1].imshow(dilation(theimages[3], square(10)), cmap='jet', alpha=.5)
+        ax[1, 1].imshow(dilation(theimages[3], footprint_rectangle((10, 10))), cmap='jet', alpha=.5)
 
         return figure
 

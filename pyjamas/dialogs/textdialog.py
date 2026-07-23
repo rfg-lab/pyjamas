@@ -23,33 +23,45 @@ class TextDialog(object):
     def __init__(self, text: str = '', title: str = ''):
         super().__init__()
         self.dialog = QtWidgets.QDialog()
-        self.setupUi(self.dialog)
-        self.textBrowser.setText(text)
+        self.setupUi()
+        self.textBrowser.setPlainText(text)
         self.dialog.setWindowTitle(title)
+        self.result_value = False
 
-    def setupUi(self, Dialog):
-        Dialog.setObjectName("Dialog")
-        Dialog.resize(653, 459)
-        Dialog.setWindowFlags(QtCore.Qt.WindowType.CustomizeWindowHint)  # Disable maximize, minimize, close buttons - this last one can block mouse interaction with the main window.
-        self.okButton = QtWidgets.QPushButton(Dialog)
+    def setupUi(self):
+        self.dialog.setObjectName("Dialog")
+        self.dialog.resize(653, 459)
+        self.dialog.setWindowFlags(QtCore.Qt.WindowType.CustomizeWindowHint)  # Disable maximize, minimize, close buttons - this last one can block mouse interaction with the main window.
+        self.okButton = QtWidgets.QPushButton(self.dialog)
         self.okButton.setGeometry(QtCore.QRect(520, 420, 113, 32))
         self.okButton.setObjectName("okButton")
-        self.textBrowser = QtWidgets.QTextBrowser(Dialog)
+        self.textBrowser = QtWidgets.QTextBrowser(self.dialog)
         self.textBrowser.setGeometry(QtCore.QRect(20, 20, 611, 381))
         self.textBrowser.setObjectName("textBrowser")
 
-        self.retranslateUi(Dialog)
-        self.okButton.clicked.connect(Dialog.close)
-        QtCore.QMetaObject.connectSlotsByName(Dialog)
+        self.retranslateUi()
+        self.okButton.clicked.connect(self.ok_button)
+        QtCore.QMetaObject.connectSlotsByName(self.dialog)
 
-    def retranslateUi(self, Dialog):
+    def retranslateUi(self):
         _translate = QtCore.QCoreApplication.translate
-        Dialog.setWindowTitle(_translate("Dialog", "Dialog"))
+        self.dialog.setWindowTitle(_translate("Dialog", "Dialog"))
         self.okButton.setText(_translate("Dialog", "Cool!"))
 
     def show(self):
         self.dialog.exec()
-        self.dialog.show()
+
+    def ok_button(self) -> bool:
+        self.dialog.close()
+        self.result_value = True
+        return True
+
+    def result(self) -> bool:
+        return self.result_value
+
 
     def resize(self, w: int, h: int):
         self.dialog.resize(w, h)
+
+    def parameters(self):
+        return self.textBrowser.toPlainText()

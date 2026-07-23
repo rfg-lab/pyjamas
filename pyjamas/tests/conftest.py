@@ -21,4 +21,4 @@ import shutil
 from pyjamas.tests.unit.pjsfixtures import *
 
 def pytest_sessionfinish():
-    shutil.rmtree(TMP_DIR)
+    shutil.rmtree(TMP_DIR, ignore_errors=True)
