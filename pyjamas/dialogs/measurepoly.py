@@ -31,16 +31,33 @@ class MeasurePolyDialog(object):
     pixels = True
     image = True
 
+    FIRST_SLICE: int = 1
+    LAST_SLICE: int = 1
+    DEFAULT_SAVE_PATH: str = './'
+
     def __init__(self):
         super().__init__()
 
     def setupUi(self, Dialog, savepath=None, firstslice=None, lastslice=None):
-        if MeasurePolyDialog.firstSlice < 0:
-            MeasurePolyDialog.firstSlice = firstslice or 0
-        if MeasurePolyDialog.lastSlice < 0:
-            MeasurePolyDialog.lastSlice = lastslice or 1
-        if MeasurePolyDialog.savepath == '' and savepath:
+        if firstslice is None:
+            if MeasurePolyDialog.firstSlice < 0:
+                MeasurePolyDialog.firstSlice = MeasurePolyDialog.FIRST_SLICE
+            firstslice = MeasurePolyDialog.firstSlice
+        else:
+            MeasurePolyDialog.firstSlice = firstslice
+
+        if lastslice is None:
+            if MeasurePolyDialog.lastSlice < 0:
+                MeasurePolyDialog.lastSlice = MeasurePolyDialog.LAST_SLICE
+            lastslice = MeasurePolyDialog.lastSlice
+        else:
+            MeasurePolyDialog.LAST_SLICE = lastslice
+
+        if savepath is not None:
             MeasurePolyDialog.savepath = savepath
+            MeasurePolyDialog.DEFAULT_SAVE_PATH = savepath
+        elif not MeasurePolyDialog.savepath:
+            MeasurePolyDialog.savepath = MeasurePolyDialog.DEFAULT_SAVE_PATH
 
         Dialog.setObjectName("Dialog")
         Dialog.resize(412, 253)

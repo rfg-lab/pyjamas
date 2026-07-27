@@ -374,8 +374,6 @@ def test_cbExportCurrentAnnotationsBinaryImage(binmasks_fixture, image_fixture, 
                              skimage.io.imread(os.path.join(pjsfixtures.TMP_DIR, pjsfixtures.TMP_BINMASKS_FILE)))
 
 
-PyJAMAS_FIXTURE.app.quit()
-
 @pytest.mark.usefixtures("config_path_fixture")
 def test_cbLoadConfig(config_path_fixture):
     PyJAMAS_FIXTURE.io.cbLoadConfig(config_path_fixture)
@@ -393,3 +391,6 @@ def test_cbSaveConfig(config_path_fixture):
         saved_config = tomlkit.load(f)
 
     assert saved_config == PyJAMAS_FIXTURE.config
+
+
+PyJAMAS_FIXTURE.app.quit()

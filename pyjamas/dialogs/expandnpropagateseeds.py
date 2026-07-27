@@ -30,17 +30,31 @@ class ExpandNPropagateSeedsDialog(ExpandSeedsDialog, PropagateSeedsDialog):
     def setupUi(self, Dialog, firstslice=None, lastslice=None, gaussian_sigma=None, xcorrwinsz=None):
         import pyjamas.rcallbacks as rcallbacks
 
-        if ExpandNPropagateSeedsDialog.firstSlice < 0:
-            ExpandNPropagateSeedsDialog.firstSlice = firstslice or 0
-        if ExpandNPropagateSeedsDialog.lastSlice < 0:
-            ExpandNPropagateSeedsDialog.lastSlice = lastslice or 1
-        if ExpandNPropagateSeedsDialog.gaussianSigma < 0:
-            ExpandNPropagateSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
+        if firstslice is None:
+            if ExpandNPropagateSeedsDialog.firstSlice < 0:
+                ExpandNPropagateSeedsDialog.firstSlice = ExpandNPropagateSeedsDialog.FIRST_SLICE
+            firstslice = ExpandNPropagateSeedsDialog.firstSlice
+        else:
+            ExpandNPropagateSeedsDialog.firstSlice = firstslice
+
+        if lastslice is None:
+            if ExpandNPropagateSeedsDialog.lastSlice < 0:
+                ExpandNPropagateSeedsDialog.lastSlice = ExpandNPropagateSeedsDialog.LAST_SLICE
+            lastslice = ExpandNPropagateSeedsDialog.LAST_SLICE
+        else:
+            ExpandNPropagateSeedsDialog.lastSlice = lastslice
+
+        if gaussian_sigma is None:
+            if ExpandNPropagateSeedsDialog.gaussianSigma < 0:
+                ExpandNPropagateSeedsDialog.gaussianSigma = rcallbacks.rcbimage.RCBImage.DEFAULT_SMOOTHING_SIGMA
+            gaussian_sigma = ExpandNPropagateSeedsDialog.gaussianSigma
         else:
             ExpandNPropagateSeedsDialog.gaussianSigma = gaussian_sigma
 
-        if ExpandNPropagateSeedsDialog.window_size < 0:
-            ExpandNPropagateSeedsDialog.window_size = rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ
+        if xcorrwinsz is None:
+            if ExpandNPropagateSeedsDialog.window_size < 1:
+                ExpandNPropagateSeedsDialog.window_size = rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ
+            xcorrwinsz = ExpandNPropagateSeedsDialog.window_size
         else:
             ExpandNPropagateSeedsDialog.window_size = xcorrwinsz
 

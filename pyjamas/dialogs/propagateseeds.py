@@ -17,12 +17,16 @@
 """
 
 from PyQt6 import QtCore, QtWidgets
+from matplotlib.pyplot import xcorr
 
 
 class PropagateSeedsDialog(object):
 
     SMALLEST_WINDOW_SIZE = 3
     MAX_WINDOW_SIZE = 512
+    FIRST_SLICE: int = 1
+    LAST_SLICE: int = 1
+
 
     # These are class variables so that, when their values change, they change, and next time the same dialog is
     # open, the most recent values are preserved.
@@ -37,12 +41,24 @@ class PropagateSeedsDialog(object):
     def setupUi(self, Dialog, firstslice=None, lastslice=None, xcorrwinsz=None):
         import pyjamas.rcallbacks as rcallbacks
 
-        if PropagateSeedsDialog.firstSlice < 0:
-            PropagateSeedsDialog.firstSlice = firstslice or 0
-        if PropagateSeedsDialog.lastSlice < 0:
-            PropagateSeedsDialog.lastSlice = lastslice or 1
-        if PropagateSeedsDialog.window_size < 0:
-            PropagateSeedsDialog.window_size = rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ
+        if firstslice is None:
+            if PropagateSeedsDialog.firstSlice < 0:
+                PropagateSeedsDialog.firstSlice = PropagateSeedsDialog.FIRST_SLICE
+            firstslice = PropagateSeedsDialog.firstSlice
+        else:
+            PropagateSeedsDialog.firstSlice = firstslice
+
+        if lastslice is None:
+            if PropagateSeedsDialog.lastSlice < 0:
+                PropagateSeedsDialog.lastSlice = PropagateSeedsDialog.LAST_SLICE
+            lastslice = PropagateSeedsDialog.LAST_SLICE
+        else:
+            PropagateSeedsDialog.lastSlice = lastslice
+
+        if xcorrwinsz is None:
+            if PropagateSeedsDialog.window_size < 1:
+                PropagateSeedsDialog.window_size = rcallbacks.rcbimage.RCBImage.DEFAULT_WINDOW_SZ
+            xcorrwinsz = PropagateSeedsDialog.window_size
         else:
             PropagateSeedsDialog.window_size = xcorrwinsz
 
