@@ -148,8 +148,37 @@ class RCBIO(RCallback):
 
         if image_file is not False and image_file is not None and image_file != '':
             self.pjs.io.cbLoadTimeSeries(image_file)
+        elif image_file == '':  # Create a blank image.
+            # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
+            maxz = 0
+            maxx = 0
+            maxy = 0
 
-        # # Open file names and read annotations.
+            for fname in filenames:
+                with open(fname, 'rb') as fh:
+                    fh = gzip.open(fname, "rb")
+                    curfiducials = pickle.load(fh)
+                    curpolylines = pickle.load(fh)
+
+                    maxz = max(maxz, len(curfiducials))
+
+                    # Fiducials and polylines are stored as (x, y) coordinates.
+                    # numpy.ndarrays are created with (slices, rows, cols).
+                    for slice_fiducials in curfiducials:
+                        for afiducial in slice_fiducials:
+                            maxx = max(maxx, afiducial[0])
+                            maxy = max(maxy, afiducial[1])
+
+                    for slice_polylines in curpolylines:
+                        for apolyline in slice_polylines:
+                            for afiducial in apolyline:
+                                maxx = max(maxx, afiducial[0])
+                                maxy = max(maxy, afiducial[1])
+
+            virtual_image = numpy.zeros((maxz, int(maxy + 1), int(maxx + 1)), dtype=int)
+            self.pjs.io.cbLoadArray(virtual_image)
+
+        # Open file names and read annotations.
         fh = None
         maxid: int = 0
 
@@ -164,6 +193,7 @@ class RCBIO(RCallback):
             allfiducials = [[] for _ in range(self.pjs.n_frames)]
             allpolylines = [[] for _ in range(self.pjs.n_frames)]
             allpolyline_ids = [[] for _ in range(self.pjs.n_frames)]
+
 
         curfiducials: List[List[int]] = None
         curpolylines: List[List[int]] = None
@@ -214,31 +244,6 @@ class RCBIO(RCallback):
             if max_id_list:
                 themaxid = max(max_id_list)
                 maxid = max(maxid, themaxid)
-
-        if image_file == '':  # Create a blank image.
-            # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
-            maxz = len(allfiducials)
-            maxx = 0
-            maxy = 0
-
-            # Fiducials and polylines are stored as (x, y) coordinates.
-            # numpy.ndarrays are created with (slices, rows, cols).
-            for slice_fiducials in allfiducials:
-                for afiducial in slice_fiducials:
-                    maxx = max(maxx, afiducial[0])
-                    maxy = max(maxy, afiducial[1])
-
-            for slice_polylines in allpolylines:
-                for apolyline in slice_polylines:
-                    for afiducial in apolyline:
-                        maxx = max(maxx, afiducial[0])
-                        maxy = max(maxy, afiducial[1])
-
-            virtual_image = numpy.zeros((maxz, int(maxy + 1), int(maxx + 1)), dtype=int)
-            self.pjs.io.cbLoadArray(virtual_image)
-
-        # elif image_file is not False and image_file is not None:
-        #    self.pjs.io.cbLoadTimeSeries(image_file)
 
         self.pjs.annotations.cbDeleteAllAnn()
 
@@ -972,6 +977,51 @@ class RCBIO(RCallback):
 
         filenames.sort(key=RUtils.natural_sort)
 
+        if image_file is not False and image_file is not None and image_file != '':
+            self.pjs.io.cbLoadTimeSeries(image_file)
+        elif image_file == '':  # Create a blank image.
+            # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
+            maxz = 0
+            maxx = 0
+            maxy = 0
+
+            for fname in filenames:
+                try:
+                    matlabVars = scipy.io.loadmat(fname, struct_as_record=False)
+                except (IOError, OSError) as ex:
+                    print(ex)
+                    return False
+
+                ud = matlabVars['ud'][0][0]
+
+                if ud.rfiducials.size > 0:
+                    curfiducials = numpy.asarray(numpy.transpose(ud.rfiducials, [2, 0, 1]), dtype=int)
+                else:
+                    curfiducials = [[] for _ in range(self.pjs.n_frames)]
+
+                if ud.rpolygons.size > 0:
+                    curpolylines = numpy.transpose(ud.rpolygons, [2, 0, 1])
+                else:
+                    curpolylines = [[] for _ in range(self.pjs.n_frames)]
+
+                maxz = max(maxz, len(curfiducials))
+
+                # Fiducials and polylines are stored as (x, y) coordinates.
+                # numpy.ndarrays are created with (slices, rows, cols).
+                for slice_fiducials in curfiducials:
+                    for afiducial in slice_fiducials:
+                        maxx = max(maxx, afiducial[0])
+                        maxy = max(maxy, afiducial[1])
+
+                for slice_polylines in curpolylines:
+                    for apolyline in slice_polylines:
+                        for afiducial in apolyline:
+                            maxx = max(maxx, afiducial[0])
+                            maxy = max(maxy, afiducial[1])
+
+            virtual_image = numpy.zeros((maxz, int(maxy + 1), int(maxx + 1)), dtype=int)
+            self.pjs.io.cbLoadArray(virtual_image)
+
         # # Open file names and read annotations.
         maxid: int = 0
 
@@ -1026,31 +1076,6 @@ class RCBIO(RCallback):
 
             themaxid = max([0] + [max(slice_ids) for slice_ids in curpolyline_ids if slice_ids])
             maxid = max(maxid, themaxid)
-
-        if image_file == '':  # Create a blank image.
-            # Find maxx, maxy, and maxz, and create a numpy.ndarray with those dimensions + 1.
-            maxz = len(allfiducials)
-            maxx = 0
-            maxy = 0
-
-            # Fiducials and polylines are stored as (x, y) coordinates.
-            # numpy.ndarrays are created with (slices, rows, cols).
-            for slice_fiducials in allfiducials:
-                for afiducial in slice_fiducials:
-                    maxx = max(maxx, afiducial[0])
-                    maxy = max(maxy, afiducial[1])
-
-            for slice_polylines in allpolylines:
-                for apolyline in slice_polylines:
-                    for afiducial in apolyline:
-                        maxx = max(maxx, afiducial[0])
-                        maxy = max(maxy, afiducial[1])
-
-            virtual_image = numpy.zeros((maxz, int(maxy + 1), int(maxx + 1)), dtype=int)
-            self.pjs.io.cbLoadArray(virtual_image)
-
-        elif image_file is not False and image_file is not None:
-            self.pjs.io.cbLoadTimeSeries(image_file)
 
         self.pjs.annotations.cbDeleteAllAnn()
 
