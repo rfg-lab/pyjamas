@@ -771,6 +771,10 @@ class RCBBatchProcess(RCallback):
                     else:
                         break
 
+                # if there are no polyline annotations, skip the measurements.
+                if first == self.pjs.n_frames or last == -1:
+                    continue
+
                 self.pjs.measurements.cbMeasurePoly(first + 1, last + 1, measurement_flags, full_analysis_file_name)
 
                 # Analysis script saved here so that we know where each analysis result file came from.
