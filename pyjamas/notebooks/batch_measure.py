@@ -1,7 +1,7 @@
 import marimo
 
 __generated_with = "0.14.17"
-app = marimo.App(width="full")
+app = marimo.App(width="medium")
 
 
 @app.cell(hide_code=True)
@@ -33,9 +33,10 @@ def _():
     import plotly.express as px
     import sys
     sys.path.extend(['{{PJS_PATH}}'])
+    from pyjamas.pjscore import PyJAMAS
     from pyjamas.rutils import RUtils
 
-    return RUtils, mo, pd, px
+    return PyJAMAS, RUtils, mo, pd, px
 
 
 @app.cell
@@ -250,6 +251,54 @@ def _(err_style, fig, group_figs, kind, metric, mo, plot_mode):
         fig_panel = fig
 
     mo.vstack([controls, fig_panel])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(
+        r"""
+        ## Trajectories
+
+        You may use *fig.write_image("filename.ext")* after the code that creates figure *fig* to save the figure. *ext* can be png, svg, etc ... 
+
+        For information on how to edit figure properties, take a look at the documentation for the [PyJAMAS plotting API](https://pyjamas.readthedocs.io/manual/measuring.html#measurement-output-interactive-notebooks) or at the [plotly API](https://plotly.com/python/reference/).
+        """
+    )
+    return
+
+
+@app.cell
+def _():
+    xy_res = {{XY_RES}}
+    t_res = {{T_RES}}
+    return t_res, xy_res
+
+
+@app.cell
+def _(all_data, mo):
+    unique = all_data[['experimental group', 'experiment index', 'file name']].drop_duplicates()
+    sample_strings = (unique['experimental group'] + ', ' + unique['experiment index'].astype(int).astype(str) + ': ' + unique['file name']).tolist()
+
+    sample_dropdown = mo.ui.dropdown(options=sample_strings, value=sample_strings[0], label="sample")
+    return (sample_dropdown,)
+
+
+@app.cell
+def _(PyJAMAS, RUtils, mo, sample_dropdown, t_res, xy_res):
+    fig_trajectories = None
+    apjs = PyJAMAS()
+
+    thepath = sample_dropdown.value.split(":", 1)[1].strip()  # keep only the file path part
+    if not thepath.endswith("_analysis.csv"):
+        raise ValueError(f"Expected path ending in '_analysis.csv', got: {thepath}")
+    thepath = thepath[:-len("_analysis.csv")] + ".pjs"
+
+    apjs.io.cbLoadAnnotations([thepath], '')
+
+    fig_trajectories = RUtils.plotly_trajectories(apjs.fiducials, xy_res, t_res)
+
+    mo.vstack([sample_dropdown, fig_trajectories])
     return
 
 

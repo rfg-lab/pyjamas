@@ -138,6 +138,8 @@ class RCBBatchProcess(RCallback):
         self.box_plot_measurements = self.BOX_PLOT_MEASUREMENTS_BM
         self.plot_style_value = self.PLOT_STYLE_VALUE_BM
         self.err_style_value = self.ERR_STYLE_VALUE_BM
+        self.xy_res = self.XY_RES_BM
+        self.t_res = self.T_RES_BM
 
     def cbBatchProjectConcat(self, input_folder_name: Optional[str] = None, slice_str: Optional[str] = None,
                              output_file_name: Optional[str] = None,
@@ -1108,6 +1110,8 @@ class RCBBatchProcess(RCallback):
         }))
         plot_style_value = parameters.get('plot_style_value', self.plot_style_value)
         err_style_value = parameters.get('err_style_value', self.err_style_value)
+        xy_res = parameters.get('xy_res', self.xy_res)
+        t_res = parameters.get('t_res', self.t_res)
 
         with open(template_path, 'r') as f:
             template = f.read()
@@ -1118,6 +1122,8 @@ class RCBBatchProcess(RCallback):
         notebook_parameters['PLOT_STYLE'] = f"{plot_style_value}"
         notebook_parameters['ERR_STYLE'] = f"{err_style_value}"
         notebook_parameters['PJS_PATH'] = f"{PyJAMAS.folder.rstrip('/pyjamas')}"
+        notebook_parameters['XY_RES'] = f"{xy_res}"
+        notebook_parameters['T_RES'] = f"{t_res}"
 
         run_analysis_str: str = f"# import sys\n" \
                                 f"# sys.path.extend(['{PyJAMAS.folder.rstrip('/pyjamas')}'])\n" \
@@ -1131,7 +1137,6 @@ class RCBBatchProcess(RCallback):
         elif extension == PyJAMAS.notebook_extension:  # jupyter
             notebook_parameters['RUN_ANALYSIS_CODE'] = json.dumps(run_analysis_str)[1:-1]
         notebook_parameters['CSV_FILE_PATH'] = RUtils.set_extension(output_path + parameters.get('analysis_filename_appendix', RCBBatchProcess.ANALYSIS_FILENAME_APPENDIX_BM), parameters.get('analysis_extension', RCBBatchProcess.ANALYSIS_EXTENSION_BM))
-
 
         for key, value in notebook_parameters.items():
             placeholder = f"{{{{{key}}}}}"  # {{KEY}}
