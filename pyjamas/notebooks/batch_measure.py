@@ -8,7 +8,7 @@ app = marimo.App(width="full")
 def _(mo):
     mo.md(
         r"""
-        # PyJAMAS notebook {{DATE_TIME}}
+        # PyJAMAS polyline notebook {{DATE_TIME}}
         """
     )
     return
