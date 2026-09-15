@@ -104,7 +104,7 @@ def _(mo):
         r"""
         ## Plots
         
-        You may use *fig.write_image("filename.ext")* after the code that creates figure *fig* to save the figure. *ext* can be png, svg, etc ... 
+        You may use *fig_plots.write_image("filename.ext")* after the code that creates figure *fig_plots* to save the figure. *ext* can be png, svg, etc ... 
         
         For information on how to edit figure properties, take a look at the documentation for the [PyJAMAS plotting API](https://pyjamas.readthedocs.io/manual/measuring.html#measurement-output-interactive-notebooks) or at the [plotly API](https://plotly.com/python/reference/).
         """
@@ -176,7 +176,7 @@ def _(
     )
 
     if themetric is None:
-        fig = None
+        fig_plots = None
         group_figs = []
     else:
         x_feature = themetric.get('x_feature', kind.value)
@@ -186,7 +186,7 @@ def _(
         mode = plot_mode.value
 
         if mode == 'mean':
-            fig = RUtils.plotly_lineplot_witherrors(
+            fig_plots = RUtils.plotly_lineplot_witherrors(
                 all_data,
                 x_feature=x_feature,
                 y_feature=y_feature,
@@ -195,11 +195,11 @@ def _(
                 err_style=err_style.value,
                 alpha=alpha,
             )
-            RUtils.plotly_format_figure(fig, y_range=(0, None), x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
+            RUtils.plotly_format_figure(fig_plots, y_range=(0, None), x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
             group_figs = []
 
         elif mode == 'individual':
-            fig = px.line(
+            fig_plots = px.line(
                 all_data,
                 x=x_feature,
                 y=y_feature,
@@ -210,8 +210,8 @@ def _(
                 template='simple_white',
                 render_mode = 'svg',
             )
-            fig.update_traces(line=dict(width=3))
-            RUtils.plotly_format_figure(fig, x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
+            fig_plots.update_traces(line=dict(width=3))
+            RUtils.plotly_format_figure(fig_plots, x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
 
             group_figs = []
             for grp in group_labels:
@@ -230,27 +230,27 @@ def _(
                 group_figs.append(gfig)
 
         else:
-            fig = RUtils.plotly_boxplot(
+            fig_plots = RUtils.plotly_boxplot(
                 all_data,
                 hex_palette=a_color_scale,
                 y_feature=y_feature,
                 plot_style=plot_mode.value,
             )
-            RUtils.plotly_format_figure(fig, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
+            RUtils.plotly_format_figure(fig_plots, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
             group_figs = []
 
-    return fig, group_figs
+    return fig_plots, group_figs
 
 
 @app.cell
-def _(err_style, fig, group_figs, kind, metric, mo, plot_mode):
+def _(err_style, fig_plots, group_figs, kind, metric, mo, plot_mode):
     controls = mo.hstack([kind, metric, plot_mode, err_style], justify="start", gap=1)
 
     if plot_mode.value == "individual":
         individual_panel = mo.vstack(group_figs)
-        fig_panel = mo.vstack([fig, individual_panel])
+        fig_panel = mo.vstack([fig_plots, individual_panel])
     else:
-        fig_panel = fig
+        fig_panel = fig_plots
 
     mo.vstack([controls, fig_panel])
     return
@@ -262,7 +262,7 @@ def _(mo):
         r"""
         ## Trajectories
 
-        You may use *fig.write_image("filename.ext")* after the code that creates figure *fig* to save the figure. *ext* can be png, svg, etc ... 
+        You may use *fig_trajectories.write_image("filename.ext")* after the code that creates figure *fig_trajectories* to save the figure. *ext* can be png, svg, etc ... 
 
         For information on how to edit figure properties, take a look at the documentation for the [PyJAMAS plotting API](https://pyjamas.readthedocs.io/manual/measuring.html#measurement-output-interactive-notebooks) or at the [plotly API](https://plotly.com/python/reference/).
         """
