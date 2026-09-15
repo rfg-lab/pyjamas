@@ -208,6 +208,7 @@ def _(
                 hover_data=['file name'],
                 labels={'experimental group': 'group'},
                 template='simple_white',
+                render_mode = 'svg',
             )
             fig.update_traces(line=dict(width=3))
             RUtils.plotly_format_figure(fig, x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
@@ -222,6 +223,7 @@ def _(
                     hover_data=['file name'],
                     labels={'experiment index': 'index'},
                     template='simple_white',
+                    render_mode='svg',
                 )
                 gfig.update_traces(line=dict(width=3))
                 RUtils.plotly_format_figure(gfig, y_range=(0, None), x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
@@ -295,6 +297,9 @@ def _(PyJAMAS, RUtils, mo, sample_dropdown, t_res, xy_res):
     thepath = thepath[:-len("_analysis.csv")] + ".pjs"
 
     apjs.io.cbLoadAnnotations([thepath], '')
+
+    if not any(apjs.fiducials):
+        apjs.image.cbCentroidSeeds(1, apjs.n_frames, wait_for_thread=True)
 
     fig_trajectories = RUtils.plotly_trajectories(apjs.fiducials, xy_res, t_res)
 
