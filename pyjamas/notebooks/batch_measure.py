@@ -207,6 +207,7 @@ def _(
                 hover_data=['file name'],
                 labels={'experimental group': 'group'},
                 template='simple_white',
+                render_mode='svg'
             )
             fig.update_traces(line=dict(width=3))
             RUtils.plotly_format_figure(fig, x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
@@ -221,6 +222,7 @@ def _(
                     hover_data=['file name'],
                     labels={'experiment index': 'index'},
                     template='simple_white',
+                    render_mode='svg'
                 )
                 gfig.update_traces(line=dict(width=3))
                 RUtils.plotly_format_figure(gfig, y_range=(0, None), x_label=x_feature, y_label=y_feature, layout_kwargs=layout_kwargs, trace_kwargs=trace_kwargs)
