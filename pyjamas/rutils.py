@@ -964,6 +964,55 @@ class RUtils:
         afigure.update_traces(**trace_kwargs)
 
     @classmethod
+    def plotly_trajectories(cls, coordinates: list, xy_res: float = 1.0, t_res: float = 1.0,
+                          figure: go.Figure = None) -> go.Figure | None:
+        if not coordinates:
+            return None
+
+        if not figure:
+            figure = go.Figure()
+
+        first: int = -1
+        last: int = -1
+
+        for index, apoint in enumerate(coordinates):
+            if apoint:
+                first = index
+                break
+
+        for index, apoint in enumerate(coordinates[-1:0:-1]):
+            if apoint:
+                last = len(coordinates) - index
+                break
+
+        if first < 0 or last < 0:
+            return None
+
+        n_coordinates = len(coordinates[first])
+
+        for ind_coord in range(n_coordinates):
+            point_coords = numpy.asarray([coordinates[z][ind_coord][:] for z in range(first, last)])
+            point_coords[:, 0] -= point_coords[-1, 0]
+            point_coords[:, 1] -= point_coords[-1, 1]
+            point_coords = point_coords * xy_res
+            thetimes = numpy.arange(point_coords.shape[0]) * t_res
+            figure.add_trace(
+                go.Scatter(
+                    x=point_coords[:, 0],
+                    y=point_coords[:, 1],
+                    mode="lines+markers",
+                    name=f"<b>{str(ind_coord + 1)}</b>",
+                    customdata=thetimes,
+                    hovertemplate="t=%{customdata}s (%{x:.1f}, %{y:.1f})",
+                )
+            )
+
+        RUtils.plotly_format_figure(figure, x_label="X (\u03BCm)", y_label="Y (\u03BCm)", layout_kwargs=dict(
+            yaxis=dict(range=None, autorange="reversed", scaleanchor='x', scaleratio=1)))
+
+        return figure
+
+    @classmethod
     def wrap_label(cls, label, chars_per_line=20):
         words = label.split()
         lines = []

@@ -149,12 +149,24 @@ class PyJAMAS(QtCore.QObject):
     # Read version.
     __version__: str = __version__
 
-    def __init__(self):
+    def __init__(self, headless: bool = False):
+        self.headless = headless
         self.initData()  # Initialize object variables.
         self.setupUI()  # Build the GUI.
 
     def setupUI(self):
-        self.app = QtWidgets.QApplication(sys.argv)
+        argv = list(sys.argv)
+        if self.headless:
+            argv += ["-platform", "offscreen"]  # or "minimal"
+
+            def _qt_filter(msg_type, context, message):
+                if "propagateSizeHints" in message or "font family aliases" in message:
+                    return
+                sys.stderr.write(message + "\n")
+
+            QtCore.qInstallMessageHandler(_qt_filter)
+
+        self.app = QtWidgets.QApplication(argv)
 
         import pyjamas.pjseventfilter as pjseventfilter
         import pyjamas.rcallbacks as rcallbacks
@@ -625,8 +637,9 @@ class PyJAMAS(QtCore.QObject):
         # Init UI.
         QtCore.QMetaObject.connectSlotsByName(self.MainWindow)
 
-        self.gView.show()
-        self.MainWindow.show()
+        if not self.headless:
+            self.gView.show()
+            self.MainWindow.show()
 
     def initData(self) -> bool:
         # Load the config file
