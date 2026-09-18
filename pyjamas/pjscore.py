@@ -160,7 +160,7 @@ class PyJAMAS(QtCore.QObject):
             argv += ["-platform", "offscreen"]  # or "minimal"
 
             def _qt_filter(msg_type, context, message):
-                if "propagateSizeHints" in message or "font family aliases" in message:
+                if "propagateSizeHints" in message or "font family aliases" in message or "QApplication" in message:
                     return
                 sys.stderr.write(message + "\n")
 
