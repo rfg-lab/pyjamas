@@ -1,7 +1,7 @@
 import marimo
 
 __generated_with = "0.14.17"
-app = marimo.App(width="medium")
+app = marimo.App(width="full")
 
 
 @app.cell(hide_code=True)
@@ -103,9 +103,9 @@ def _(mo):
     mo.md(
         r"""
         ## Plots
-        
+
         You may use *fig_plots.write_image("filename.ext")* after the code that creates figure *fig_plots* to save the figure. *ext* can be png, svg, etc ... 
-        
+
         For information on how to edit figure properties, take a look at the documentation for the [PyJAMAS plotting API](https://pyjamas.readthedocs.io/manual/measuring.html#measurement-output-interactive-notebooks) or at the [plotly API](https://plotly.com/python/reference/).
         """
     )
@@ -141,7 +141,7 @@ def _(PLOT_STYLE, kind, mo):
 
 
 @app.cell
-def _(ERR_STYLE, plot_mode, mo):
+def _(ERR_STYLE, mo, plot_mode):
     if plot_mode.value == "mean":
         err_options = ["band", "bars"]
         default_err = ERR_STYLE if ERR_STYLE in err_options else None
@@ -155,17 +155,17 @@ def _(ERR_STYLE, plot_mode, mo):
 
 @app.cell
 def _(
-        METRICS,
-        RUtils,
-        a_color_scale,
-        all_data,
-        alpha,
-        err_style,
-        group_labels,
-        kind,
-        metric,
-        plot_mode,
-        px,
+    METRICS,
+    RUtils,
+    a_color_scale,
+    all_data,
+    alpha,
+    err_style,
+    group_labels,
+    kind,
+    metric,
+    plot_mode,
+    px,
 ):
     themetric = next(
         (
@@ -271,7 +271,7 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _(T_RES, XY_RES):
     xy_res = {{XY_RES}}
     t_res = {{T_RES}}
     return t_res, xy_res
@@ -283,11 +283,15 @@ def _(all_data, mo):
     sample_strings = (unique['experimental group'] + ', ' + unique['experiment index'].astype(int).astype(str) + ': ' + unique['file name']).tolist()
 
     sample_dropdown = mo.ui.dropdown(options=sample_strings, value=sample_strings[0], label="sample")
-    return (sample_dropdown,)
+
+    colourby_options = ["trajectory", "time"]
+    colourby_dropdown = mo.ui.dropdown(options=colourby_options, value=colourby_options[0], label='colour by:')
+
+    return colourby_dropdown, sample_dropdown
 
 
 @app.cell
-def _(PyJAMAS, RUtils, mo, sample_dropdown, t_res, xy_res):
+def _(PyJAMAS, RUtils, colourby_dropdown, mo, sample_dropdown, t_res, xy_res):
     fig_trajectories = None
     apjs = PyJAMAS()
 
@@ -301,9 +305,9 @@ def _(PyJAMAS, RUtils, mo, sample_dropdown, t_res, xy_res):
     if not any(apjs.fiducials):
         apjs.image.cbCentroidSeeds(1, apjs.n_frames, wait_for_thread=True)
 
-    fig_trajectories = RUtils.plotly_trajectories(apjs.fiducials, xy_res, t_res)
+    fig_trajectories = RUtils.plotly_trajectories(apjs.fiducials, xy_res, t_res, colourby_dropdown.value)
 
-    mo.vstack([sample_dropdown, fig_trajectories])
+    mo.vstack([mo.hstack([sample_dropdown, colourby_dropdown]), fig_trajectories])
     return
 
 

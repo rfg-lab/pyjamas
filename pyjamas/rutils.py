@@ -965,7 +965,28 @@ class RUtils:
 
     @classmethod
     def plotly_trajectories(cls, coordinates: list, xy_res: float = 1.0, t_res: float = 1.0,
-                          figure: go.Figure = None) -> go.Figure | None:
+                            colour_by: str = "trajectory", thecolormap: str = "Viridis", figure: go.Figure = None) -> go.Figure | None:
+        """
+            Plot coordinate trajectories over time.
+
+            Parameters
+            ----------
+            coordinates : list
+                per-frame and point list of  coordinates. Expected shape is roughly:
+                coordinates[frame][y, x]
+            xy_res : float
+                pixel size.
+            t_res : float
+                time step between frames (seconds per frame).
+            colour_by : str
+                "trajectory" for one color per fiducial trajectory (default behavior),
+                "time" for one color per time point shared across all trajectories.
+            thecolormap : str
+                plotly colormap to use for time-based colouring.
+            figure : go.Figure | None
+                existing figure to append traces to, or None to create a new one.
+        """
+
         if not coordinates:
             return None
 
@@ -989,23 +1010,78 @@ class RUtils:
             return None
 
         n_coordinates = len(coordinates[first])
+        n_frames = last - first
+        if n_coordinates == 0 or n_frames <= 0:
+            return None
 
-        for ind_coord in range(n_coordinates):
-            point_coords = numpy.asarray([coordinates[z][ind_coord][:] for z in range(first, last)])
-            point_coords[:, 0] -= point_coords[-1, 0]
-            point_coords[:, 1] -= point_coords[-1, 1]
-            point_coords = point_coords * xy_res
-            thetimes = numpy.arange(point_coords.shape[0]) * t_res
-            figure.add_trace(
-                go.Scatter(
-                    x=point_coords[:, 0],
-                    y=point_coords[:, 1],
-                    mode="lines+markers",
-                    name=f"<b>{str(ind_coord + 1)}</b>",
-                    customdata=thetimes,
-                    hovertemplate="t=%{customdata}s (%{x:.1f}, %{y:.1f})",
+        point_coords = numpy.asarray([[coordinates[z][ind_coord][:] for ind_coord in range(n_coordinates)] for z in range(first, last)], dtype=float)
+
+        # Normalize each trajectory so final point is at the origin; then apply spatial scaling.
+        point_coords[:, :, 0] -= point_coords[-1, :, 0]
+        point_coords[:, :, 1] -= point_coords[-1, :, 1]
+        point_coords *= xy_res
+        thetimes = numpy.arange(point_coords.shape[0]) * t_res
+
+        match colour_by:
+            # one colour per trajectory
+            case "trajectory":
+                for ind_coord in range(n_coordinates):
+                    figure.add_trace(
+                        go.Scatter(
+                            x=point_coords[:, ind_coord, 0],
+                            y=point_coords[:, ind_coord, 1],
+                            mode="lines+markers",
+                            name="",
+                            customdata=thetimes,
+                            hovertemplate=f"t=%{{customdata}}s <b>{ind_coord + 1}</b>",
+                        )
+                    )
+
+            # one colour per time point
+            case "time":
+                # first, draw each trajectory as a gray line.
+                for ind_coord in range(n_coordinates):
+                    figure.add_trace(
+                        go.Scatter(
+                            x=point_coords[:, ind_coord, 0],
+                            y=point_coords[:, ind_coord, 1],
+                            mode="lines",
+                            line=dict(color="lightgray", width=1),
+                            name=f"<b>{str(ind_coord + 1)}</b>",
+                            showlegend=False,
+                            hoverinfo="skip",
+                        )
+                    )
+
+                x_flat = point_coords[:, :, 0].reshape(-1)
+                y_flat = point_coords[:, :, 1].reshape(-1)
+                t_flat = numpy.repeat(thetimes, n_coordinates)
+                traj_id_flat = numpy.tile(numpy.arange(1, n_coordinates + 1), point_coords.shape[0])
+
+                figure.add_trace(
+                    go.Scatter(
+                        x=x_flat,
+                        y=y_flat,
+                        mode="markers",
+                        name="",
+                        customdata=numpy.column_stack((t_flat, traj_id_flat)),
+                        hovertemplate=("t=%{customdata[0]}s <b>%{customdata[1]}</b>"),
+                        marker=dict(
+                            size=7,
+                            color=t_flat,
+                            colorscale=thecolormap,
+                            cmin=float(thetimes.min()) if thetimes.size else 0.0,
+                            cmax=float(thetimes.max()) if thetimes.size else 1.0,
+                            showscale=True,
+                            colorbar=dict(title="time (s)"),
+                            line=dict(width=0),
+                        ),
+                        showlegend=False,
+                    )
                 )
-            )
+
+            case _:
+                raise ValueError(f"Invalid colour_by value: {colour_by}. Must be 'trajectory' or 'time'.")
 
         RUtils.plotly_format_figure(figure, x_label="X (\u03BCm)", y_label="Y (\u03BCm)", layout_kwargs=dict(
             yaxis=dict(range=None, autorange="reversed", scaleanchor='x', scaleratio=1)))
