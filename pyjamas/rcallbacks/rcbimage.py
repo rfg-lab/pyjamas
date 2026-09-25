@@ -228,7 +228,7 @@ class RCBImage(RCallback):
         working_slice = self.pjs.curslice
 
         self.pjs.slices = rimutils.invert(self.pjs.slices)
-        self.pjs.prepare_image()
+        self.pjs.prepare_image(reset_zoom=False)
 
         self.pjs.image.cbGoTo(working_slice)
 
@@ -250,7 +250,7 @@ class RCBImage(RCallback):
         working_slice = self.pjs.curslice
 
         self.pjs.slices = rimutils.gradient(self.pjs.slices)
-        self.pjs.prepare_image()
+        self.pjs.prepare_image(reset_zoom=False)
 
         self.pjs.image.cbGoTo(working_slice)
 
@@ -289,7 +289,7 @@ class RCBImage(RCallback):
             working_slice = self.pjs.curslice
 
             self.pjs.slices = rimutils.gaussian_smoothing(self.pjs.slices, thesigma)
-            self.pjs.prepare_image()
+            self.pjs.prepare_image(reset_zoom=False)
 
             self.pjs.image.cbGoTo(working_slice)
 
@@ -316,7 +316,7 @@ class RCBImage(RCallback):
                                                        RUtils.pjsfiducials_to_array(self.pjs.fiducials),
                                                        self.pjs.curslice)
         self.shift_annotations(distances)
-        self.pjs.prepare_image()
+        self.pjs.prepare_image(reset_zoom=False)
         self.pjs.image.cbGoTo(working_slice)
 
         self.pjs.displayData()

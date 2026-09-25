@@ -690,7 +690,7 @@ class PyJAMAS(QtCore.QObject):
 
         return True
 
-    def prepare_image(self):
+    def prepare_image(self, reset_zoom=True):
         if hasattr(self, 'slices') and len(self.slices.shape) == 2:
             self.slices = numpy.expand_dims(self.slices, axis=0)
 
@@ -702,7 +702,8 @@ class PyJAMAS(QtCore.QObject):
         self.min_pix_percentile = 0
         self.max_pix_percentile = 100
 
-        self.image.cbZoom(0)
+        if reset_zoom:
+            self.image.cbZoom(0)
 
     def initImage(self):
         self.prepare_image()
