@@ -177,34 +177,72 @@ class PyJAMAS(QtCore.QObject):
         self.MainWindow.dropped.connect(self.file_dropped)
 
         self.MainWindow.setObjectName('PyJAMAS')
-        self.MainWindow.resize(1183, 761)
         self.MainWindow.setWindowTitle('PyJAMAS')
         # Windows app icon.
         #self.pjsIcon = QtGui.QIcon('pyjamas.ico')
         #self.MainWindow.setWindowIcon(self.pjsIcon)
 
         self.gScene = QtWidgets.QGraphicsScene(self.MainWindow)
-        self.gScene.setSceneRect(0, 0, 1183, 761)
         self.gScene.setObjectName('gScene')
 
-        self.gView = QtWidgets.QGraphicsView(self.gScene)
-        self.gView.setObjectName('gView')
-        self.gView.setMouseTracking(
-            True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
-        self.filter = pjseventfilter.PJSEventFilter(self)
-        self.gView.viewport().installEventFilter(self.filter)  # Capture mouse, but not keypress events.
-        self.gView.installEventFilter(self.filter)  # Captures key press events but not mouse ones.
-        self.MainWindow.setCentralWidget(self.gView)
+        self.central = QtWidgets.QWidget(self.MainWindow)
+        self.MainWindow.setCentralWidget(self.central)
 
-        self.timeSlider = QtWidgets.QSlider(self.MainWindow)
-        self.timeSlider.setGeometry(QtCore.QRect(0, 0, 1183, 22))
+        self.centralLayout = QtWidgets.QVBoxLayout(self.central)
+        self.centralLayout.setContentsMargins(15, 15, 15, 15)
+        self.centralLayout.setSpacing(0)
+
+        self.gView = QtWidgets.QGraphicsView(self.gScene, self.central)
+        self.gView.setObjectName('gView')
+        self.gView.setMouseTracking(True)  # This here is necessary so that MouseMove events are triggered when no mouse buttons are pressed.
+        self.gView.setFrameShape(QtWidgets.QFrame.Shape.NoFrame)
+        self.gView.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.gView.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+
+        self.filter = pjseventfilter.PJSEventFilter(self)
+        self.gView.viewport().installEventFilter(self.filter)  # Captures mouse, but not keypress events.
+        self.gView.installEventFilter(self.filter)  # Captures key press events, but not mouse ones.
+
+        self.sliderPanel = QtWidgets.QWidget(self.central)
+        self.sliderPanelLayout = QtWidgets.QVBoxLayout(self.sliderPanel)
+        self.sliderPanelLayout.setContentsMargins(0, 12, 0, 0)
+        self.sliderPanelLayout.setSpacing(12)
+
+        self.timeSlider = QtWidgets.QSlider(self.sliderPanel)
         self.timeSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.timeSlider.setObjectName("timeSlider")
+        self.timeSlider.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed
+        )
+        self.timeSlider.setMinimumHeight(22)
+
+        self.stackSlider = QtWidgets.QSlider(self.sliderPanel)
+        self.stackSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
+        self.stackSlider.setObjectName("stackSlider")
+        self.stackSlider.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed
+        )
+        self.stackSlider.setMinimumHeight(22)
+        self.stackSlider.setEnabled(False)
+
+        self.sliderPanelLayout.addWidget(self.timeSlider)
+        self.sliderPanelLayout.addWidget(self.stackSlider)
+
+        self.sliderPanel.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed
+        )
+        self.sliderPanel.setMinimumHeight(22 + 22 + 12 + 12)
+
+        # Order matters: stackSlider will always be below timeSlider
+        self.centralLayout.addWidget(self.gView, 1)
+        self.centralLayout.addWidget(self.sliderPanel, 0)
 
         self.darktheme: bool = self.config["options"].get("darktheme", PyJAMAS.darktheme)
 
         self.menubar = QtWidgets.QMenuBar(self.MainWindow)
-        self.menubar.setGeometry(QtCore.QRect(0, 0, 1183, 22))
         self.menubar.setObjectName('menubar')
         self.menuIO = QtWidgets.QMenu(self.menubar)
         self.menuIO.setObjectName('menuIO')
@@ -779,10 +817,22 @@ class PyJAMAS(QtCore.QObject):
         return newAction
 
     def resize_window(self) -> bool:
+        zoom = self.zoom_factors[self.zoom_index]
+
+        view_w = int(self.width * zoom)
+        view_h = int(self.height * zoom)
+
+        # scene coordinates remain in image coordinates
         self.gScene.setSceneRect(0, 0, self.width, self.height)
-        self.MainWindow.resize(int(self.width * self.zoom_factors[self.zoom_index]),
-                               int(self.height * self.zoom_factors[self.zoom_index] + 60))
-        self.timeSlider.setGeometry(QtCore.QRect(0, self.height + 18, self.MainWindow.width(), 22))
+
+        # Tell the layout exactly how large the image view should be
+        self.gView.setFixedSize(view_w, view_h)
+
+        # Keep the slider panel stable
+        self.sliderPanel.setFixedHeight(22 + 22 + 12 + 12)
+
+        self.central.adjustSize()
+        self.MainWindow.adjustSize()
 
         return True
 
