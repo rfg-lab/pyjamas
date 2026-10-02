@@ -237,7 +237,7 @@ class PyJAMAS(QtCore.QObject):
         self.sliderPanel.setMinimumHeight(22 + 22 + 12 + 12)
 
         # Order matters: stackSlider will always be below timeSlider
-        self.centralLayout.addWidget(self.gView, 1)
+        self.centralLayout.addWidget(self.gView, 1, QtCore.Qt.AlignmentFlag.AlignHCenter)
         self.centralLayout.addWidget(self.sliderPanel, 0)
 
         self.darktheme: bool = self.config["options"].get("darktheme", PyJAMAS.darktheme)
