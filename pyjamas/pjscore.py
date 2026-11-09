@@ -237,22 +237,14 @@ class PyJAMAS(QtCore.QObject):
         #self.channelSlider.setMinimumHeight(22)
         #self.channelSlider.setEnabled(False)
 
-        self.sliderPanelLayout.addWidget(self.timeSlider)
-        #self.sliderPanelLayout.addWidget(self.stackSlider)
-        #self.sliderPanelLayout.addWidget(self.channelSlider)
-
-        self._n_sliders_ = len(self.sliderPanel.children())-1 ## -1 because the layout is also a child of the sliderPanel
-
-        self.sliderPanel.setSizePolicy(
-            QtWidgets.QSizePolicy.Policy.Expanding,
-            QtWidgets.QSizePolicy.Policy.Fixed
-        )
-
-        self.sliderPanel.setMinimumHeight(self._n_sliders_ * (22+12))
-
         # Order matters: stackSlider will always be below timeSlider
         self.centralLayout.addWidget(self.gView, 1, QtCore.Qt.AlignmentFlag.AlignHCenter)
-        self.centralLayout.addWidget(self.sliderPanel, 0)
+        self.centralLayout.addSpacing(12)
+        self.centralLayout.addWidget(self.timeSlider, 0)
+        #self.centralLayout.addSpacing(12)
+        #self.centralLayout.addWidget(self.stackSlider, 0)
+        #self.centralLayout.addSpacing(12)
+        #self.centralLayout.addWidget(self.channelSlider, 0)
 
         self.darktheme: bool = self.config["options"].get("darktheme", PyJAMAS.darktheme)
 
@@ -841,9 +833,6 @@ class PyJAMAS(QtCore.QObject):
 
         # Tell the layout exactly how large the image view should be
         self.gView.setFixedSize(view_w, view_h)
-
-        # Keep the slider panel stable
-        self.sliderPanel.setFixedHeight(self._n_sliders_ * (22 + 12))
 
         self.central.adjustSize()
         self.MainWindow.adjustSize()
