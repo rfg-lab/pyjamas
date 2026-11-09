@@ -217,24 +217,38 @@ class PyJAMAS(QtCore.QObject):
         )
         self.timeSlider.setMinimumHeight(22)
 
-        self.stackSlider = QtWidgets.QSlider(self.sliderPanel)
-        self.stackSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
-        self.stackSlider.setObjectName("stackSlider")
-        self.stackSlider.setSizePolicy(
-            QtWidgets.QSizePolicy.Policy.Expanding,
-            QtWidgets.QSizePolicy.Policy.Fixed
-        )
-        self.stackSlider.setMinimumHeight(22)
-        self.stackSlider.setEnabled(False)
+        #self.stackSlider = QtWidgets.QSlider(self.sliderPanel)
+        #self.stackSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
+        #self.stackSlider.setObjectName("stackSlider")
+        #self.stackSlider.setSizePolicy(
+        #    QtWidgets.QSizePolicy.Policy.Expanding,
+        #    QtWidgets.QSizePolicy.Policy.Fixed
+        #)
+        #self.stackSlider.setMinimumHeight(22)
+        #self.stackSlider.setEnabled(False)
+
+        #self.channelSlider = QtWidgets.QSlider(self.sliderPanel)
+        #self.channelSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
+        #self.channelSlider.setObjectName("channelSlider")
+        #self.channelSlider.setSizePolicy(
+        #    QtWidgets.QSizePolicy.Policy.Expanding,
+        #    QtWidgets.QSizePolicy.Policy.Fixed
+        #)
+        #self.channelSlider.setMinimumHeight(22)
+        #self.channelSlider.setEnabled(False)
 
         self.sliderPanelLayout.addWidget(self.timeSlider)
-        self.sliderPanelLayout.addWidget(self.stackSlider)
+        #self.sliderPanelLayout.addWidget(self.stackSlider)
+        #self.sliderPanelLayout.addWidget(self.channelSlider)
+
+        self._n_sliders_ = len(self.sliderPanel.children())-1 ## -1 because the layout is also a child of the sliderPanel
 
         self.sliderPanel.setSizePolicy(
             QtWidgets.QSizePolicy.Policy.Expanding,
             QtWidgets.QSizePolicy.Policy.Fixed
         )
-        self.sliderPanel.setMinimumHeight(22 + 22 + 12 + 12)
+
+        self.sliderPanel.setMinimumHeight(self._n_sliders_ * (22+12))
 
         # Order matters: stackSlider will always be below timeSlider
         self.centralLayout.addWidget(self.gView, 1, QtCore.Qt.AlignmentFlag.AlignHCenter)
@@ -829,7 +843,7 @@ class PyJAMAS(QtCore.QObject):
         self.gView.setFixedSize(view_w, view_h)
 
         # Keep the slider panel stable
-        self.sliderPanel.setFixedHeight(22 + 22 + 12 + 12)
+        self.sliderPanel.setFixedHeight(self._n_sliders_ * (22 + 12))
 
         self.central.adjustSize()
         self.MainWindow.adjustSize()
