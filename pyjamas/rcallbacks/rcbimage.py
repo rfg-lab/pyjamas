@@ -228,7 +228,7 @@ class RCBImage(RCallback):
         working_slice = self.pjs.curslice
 
         self.pjs.slices = rimutils.invert(self.pjs.slices)
-        self.pjs.prepare_image()
+        self.pjs.prepare_image(reset_zoom=False)
 
         self.pjs.image.cbGoTo(working_slice)
 
@@ -250,7 +250,7 @@ class RCBImage(RCallback):
         working_slice = self.pjs.curslice
 
         self.pjs.slices = rimutils.gradient(self.pjs.slices)
-        self.pjs.prepare_image()
+        self.pjs.prepare_image(reset_zoom=False)
 
         self.pjs.image.cbGoTo(working_slice)
 
@@ -289,7 +289,7 @@ class RCBImage(RCallback):
             working_slice = self.pjs.curslice
 
             self.pjs.slices = rimutils.gaussian_smoothing(self.pjs.slices, thesigma)
-            self.pjs.prepare_image()
+            self.pjs.prepare_image(reset_zoom=False)
 
             self.pjs.image.cbGoTo(working_slice)
 
@@ -316,7 +316,7 @@ class RCBImage(RCallback):
                                                        RUtils.pjsfiducials_to_array(self.pjs.fiducials),
                                                        self.pjs.curslice)
         self.shift_annotations(distances)
-        self.pjs.prepare_image()
+        self.pjs.prepare_image(reset_zoom=False)
         self.pjs.image.cbGoTo(working_slice)
 
         self.pjs.displayData()
@@ -679,19 +679,22 @@ class RCBImage(RCallback):
         if zoom_index is False:
             zoom_index = -1
 
-        self.pjs.gView.scale(1. / PyJAMAS.zoom_factors[self.pjs.zoom_index],
-                             1. / PyJAMAS.zoom_factors[self.pjs.zoom_index])
-
         if 0 <= zoom_index < len(PyJAMAS.zoom_factors):
             self.pjs.zoom_index = zoom_index
         else:
             self.pjs.zoom_index = (self.pjs.zoom_index + 1) % len(PyJAMAS.zoom_factors)
 
-        self.pjs.gView.scale(PyJAMAS.zoom_factors[self.pjs.zoom_index], PyJAMAS.zoom_factors[self.pjs.zoom_index])
-        self.pjs.MainWindow.resize(int(self.pjs.width * self.pjs.zoom_factors[self.pjs.zoom_index]),
-                                   int(self.pjs.height * self.pjs.zoom_factors[self.pjs.zoom_index]) + 60)
-        self.pjs.statusbar.showMessage(str(self.pjs.curslice + 1) + '/' + str(self.pjs.n_frames) +
-                                       ' zoom: ' + str(PyJAMAS.zoom_factors[self.pjs.zoom_index]) + 'x')
+        zoom = PyJAMAS.zoom_factors[self.pjs.zoom_index]
+
+        self.pjs.gView.resetTransform()
+        self.pjs.gView.scale(zoom, zoom)
+
+        self.pjs.resize_window()
+
+        self.pjs.statusbar.showMessage(
+            str(self.pjs.curslice + 1) + '/' + str(self.pjs.n_frames) +
+            ' zoom: ' + str(zoom) + 'x'
+        )
 
         self.pjs.annotation_mode = tmp_annotation_mode
 
