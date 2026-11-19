@@ -838,8 +838,8 @@ class PyJAMAS(QtCore.QObject):
         self.gScene.setSceneRect(0, 0, self.width, self.height)
 
         # Tell the layout exactly how large the image view should be
-        self.gView.setFixedSize(view_w, view_h)
-
+        #self.gView.setFixedSize(view_w, view_h)
+        self.gView.setMaximumSize(view_w, view_h)
         self.central.adjustSize()
         self.MainWindow.adjustSize()
 
