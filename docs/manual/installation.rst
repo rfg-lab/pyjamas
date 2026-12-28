@@ -8,7 +8,7 @@
 .. _conda: https://docs.conda.io/en/latest
 .. _Nodejs: https://nodejs.org/
 .. _pip: https://pip.pypa.io
-.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyJAMAS: https://pyjamas.readthedocs.io
 .. _PyQt6: https://www.riverbankcomputing.com/software/pyqt/
 .. _pypi: https://pypi.org
 .. _Python: https://www.python.org/downloads/
@@ -84,7 +84,7 @@ To run PyJAMAS_, open a terminal and type:
 
  $ pyjamas
 
-PyJAMAS_ can be run from the source code (which can be downloaded at https://bitbucket.org/rfg_lab/pyjamas) by opening a terminal, navigating to the folder that contains the code, and typing:
+PyJAMAS_ can be run from the source code (which can be downloaded at https://github.com/rfg-lab/pyjamas) by opening a terminal, navigating to the folder that contains the code, and typing:
 
 .. code-block:: bash
 

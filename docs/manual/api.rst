@@ -1,6 +1,6 @@
 .. _api:
 
-.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyJAMAS: https://pyjamas.readthedocs.io
 
 ================
 The PyJAMAS_ API

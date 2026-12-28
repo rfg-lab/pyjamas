@@ -1,6 +1,6 @@
 .. _plugins:
 
-.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyJAMAS: https://pyjamas.readthedocs.io
 
 =============
 Using plugins

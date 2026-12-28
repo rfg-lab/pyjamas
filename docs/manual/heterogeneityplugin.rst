@@ -2,7 +2,7 @@
 
 .. _Matplotlib: https://matplotlib.org/
 .. _Pandas: https://pandas.pydata.org/
-.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyJAMAS: https://pyjamas.readthedocs.io
 .. _Zulueta-Coarasa: https://www.nature.com/articles/s41567-018-0111-2.epdf?author_access_token=Qh3YtD4VjxDZ5Jv__LLW69RgN0jAjWel9jnR3ZoTv0NKbuPuAYl9lf8Xc3e6CvDYBqfIR1TYJ35wKDb5vkVOF3Y__4Rq_HlbET4Pnop4bmfOZMCxGTiZmpluzZUvwJvQFK06TQH5igqLKp7Vb5XSfw%3D%3D
 
 =====================

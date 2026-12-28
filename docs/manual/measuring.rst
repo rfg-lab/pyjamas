@@ -6,7 +6,7 @@
 .. _Nodejs: https://nodejs.org/
 .. _Pandas: https://pandas.pydata.org/
 .. _plotly: https://plotly.com/python/
-.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyJAMAS: https://pyjamas.readthedocs.io
 
 ================
 Measuring images

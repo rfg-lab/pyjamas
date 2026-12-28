@@ -1,6 +1,6 @@
 .. _contextmanager:
 
-.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyJAMAS: https://pyjamas.readthedocs.io
 
 ===================================
 Using PyJAMAS_ as a context manager

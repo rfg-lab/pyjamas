@@ -1,6 +1,6 @@
 .. _headless:
 
-.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyJAMAS: https://pyjamas.readthedocs.io
 .. _Qt: https://www.qt.io/
 
 ================================

@@ -1,6 +1,6 @@
 .. _citing:
 
-.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyJAMAS: https://pyjamas.readthedocs.io
 
 .. _ReSCU-Net: https://doi.org/10.1083/jcb.202506102
 

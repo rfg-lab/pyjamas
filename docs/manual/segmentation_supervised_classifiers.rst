@@ -1,6 +1,6 @@
 .. _segmentation_supervised_classifiers:
 
-.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyJAMAS: https://pyjamas.readthedocs.io
 
 ================================================
 Object segmentation using linear classifiers

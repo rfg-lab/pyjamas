@@ -1,6 +1,6 @@
 .. _config_files:
 
-.. _PyJAMAS: https://bitbucket.org/rfg_lab/pyjamas/src/master/
+.. _PyJAMAS: https://pyjamas.readthedocs.io
 
 .. _TOML: https://toml.io/en/
 
