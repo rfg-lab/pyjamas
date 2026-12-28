@@ -3,7 +3,7 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-.. _PyJAMAS: https://pyjamas.readthedocs.io
+.. _PyJAMAS: https://github.com/rfg-lab/pyjamas
 
 PyJAMAS_ documentation
 ======================
